@@ -93,6 +93,65 @@ bash benchmarks/long-context/test-qwen4-rdma-context.sh \
   "$SSH_PEER" "$WORKER_RDMA_IP" "$(mktemp -d)"
 ```
 
+### Paired Ornith warm prefix cache
+
+This test measures reuse when two requests share a 16,384- or 32,768-token ledger and change the question after it. Each arm runs two trials per size and records cached input, time to first token, decode, and exact-marker recall. The v2 control and candidate differ by one upstream commit. Both use the same Ornith checkpoint, MLX 0.32.5, a synchronized two-rank JACCL pipeline, BF16 KV, a single decode lane, 512-token prefill steps, ten prompt-cache entries, and a 4 GiB cache cap. The installed legacy reference uses MLX 0.32.4, 8-bit KV, and one cache entry. [Warm-cache report](../docs/paired-ornith-prefix-cache.md) · [MLX-LM PR #2154](https://github.com/ml-explore/mlx-lm/pull/2154)
+
+Set up the paired Ornith route first. On the coordinator, stage the pinned sources and dependencies without changing the installed MLX 0.32.4 environment. Copy the resulting directory to the same absolute path on the worker. The checkout archives need a generated version module because they are loaded directly without a package build.
+
+```bash
+root=${MAC_AI_ROOT:-/Users/Shared/mac-local-ai}
+stage="$root/ornith-prefix-bench"
+mkdir -p "$stage"
+"$root/venv/bin/python" -m pip install --only-binary=:all: --target "$stage/v2-deps" \
+  fastapi==0.167.0 uvicorn==0.56.0 pillow==13.0.0 pydantic==2.14.4
+"$root/venv/bin/python" -m pip install --only-binary=:all: --target "$stage/mlx-0325" mlx==0.32.5
+while read -r arm repository commit; do
+  mkdir -p "$stage/$arm"
+  curl -fL --retry 2 "https://codeload.github.com/$repository/tar.gz/$commit" \
+    -o "$stage/$arm.tar.gz"
+  tar -xzf "$stage/$arm.tar.gz" --strip-components=1 -C "$stage/$arm"
+  printf '__version__ = "0.0.0+%s"\n' "${commit:0:7}" > "$stage/$arm/mlx_lm/_version.py"
+done <<'PINS'
+v2-base ml-explore/mlx-lm 3c5fda5c25b7a0822fbd5db7d4b9223a6f9a18ca
+v2-pr mahimn01/mlx-lm 37aac53aa48d96e2d67d5afec6a69dc0f72e8628
+PINS
+cp benchmarks/long-context/run-ornith-v2.py "$stage/"
+```
+
+Run one arm at a time. The legacy launcher pauses and restores the installed Splash services. Before running either v2 arm, suspend Splash on both Macs with `"$root/mac-ai-splash.sh" suspend` and record which services were active. After stopping the last v2 arm, restore those services with `"$root/mac-ai-splash.sh" start`. `pair-check` verifies the link and prepares the trusted SSH wrapper.
+
+```bash
+# Legacy reference, in the coordinator's server terminal.
+MAC_AI_PAIR_PORT=18181 bash scripts/mac-local-ai.sh serve pair pipeline
+
+# Experimental server, in place of the legacy server. Repeat with v2-pr.
+root=${MAC_AI_ROOT:-/Users/Shared/mac-local-ai}
+stage="$root/ornith-prefix-bench"
+arm=v2-base
+bash scripts/mac-local-ai.sh pair-check
+runtime_path="$stage/$arm:$stage/v2-deps:$stage/mlx-0325"
+PATH="$root/ssh-bin:$PATH" PYTHONPATH="$runtime_path" "$root/venv/bin/mlx.launch" \
+  --backend jaccl --hostfile "$root/jaccl.json" --cwd "$root" \
+  --env HF_HUB_OFFLINE=1 --env TRANSFORMERS_OFFLINE=1 \
+  --env "PYTHONPATH=$runtime_path" -- \
+  "$root/venv/bin/python" "$stage/run-ornith-v2.py" \
+  --model "$root/models/ornith-06a57ab" --port 18181 --prompt-cache-size 10 \
+  --pipeline-sync --cpu-rdma
+```
+
+With the selected server running, run the same client in another coordinator terminal. Set `arm` to `baseline`, `v2-base`, or `v2-pr` to match the server. The v2 wrapper keeps the measured context limit at 65,536 tokens.
+
+```bash
+root=${MAC_AI_ROOT:-/Users/Shared/mac-local-ai}
+arm=baseline
+"$root/venv/bin/python" benchmarks/long-context/ornith-warm-cache.py \
+  "benchmark-runs/ornith-prefix-$arm.json" --arm "$arm" \
+  --model-path "$root/models/ornith-06a57ab" --port 18181 --repeats 2
+```
+
+For the fresh-server 32K comparison, restart each V2 arm and run the client with `--levels 32768 --repeats 1 --first-trial 2`. Save these measurements to separate files from the sequential suite.
+
 ## Paired Ornith and production verification
 
 The production scripts also cover the strict JACCL collective, the 4 KiB and 8 MiB link probes, the pipeline versus tensor comparison, and the active deployment checks. To check an already launched Ornith API and named Hermes profile, use a fresh output directory for the verifier. [Dual-Mac deployment](../docs/local-ai-testing-and-deployment.md#paired-ornith) · [Shared methodology](../docs/local-ai-testing-and-deployment.md#shared-methodology)

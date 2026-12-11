@@ -50,6 +50,15 @@ Each stack ran on Mac A with the same Qwen4 GGUF and generated 128 output tokens
 
 Pipeline had lower median completion time at all three sizes. Tensor reached the first token sooner on the short and medium requests. [Paired sharding comparison](docs/dual-model-testing.md#ornith-15-122b-over-jaccl)
 
+#### Ornith shared-prefix follow-ups
+
+| Shared prefix (tokens) | Deployed first token (s) | V2 parent first token (s) | PR #2154 first token (s) | PR cached input (tokens) |
+|---:|---:|---:|---:|---:|
+| 16,384 | 14.63 | 33.18 | **0.739** | **16,384** |
+| 32,768 | 32.90 | 58.08 | **1.208** | **32,768** |
+
+The V2 builds returned identical visible replies for the matched tests. The 32K V2 values come from one fresh-server repeat per build after both builds hit Metal memory limits in the sequential suite. [Warm-cache benchmark, setup differences, and samples](docs/paired-ornith-prefix-cache.md)
+
 | Qwen4 MTP4 over RDMA<br>Input (tokens) | Time to first token (s) | Decode (tok/s) | Exact recall (found/total) |
 |---:|---:|---:|---:|
 | 669 | 0.912 | 87.61 | 3/3 |

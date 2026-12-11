@@ -126,12 +126,21 @@ install_llama() (
 )
 
 set_mode() {
+    context_length=65536
+    compression_cap=32768
     case "$1" in
         solo) model_path="$solo_dir/6bit"; port="$solo_port"; model_id=mac-ai-nanbeige ;;
         pair) model_path="$pair_dir"; port="$pair_port"; model_id=mac-ai-ornith ;;
         moe) model_path="$moe_dir"; port="$moe_port"; model_id=mac-ai-ornith35 ;;
         qwen4) model_path="$qwen4_dir"; port="$qwen4_port"; model_id=mac-ai-qwen4 ;;
-        splash) model_path="$qwen4_dir"; port="$splash_port"; model_id=mac-ai-qwen4 ;;
+        splash)
+            model_path="$qwen4_dir"; port="$splash_port"; model_id=mac-ai-qwen4
+            if [[ -f "$root/splash-state/context-settings" ]]; then
+                local settings kv disk_quota
+                settings=$("$root/mac-ai-splash.sh" context-settings)
+                read -r context_length kv disk_quota compression_cap <<< "$settings"
+            fi
+            ;;
         *) error "Expected solo, pair, moe, qwen4 or splash." ;;
     esac
     [[ "$port" =~ ^[1-9][0-9]{0,4}$ ]] && (( port <= 65535 )) ||
@@ -741,9 +750,14 @@ delegation.model|$model_id
 delegation.fallback_providers|[]
 delegation.max_concurrent_children|1
 compression.enabled|true
-compression.threshold_tokens|32768
+compression.threshold_tokens|$compression_cap
 auxiliary.compression|{"provider":"custom","model":"$model_id","base_url":"$base_url","api_key":"mac-ai-loopback","timeout":900,"no_progress_timeout":300,"extra_body":$compression_options}
 SETTINGS
+    if [[ "$mode" == splash && -f "$root/splash-state/context-settings" ]]; then
+        hermes -p "$profile" config set compression.threshold 0.80
+        hermes -p "$profile" config set compression.tail_mode lean
+        hermes -p "$profile" config set compression.min_tail_user_messages 2
+    fi
     if [[ "$mode" == qwen4 || "$mode" == splash ]]; then
         hermes -p "$profile" config set agent.reasoning_effort low
     fi
@@ -776,7 +790,7 @@ if window != int(context):
 }
 
 hermes_launch() {
-    local action="$1" mode="$2" base_url remote_port profile configured_url configured_model
+    local action="$1" mode="$2" base_url remote_port profile configured_url configured_model configured_context
     local ssh_host='' attempt tunnel_pid='' scratch primary_value worker_value
     shift 2
     need_hermes
@@ -801,6 +815,12 @@ hermes_launch() {
     configured_model=$(hermes ${profile_args[@]+"${profile_args[@]}"} config get model.default) || error "Run hermes-setup first."
     [[ "$configured_url" == "$base_url" && "$configured_model" == "$model_id" ]] ||
         error "Profile $profile is not set to $model_id at $base_url. Run hermes-setup for this mode."
+    if [[ "$mode" == splash ]]; then
+        configured_context=$(hermes ${profile_args[@]+"${profile_args[@]}"} config get model.context_length) ||
+            error "Run hermes-setup to set the Splash context."
+        [[ "$configured_context" == "$context_length" ]] ||
+            error "Splash and Hermes context settings differ. Run hermes-setup for this profile."
+    fi
 
     if [[ -n "$ssh_host" ]]; then
         [[ "$ssh_host" =~ $ssh_destination ]] || error "Use a valid SSH destination."

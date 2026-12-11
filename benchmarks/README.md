@@ -60,6 +60,39 @@ python3 benchmarks/rpc/run-mtp.py --peer "$SSH_PEER" --rpc-address "$WORKER_RDMA
 
 The native microbenchmark isolates 512-token prefill and 128-token generation, three repetitions of each. Its split path uses a 1:1 layer allocation, Flash Attention and `q8_0` cache. TCP is forced with `GGML_RPC_NO_RDMA=1` on both endpoints. A split run checks the recorded transport and the nonzero local and remote Metal loads. The distinct MTP4 chat benchmark serves a 4,096-token window and uses three short synthetic prompts in each arm. It requires successful RDMA negotiation and nonzero speculative token acceptance. [Paired methods and raw results](../docs/dual-model-testing.md)
 
+## Long context and SSD expert offload
+
+Install the pinned standalone Splash service and run one benchmark server per Mac. Use fresh output directories. The driver temporarily pauses that Mac's Splash service, starts the benchmark on loopback, and restores the service when done. Its 1,048,576-token configuration measures growing and repeated synthetic prefixes at the 64K, 128K, 256K, 512K, and 1M tiers. The 131,072-token SSD comparison changes only the expert budget and uses the same 7.7K and 61.8K workloads in each arm. [Method, measured results, and limitations](../docs/large-context-testing-and-hermes.md)
+
+```bash
+root=${MAC_AI_ROOT:-/Users/Shared/mac-local-ai}
+python="$root/venv/bin/python"
+run_dir=$(mktemp -d)
+"$python" benchmarks/long-context/splash-context-bench.py "$run_dir/context" \
+  --root "$root" --context 1048576
+for cap in off 16G 12G; do
+  "$python" benchmarks/long-context/splash-context-bench.py "$run_dir/experts-$cap" \
+    --root "$root" --context 131072 --levels 8192 65536 --expert-memory "$cap"
+done
+
+bash scripts/install-hermes-context.sh 524288 int8 24G 393216
+"$python" "$root/mac-ai-verify.py" splash "$run_dir/hermes" --active --context 524288 --throughput
+config=$(hermes -p mac-ai-splash config path)
+"$(brew --prefix hermes-agent)/libexec/bin/python3" scripts/hermes-context-smoke.py \
+  "$config" "$run_dir/hermes/compaction.json"
+```
+
+For a source-managed Hermes installation, use its installed virtual-environment interpreter for the final command. Set `PYTHONPATH` to the Hermes checkout when the interpreter loads its modules from that checkout.
+
+### Paired Qwen4 long context
+
+Install the same pinned llama.cpp b13104 binaries on both Macs. Set `SSH_PEER` to the trusted worker SSH target and `WORKER_RDMA_IP` to that Mac's dedicated Thunderbolt IPv4 address. The launcher pauses both standalone services, starts a 131,072-token Qwen4 slot on the coordinator's loopback API, and checks RDMA logs from both ranks before sending the 640-, 61.8K-, and 124.5K-class requests. It restores the paused services when finished. [Transport and buffer evidence](../results/long-context/paired-rdma-evidence.md)
+
+```bash
+bash benchmarks/long-context/test-qwen4-rdma-context.sh \
+  "$SSH_PEER" "$WORKER_RDMA_IP" "$(mktemp -d)"
+```
+
 ## Paired Ornith and production verification
 
 The production scripts also cover the strict JACCL collective, the 4 KiB and 8 MiB link probes, the pipeline versus tensor comparison, and the active deployment checks. To check an already launched Ornith API and named Hermes profile, use a fresh output directory for the verifier. [Dual-Mac deployment](../docs/local-ai-testing-and-deployment.md#paired-ornith) · [Shared methodology](../docs/local-ai-testing-and-deployment.md#shared-methodology)

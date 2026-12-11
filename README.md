@@ -10,11 +10,16 @@ Reproducible setup and benchmark results for two M5 Pro MacBook Pros with 48 GiB
 
 The tables report measured throughput for these workloads. The larger model uses a different checkpoint, engine, and decoding strategy. See the matched and historical comparisons for the appropriate controls. [Production verification samples](results/hermes-deployment-verification.json)
 
+## Long-context results
+
+The December 11 follow-up tested 64K, 128K, 256K, 512K, and 1M tiers on each Mac. Both passed all recall checks at **498,041 input tokens** while decoding at **112.34 and 116.49 tok/s**. Near 1M, both stayed within 25% of their 64K decode baseline and missed some recall identifiers. A 16 GiB SSD-backed expert budget freed about 4 GiB of fixed runtime memory with a 5–8% decode cost at 61.8K. The paired Qwen4 RPC test passed recall at **124,511 input tokens** over confirmed Thunderbolt RDMA. [Full report and result files](docs/large-context-testing-and-hermes.md)
+
 ## Reports and sources
 
 - [Shared methodology, live verification, and rollback](docs/local-ai-testing-and-deployment.md)
 - [Standalone comparisons](docs/solo-model-testing.md), including Nanbeige, Ornith 35B, four Qwen serving stacks, MTP depth, Inkling, and Laya
 - [Dual-Mac comparisons](docs/dual-model-testing.md), including Ornith pipeline and tensor modes, JACCL measurements, and the Qwen4 RPC controls with and without speculation
+- [SSD offload and RDMA cache placement](docs/large-context-offload-rdma.md), including measured expert streaming and cache allocations on each rank
 - [External resources and pinned dependencies](docs/external-resources.md), including upstream projects, model cards, release assets, and the original public posts
 - [Original setup guide](docs/mac-local-ai-setup.md) and [standalone research](docs/single-mac-optimization-research.md)
 
@@ -41,10 +46,12 @@ done
 "$MAC_AI_ROOT/mac-ai-splash.sh" install "$assets_dir/splash.tar.gz" "$assets_dir"
 "$MAC_AI_ROOT/mac-ai-splash.sh" start
 "$MAC_AI_ROOT/mac-ai-splash.sh" activate
+# On a tested 48 GiB configuration, apply the measured 512K Hermes profile.
+bash scripts/install-hermes-context.sh 524288 int8 24G 393216
 hermes
 ```
 
-The installer verifies the release archive and both draft files before use. The `activate` command selects `mac-ai-splash` as the sticky default for bare `hermes` sessions and records the prior selection. This profile routes inference, delegation, and compression to loopback at `127.0.0.1:8084`. `mac-ai-splash.sh rollback` restores the prior selection and stops the login service. Gateway and already-open Desktop sessions have their own routing. [Service lifecycle](docs/local-ai-testing-and-deployment.md#standalone-service-and-hermes-routing)
+The installer verifies the release archive and both draft files before use. The `activate` command selects `mac-ai-splash` as the sticky default for bare `hermes` sessions and records the prior selection. This profile routes inference, delegation, and compression to loopback at `127.0.0.1:8084`. The context installer applies the 524,288-token window with a 393,216-token compaction trigger and backs up the previous configuration. `mac-ai-splash.sh rollback` restores the prior profile selection and stops the login service. Gateway and already-open Desktop sessions have their own routing. [Service lifecycle](docs/local-ai-testing-and-deployment.md#standalone-service-and-hermes-routing)
 
 Re-run API, native delegation, coding, performance, and exact-recall checks with a new output directory.
 

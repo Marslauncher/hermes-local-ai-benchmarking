@@ -2,7 +2,7 @@
 
 Recommendations checked December 9, 2026.
 
-The December 10 deployment sets Splash with Qwen4 and DFlash 2 as the standalone Hermes default. The table below preserves the initial benchmark setup. See the current service, paired operation, and verification reports in [Local AI testing and deployment](local-ai-testing-and-deployment.md).
+Splash with Qwen4 and DFlash 2 is the standalone Hermes default. The tested 512K setup uses a 393,216-token compaction trigger. The table below records the initial benchmark setup. [Long-context settings and verification](large-context-testing-and-hermes.md) · [Service and paired deployment](local-ai-testing-and-deployment.md)
 
 | Configuration | Recommended checkpoint | Download | Use it for |
 | --- | --- | --- | --- |
@@ -180,7 +180,7 @@ The script opens the tunnel for the command's lifetime. For a foreground Hermes 
 
 The paired profile uses Hermes's native `delegate_task` with one concurrent child. The child runs on the Primary, with its own context, and uses Ornith across the two Macs. Delegate one well-defined subtask at a time, including relevant file paths and a clear result to return. The smoke test checks that the parent reads a local file, the child reads a different file, and the parent reports both values. Main inference, delegation, and compression use the selected local endpoint. Other configured auxiliaries, tools, MCP servers, and messaging channels follow the profile's own configuration. These server modes provide text generation and structured tool calls. Image analysis, voice, and other media features require their own compatible routes. [Hermes auxiliary models](https://hermesagent.com/docs/user-guide/configuring-models)
 
-Hermes requires at least 64,000 tokens of context. The updated servers advertise and cap the total window at 65,536 tokens, with up to 8,192 for output. They use a 4-bit KV cache for Nanbeige and an 8-bit cache for Ornith, and the Hermes profile starts compressing at 32,768 tokens. The window is a configured capacity. Use actual workload latency and memory pressure to judge sustained use near that limit. OpenCode users can still generate a project config with `agent-config solo` or `agent-config pair`. [Hermes local provider guidance](https://hermesagent.com/docs/integrations/providers)
+Hermes local routes need at least 64,000 tokens of context. Nanbeige and paired Ornith advertise 65,536 total tokens and reserve up to 8,192 for output. Nanbeige uses a 4-bit KV cache and Ornith uses an 8-bit KV cache. Their Hermes profiles use a 32,768-token compaction cap. Standalone Splash uses the per-host settings installed by `install-hermes-context.sh`. OpenCode users can generate a project config with `agent-config solo` or `agent-config pair`. [Hermes local provider guidance](https://hermesagent.com/docs/integrations/providers) · [Splash settings and benchmark data](large-context-testing-and-hermes.md)
 
 ## Troubleshooting and switching modes
 

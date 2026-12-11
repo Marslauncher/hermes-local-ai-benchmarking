@@ -18,8 +18,15 @@ bench = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bench)
 
 
-def verify(mode, profile, port, result_dir, active, throughput):
+def verify(mode, profile, port, result_dir, active, throughput, context=None):
     result_dir.mkdir(parents=True, exist_ok=True)
+    if context is None and mode == "splash":
+        root = Path(os.environ.get("MAC_AI_ROOT", "/Users/Shared/mac-local-ai"))
+        settings = root / "splash-state" / "context-settings"
+        if settings.is_file():
+            context = int(settings.read_text().split()[0])
+    if context is None:
+        context = 65536
     url = f"http://127.0.0.1:{port}"
     model = {"splash": "mac-ai-qwen4", "pair": "mac-ai-ornith"}[mode]
     script = bundle / "mac-local-ai.sh"
@@ -50,7 +57,7 @@ def verify(mode, profile, port, result_dir, active, throughput):
         with bench.request(url + "/v1/models", timeout=5) as response:
             cards = json.load(response)["data"]
         card = next((card for card in cards if card.get("id") == model), {})
-        if card.get("context_length") != 65536:
+        if card.get("context_length") != context:
             raise RuntimeError("The endpoint did not advertise the expected model and context.")
         if mode == "splash" and card.get("owned_by") != "splash":
             raise RuntimeError("The default endpoint did not identify itself as Splash.")
@@ -81,9 +88,10 @@ if __name__ == "__main__":
     parser.add_argument("result_dir", type=Path)
     parser.add_argument("--profile")
     parser.add_argument("--port", type=int)
+    parser.add_argument("--context", type=int, help="Override the expected window from the installed configuration.")
     parser.add_argument("--active", action="store_true", help="Use bare Hermes after checking its active profile.")
     parser.add_argument("--throughput", action="store_true")
     options = parser.parse_args()
     raise SystemExit(verify(options.mode, options.profile or f"mac-ai-{options.mode}",
                             options.port or (8084 if options.mode == "splash" else 8081),
-                            options.result_dir.resolve(), options.active, options.throughput))
+                            options.result_dir.resolve(), options.active, options.throughput, options.context))

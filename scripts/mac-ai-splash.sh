@@ -22,6 +22,34 @@ root_hermes="$HOME/.hermes"
 
 error() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 
+validate_context() {
+    case "$1" in 65536|131072|262144|524288|1048576) ;; *) error "Unsupported Splash context size." ;; esac
+    case "$2" in int8|nvfp4) ;; *) error "Use int8 or nvfp4 for the Splash KV cache." ;; esac
+    [[ "$3" =~ ^[1-9][0-9]?G$ ]] || error "Set the cache quota in GiB, for example 16G."
+    [[ "$4" =~ ^[1-9][0-9]{3,5}$ ]] && (( $4 <= $1 - 8192 )) ||
+        error "The compaction cap must leave at least 8192 tokens for output."
+}
+
+read_context() {
+    context=65536 kv=int8 disk_quota=4G compression_cap=32768
+    if [[ -f "$state/context-settings" ]]; then
+        local extra
+        read -r context kv disk_quota compression_cap extra < "$state/context-settings"
+        [[ -z "$extra" ]] || error "Invalid Splash context settings."
+        validate_context "$context" "$kv" "$disk_quota" "$compression_cap"
+    fi
+}
+
+configure_context() {
+    [[ $# == 4 ]] || error "Usage: mac-ai-splash.sh configure-context TOKENS KV_FORMAT DISK_QUOTA COMPACTION_CAP"
+    validate_context "$@"
+    mkdir -p "$state"
+    local settings
+    settings=$(mktemp "$state/.context-settings.XXXXXX")
+    printf '%s %s %s %s\n' "$@" > "$settings"
+    mv -f "$settings" "$state/context-settings"
+}
+
 verify_file() {
     local filename="$1" expected="$2" actual
     [[ -f "$filename" ]] || error "Missing $filename."
@@ -88,12 +116,16 @@ PY
 
 serve_foreground() {
     check_assets
+    read_context
+    local concurrency=()
+    if (( context > 65536 )); then concurrency=(--max-concurrent-requests 1); fi
     export SPLASH_DATA_DIR="$state" HF_HUB_CACHE="$state/hub"
     export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1
     exec "$runtime/python/bin/python3" -s -u "$runtime/install/launcher.py" serve \
         --model unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL --model-dir "$target" --draft-model "$draft" \
-        --language-only --host 127.0.0.1 --port "$port" --max-context 64K --kv-format int8 \
-        --max-cache-disk 4G --no-webui --offline --served-model-name mac-ai-qwen4 --announce-served-name
+        --language-only --host 127.0.0.1 --port "$port" --max-context "$context" --kv-format "$kv" \
+        --max-cache-disk "$disk_quota" ${concurrency[@]+"${concurrency[@]}"} --no-webui --offline \
+        --served-model-name mac-ai-qwen4 --announce-served-name
 }
 
 resume_service() {
@@ -122,23 +154,24 @@ suspend_service() {
 }
 
 wait_ready() {
-    "$python" - "$port" "${1:-100}" <<'PY'
+    read_context
+    "$python" - "$port" "${1:-100}" "$context" <<'PY'
 import json
 import sys
 import time
 from urllib.error import URLError
 from urllib.request import ProxyHandler, build_opener
 
-port, seconds = sys.argv[1:]
+port, seconds, context = map(int, sys.argv[1:])
 client = build_opener(ProxyHandler({}))
-deadline = time.monotonic() + int(seconds)
+deadline = time.monotonic() + seconds
 while True:
     try:
         with client.open(f"http://127.0.0.1:{port}/v1/models", timeout=2) as response:
             models = json.load(response).get("data", [])
         if any(model.get("id") == "mac-ai-qwen4" and model.get("owned_by") == "splash"
-               and model.get("context_length") == 65536 for model in models):
-            print(f"Splash ready at http://127.0.0.1:{port}/v1 with Qwen4 and a 65,536-token window.")
+               and model.get("context_length") == context for model in models):
+            print(f"Splash ready at http://127.0.0.1:{port}/v1 with Qwen4 and a {context:,}-token window.")
             break
     except (URLError, TimeoutError, ValueError):
         pass
@@ -183,7 +216,9 @@ case "$command" in
     stop|suspend) suspend_service ;;
     resume) resume_service ;;
     status) wait_ready 2 ;;
+    context-settings) read_context; printf '%s %s %s %s\n' "$context" "$kv" "$disk_quota" "$compression_cap" ;;
+    configure-context) configure_context "$@" ;;
     activate) activate_profile ;;
     rollback) rollback_profile ;;
-    *) printf 'Usage: mac-ai-splash.sh install ARCHIVE DRAFT_DIRECTORY | serve | start | stop | status | activate | rollback\n' ;;
+    *) printf 'Usage: mac-ai-splash.sh install ARCHIVE DRAFT_DIRECTORY | serve | start | stop | status | activate | rollback\n       mac-ai-splash.sh context-settings | configure-context TOKENS KV_FORMAT DISK_QUOTA COMPACTION_CAP\n' ;;
 esac

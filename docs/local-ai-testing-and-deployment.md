@@ -2,12 +2,15 @@
 
 December 10, 2026 · Mac A and Mac B · Apple M5 Pro with 48 GiB unified memory each
 
+The December 11 follow-up verified 512K standalone Hermes, SSD-backed expert budgets and longer Qwen4 inference over RDMA. This page records the December 10 deployment and its original 64K results. [Long-context follow-up](large-context-testing-and-hermes.md)
+
 ## Reports and evidence
 
 | Report | Coverage |
 |---|---|
 | [Standalone model testing](solo-model-testing.md) | Nanbeige, Ornith 35B, Qwen4 with MTP disabled or enabled, Mac B's two-, three-, and four-draft experiments, the matched Unsloth and Splash tests, and Inkling and Laya. Includes input sizes, prefill, decode, first-token time, total request time, tool and coding checks, and raw evidence. |
 | [Dual-Mac model testing](dual-model-testing.md) | Strict JACCL and link goodput, Ornith 122B pipeline vs tensor, Qwen4 in llama.cpp with solo/RDMA/TCP controls, and paired MTP4. Includes exact model pins, transport settings, cases that lacked a test, and raw evidence. |
+| [Long-context follow-up](large-context-testing-and-hermes.md) | Per-Mac 64K–1M context sweeps, resident and SSD-backed experts, paired 128K Qwen4 RPC, and 512K Hermes acceptance and compaction. |
 | [Production verification data](../results/hermes-deployment-verification.json) | Fresh raw timing samples, pass checks for both standalone defaults and the paired profile, and proof that both standalone services recovered after the paired run. |
 | [Standalone research and source checks](single-mac-optimization-research.md) | Findings from all supplied links, Rapid-MLX and Merc preflights, and experimental candidates. |
 | [Dual-Mac research and source checks](dual-mac-optimization-research.md) | Sharding engines, model fit, and candidates that remain outside the measured comparison. |
@@ -27,7 +30,7 @@ Only the production acceptance runs below exercise the actual selected standalon
 
 ## Standalone service and Hermes routing
 
-The standalone service is a user LaunchAgent, `local.mac-ai.hermes-splash`, and serves `mac-ai-qwen4` from `http://127.0.0.1:8084/v1` on each Mac. It reuses the installed Unsloth `UD-Q4_K_XL` GGUF at `3260a77d6f04ad2a5b227b1915b6a1d148140fad`. Splash is pinned to 1.8.0 and its DFlash 2 BF16 draft is pinned to Inco's `c5a9152602aa9af9165e518f1df3aa09688217fe`. The installer checks SHA-256 for the runtime archive, draft config, and draft weights. The service runs text-only, offline, with a 65,536-token context, int8 KV and a 4 GiB disk cache budget. [Pinned Splash build](https://github.com/incoai/splash/releases/expanded_assets/1.8.0) · [Pinned DFlash draft](https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2/tree/c5a9152602aa9af9165e518f1df3aa09688217fe)
+The standalone service is a user LaunchAgent, `local.mac-ai.hermes-splash`, and serves `mac-ai-qwen4` from `http://127.0.0.1:8084/v1` on each Mac. It reuses the installed Unsloth `UD-Q4_K_XL` GGUF at `3260a77d6f04ad2a5b227b1915b6a1d148140fad`. Splash is pinned to 1.8.0 and its DFlash 2 BF16 draft is pinned to Inco's `c5a9152602aa9af9165e518f1df3aa09688217fe`. The installer checks SHA-256 for the runtime archive, draft config, and draft weights. The service runs text-only and offline. The original deployment used 65,536 tokens, INT8 KV, and a 4 GiB disk cache budget. The tested 512K setting uses a 24 GiB budget. [512K settings and acceptance](large-context-testing-and-hermes.md#hermes-configuration-and-verification) · [Pinned Splash build](https://github.com/incoai/splash/releases/expanded_assets/1.8.0) · [Pinned DFlash draft](https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2/tree/c5a9152602aa9af9165e518f1df3aa09688217fe)
 
 Bare `hermes` uses the sticky `mac-ai-splash` profile. That profile sends the main model, delegation, and compression to the Mac's own loopback endpoint. `hermes -p mac-ai-splash` selects it explicitly. The Hermes gateway uses its own named profile. An already-running Desktop backend has its own session routing. The default change verified here is for bare Hermes CLI sessions.
 

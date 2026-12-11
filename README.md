@@ -1,18 +1,72 @@
 # Local coding models for Hermes on Apple Silicon
 
-Reproducible setup and benchmark results for two M5 Pro MacBook Pros with 48 GiB of unified memory each. Each Mac can run Qwen4 independently through Splash. A direct Thunderbolt 5 link lets the two Macs run Ornith 122B together with MLX and JACCL.
+Benchmark results and reproducible setup for two M5 Pro MacBook Pros with 48 GiB of unified memory each, tested independently and over Thunderbolt 5 RDMA.
 
-| Tested deployment | Decode across three streamed prompt sizes | Hermes verification |
-|---|---:|---|
-| Mac A, Qwen4 with Splash and DFlash 2 | 221.83–240.45 tok/s | Tool round trip, native delegation, coding, and exact recall at 61,803 input tokens |
-| Mac B, Qwen4 with Splash and DFlash 2 | 212.51–234.52 tok/s | Tool round trip, native delegation, coding, and exact recall at 61,802 input tokens |
-| Mac A + Mac B, Ornith 122B pipeline over strict JACCL | 30.27–35.96 tok/s | Tool round trip, native delegation, coding, and exact recall at 9,711 input tokens |
+[Context scaling](#standalone-context-scaling) · [Qwen4 runtimes](#matched-qwen4-runtimes) · [Paired inference](#paired-inference-over-thunderbolt-5) · [SSD offload](#ssd-expert-offload) · [Setup](#standalone-setup)
 
-The tables report measured throughput for these workloads. The larger model uses a different checkpoint, engine, and decoding strategy. See the matched and historical comparisons for the appropriate controls. [Production verification samples](results/hermes-deployment-verification.json)
+## Benchmark comparisons
 
-## Long-context results
+### Verified Hermes deployments
 
-The December 11 follow-up tested 64K, 128K, 256K, 512K, and 1M tiers on each Mac. Both passed all recall checks at **498,041 input tokens** while decoding at **112.34 and 116.49 tok/s**. Near 1M, both stayed within 25% of their 64K decode baseline and missed some recall identifiers. A 16 GiB SSD-backed expert budget freed about 4 GiB of fixed runtime memory with a 5–8% decode cost at 61.8K. The paired Qwen4 RPC test passed recall at **124,511 input tokens** over confirmed Thunderbolt RDMA. [Full report and result files](docs/large-context-testing-and-hermes.md)
+| Deployment | Configured window | Short decode | Medium decode | Long decode |
+|---|---:|---:|---:|---:|
+| Mac A · Splash Qwen4 + DFlash 2 | **524,288** | 217.15 | 232.80 | 246.05 |
+| Mac B · Splash Qwen4 + DFlash 2 | **524,288** | 250.31 | 211.84 | 226.19 |
+| Mac A + Mac B · Ornith 122B JACCL pipeline | 65,536 | 35.96 | 33.78 | 30.27 |
+
+Median decode in tokens per second on approximately 420, 2,800, and 9,750 input tokens. All three routes passed tool calls, native delegation, and coding tests. Splash and Ornith use different checkpoints and serving engines. [Mac A samples](results/long-context/primary-throughput.json) · [Mac B samples](results/long-context/worker-throughput.json) · [Paired Ornith samples](results/deployment/pair/throughput.json) · [512K verification](docs/large-context-testing-and-hermes.md#hermes-configuration-and-verification)
+
+### Standalone context scaling
+
+**512K was the largest tier with full recall on both Macs.** At 498,041 input tokens, both Macs stayed within 3% of their 64K decode baselines. The warmed prompts produced their first tokens in 0.39–0.56 seconds.
+
+| Window tier | Actual input | Mac A decode, tok/s | Mac B decode, tok/s | Exact recall, A / B |
+|---|---:|---:|---:|---:|
+| 64K | 61,760 | 114.91 | 113.81 | 6/6 · 6/6 |
+| 128K | 124,490 | 123.55 | 110.99 | 6/6 · 6/6 |
+| 256K | 249,007 | 123.68 | 114.37 | 6/6 · 6/6 |
+| **512K** | **498,041** | **112.34** | **116.49** | **6/6 · 6/6** |
+| 1M | 996,109 | 112.22 | 99.23 | 5/6 · 3/6 |
+
+Decode is the median of the growing and warm requests. Recall counts three markers per request. At 512K, growing the prefix took 138–210 seconds to first token. [Full timings, memory, and recall](docs/large-context-testing-and-hermes.md#standalone-context-sweep)
+
+### Matched Qwen4 runtimes
+
+| Serving stack | 649 input | 2,791 input | 9,722 input |
+|---|---:|---:|---:|
+| llama.cpp b13104 · MTP4 | 103.23 | 99.97 | 95.50 |
+| Unsloth b13121 mix · MTP4 | 111.33 | 101.39 | 102.93 |
+| Unsloth b13121 mix · DFlash 2 | 155.34 | 130.24 | 136.86 |
+| **Splash 1.8.0 · DFlash 2** | **232.73** | **212.01** | **218.70** |
+
+Median decode in tokens per second on Mac A. Each stack used the same Qwen4 GGUF and generated 128 output tokens per sample. [Prefill, total request times, and raw samples](docs/solo-model-testing.md#matched-qwen-serving-stack-comparison-on-mac-a) · [Nanbeige and Ornith 35B comparisons](docs/solo-model-testing.md#historical-standalone-api-results)
+
+### Paired inference over Thunderbolt 5
+
+| Ornith 122B sharding | ~420 input | ~2,800 input | ~9,750 input |
+|---|---:|---:|---:|
+| **JACCL pipeline** | **35.78** | **35.35** | **30.53** |
+| JACCL tensor | 25.08 | 24.70 | 20.99 |
+
+Median decode in tokens per second. Pipeline had lower median completion time at all three sizes. Tensor reached the first token sooner on the short and medium requests. [Paired sharding comparison](docs/dual-model-testing.md#ornith-15-122b-over-jaccl)
+
+| Qwen4 MTP4 over RDMA input | First token | Decode, tok/s | Exact recall |
+|---:|---:|---:|---:|
+| 669 | 0.912 s | 87.61 | 3/3 |
+| 61,809 | 71.335 s | 86.30 | 3/3 |
+| **124,511** | 149.047 s | 78.04 | **3/3** |
+
+The Qwen4 RPC test used a 131,072-token slot with layers and their KV cache split across the Macs. [Long-context RPC methods](docs/large-context-testing-and-hermes.md#combining-the-macs-over-thunderbolt-5) · [Solo, RDMA, and TCP controls](docs/dual-model-testing.md#qwen4-35b-a3b-over-llamacpp-rpc) · [Transport evidence](results/long-context/paired-rdma-evidence.md)
+
+### SSD expert offload
+
+| Routed expert budget | Fixed runtime memory | Mac A decode, tok/s | Mac B decode, tok/s |
+|---|---:|---:|---:|
+| All resident | 25.16 GiB | 117.50 | 118.59 |
+| **16 GiB** | **21.19 GiB** | 111.15 (−5.4%) | 109.25 (−7.9%) |
+| 12 GiB | 17.19 GiB | 97.61 (−16.9%) | 87.23 (−26.4%) |
+
+Median decode at 61.8K input. Both Macs passed all recall checks at every expert budget. [Cold and warm timings, memory, and file reads](docs/large-context-testing-and-hermes.md#local-ssd-expert-offload)
 
 ## Reports and sources
 

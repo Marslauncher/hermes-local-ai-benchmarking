@@ -1,0 +1,141 @@
+{
+  "host": "Mac A",
+  "chip": "Apple M5 Pro",
+  "installed_unified_memory_gib": 48,
+  "weights": "Nanbeige4.3-33B, 6-bit MLX",
+  "mlx": "0.32.4",
+  "mlx_lm": "0.32.2",
+  "conditions": "Two cold-prefix samples per workload, each with 128 output tokens. The Ornith download was active on Mac A during the baseline.",
+  "functionality": {
+    "solo-api": {
+      "status": "passed",
+      "seconds": 17.97
+    },
+    "solo-throughput": {
+      "status": "passed",
+      "report": "solo-throughput.json",
+      "long_context_recall": {
+        "passed": true,
+        "prompt_tokens": 11115
+      },
+      "seconds": 243.05
+    },
+    "solo-hermes": {
+      "status": "passed",
+      "seconds": 198.9
+    },
+    "solo-server": {
+      "status": "passed",
+      "seconds": 470.36
+    }
+  },
+  "benchmark": {
+    "model": "mac-ai-nanbeige",
+    "started_utc": "2026-12-10T00:15:28.099321+00:00",
+    "workloads": {
+      "short": {
+        "samples": [
+          {
+            "prompt_tokens": 491,
+            "cached_prompt_tokens": 24,
+            "completion_tokens": 128,
+            "first_token_seconds": 1.59,
+            "request_seconds": 15.091,
+            "prefill_tokens_per_second": 296.56,
+            "decode_tokens_per_second": 9.41,
+            "measured_prefill_tokens": 467,
+            "reliable_decode_sample": true
+          },
+          {
+            "prompt_tokens": 489,
+            "cached_prompt_tokens": 26,
+            "completion_tokens": 128,
+            "first_token_seconds": 1.583,
+            "request_seconds": 14.827,
+            "prefill_tokens_per_second": 295.66,
+            "decode_tokens_per_second": 9.59,
+            "measured_prefill_tokens": 463,
+            "reliable_decode_sample": true
+          }
+        ],
+        "medians": {
+          "prompt_tokens": 490.0,
+          "first_token_seconds": 1.587,
+          "request_seconds": 14.959,
+          "prefill_tokens_per_second": 296.11,
+          "decode_tokens_per_second": 9.5
+        }
+      },
+      "medium": {
+        "samples": [
+          {
+            "prompt_tokens": 3225,
+            "cached_prompt_tokens": 26,
+            "completion_tokens": 128,
+            "first_token_seconds": 10.116,
+            "request_seconds": 23.816,
+            "prefill_tokens_per_second": 316.85,
+            "decode_tokens_per_second": 9.27,
+            "measured_prefill_tokens": 3199,
+            "reliable_decode_sample": true
+          },
+          {
+            "prompt_tokens": 3227,
+            "cached_prompt_tokens": 26,
+            "completion_tokens": 128,
+            "first_token_seconds": 10.027,
+            "request_seconds": 23.54,
+            "prefill_tokens_per_second": 320.17,
+            "decode_tokens_per_second": 9.4,
+            "measured_prefill_tokens": 3201,
+            "reliable_decode_sample": true
+          }
+        ],
+        "medians": {
+          "prompt_tokens": 3226.0,
+          "first_token_seconds": 10.072,
+          "request_seconds": 23.678,
+          "prefill_tokens_per_second": 318.51,
+          "decode_tokens_per_second": 9.335
+        }
+      },
+      "long": {
+        "samples": [
+          {
+            "prompt_tokens": 11148,
+            "cached_prompt_tokens": 26,
+            "completion_tokens": 128,
+            "first_token_seconds": 44.886,
+            "request_seconds": 59.164,
+            "prefill_tokens_per_second": 247.95,
+            "decode_tokens_per_second": 8.9,
+            "measured_prefill_tokens": 11122,
+            "reliable_decode_sample": true
+          },
+          {
+            "prompt_tokens": 11148,
+            "cached_prompt_tokens": 26,
+            "completion_tokens": 128,
+            "first_token_seconds": 44.697,
+            "request_seconds": 58.721,
+            "prefill_tokens_per_second": 249.67,
+            "decode_tokens_per_second": 9.06,
+            "measured_prefill_tokens": 11122,
+            "reliable_decode_sample": true
+          }
+        ],
+        "medians": {
+          "prompt_tokens": 11148.0,
+          "first_token_seconds": 44.791,
+          "request_seconds": 58.942,
+          "prefill_tokens_per_second": 248.81,
+          "decode_tokens_per_second": 8.98
+        }
+      }
+    },
+    "long_context_recall": {
+      "passed": true,
+      "prompt_tokens": 11115
+    }
+  }
+}

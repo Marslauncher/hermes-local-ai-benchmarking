@@ -16,6 +16,8 @@ Laya’s local routing test reports classification accuracy and latency. The hos
 
 ## Repository coding workload
 
+[Open the matched repository coding results](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/repo-context).
+
 The client sends the same inventory import bug fix to each local model through its chat API. The prompt includes the function to repair, the data contract, and an acceptance example. To grow the context, the driver adds synthetic Python source files, tests, and operational notes around those three parts. This exercises a repository-editing workload with reproducible inputs.
 
 The client targets roughly 90% of each tier with headroom for the answer. It uses the server's counting endpoint where available and calibrates otherwise. Each request has a fresh leading nonce. The results preserve actual input and output tokens, any reported cache reuse, time to first token, decode rate, and wall time. The settings request thinking off, temperature zero, and a 384-token output cap. Rates require at least 32 output tokens.

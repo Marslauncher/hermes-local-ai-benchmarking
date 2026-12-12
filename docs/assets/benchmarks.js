@@ -292,9 +292,14 @@ function updateNavigation(id) {
   const searchText = searchNames[id] ?? "Search tests and runtimes";
   searchLabel.textContent = searchText;
   searchInput.placeholder = searchText;
-  methodology.href = suite?.methodology || methodologyIndex;
-  scriptLink.href = suite && suite.id !== "overview" && suite.scripts?.length
-    ? `#${suite.id}/evidence` : scriptIndex;
+  if (id === "master-comparison") {
+    methodology.href = `${repository}/blob/main/docs/master-comparison-methodology.md`;
+    scriptLink.href = `${repository}/blob/main/benchmarks/bench-repo-context.py`;
+  } else {
+    methodology.href = suite?.methodology || methodologyIndex;
+    scriptLink.href = suite && suite.id !== "overview" && suite.scripts?.length
+      ? `#${suite.id}/evidence` : scriptIndex;
+  }
 }
 
 function containsAll(text, terms) {

@@ -56,6 +56,11 @@
   ],
   "cohorts": [
     {
+      "id": "repo-context",
+      "label": "Repository coding task",
+      "description": "Same synthetic repository task with fresh prompt prefixes and thinking disabled. Runs size the prompt using each target's tokenizer. Reported decode is the median over sustained completions. The recorded code and recall checks are static."
+    },
+    {
       "id": "splash-sweep",
       "label": "Splash context sweep",
       "description": "Same growing project ledger and edited follow-up on both Macs. Context limit 1,048,576 tokens, thinking off, up to 192 output tokens. The short control is cold. Longer cells are medians over a growing request and warm follow-up. Recall counts matter at 1M."
@@ -147,6 +152,173 @@
     }
   ],
   "rows": [
+    {
+      "id": "repo-context-mac-a-ornith35-mlx-kv8",
+      "model": "Ornith 1.5 35B-A3B · MLX",
+      "modelId": "ornith-35b-mlx",
+      "run": "MLX-LM 0.32.2 · Ornith 35B 4-bit, 8-bit KV",
+      "host": "Mac A",
+      "cohort": "repo-context",
+      "results": {
+        "1k": {
+          "decode": 87.22,
+          "input": "534",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 0.31 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "3k": {
+          "decode": 80.85,
+          "input": "2,653",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 1.38 s · IDs 2/3 · Signature 0/1 · 384 output tokens"
+        },
+        "8k": {
+          "decode": 75.05,
+          "input": "7,343",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 3.74 s · IDs 3/3 · Signature 1/1 · 369 output tokens"
+        },
+        "10k": {
+          "decode": 71.87,
+          "input": "9,156",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 4.76 s · IDs 1/3 · Signature 1/1 · 384 output tokens"
+        },
+        "16k": {
+          "decode": 67.37,
+          "input": "14,787",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 8.21 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "32k": {
+          "decode": 55.22,
+          "input": "29,486",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 18.67 s · IDs 1/3 · Signature 1/1 · 384 output tokens"
+        },
+        "64k": {
+          "decode": 40.56,
+          "input": "58,953",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 48.43 s · IDs 1/3 · Signature 1/1 · 384 output tokens"
+        },
+        "128k": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "Above 65,536 tested cap"
+        },
+        "256k": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "Above 65,536 tested cap"
+        },
+        "512k": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "Above 65,536 tested cap"
+        },
+        "1m": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "Above 65,536 tested cap"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/repo-context/mac-a-ornith35-mlx-kv8.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/master-comparison-methodology.md#repository-coding-workload"
+      },
+      "note": "Output cap 384 tokens. Serving context 65,536 tokens."
+    },
+    {
+      "id": "repo-context-mac-b-splash-stock-int8",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · Inco DFlash 2 · INT8 KV",
+      "host": "Mac B",
+      "cohort": "repo-context",
+      "results": {
+        "1k": {
+          "decode": 181.36,
+          "input": "547",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 0.35 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "3k": {
+          "decode": 176.07,
+          "input": "2,560",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 1.06 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "8k": {
+          "decode": 174.84,
+          "input": "7,361",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 2.91 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "10k": {
+          "decode": 182.43,
+          "input": "9,168",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 3.64 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "16k": {
+          "decode": 180.13,
+          "input": "14,689",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 6.01 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "32k": {
+          "decode": 174.13,
+          "input": "29,395",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 12.31 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "64k": {
+          "decode": 168.75,
+          "input": "58,967",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 26.14 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "128k": {
+          "decode": 182.98,
+          "input": "117,950",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 53.20 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/repo-context/mac-b-splash-stock-int8.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/master-comparison-methodology.md#repository-coding-workload"
+      },
+      "note": "Output cap 384 tokens. Serving context 524,288 tokens."
+    },
     {
       "id": "splash-primary-int8",
       "model": "Qwen4-35B-A3B · Unsloth GGUF",

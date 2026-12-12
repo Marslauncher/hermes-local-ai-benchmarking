@@ -186,6 +186,12 @@ def splash_rows():
         yield comparison_row("splash-primary-swift-int8", SWIFT, "Splash 1.8.0 · DFlash 2 · INT8 KV",
                              "Mac A", "splash-sweep", results, filename, SWIFT_SWEEP_METHOD,
                              note="This sweep also ran an 8K ledger before the 64K growing request.")
+    filename = "inference-watch/mac-b-ora-int8-context.json"
+    if (ROOT / "results" / filename).is_file():
+        results = splash_results(result_file(filename), SPLASH_WINDOWS)
+        yield comparison_row("splash-worker-ora-int8", QWEN_ORA, "Splash 1.8.0 · DFlash 2 · INT8 KV",
+                             "Mac B", "splash-sweep", results, filename,
+                             "docs/inference-watch.md#ora-ledger-context-sweep")
 
 
 def standard_api_results(report):

@@ -85,3 +85,17 @@ Across the three cold tiers, mometal improved median decode by 4.8%, 9.8%, and 5
 | mometal GPU prefill | 12/12 | 3/3 | 420.59 | 27.96 |
 
 Both passed the structured tool round trip. The tested mometal stack took 61.0% longer to finish all native Hermes trials. It used a working draft and took three independent repeats at each tier, with the existing stock standalone service restored after the benchmark. [Sanitized Hermes trial receipts](../results/inference-watch/mac-a-mometal-stock-hermes.json)
+
+## Ora ledger context sweep
+
+The standalone ledger test used the same Mac B, growing software-project ledger, edited follow-up, Splash 1.8.0, Inco DFlash 2, INT8 KV, and 1,048,576-token server cap as the archived stock test. Each tier requested up to 192 output tokens. The 64K request began cold. Later growing requests could reuse earlier prefix state. Each displayed decode rate is the median of the growing request and its warm follow-up. Exact recall counts three identifiers per request. [Ledger benchmark driver](../benchmarks/long-context/splash-context-bench.py) · [Stock context baseline](../results/long-context/worker-int8.json)
+
+| Tier | Actual growing input, stock / Ora (tokens) | Stock decode (tok/s) | Ora decode (tok/s) | Ora decode change (%) | Stock exact recall (count) | Ora exact recall (count) | Ora first token, growing / warm (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 64K | 61,760 / 61,760 | 113.81 | 136.06 | +19.6 | 6/6 | 6/6 | 27.646 / 0.089 |
+| 128K | 124,490 / 124,490 | 110.99 | 144.18 | +29.9 | 6/6 | 6/6 | 31.655 / 2.871 |
+| 256K | 249,007 / 249,007 | 114.37 | 126.50 | +10.6 | 6/6 | 6/6 | 93.370 / 0.205 |
+| 512K | 498,041 / 498,041 | 116.49 | 112.30 | −3.6 | 6/6 | 6/6 | 147.464 / 0.511 |
+| 1M | 996,109 / 996,109 | 99.23 | 104.96 | +5.8 | 3/6 | 3/6 | 368.569 / 1.056 |
+
+**512K remained the largest tier with complete recall.** The growing 512K Ora request reused 245,760 tokens against 124,384 for stock. At 1M it reused 495,616 against 248,928. The warm comparison at each of those tiers reused the same token count on both runs. Treat the growing first-token differences as observations under the recorded cache states. No active KV spill was recorded, and the standard 512K Hermes service passed readiness after the sweep. [Ora raw results](../results/inference-watch/mac-b-ora-int8-context.json) · [Cache reuse, timing, and memory summary](../results/inference-watch/mac-b-ora-int8-context-comparison.json) · [Sortable ledger comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-sweep)

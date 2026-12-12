@@ -434,7 +434,7 @@ def repository_rows():
     for path in paths:
         filename = path.relative_to(ROOT / "results").as_posix()
         report = result_file(filename)
-        settings = report["client_settings"]
+        settings = report.get("client_settings", {})
         metadata = report.get("run_metadata", {})
         catalog_id = metadata.get("model_id")
         model = (model_names.get(catalog_id, report["model"]), catalog_id if catalog_id in model_names else None)
@@ -444,13 +444,20 @@ def repository_rows():
         for sample in report["samples"]:
             grouped[REPOSITORY_WINDOWS[sample["level_tokens"]]].append(sample)
         results = {tier: repository_cell(attempts, settings) for tier, attempts in grouped.items()}
-        note = f"Output cap {settings['max_output_tokens']:,} tokens."
+        if interrupted := report.get("interrupted_tier_tokens"):
+            results.setdefault(REPOSITORY_WINDOWS[interrupted],
+                               cell(None, "", 0, note=report.get("interruption", "Trial interrupted.")))
+        notes = []
+        if output_cap := settings.get("max_output_tokens"):
+            notes.append(f"Output cap {output_cap:,} tokens.")
         if limit := settings.get("serving_context_limit_tokens"):
-            note += f" Serving context {limit:,} tokens."
+            notes.append(f"Tested context cap {limit:,} tokens.")
         if report.get("calibration_error"):
-            note += " Input calibration failed before timing. See raw results for the error."
+            notes.append("Input calibration failed. See raw results for the error.")
+        elif report.get("runner_error"):
+            notes.append("The benchmark runner reported an error. See raw results.")
         yield comparison_row(f"repo-context-{path.stem}", model, configuration, host, "repo-context",
-                             results, filename, REPOSITORY_METHOD, note=note)
+                             results, filename, REPOSITORY_METHOD, note=" ".join(notes))
 
 
 def build():

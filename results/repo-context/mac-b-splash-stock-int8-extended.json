@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "fixture": "inventory-merge-repository-v1",
+  "model": "mac-ai-qwen4",
+  "started_utc": "2026-12-12T16:55:58.888657+00:00",
+  "client_settings": {
+    "nominal_context_tiers_tokens": [
+      262144,
+      524288
+    ],
+    "serving_context_limit_tokens": 524288,
+    "temperature": 0,
+    "reasoning": "thinking-disabled request",
+    "request_timeout_s": 1200.0,
+    "max_output_tokens": 384,
+    "minimum_sustained_output_tokens": 32,
+    "repeats_per_tier": 1,
+    "prompt_cache": "fresh nonce before all repository files in each request",
+    "decode_metric": "output tokens after first emission divided by first-to-last emission time"
+  },
+  "samples": [
+    {
+      "level_tokens": 262144,
+      "target_input_tokens": 235929,
+      "trial": 1,
+      "additional_repository_files": 2487,
+      "input_tokens": 235765,
+      "output_tokens": 384,
+      "cached_input_tokens": 0,
+      "ttft_s": 112.56,
+      "first_visible_s": 112.56,
+      "wall_s": 114.994,
+      "decode_tok_s": 157.36,
+      "finish_reason": "length",
+      "status": "measured",
+      "checks": {
+        "record_ids_found": 3,
+        "record_ids_expected": 3,
+        "parseable_python_block": true,
+        "required_function_signature": true
+      },
+      "answer_sha256": "bc3059981df78d41562e93c794c928f9a096a795d0d0289ddea0bae0be48a48c"
+    }
+  ],
+  "calibration": {
+    "method": "chat count_tokens route",
+    "base_input_tokens": 442,
+    "input_tokens_per_file": 94.667
+  },
+  "run_status": "interrupted",
+  "interrupted_tier_tokens": 524288,
+  "interruption": "Benchmark client yielded to concurrent production traffic during prefill.",
+  "run_metadata": {
+    "host": "Mac B",
+    "model_id": "qwen4-unsloth-gguf",
+    "configuration": "Splash 1.8.0 · Inco DFlash 2 · INT8 KV · extended"
+  }
+}

@@ -6,6 +6,8 @@ Benchmark results and reproducible setup for two M5 Pro MacBook Pros with 48 GiB
 
 [Reasoning modes](#qwen4-reasoning-modes-in-hermes) · [Runtime and checkpoint comparisons](#qwen4-runtime-and-checkpoint-comparisons) · [Context scaling](#standalone-context-scaling) · [NVFP4](#qwen4-nvfp4-at-512k-and-1m) · [Paired inference](#paired-inference-over-thunderbolt-5) · [SSD offload](#ssd-expert-offload) · [Setup](#standalone-setup)
 
+[New inference upgrade benchmarks](docs/inference-watch.md)
+
 ## Benchmark comparisons
 
 ### Qwen4 reasoning modes in Hermes

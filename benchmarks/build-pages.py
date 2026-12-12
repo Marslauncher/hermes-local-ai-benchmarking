@@ -32,7 +32,7 @@ SUITES = (
         "title": "Standalone inference",
         "description": "Single-Mac throughput, MTP draft depth, runtime validation, and model comparisons.",
         "documents": ("docs/solo-model-testing.md", "docs/single-mac-optimization-research.md",
-                      "docs/standalone-optimization-handoff.md"),
+                      "docs/standalone-optimization-handoff.md", "docs/inference-watch.md"),
         "methodology": "docs/solo-model-testing.md#methodology-and-acceptance-criteria",
         "scripts": (("Qwen4 runtime benchmark", "benchmarks/bench-qwen.py"),
                     ("MTP4 validation", "benchmarks/validate-mtp4.sh"),
@@ -41,7 +41,8 @@ SUITES = (
         "results": (("Qwen4 runtime samples", "results/qwen-stack"),
                     ("MTP depth samples", "results/mtp-depth"),
                     ("Inkling samples", "results/inkling"),
-                    ("Historical standalone results", "results/standalone-moe-benchmarks.json")),
+                    ("Historical standalone results", "results/standalone-moe-benchmarks.json"),
+                    ("Inference upgrade test artifacts", "results/inference-watch")),
     },
     {
         "id": "long-context",

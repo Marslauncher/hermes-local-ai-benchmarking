@@ -1,0 +1,52 @@
+# Master context comparison
+
+The [master table](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison) shows the recorded decode rate in tokens per second, the actual prompt size, and the number of samples contributing to each cell. Context labels identify the benchmark tiers. The token counts under each rate show what the model actually processed. The **Varied input** column holds workload aggregates that spanned several requests or lack recorded input counts.
+
+## Matched workloads
+
+Choose a workload in the table before comparing speeds. Each group shares a prompt fixture and cache protocol. Model tokenizers can produce different input counts for the same source text. Configuration and host columns show changes in runtimes, checkpoints, speculation, cache precision, and hardware. The table sorts within each workload. A dash marks a tier without a usable decode measurement. When a test reported a failure, the cell includes that reason.
+
+Short API and repository runs measure the streamed output interval after the first emitted token. Splash ledger sweeps report the median of growing and warm requests in the longer tiers. Warm Ornith tests keep cold and edited requests in separate groups. The llama.cpp generation microbenchmark reports the runtime's mean with zero input tokens. Engine aggregates from the Hermes coding suite have their own group.
+
+Decode rate measures answer generation after prefill. Time to first token, exact recall, tool use, and task completion provide additional information in the linked raw results. For example, a 1M-tier run can maintain its decode rate while missing facts in the prompt.
+
+Laya’s local routing test reports classification accuracy and latency. The hosted grading models contribute rubric scores through their provider APIs. Their reports use their respective task metrics. [Laya results](../results/laya/routing.json) · [Hosted grading method](hermes-capability-suite.md#blinded-adjudication)
+
+[Standalone API method](solo-model-testing.md#methodology-and-acceptance-criteria) · [Splash context method](qwen4-nvfp4-and-swift.md#context-benchmark-method) · [Paired prefix method](paired-ornith-prefix-cache.md#workload-and-measurement) · [Hermes capability suite](hermes-capability-suite.md)
+
+## Repository coding workload
+
+The client sends the same inventory import bug fix to each local model through its chat API. The prompt includes the function to repair, the data contract, and an acceptance example. To grow the context, the driver adds synthetic Python source files, tests, and operational notes around those three parts. This exercises a repository-editing workload with reproducible inputs.
+
+The client targets roughly 90% of each tier with headroom for the answer. It uses the server's counting endpoint where available and calibrates otherwise. Each request has a fresh leading nonce. The results preserve actual input and output tokens, any reported cache reuse, time to first token, decode rate, and wall time. The settings request thinking off, temperature zero, and a 384-token output cap. Rates require at least 32 output tokens.
+
+Quality checks count the three cited record IDs and check whether the replacement parses as Python with the required function signature. These static checks show context retrieval and the shape of the proposed fix. The separate Hermes coding suites run independent correctness tests on edits.
+
+Use a single warmed inference server on one Mac or one paired route. Supply each server's configured limit, and record which configuration was used. The client records failures and context-limit skips in the raw file.
+
+```bash
+python3 benchmarks/bench-repo-context.py \
+  --endpoint http://127.0.0.1:8084 --model mac-ai-qwen4 \
+  --levels 1K 3K 8K 10K 16K 32K 64K 128K 256K 512K 1M \
+  --context-limit 512K --request-timeout 1200 \
+  --out benchmark-runs/repo-context-qwen4.json
+```
+
+[Benchmark client](../benchmarks/bench-repo-context.py) · [Runtime setup and benchmark commands](../benchmarks/README.md)
+
+## Swift context sweep
+
+The Swift Q4_K_M GGUF uses the same Splash 1.8.0 build, Inco DFlash 2 draft, INT8 KV cache, and 1,048,576-token server limit as the stock GGUF INT8 ledger sweep. The driver tests the short control, the added 8K point, and the standard 64K through 1M tiers. Each longer tier pairs a growing ledger with an edited follow-up. The model catalog links both GGUF shards and the separately sourced draft.
+
+On Mac A, Swift decoded at 106.55 tok/s at the 512K tier with 6/6 markers recovered. At the 1M tier, it decoded at 98.24 tok/s and recovered 3/6 markers. The 1M growing request used 996,109 input tokens and took 348.961 s to first token. Its edited follow-up reached the first token in 1.016 s. [Swift raw results](../results/long-context/primary-swift-int8.json)
+
+```bash
+root=${MAC_AI_ROOT:-/Users/Shared/mac-local-ai}
+swift="$PWD/.bench-assets/models/Swift-Qwen4-35B-A3B-GGUF/Q4_K_M/Swift-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf"
+python3 benchmarks/long-context/splash-context-bench.py benchmark-runs/swift-context \
+  --root "$root" --context 1048576 --levels 8192 65536 131072 262144 524288 1048576 \
+  --model-id ukisai/Swift-Qwen4-35B-A3B-GGUF:Q4_K_M --model-path "$swift" \
+  --model-revision 660ec6cb76afef682697c24d03c331ee2d9c0d05
+```
+
+[Native Hermes coding comparison](qwen4-nvfp4-and-swift.md#swift-hermes-coding-results) · [Swift checkpoint files](https://marslauncher.github.io/mac-hermes-local-ai/#models/qwen4-swift-gguf)

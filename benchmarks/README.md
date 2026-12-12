@@ -14,6 +14,8 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory docs
 
 [Live benchmark website](https://marslauncher.github.io/mac-hermes-local-ai/) · [Local preview](http://127.0.0.1:8765/)
 
+Run the [repository coding workload](../docs/master-comparison-methodology.md#repository-coding-workload) against a single loopback inference server to compare decode, first-token latency, and static code and recall checks across context tiers.
+
 ## Matched Qwen4 serving stacks
 
 The four cases share the same Qwen4 GGUF target. They measure 14-, 65-, and 230-function prompts with a 128-token output cap and two repeats per size. Each case warms its runtime, probes structured tool selection and writes the individual observations to JSON. `--recall` adds the extended-context recall fixture, and `--hermes` adds the tool-result round trip, delegation, and repository-editing tests in a temporary Hermes home. The experimental ports are loopback only.

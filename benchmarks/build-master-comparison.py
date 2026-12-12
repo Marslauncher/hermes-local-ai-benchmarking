@@ -3,6 +3,7 @@
 
 import argparse
 import json
+from collections import defaultdict
 from pathlib import Path
 from statistics import median
 
@@ -16,11 +17,13 @@ INTRO = (
     "shows actual tokens and the contributing sample count."
 )
 TIERS = (
-    ("zero", "0"), ("1k", "≤1K"), ("3k", "~3K"), ("8k", "~8K"), ("10k", "~10K"),
+    ("zero", "0"), ("1k", "≤1K"), ("3k", "~3K"), ("4k", "4K"), ("8k", "~8K"), ("10k", "~10K"),
     ("16k", "16K"), ("32k", "32K"), ("64k", "64K"), ("128k", "128K"),
     ("256k", "256K"), ("512k", "512K"), ("1m", "1M"), ("variable", "Varied input"),
 )
 SPLASH_WINDOWS = dict(zip((65536, 131072, 262144, 524288, 1048576), ("64k", "128k", "256k", "512k", "1m")))
+REPOSITORY_WINDOWS = {1024: "1k", 3072: "3k", 4096: "4k", 8192: "8k", 10240: "10k",
+                      16384: "16k", 32768: "32k", **SPLASH_WINDOWS}
 CODE_TIERS = {"short": "1k", "medium": "3k", "long": "10k"}
 MACS = {"primary": "Mac A", "worker": "Mac B"}
 
@@ -44,6 +47,11 @@ COHORTS = (
     ("swift-hermes", "Stock and Swift Hermes coding", "Aggregate Splash engine decode across four Hermes coding tasks, two repeats each, with reasoning Low. Each task involved multiple model requests. The server limit was 524,288 tokens."),
     ("llama-exl3-smoke", "Llama 1B API smoke test", "Median visible streaming rate for three short, 96-output-token completion checks."),
 )
+REPOSITORY_COHORT = (
+    "repo-context", "Repository coding task",
+    "Same synthetic repository task with fresh prompt prefixes and thinking disabled. Runs size the prompt using each target's tokenizer. "
+    "Reported decode is the median over sustained completions. The recorded code and recall checks are static.",
+)
 
 QWEN = ("Qwen4-35B-A3B · Unsloth GGUF", "qwen4-unsloth-gguf")
 QWEN_MLX = ("Qwen4-35B-A3B · oQ4e MLX", "qwen4-oq4e-mlx")
@@ -56,6 +64,8 @@ INKLING = ("Inkling 2 Mini", "inkling-2-mini")
 LLAMA = ("Llama 3.2 1B Instruct · EXL3", "llama-3-2-1b-exl3")
 SOLO_METHOD = "docs/solo-model-testing.md#methodology-and-acceptance-criteria"
 SPLASH_METHOD = "docs/qwen4-nvfp4-and-swift.md#context-benchmark-method"
+SWIFT_SWEEP_METHOD = "docs/master-comparison-methodology.md#swift-context-sweep"
+REPOSITORY_METHOD = "docs/master-comparison-methodology.md#repository-coding-workload"
 OFFLOAD_METHOD = "docs/large-context-testing-and-hermes.md#local-ssd-expert-offload"
 PAIR_METHOD = "docs/dual-model-testing.md#methodology-and-metrics"
 PREFIX_METHOD = "docs/paired-ornith-prefix-cache.md#workload-and-measurement"
@@ -113,17 +123,36 @@ def api_cell(samples, *, note=None):
 
 
 def splash_results(data, window_tiers):
-    results = {"1k": from_samples(data["short_control"], input_key="input_tokens", rate_key="decode_tok_s",
-                                  engine_cache_key="cached_input_tokens", note="20-record cold ledger.")}
+    results = {}
+    short = [request for request in data.get("short_control", []) if request.get("decode_tok_s") is not None]
+    if short:
+        results["1k"] = from_samples(short, input_key="input_tokens", rate_key="decode_tok_s",
+                                     engine_cache_key="cached_input_tokens", note="20-record cold ledger.")
     for window, tier in window_tiers.items():
-        level = data["levels"][str(window)]
-        requests = [level[phase] for phase in ("extension", "warm")]
-        recalled = sum(request["retrieved"] for request in requests)
-        expected = sum(request["expected"] for request in requests)
-        prefix, followup = (request["cached_input_tokens"] for request in requests)
-        results[tier] = cell(level["median_decode_tok_s"], [request["input_tokens"] for request in requests], 2,
-                             cache=f"{prefix:,} growing / {followup:,} warm cached",
-                             note=f"Exact recall {recalled}/{expected}, 192 output tokens per request.")
+        level = data.get("levels", {}).get(str(window))
+        if level is None:
+            continue
+        requests = [(label, level[key]) for label, key in (("growing", "extension"), ("warm", "warm")) if key in level]
+        rates = [request["decode_tok_s"] for _, request in requests
+                 if request.get("decode_tok_s") is not None and request["output_tokens"] >= 64]
+        notes = []
+        cache = None
+        if requests:
+            inputs = [request["input_tokens"] for _, request in requests]
+            outputs = [request["output_tokens"] for _, request in requests]
+            recalled = sum(request["retrieved"] for _, request in requests)
+            expected = sum(request["expected"] for _, request in requests)
+            cache = " / ".join(f"{request['cached_input_tokens']:,} {phase}" for phase, request in requests) + " cached"
+            notes.append(f"Exact recall {recalled}/{expected}, {token_range(outputs)} output tokens per request.")
+        else:
+            inputs = "Unrecorded"
+        if level.get("error"):
+            notes.append(f"Request failed: {level['error']}")
+        elif len(requests) < 2:
+            notes.append("Growing and warm requests did not both finish.")
+        if requests and not rates:
+            notes.append("No sustained decode sample.")
+        results[tier] = cell(median(rates) if rates else None, inputs, len(rates), cache=cache, note=" ".join(notes))
     return results
 
 
@@ -141,6 +170,13 @@ def splash_rows():
             yield comparison_row(f"ssd-{host_key}-{mode}", QWEN, f"Splash DFlash 2 · INT8 KV · {budget}",
                                  host, "ssd-offload", splash_results(result_file(filename), {8192: "8k", 65536: "64k"}),
                                  filename, OFFLOAD_METHOD)
+    filename = "long-context/primary-swift-int8.json"
+    if (ROOT / "results" / filename).is_file():
+        report = result_file(filename)
+        results = splash_results(report, {8192: "8k", **SPLASH_WINDOWS})
+        yield comparison_row("splash-primary-swift-int8", SWIFT, "Splash 1.8.0 · DFlash 2 · INT8 KV",
+                             "Mac A", "splash-sweep", results, filename, SWIFT_SWEEP_METHOD,
+                             note="This sweep also ran an 8K ledger before the 64K growing request.")
 
 
 def standard_api_results(report):
@@ -343,15 +379,77 @@ def special_runtime_rows():
                              "docs/qwen4-nvfp4-and-swift.md#swift-hermes-coding-results")
 
 
+def repository_cell(attempts, settings):
+    measured = [sample for sample in attempts
+                if sample["status"] == "measured" and sample.get("decode_tok_s") is not None]
+    completed = [sample for sample in attempts if sample.get("input_tokens") is not None]
+    measured_inputs = [sample["input_tokens"] for sample in measured or completed]
+    markers = [sample["checks"] for sample in completed if sample.get("checks")]
+    latencies = [sample["ttft_s"] for sample in measured or completed if sample.get("ttft_s") is not None]
+    cached = [sample["cached_input_tokens"] for sample in measured if sample.get("cached_input_tokens") is not None]
+    notes = []
+    if latencies:
+        notes.append(f"TTFT {median(latencies):.2f} s")
+    if markers:
+        found = sum(check["record_ids_found"] for check in markers)
+        expected = sum(check["record_ids_expected"] for check in markers)
+        signatures = sum(check["required_function_signature"] for check in markers)
+        notes.extend((f"IDs {found}/{expected}", f"Signature {signatures}/{len(markers)}"))
+    if completed:
+        notes.append(f"{token_range([sample['output_tokens'] for sample in completed])} output tokens")
+    if any(sample["status"] == "above_serving_context" for sample in attempts):
+        limit = settings.get("serving_context_limit_tokens")
+        notes.append(f"Above {limit:,} tested cap" if limit else "Above context cap")
+    if any(sample["status"] == "fixture_exceeds_tier" for sample in attempts):
+        notes.append("The minimum fixture and reserved output exceed this tier.")
+    if short := sum(sample["status"] == "short_or_unmeasurable_output" for sample in attempts):
+        notes.append(f"{short} replies without a sustained decode measurement.")
+    if failures := sum(sample["status"] == "request_failed" for sample in attempts):
+        notes.append(f"{failures} requests failed. See raw results for errors.")
+    rate = median(sample["decode_tok_s"] for sample in measured) if measured else None
+    return cell(rate, measured_inputs or "Unrecorded", len(measured), cache=cached or None, note=" · ".join(notes))
+
+
+def repository_rows():
+    paths = sorted((ROOT / "results/repo-context").glob("*.json"))
+    if not paths:
+        return
+    catalog = json.loads((ROOT / "docs/assets/model-catalog.json").read_text())["models"]
+    model_names = {model["id"]: model["name"] for model in catalog}
+    for path in paths:
+        filename = path.relative_to(ROOT / "results").as_posix()
+        report = result_file(filename)
+        settings = report["client_settings"]
+        metadata = report.get("run_metadata", {})
+        catalog_id = metadata.get("model_id")
+        model = (model_names.get(catalog_id, report["model"]), catalog_id if catalog_id in model_names else None)
+        host = metadata.get("host", "Unrecorded")
+        configuration = metadata.get("configuration", path.stem.replace("-", " "))
+        grouped = defaultdict(list)
+        for sample in report["samples"]:
+            grouped[REPOSITORY_WINDOWS[sample["level_tokens"]]].append(sample)
+        results = {tier: repository_cell(attempts, settings) for tier, attempts in grouped.items()}
+        note = f"Output cap {settings['max_output_tokens']:,} tokens."
+        if limit := settings.get("serving_context_limit_tokens"):
+            note += f" Serving context {limit:,} tokens."
+        if report.get("calibration_error"):
+            note += " Input calibration failed before timing. See raw results for the error."
+        yield comparison_row(f"repo-context-{path.stem}", model, configuration, host, "repo-context",
+                             results, filename, REPOSITORY_METHOD, note=note)
+
+
 def build():
+    repository = list(repository_rows())
     rows = [
-        *splash_rows(), *standard_api_rows(), *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
+        *repository, *splash_rows(), *standard_api_rows(), *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
         *ornith_prefix_rows(), *special_runtime_rows(),
     ]
+    cohorts = (REPOSITORY_COHORT, *COHORTS) if repository else COHORTS
+    used_tiers = {tier for row in rows for tier in row["results"]}
     return {
         "intro": INTRO,
-        "tiers": [{"id": id_, "label": label} for id_, label in TIERS],
-        "cohorts": [{"id": id_, "label": label, "description": description} for id_, label, description in COHORTS],
+        "tiers": [{"id": id_, "label": label} for id_, label in TIERS if id_ in used_tiers],
+        "cohorts": [{"id": id_, "label": label, "description": description} for id_, label, description in cohorts],
         "rows": rows,
     }
 

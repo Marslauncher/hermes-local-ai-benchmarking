@@ -22,7 +22,6 @@ let sourceSuites = [];
 let rawResults;
 let modelCatalog = { state: "idle", models: [] };
 let masterComparison = { state: "idle" };
-let comparisonCohort = "";
 let query = "";
 let searchFrame = 0;
 const runtimeHeaders = new Map([
@@ -530,7 +529,7 @@ function comparisonCell(result) {
   };
 }
 
-function showMasterComparison(terms) {
+function showMasterComparison(terms, selectedCohort) {
   if (masterComparison.state === "error") {
     status.textContent = "Master comparison could not be loaded.";
     const fallback = element("p", "state-message", `${status.textContent} `);
@@ -542,8 +541,11 @@ function showMasterComparison(terms) {
     return element("p", "state-message", status.textContent);
   }
 
-  const { intro, tiers, cohorts, rows } = masterComparison.data;
-  const cohort = cohorts.find(item => item.id === comparisonCohort);
+  const { intro, tiers: allTiers, cohorts, rows } = masterComparison.data;
+  const cohort = cohorts.find(item => item.id === selectedCohort);
+  const tiers = cohort
+    ? allTiers.filter(tier => rows.some(row => row.cohort === cohort.id && row.results[tier.id]))
+    : allTiers;
   const fragment = document.createDocumentFragment();
   const heading = element("header", "suite-intro master-intro");
   heading.append(element("h2", "", "Master context comparison"), element("p", "", intro));
@@ -558,9 +560,10 @@ function showMasterComparison(terms) {
     choice.value = option.id;
     picker.append(choice);
   }
-  picker.value = comparisonCohort;
+  picker.value = cohort?.id ?? "";
   picker.addEventListener("change", () => {
-    comparisonCohort = picker.value;
+    const suffix = picker.value ? `/${encodeURIComponent(picker.value)}` : "";
+    history.replaceState(null, "", `#master-comparison${suffix}`);
     render();
     document.querySelector("#comparison-workload")?.focus({ preventScroll: true });
   });
@@ -612,7 +615,7 @@ function showMasterComparison(terms) {
   status.textContent = `${visibleCount} benchmark ${visibleCount === 1 ? "run" : "runs"}`;
   const caption = element("p", "master-legend",
     `${status.textContent} · n is the sample count. A dash marks a tier without a recorded rate. Scroll horizontally to see every tier.`);
-  const tableView = createTable(table, table.rows, "master-comparison/index");
+  const tableView = createTable(table, table.rows, `master-comparison/${cohort?.id ?? "all"}`);
   tableView.classList.add("master-table");
   fragment.append(caption, tableView);
   return fragment;
@@ -644,7 +647,7 @@ function render() {
   }
   if (route.suite === "master-comparison") {
     if (masterComparison.state === "idle") void loadMasterComparison();
-    view.replaceChildren(showMasterComparison(terms));
+    view.replaceChildren(showMasterComparison(terms, route.table));
     return;
   }
   if (route.suite === "raw-results") {

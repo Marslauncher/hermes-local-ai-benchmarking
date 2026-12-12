@@ -1,0 +1,1191 @@
+{
+  "models": [
+    {
+      "id": "qwen4-unsloth-gguf",
+      "name": "Qwen4-35B-A3B · Unsloth GGUF",
+      "role": "Inference target",
+      "type": "Multimodal MoE",
+      "format": "GGUF",
+      "quantization": "UD-Q4_K_XL",
+      "description": "Default standalone Hermes target with Splash and DFlash 2. The ggml-based tests also used the checkpoint’s embedded MTP head at depths 2–4. The second shard holds the IQ4_NL n-gram table.",
+      "sizeBasis": "Two GGUF shards, including the embedded MTP weights and n-gram table. The separately sourced DFlash drafts and optional vision projector are excluded.",
+      "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "diskBytes": 36239364384,
+      "files": [
+        {
+          "label": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+          "bytes": 24719106144
+        },
+        {
+          "label": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+          "bytes": 11520258240
+        }
+      ],
+      "parameters": "35B backbone, 3B active; 20B n-gram embeddings and 2B native MTP",
+      "context": "1,048,576 tokens native; 524,288 configured in standalone Hermes",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad"
+        },
+        {
+          "label": "Qwen4 model card",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B#model-overview"
+        },
+        {
+          "label": "Unsloth quantization and MTP guide",
+          "url": "https://unsloth.ai/docs/models/qwen4"
+        },
+        {
+          "label": "Local SHA-256 and byte inventory",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/moe-checksums.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Hermes capability and reasoning suite",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/hermes-capability-suite.md"
+        },
+        {
+          "label": "Matched serving-stack results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#matched-qwen-serving-stack-comparison-on-mac-a"
+        },
+        {
+          "label": "NVFP4 and INT8 context tests",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/qwen4-nvfp4-and-swift.md"
+        },
+        {
+          "label": "Paired Qwen4 RPC tests",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/dual-model-testing.md#qwen4-35b-a3b-over-llamacpp-rpc"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-swift-gguf",
+      "name": "Swift Qwen4-35B-A3B · GGUF",
+      "role": "Inference target",
+      "type": "Multimodal MoE",
+      "format": "GGUF",
+      "quantization": "Q4_K_M",
+      "description": "Swift checkpoint variant tested on Hermes coding fixtures with Splash, Inco DFlash 2, and INT8 KV. The second shard is byte-identical to the stock n-gram shard.",
+      "sizeBasis": "Two Swift GGUF shards, including the n-gram table. The DFlash 2 draft has its own catalog entry.",
+      "revision": "660ec6cb76afef682697c24d03c331ee2d9c0d05",
+      "diskBytes": 35184586912,
+      "files": [
+        {
+          "label": "Q4_K_M/Swift-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf",
+          "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/blob/660ec6cb76afef682697c24d03c331ee2d9c0d05/Q4_K_M/Swift-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf",
+          "bytes": 23664328672
+        },
+        {
+          "label": "Q4_K_M/Swift-Qwen4-35B-A3B-Q4_K_M-00002-of-00002.gguf",
+          "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/blob/660ec6cb76afef682697c24d03c331ee2d9c0d05/Q4_K_M/Swift-Qwen4-35B-A3B-Q4_K_M-00002-of-00002.gguf",
+          "bytes": 11520258240
+        }
+      ],
+      "parameters": "35B backbone, 3B active; 20B n-gram embeddings and 2B native MTP",
+      "context": "1,048,576 tokens native for the base architecture; 524,288 configured for Swift trials",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/660ec6cb76afef682697c24d03c331ee2d9c0d05"
+        },
+        {
+          "label": "Qwen4 model card",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B#model-overview"
+        },
+        {
+          "label": "Benchmark download manifest",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/model-manifest.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Swift Hermes coding results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/qwen4-nvfp4-and-swift.md#swift-hermes-coding-results"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-oq4e-mlx",
+      "name": "Qwen4-35B-A3B · oQ4e MLX",
+      "role": "Inference target",
+      "type": "Multimodal MoE",
+      "format": "MLX / Safetensors",
+      "quantization": "oQ4e mixed affine",
+      "description": "MLX Community port with mixed 4-, 6-, and 8-bit weights plus BF16 tensors. The publisher reports 4.797 bits per weight for the language backbone. Splash used an external DFlash 2 draft and NVFP4 KV during these trials.",
+      "sizeBasis": "Seven checkpoint shards, runtime and tokenizer files, and the Qwen tokenizer compatibility files. The separately sourced DFlash draft is excluded.",
+      "revision": "b2ba2a33a33b9885ec2795ad418bcf54735499d1",
+      "diskBytes": 35234297683,
+      "files": [
+        {
+          "label": "config.json",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/config.json",
+          "bytes": 220062
+        },
+        {
+          "label": "encoding_qwen4.py",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/encoding_qwen4.py",
+          "bytes": 32745
+        },
+        {
+          "label": "generation_config.json",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/generation_config.json",
+          "bytes": 201
+        },
+        {
+          "label": "model-00001-of-00007.safetensors",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/model-00001-of-00007.safetensors",
+          "bytes": 5000135784
+        },
+        {
+          "label": "model-00002-of-00007.safetensors",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/model-00002-of-00007.safetensors",
+          "bytes": 5000135846
+        },
+        {
+          "label": "model-00003-of-00007.safetensors",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/model-00003-of-00007.safetensors",
+          "bytes": 5014005763
+        },
+        {
+          "label": "model-00004-of-00007.safetensors",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/model-00004-of-00007.safetensors",
+          "bytes": 5101663561
+        },
+        {
+          "label": "model-00005-of-00007.safetensors",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/model-00005-of-00007.safetensors",
+          "bytes": 5133842457
+        },
+        {
+          "label": "model-00006-of-00007.safetensors",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/model-00006-of-00007.safetensors",
+          "bytes": 5133842480
+        },
+        {
+          "label": "model-00007-of-00007.safetensors",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/model-00007-of-00007.safetensors",
+          "bytes": 4831851600
+        },
+        {
+          "label": "model.safetensors.index.json",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/model.safetensors.index.json",
+          "bytes": 351614
+        },
+        {
+          "label": "preprocessor_config.json",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/preprocessor_config.json",
+          "bytes": 476
+        },
+        {
+          "label": "processing_qwen4.py",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/processing_qwen4.py",
+          "bytes": 31336
+        },
+        {
+          "label": "processor_config.json",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/processor_config.json",
+          "bytes": 132
+        },
+        {
+          "label": "qwen4_detector.py",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/qwen4_detector.py",
+          "bytes": 7781
+        },
+        {
+          "label": "tiktoken.model",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/tiktoken.model",
+          "bytes": 4827458
+        },
+        {
+          "label": "tokenization_qwen4.py",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/tokenization_qwen4.py",
+          "bytes": 14766
+        },
+        {
+          "label": "tokenizer_config.json",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/tokenizer_config.json",
+          "bytes": 7334
+        },
+        {
+          "label": "video_preprocessor_config.json",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/blob/b2ba2a33a33b9885ec2795ad418bcf54735499d1/video_preprocessor_config.json",
+          "bytes": 471
+        },
+        {
+          "label": "Tokenizer compatibility · chat_template.jinja",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/tokenizer-compat/chat_template.jinja",
+          "bytes": 11897
+        },
+        {
+          "label": "Tokenizer compatibility · tokenizer.json",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/tokenizer-compat/tokenizer.json",
+          "bytes": 13305274
+        },
+        {
+          "label": "Tokenizer compatibility · tokenizer_config.json",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/tokenizer-compat/tokenizer_config.json",
+          "bytes": 8645
+        }
+      ],
+      "parameters": "35B backbone, 3B active; 20B n-gram embeddings and 2B native MTP",
+      "context": "1,048,576 tokens native",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/tree/b2ba2a33a33b9885ec2795ad418bcf54735499d1"
+        },
+        {
+          "label": "Qwen4 model card",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B#model-overview"
+        },
+        {
+          "label": "oQ4e bit distribution",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp#quantization-and-bit-distribution"
+        },
+        {
+          "label": "Benchmark download manifest",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/model-manifest.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "MLX context results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/qwen4-nvfp4-and-swift.md#mlx-results"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-exl3",
+      "name": "Qwen4-35B-A3B · EXL3",
+      "role": "Inference target",
+      "type": "Multimodal MoE",
+      "format": "EXL3 / Safetensors",
+      "quantization": "2.5 bpw EXL3 + IQ4_NL n-gram",
+      "description": "The mlx-exl3 trial loaded the language tensors and the separate stock n-gram table. It compared ordinary decoding with the built-in two-token MTP draft.",
+      "sizeBasis": "19,463,748,558 bytes for the five selected EXL3 shards and supporting files, plus an 11,520,258,240-byte stock GGUF shard shared with the Unsloth entry.",
+      "revision": "4b07b1e7bfd866da9dfba015050ce1fc77465528",
+      "diskBytes": 30984006798,
+      "files": [
+        {
+          "label": "chat_template.jinja",
+          "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-2.5bpw/blob/4b07b1e7bfd866da9dfba015050ce1fc77465528/chat_template.jinja",
+          "bytes": 11897
+        },
+        {
+          "label": "config.json",
+          "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-2.5bpw/blob/4b07b1e7bfd866da9dfba015050ce1fc77465528/config.json",
+          "bytes": 4708
+        },
+        {
+          "label": "generation_config.json",
+          "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-2.5bpw/blob/4b07b1e7bfd866da9dfba015050ce1fc77465528/generation_config.json",
+          "bytes": 201
+        },
+        {
+          "label": "model-00009-of-00013.safetensors",
+          "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-2.5bpw/blob/4b07b1e7bfd866da9dfba015050ce1fc77465528/model-00009-of-00013.safetensors",
+          "bytes": 4480119152
+        },
+        {
+          "label": "model-00010-of-00013.safetensors",
+          "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-2.5bpw/blob/4b07b1e7bfd866da9dfba015050ce1fc77465528/model-00010-of-00013.safetensors",
+          "bytes": 4502649992
+        },
+        {
+          "label": "model-00011-of-00013.safetensors",
+          "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-2.5bpw/blob/4b07b1e7bfd866da9dfba015050ce1fc77465528/model-00011-of-00013.safetensors",
+          "bytes": 4505727332
+        },
+        {
+          "label": "model-00012-of-00013.safetensors",
+          "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-2.5bpw/blob/4b07b1e7bfd866da9dfba015050ce1fc77465528/model-00012-of-00013.safetensors",
+          "bytes": 4506038948
+        },
+        {
+          "label": "model-00013-of-00013.safetensors",
+          "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-2.5bpw/blob/4b07b1e7bfd866da9dfba015050ce1fc77465528/model-00013-of-00013.safetensors",
+          "bytes": 1442598172
+        },
+        {
+          "label": "model.safetensors.index.json",
+          "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-2.5bpw/blob/4b07b1e7bfd866da9dfba015050ce1fc77465528/model.safetensors.index.json",
+          "bytes": 13284601
+        },
+        {
+          "label": "preprocessor_config.json",
+          "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-2.5bpw/blob/4b07b1e7bfd866da9dfba015050ce1fc77465528/preprocessor_config.json",
+          "bytes": 476
+        },
+        {
+          "label": "tokenizer.json",
+          "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-2.5bpw/blob/4b07b1e7bfd866da9dfba015050ce1fc77465528/tokenizer.json",
+          "bytes": 13305274
+        },
+        {
+          "label": "tokenizer_config.json",
+          "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-2.5bpw/blob/4b07b1e7bfd866da9dfba015050ce1fc77465528/tokenizer_config.json",
+          "bytes": 7334
+        },
+        {
+          "label": "video_preprocessor_config.json",
+          "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-2.5bpw/blob/4b07b1e7bfd866da9dfba015050ce1fc77465528/video_preprocessor_config.json",
+          "bytes": 471
+        },
+        {
+          "label": "Shared IQ4_NL n-gram shard · UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+          "bytes": 11520258240
+        }
+      ],
+      "parameters": "35B backbone, 3B active; 20B n-gram embeddings and 2B native MTP",
+      "context": "58,936 measured input tokens in the longest EXL3 trial",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-2.5bpw/tree/4b07b1e7bfd866da9dfba015050ce1fc77465528"
+        },
+        {
+          "label": "Qwen4 model card",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B#model-overview"
+        },
+        {
+          "label": "Benchmark download manifest",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/model-manifest.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Qwen4 EXL3 results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/mlx-exl3-testing.md#qwen4-25-bpw-on-mac-a"
+        }
+      ]
+    },
+    {
+      "id": "ornith-35b-mlx",
+      "name": "Ornith 1.5 35B-A3B · MLX",
+      "role": "Inference target",
+      "type": "Text MoE",
+      "format": "MLX / Safetensors",
+      "quantization": "4-bit affine, group 64",
+      "description": "Text-only MLX export of a Qwen-family MoE model with 40 text layers. The pinned config uses 8-bit overrides for expert routing gates. Both Macs ran throughput, recall, and Hermes functionality checks.",
+      "sizeBasis": "Four recorded weight shards and their runtime files.",
+      "revision": "19504d912fa8fc7622bf6b1de3db5d5d890b1f02",
+      "diskBytes": 19529232890,
+      "files": [
+        {
+          "label": "chat_template.jinja",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-MLX-4bit/blob/19504d912fa8fc7622bf6b1de3db5d5d890b1f02/chat_template.jinja",
+          "bytes": 7536
+        },
+        {
+          "label": "config.json",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-MLX-4bit/blob/19504d912fa8fc7622bf6b1de3db5d5d890b1f02/config.json",
+          "bytes": 23203
+        },
+        {
+          "label": "generation_config.json",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-MLX-4bit/blob/19504d912fa8fc7622bf6b1de3db5d5d890b1f02/generation_config.json",
+          "bytes": 202
+        },
+        {
+          "label": "model-00001-of-00004.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-MLX-4bit/blob/19504d912fa8fc7622bf6b1de3db5d5d890b1f02/model-00001-of-00004.safetensors",
+          "bytes": 5343699466
+        },
+        {
+          "label": "model-00002-of-00004.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-MLX-4bit/blob/19504d912fa8fc7622bf6b1de3db5d5d890b1f02/model-00002-of-00004.safetensors",
+          "bytes": 5368472837
+        },
+        {
+          "label": "model-00003-of-00004.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-MLX-4bit/blob/19504d912fa8fc7622bf6b1de3db5d5d890b1f02/model-00003-of-00004.safetensors",
+          "bytes": 5368324245
+        },
+        {
+          "label": "model-00004-of-00004.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-MLX-4bit/blob/19504d912fa8fc7622bf6b1de3db5d5d890b1f02/model-00004-of-00004.safetensors",
+          "bytes": 3428527653
+        },
+        {
+          "label": "model.safetensors.index.json",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-MLX-4bit/blob/19504d912fa8fc7622bf6b1de3db5d5d890b1f02/model.safetensors.index.json",
+          "bytes": 187263
+        },
+        {
+          "label": "tokenizer.json",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-MLX-4bit/blob/19504d912fa8fc7622bf6b1de3db5d5d890b1f02/tokenizer.json",
+          "bytes": 19989325
+        },
+        {
+          "label": "tokenizer_config.json",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-MLX-4bit/blob/19504d912fa8fc7622bf6b1de3db5d5d890b1f02/tokenizer_config.json",
+          "bytes": 1160
+        }
+      ],
+      "parameters": "35B total, approximately 3B active",
+      "context": "262,144 tokens native; 65,536 configured for the historical API tests",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-MLX-4bit/tree/19504d912fa8fc7622bf6b1de3db5d5d890b1f02"
+        },
+        {
+          "label": "Ornith 35B model card",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B"
+        },
+        {
+          "label": "Local SHA-256 and byte inventory",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/moe-checksums.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Historical standalone results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#historical-standalone-api-results"
+        }
+      ]
+    },
+    {
+      "id": "ornith-122b-mlx",
+      "name": "Ornith 1.5 122B · MLX",
+      "role": "Inference target",
+      "type": "Multimodal MoE",
+      "format": "MLX / Safetensors",
+      "quantization": "4-bit affine, group 64",
+      "description": "The paired deployment ran text inference across both Macs via JACCL pipeline or tensor sharding. It has 48 text layers, includes vision weights, and uses 8-bit routing-gate overrides.",
+      "sizeBasis": "Fourteen weight shards, the separate vision file, and runtime support files per Mac. Both Macs kept the full checkpoint on disk.",
+      "revision": "06a57aba4fbae218efc9716bcdf7d6b3035331c8",
+      "diskBytes": 69642920578,
+      "files": [
+        {
+          "label": "chat_template.jinja",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/chat_template.jinja",
+          "bytes": 7594
+        },
+        {
+          "label": "config.json",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/config.json",
+          "bytes": 23357
+        },
+        {
+          "label": "generation_config.json",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/generation_config.json",
+          "bytes": 244
+        },
+        {
+          "label": "merges.txt",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/merges.txt",
+          "bytes": 3353259
+        },
+        {
+          "label": "model-00001-of-00014.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/model-00001-of-00014.safetensors",
+          "bytes": 5172126621
+        },
+        {
+          "label": "model-00002-of-00014.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/model-00002-of-00014.safetensors",
+          "bytes": 5201327902
+        },
+        {
+          "label": "model-00003-of-00014.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/model-00003-of-00014.safetensors",
+          "bytes": 5150926576
+        },
+        {
+          "label": "model-00004-of-00014.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/model-00004-of-00014.safetensors",
+          "bytes": 5201328136
+        },
+        {
+          "label": "model-00005-of-00014.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/model-00005-of-00014.safetensors",
+          "bytes": 5201328104
+        },
+        {
+          "label": "model-00006-of-00014.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/model-00006-of-00014.safetensors",
+          "bytes": 5145298568
+        },
+        {
+          "label": "model-00007-of-00014.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/model-00007-of-00014.safetensors",
+          "bytes": 5201328160
+        },
+        {
+          "label": "model-00008-of-00014.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/model-00008-of-00014.safetensors",
+          "bytes": 5201328072
+        },
+        {
+          "label": "model-00009-of-00014.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/model-00009-of-00014.safetensors",
+          "bytes": 5145298550
+        },
+        {
+          "label": "model-00010-of-00014.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/model-00010-of-00014.safetensors",
+          "bytes": 5201328156
+        },
+        {
+          "label": "model-00011-of-00014.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/model-00011-of-00014.safetensors",
+          "bytes": 5201328064
+        },
+        {
+          "label": "model-00012-of-00014.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/model-00012-of-00014.safetensors",
+          "bytes": 5145298572
+        },
+        {
+          "label": "model-00013-of-00014.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/model-00013-of-00014.safetensors",
+          "bytes": 5201328180
+        },
+        {
+          "label": "model-00014-of-00014.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/model-00014-of-00014.safetensors",
+          "bytes": 1340387394
+        },
+        {
+          "label": "model-vision.safetensors",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/model-vision.safetensors",
+          "bytes": 902618785
+        },
+        {
+          "label": "model.safetensors.index.json",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/model.safetensors.index.json",
+          "bytes": 240719
+        },
+        {
+          "label": "preprocessor_config.json",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/preprocessor_config.json",
+          "bytes": 390
+        },
+        {
+          "label": "processor_config.json",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/processor_config.json",
+          "bytes": 1191
+        },
+        {
+          "label": "tokenizer.json",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/tokenizer.json",
+          "bytes": 19989339
+        },
+        {
+          "label": "tokenizer_config.json",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/tokenizer_config.json",
+          "bytes": 1501
+        },
+        {
+          "label": "video_preprocessor_config.json",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/video_preprocessor_config.json",
+          "bytes": 385
+        },
+        {
+          "label": "vocab.json",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/blob/06a57aba4fbae218efc9716bcdf7d6b3035331c8/vocab.json",
+          "bytes": 6722759
+        }
+      ],
+      "parameters": "122B total",
+      "context": "262,144 tokens native; 65,536 configured in paired Hermes",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-MLX-4bit/tree/06a57aba4fbae218efc9716bcdf7d6b3035331c8"
+        },
+        {
+          "label": "Ornith 122B model card",
+          "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B"
+        },
+        {
+          "label": "Local SHA-256 and byte inventory",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/model-checksums.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Paired JACCL tests",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/dual-model-testing.md#ornith-15-122b-over-jaccl"
+        },
+        {
+          "label": "Paired prefix-cache results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/paired-ornith-prefix-cache.md"
+        }
+      ]
+    },
+    {
+      "id": "nanbeige-33b-mlx",
+      "name": "Nanbeige4.3-33B · MLX",
+      "role": "Inference target",
+      "type": "Dense text LM",
+      "format": "MLX / Safetensors",
+      "quantization": "6-bit affine, group 64",
+      "description": "Dense reasoning and coding checkpoint used for the initial standalone comparison. Both Macs ran throughput, context recall, and delegation. Mac A also ran the coding fixture.",
+      "sizeBasis": "Six benchmarked weight shards and their runtime files.",
+      "revision": "8fc9935b9d1960b625145d6477ed816424bceb2f",
+      "diskBytes": 26928765461,
+      "files": [
+        {
+          "label": "6bit/chat_template.jinja",
+          "url": "https://huggingface.co/DJLougen/Nanbeige4.3-33B-MLX/blob/8fc9935b9d1960b625145d6477ed816424bceb2f/6bit/chat_template.jinja",
+          "bytes": 8417
+        },
+        {
+          "label": "6bit/config.json",
+          "url": "https://huggingface.co/DJLougen/Nanbeige4.3-33B-MLX/blob/8fc9935b9d1960b625145d6477ed816424bceb2f/6bit/config.json",
+          "bytes": 1160
+        },
+        {
+          "label": "6bit/generation_config.json",
+          "url": "https://huggingface.co/DJLougen/Nanbeige4.3-33B-MLX/blob/8fc9935b9d1960b625145d6477ed816424bceb2f/6bit/generation_config.json",
+          "bytes": 164
+        },
+        {
+          "label": "6bit/model-00001-of-00006.safetensors",
+          "url": "https://huggingface.co/DJLougen/Nanbeige4.3-33B-MLX/blob/8fc9935b9d1960b625145d6477ed816424bceb2f/6bit/model-00001-of-00006.safetensors",
+          "bytes": 5346808305
+        },
+        {
+          "label": "6bit/model-00002-of-00006.safetensors",
+          "url": "https://huggingface.co/DJLougen/Nanbeige4.3-33B-MLX/blob/8fc9935b9d1960b625145d6477ed816424bceb2f/6bit/model-00002-of-00006.safetensors",
+          "bytes": 5323015006
+        },
+        {
+          "label": "6bit/model-00003-of-00006.safetensors",
+          "url": "https://huggingface.co/DJLougen/Nanbeige4.3-33B-MLX/blob/8fc9935b9d1960b625145d6477ed816424bceb2f/6bit/model-00003-of-00006.safetensors",
+          "bytes": 5281268255
+        },
+        {
+          "label": "6bit/model-00004-of-00006.safetensors",
+          "url": "https://huggingface.co/DJLougen/Nanbeige4.3-33B-MLX/blob/8fc9935b9d1960b625145d6477ed816424bceb2f/6bit/model-00004-of-00006.safetensors",
+          "bytes": 5281268243
+        },
+        {
+          "label": "6bit/model-00005-of-00006.safetensors",
+          "url": "https://huggingface.co/DJLougen/Nanbeige4.3-33B-MLX/blob/8fc9935b9d1960b625145d6477ed816424bceb2f/6bit/model-00005-of-00006.safetensors",
+          "bytes": 4705745529
+        },
+        {
+          "label": "6bit/model-00006-of-00006.safetensors",
+          "url": "https://huggingface.co/DJLougen/Nanbeige4.3-33B-MLX/blob/8fc9935b9d1960b625145d6477ed816424bceb2f/6bit/model-00006-of-00006.safetensors",
+          "bytes": 972095793
+        },
+        {
+          "label": "6bit/model.safetensors.index.json",
+          "url": "https://huggingface.co/DJLougen/Nanbeige4.3-33B-MLX/blob/8fc9935b9d1960b625145d6477ed816424bceb2f/6bit/model.safetensors.index.json",
+          "bytes": 103068
+        },
+        {
+          "label": "6bit/tokenizer.json",
+          "url": "https://huggingface.co/DJLougen/Nanbeige4.3-33B-MLX/blob/8fc9935b9d1960b625145d6477ed816424bceb2f/6bit/tokenizer.json",
+          "bytes": 18450976
+        },
+        {
+          "label": "6bit/tokenizer_config.json",
+          "url": "https://huggingface.co/DJLougen/Nanbeige4.3-33B-MLX/blob/8fc9935b9d1960b625145d6477ed816424bceb2f/6bit/tokenizer_config.json",
+          "bytes": 545
+        }
+      ],
+      "parameters": "33B total",
+      "context": "524,288 tokens in the pinned config; 65,536 configured for the historical API tests",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/DJLougen/Nanbeige4.3-33B-MLX/tree/8fc9935b9d1960b625145d6477ed816424bceb2f"
+        },
+        {
+          "label": "Nanbeige model card",
+          "url": "https://huggingface.co/Nanbeige/Nanbeige4.3-33B"
+        },
+        {
+          "label": "Local SHA-256 and byte inventory",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/model-checksums.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Historical standalone results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#historical-standalone-api-results"
+        }
+      ]
+    },
+    {
+      "id": "inkling-2-mini",
+      "name": "Inkling 2 Mini",
+      "role": "Inference target",
+      "type": "Multimodal looped MoE",
+      "format": "Safetensors",
+      "quantization": "Mixed NVFP4 / MXFP8",
+      "description": "Image and text model with 24 unique decoder layers. The center layers run three times. Native tests used greedy decoding, bundled DSpark, and Inco DFlash 2 on short-form tasks.",
+      "sizeBasis": "Target weight shard and runtime support files. The bundled DSpark weight file is listed in its own catalog entry.",
+      "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "diskBytes": 19552398983,
+      "files": [
+        {
+          "label": "chat_template.jinja",
+          "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/chat_template.jinja",
+          "bytes": 6868
+        },
+        {
+          "label": "config.json",
+          "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/config.json",
+          "bytes": 2722
+        },
+        {
+          "label": "generation_config.json",
+          "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/generation_config.json",
+          "bytes": 98
+        },
+        {
+          "label": "hf_quant_config.json",
+          "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/hf_quant_config.json",
+          "bytes": 67924
+        },
+        {
+          "label": "model-00001-of-00001.safetensors",
+          "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/model-00001-of-00001.safetensors",
+          "bytes": 19526019168
+        },
+        {
+          "label": "model.safetensors.index.json",
+          "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/model.safetensors.index.json",
+          "bytes": 109300
+        },
+        {
+          "label": "processor_config.json",
+          "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/processor_config.json",
+          "bytes": 461
+        },
+        {
+          "label": "special_tokens_map.json",
+          "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/special_tokens_map.json",
+          "bytes": 529
+        },
+        {
+          "label": "tokenizer.json",
+          "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/tokenizer.json",
+          "bytes": 26178678
+        },
+        {
+          "label": "tokenizer_config.json",
+          "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/tokenizer_config.json",
+          "bytes": 13235
+        }
+      ],
+      "parameters": "26.4B total, 3.4B active for one pass, 5.4B including the extra passes",
+      "context": "Up to 1M tokens per publisher; the recorded tests used short prompts",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/tree/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
+        },
+        {
+          "label": "Thinking Machines model card",
+          "url": "https://thinkingmachines.ai/model-card/inkling-2-mini/"
+        },
+        {
+          "label": "Benchmark download manifest",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/model-manifest.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Inkling standalone results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#inkling-2-mini"
+        }
+      ]
+    },
+    {
+      "id": "llama-3-2-1b-exl3",
+      "name": "Llama 3.2 1B Instruct · EXL3",
+      "role": "Runtime smoke test",
+      "type": "Dense text LM",
+      "format": "EXL3 / Safetensors",
+      "quantization": "4.0 bpw EXL3",
+      "description": "Used for mlx-exl3 CLI and API smoke tests. The three streaming samples used 47–55 input tokens.",
+      "sizeBasis": "One weight file and runtime support files.",
+      "revision": "0d6cbb561e8a7b4786eeb56cd51a530389d77678",
+      "diskBytes": 1219864112,
+      "files": [
+        {
+          "label": "config.json",
+          "url": "https://huggingface.co/turboderp/Llama-3.2-1B-Instruct-exl3/blob/0d6cbb561e8a7b4786eeb56cd51a530389d77678/config.json",
+          "bytes": 1170
+        },
+        {
+          "label": "generation_config.json",
+          "url": "https://huggingface.co/turboderp/Llama-3.2-1B-Instruct-exl3/blob/0d6cbb561e8a7b4786eeb56cd51a530389d77678/generation_config.json",
+          "bytes": 189
+        },
+        {
+          "label": "model.safetensors",
+          "url": "https://huggingface.co/turboderp/Llama-3.2-1B-Instruct-exl3/blob/0d6cbb561e8a7b4786eeb56cd51a530389d77678/model.safetensors",
+          "bytes": 1210722272
+        },
+        {
+          "label": "special_tokens_map.json",
+          "url": "https://huggingface.co/turboderp/Llama-3.2-1B-Instruct-exl3/blob/0d6cbb561e8a7b4786eeb56cd51a530389d77678/special_tokens_map.json",
+          "bytes": 296
+        },
+        {
+          "label": "tokenizer.json",
+          "url": "https://huggingface.co/turboderp/Llama-3.2-1B-Instruct-exl3/blob/0d6cbb561e8a7b4786eeb56cd51a530389d77678/tokenizer.json",
+          "bytes": 9085657
+        },
+        {
+          "label": "tokenizer_config.json",
+          "url": "https://huggingface.co/turboderp/Llama-3.2-1B-Instruct-exl3/blob/0d6cbb561e8a7b4786eeb56cd51a530389d77678/tokenizer_config.json",
+          "bytes": 54528
+        }
+      ],
+      "parameters": "1B class",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/turboderp/Llama-3.2-1B-Instruct-exl3/tree/0d6cbb561e8a7b4786eeb56cd51a530389d77678"
+        },
+        {
+          "label": "Meta base model card",
+          "url": "https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct"
+        },
+        {
+          "label": "Benchmark download manifest",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/model-manifest.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Llama CLI and API results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/mlx-exl3-testing.md#runtime-and-api-checks-on-mac-b"
+        }
+      ]
+    },
+    {
+      "id": "laya-mlx",
+      "name": "Laya multilingual · MLX",
+      "role": "Routing model",
+      "type": "Multilingual classifier",
+      "format": "MLX / Safetensors",
+      "quantization": "FP16",
+      "description": "ModernBERT encoder with a multilingual routing head. The benchmark measured closed-label routing accuracy and warmed latency.",
+      "sizeBasis": "Model weights, tokenizer, and configuration files.",
+      "revision": "f2b4faf51023039425946074e2cf1361d2db11d5",
+      "diskBytes": 678221960,
+      "files": [
+        {
+          "label": "encoder/config.json",
+          "url": "https://huggingface.co/aac6fef/laya-multilingual-mlx/blob/f2b4faf51023039425946074e2cf1361d2db11d5/encoder/config.json",
+          "bytes": 1938
+        },
+        {
+          "label": "manifest.json",
+          "url": "https://huggingface.co/aac6fef/laya-multilingual-mlx/blob/f2b4faf51023039425946074e2cf1361d2db11d5/manifest.json",
+          "bytes": 1773
+        },
+        {
+          "label": "mlx_config.json",
+          "url": "https://huggingface.co/aac6fef/laya-multilingual-mlx/blob/f2b4faf51023039425946074e2cf1361d2db11d5/mlx_config.json",
+          "bytes": 316
+        },
+        {
+          "label": "model.safetensors",
+          "url": "https://huggingface.co/aac6fef/laya-multilingual-mlx/blob/f2b4faf51023039425946074e2cf1361d2db11d5/model.safetensors",
+          "bytes": 643835426
+        },
+        {
+          "label": "rl_agent_config.json",
+          "url": "https://huggingface.co/aac6fef/laya-multilingual-mlx/blob/f2b4faf51023039425946074e2cf1361d2db11d5/rl_agent_config.json",
+          "bytes": 473
+        },
+        {
+          "label": "tokenizer/tokenizer.json",
+          "url": "https://huggingface.co/aac6fef/laya-multilingual-mlx/blob/f2b4faf51023039425946074e2cf1361d2db11d5/tokenizer/tokenizer.json",
+          "bytes": 34363188
+        },
+        {
+          "label": "tokenizer/tokenizer_config.json",
+          "url": "https://huggingface.co/aac6fef/laya-multilingual-mlx/blob/f2b4faf51023039425946074e2cf1361d2db11d5/tokenizer/tokenizer_config.json",
+          "bytes": 524
+        },
+        {
+          "label": "validation.json",
+          "url": "https://huggingface.co/aac6fef/laya-multilingual-mlx/blob/f2b4faf51023039425946074e2cf1361d2db11d5/validation.json",
+          "bytes": 18322
+        }
+      ],
+      "parameters": "321.9M recorded checkpoint tensor elements",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/aac6fef/laya-multilingual-mlx/tree/f2b4faf51023039425946074e2cf1361d2db11d5"
+        },
+        {
+          "label": "Benchmark download manifest",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/model-manifest.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Laya methodology",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#laya-and-runtime-preflight"
+        },
+        {
+          "label": "Raw routing results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/laya/routing.json"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-inco-dflash",
+      "name": "Qwen4 · Inco DFlash 2",
+      "role": "Speculative draft",
+      "type": "DFlash 2 draft",
+      "format": "Safetensors",
+      "quantization": "BF16",
+      "description": "Separate draft used by Splash with stock and Swift GGUFs and the oQ4e MLX checkpoint. The target model verifies the proposed tokens.",
+      "sizeBasis": "One draft weight file and its config.",
+      "revision": "c5a9152602aa9af9165e518f1df3aa09688217fe",
+      "diskBytes": 790328400,
+      "files": [
+        {
+          "label": "config.json",
+          "url": "https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2/blob/c5a9152602aa9af9165e518f1df3aa09688217fe/config.json",
+          "bytes": 2072
+        },
+        {
+          "label": "model.safetensors",
+          "url": "https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2/blob/c5a9152602aa9af9165e518f1df3aa09688217fe/model.safetensors",
+          "bytes": 790326328
+        }
+      ],
+      "parameters": "395.2M checkpoint tensor elements",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2/tree/c5a9152602aa9af9165e518f1df3aa09688217fe"
+        },
+        {
+          "label": "Benchmark download manifest",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/model-manifest.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Matched serving-stack results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#matched-qwen-serving-stack-comparison-on-mac-a"
+        },
+        {
+          "label": "NVFP4 and INT8 context tests",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/qwen4-nvfp4-and-swift.md"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-unsloth-dflash",
+      "name": "Qwen4 · Unsloth DFlash 2",
+      "role": "Speculative draft",
+      "type": "DFlash 2 draft",
+      "format": "GGUF",
+      "quantization": "Q4_K_M",
+      "description": "Separate draft used in the matched Unsloth b13121 mix test with the stock target. Native MTP tests used the embedded head in the main GGUF.",
+      "sizeBasis": "One draft GGUF file.",
+      "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "diskBytes": 240357440,
+      "files": [
+        {
+          "label": "MTP/dflash-Qwen4-35B-A3B-Q4_K_M.gguf",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/MTP/dflash-Qwen4-35B-A3B-Q4_K_M.gguf",
+          "bytes": 240357440
+        }
+      ],
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad"
+        },
+        {
+          "label": "Benchmark download manifest",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/model-manifest.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Matched serving-stack results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#matched-qwen-serving-stack-comparison-on-mac-a"
+        }
+      ]
+    },
+    {
+      "id": "inkling-dspark",
+      "name": "Inkling 2 Mini · bundled DSpark",
+      "role": "Speculative draft",
+      "type": "DSpark draft",
+      "format": "Safetensors",
+      "quantization": "BF16",
+      "description": "Three-layer draft shipped with the official target and loaded by mlx-dspark for its bundled speculative arm.",
+      "sizeBasis": "The bundled mtp.safetensors weight file.",
+      "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "diskBytes": 635801416,
+      "files": [
+        {
+          "label": "mtp.safetensors",
+          "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/mtp.safetensors",
+          "bytes": 635801416
+        }
+      ],
+      "parameters": "317.9M checkpoint tensor elements",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/tree/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
+        },
+        {
+          "label": "Thinking Machines model card",
+          "url": "https://thinkingmachines.ai/model-card/inkling-2-mini/"
+        },
+        {
+          "label": "Benchmark download manifest",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/model-manifest.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Inkling standalone results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#inkling-2-mini"
+        }
+      ]
+    },
+    {
+      "id": "inkling-inco-dflash",
+      "name": "Inkling 2 Mini · Inco DFlash 2",
+      "role": "Speculative draft",
+      "type": "DFlash 2 draft",
+      "format": "Safetensors",
+      "quantization": "BF16",
+      "description": "Five-layer external draft used for the Inkling speculative decoding comparison against greedy and DSpark.",
+      "sizeBasis": "One draft weight file and its config.",
+      "revision": "4f9088ea66c21f2b99ed657d1941c306b03e84d2",
+      "diskBytes": 989976927,
+      "files": [
+        {
+          "label": "config.json",
+          "url": "https://huggingface.co/incoai/Inkling-2-Mini-DFlash2/blob/4f9088ea66c21f2b99ed657d1941c306b03e84d2/config.json",
+          "bytes": 1311
+        },
+        {
+          "label": "model.safetensors",
+          "url": "https://huggingface.co/incoai/Inkling-2-Mini-DFlash2/blob/4f9088ea66c21f2b99ed657d1941c306b03e84d2/model.safetensors",
+          "bytes": 989975616
+        }
+      ],
+      "parameters": "495.0M checkpoint tensor elements",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/incoai/Inkling-2-Mini-DFlash2/tree/4f9088ea66c21f2b99ed657d1941c306b03e84d2"
+        },
+        {
+          "label": "Benchmark download manifest",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/model-manifest.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Inkling standalone results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#inkling-2-mini"
+        }
+      ]
+    },
+    {
+      "id": "gpt-6-3-astra",
+      "name": "Codex GPT-6.3 Astra",
+      "role": "MoA judge",
+      "type": "Hosted language model",
+      "format": "Codex subscription",
+      "quantization": "Provider-managed",
+      "description": "Hermes recorded gpt-6.3-astra through the openai-codex provider as both a reference model and the acting aggregator for blinded grading.",
+      "sizeBasis": "Hosted inference through Codex.",
+      "diskLabel": "Provider-hosted",
+      "sources": [
+        {
+          "label": "OpenAI Codex documentation",
+          "url": "https://developers.openai.com/codex/"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Blinded adjudication method",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/hermes-capability-suite.md#blinded-adjudication"
+        },
+        {
+          "label": "MoA provider verification",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/hermes-capability/moa-verification.json"
+        }
+      ]
+    },
+    {
+      "id": "claude-opus-5",
+      "name": "Claude Opus 5 · 1M",
+      "role": "MoA judge",
+      "type": "Hosted language model",
+      "format": "Claude Code subscription",
+      "quantization": "Provider-managed",
+      "description": "Hermes recorded claude-opus-5[1m] through the Claude Code subscription as a reference model for blinded grading.",
+      "sizeBasis": "Hosted inference through Claude Code.",
+      "diskLabel": "Provider-hosted",
+      "context": "1M variant selected in Hermes",
+      "sources": [
+        {
+          "label": "Claude Code model configuration",
+          "url": "https://code.claude.com/docs/en/model-config"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Blinded adjudication method",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/hermes-capability-suite.md#blinded-adjudication"
+        },
+        {
+          "label": "MoA provider verification",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/hermes-capability/moa-verification.json"
+        }
+      ]
+    },
+    {
+      "id": "nemotron-3-ultra",
+      "name": "NVIDIA Nemotron 3 Ultra",
+      "role": "MoA judge",
+      "type": "Hybrid Mamba–Transformer MoE",
+      "format": "NVIDIA NIM API",
+      "quantization": "NVFP4 according to NVIDIA’s NIM model card",
+      "description": "Hermes recorded nvidia/nemotron-3-ultra-550b-a55b through NVIDIA NIM as a reference model for blinded grading.",
+      "sizeBasis": "Hosted inference through NVIDIA NIM.",
+      "diskLabel": "Provider-hosted",
+      "parameters": "550B-A55B class",
+      "context": "Up to 1M tokens per NVIDIA",
+      "sources": [
+        {
+          "label": "NVIDIA NIM model card",
+          "url": "https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b/modelcard"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Blinded adjudication method",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/hermes-capability-suite.md#blinded-adjudication"
+        },
+        {
+          "label": "MoA provider verification",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/hermes-capability/moa-verification.json"
+        }
+      ]
+    }
+  ]
+}

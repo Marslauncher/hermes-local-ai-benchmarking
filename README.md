@@ -2,7 +2,7 @@
 
 Benchmark results and reproducible setup for two M5 Pro MacBook Pros with 48 GiB of unified memory each, tested independently and over Thunderbolt 5 RDMA.
 
-[Browse the sortable benchmark tables on GitHub Pages](https://marslauncher.github.io/mac-hermes-local-ai/)
+[Browse the sortable benchmark tables on GitHub Pages](https://marslauncher.github.io/mac-hermes-local-ai/) · [Model catalog](https://marslauncher.github.io/mac-hermes-local-ai/#models)
 
 [Reasoning modes](#qwen4-reasoning-modes-in-hermes) · [Runtime and checkpoint comparisons](#qwen4-runtime-and-checkpoint-comparisons) · [Context scaling](#standalone-context-scaling) · [NVFP4](#qwen4-nvfp4-at-512k-and-1m) · [Paired inference](#paired-inference-over-thunderbolt-5) · [SSD offload](#ssd-expert-offload) · [Setup](#standalone-setup)
 

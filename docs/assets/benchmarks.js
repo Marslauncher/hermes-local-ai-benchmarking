@@ -3,18 +3,23 @@
 const repository = "https://github.com/Marslauncher/mac-hermes-local-ai";
 const scriptIndex = `${repository}/tree/main/benchmarks`;
 const methodologyIndex = `${repository}/blob/main/docs/local-ai-testing-and-deployment.md`;
+const modelManifest = `${repository}/blob/main/benchmarks/model-manifest.json`;
 const searchInput = document.querySelector("#benchmark-search");
+const searchLabel = document.querySelector('label[for="benchmark-search"]');
 const view = document.querySelector("#benchmark-view");
 const status = document.querySelector("#status");
 const methodology = document.querySelector("#methodology-link");
 const scriptLink = document.querySelector("#scripts-link");
 const navLinks = Array.from(document.querySelectorAll(".suite-nav [data-suite]"));
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+const sizeFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+const integerFormat = new Intl.NumberFormat();
 
 const sorts = new Map();
 let suites = new Map();
 let sourceSuites = [];
 let rawResults;
+let modelCatalog = { state: "idle", models: [] };
 let query = "";
 let searchFrame = 0;
 const runtimeHeaders = new Map([
@@ -228,8 +233,10 @@ function suiteIntroduction(suite) {
 
 function readRoute() {
   try {
-    const [suite, table] = decodeURIComponent(location.hash.slice(1)).split("/");
-    return { suite: suites.has(suite) || suite === "raw-results" ? suite : "overview", table };
+    const [suitePath, ...parts] = location.hash.slice(1).split("/");
+    const suite = decodeURIComponent(suitePath);
+    const table = parts.length ? decodeURIComponent(parts.join("/")) : undefined;
+    return { suite: suites.has(suite) || suite === "raw-results" || suite === "models" ? suite : "overview", table };
   } catch {
     return { suite: "overview" };
   }
@@ -241,6 +248,9 @@ function updateNavigation(id) {
     else link.removeAttribute("aria-current");
   });
   const suite = suites.get(id);
+  const searchText = id === "models" ? "Search models and checkpoints" : "Search tests and runtimes";
+  searchLabel.textContent = searchText;
+  searchInput.placeholder = searchText;
   methodology.href = suite?.methodology || methodologyIndex;
   scriptLink.href = suite && suite.id !== "overview" && suite.scripts?.length
     ? `#${suite.id}/evidence` : scriptIndex;
@@ -269,7 +279,7 @@ function clearSearch() {
   render();
 }
 
-function noMatches() {
+function noMatches(message = "No results match your search.") {
   const empty = element("div", "empty-state");
   const clear = element("button", "clear-search", "Clear search");
   clear.type = "button";
@@ -277,7 +287,7 @@ function noMatches() {
     clearSearch();
     searchInput.focus();
   });
-  empty.append(element("p", "", "No results match your search."), clear);
+  empty.append(element("p", "", message), clear);
   return empty;
 }
 
@@ -318,11 +328,155 @@ function showRawResults(terms) {
   return fragment;
 }
 
+function gibibytes(bytes) {
+  return `${sizeFormat.format(bytes / 1024 ** 3)} GiB`;
+}
+
+function modelLinks(title, links) {
+  const section = element("section", "model-evidence");
+  const list = element("ul");
+  section.append(element("h3", "", title), list);
+  for (const { label, url, bytes } of links) {
+    const item = element("li");
+    item.append(evidenceLink(label, url, true));
+    if (Number.isFinite(bytes)) {
+      item.append(element("span", "file-size", `${gibibytes(bytes)} · ${integerFormat.format(bytes)} bytes`));
+    }
+    list.append(item);
+  }
+  return section;
+}
+
+function modelDetail(model) {
+  const article = element("article", "model-detail");
+  article.id = `models/${model.id}`;
+  const heading = element("header", "suite-intro");
+  heading.append(evidenceLink("Back to model catalog", "#models"), element("h2", "", model.name));
+  if (model.description) heading.append(element("p", "", model.description));
+  article.append(heading);
+
+  const diskSize = Number.isFinite(model.diskBytes)
+    ? [...new Set([gibibytes(model.diskBytes), `${integerFormat.format(model.diskBytes)} bytes`, model.diskLabel])]
+        .filter(Boolean).join(" · ")
+    : model.diskLabel || "Not recorded";
+  const facts = [
+    ["Role", model.role],
+    ["Type", model.type],
+    ["Format", model.format],
+    ["Quantization", model.quantization],
+    ["Disk size", diskSize],
+    ["Size basis", model.sizeBasis],
+    ["Parameters", model.parameters],
+    ["Context window", Number.isFinite(model.context) ? `${integerFormat.format(model.context)} tokens` : model.context],
+    ["Revision", model.revision, "code"]
+  ];
+  const metadata = element("dl", "model-facts");
+  for (const [label, value, tag] of facts) {
+    if (value === undefined || value === null || value === "") continue;
+    const pair = element("div");
+    const definition = element("dd");
+    if (tag) definition.append(element(tag, "", value));
+    else definition.textContent = value;
+    pair.append(element("dt", "", label), definition);
+    metadata.append(pair);
+  }
+  article.append(metadata);
+
+  for (const [title, links] of [
+    ["Model files", model.files], ["Sources", model.sources], ["Benchmark evidence", model.benchmarks]
+  ]) {
+    if (links?.length) article.append(modelLinks(title, links));
+  }
+  status.textContent = model.name;
+  return article;
+}
+
+function modelText(model) {
+  return [
+    model.id, model.name, model.role, model.type, model.format, model.quantization,
+    model.diskLabel, model.sizeBasis, model.parameters, model.context, model.revision, model.description,
+    Number.isFinite(model.diskBytes) ? gibibytes(model.diskBytes) : "",
+    ...(model.files ?? []).map(file => file.label)
+  ].join(" ");
+}
+
+function showModels(terms, id) {
+  if (["idle", "loading"].includes(modelCatalog.state)) {
+    status.textContent = "Loading model catalog…";
+    return element("p", "state-message", status.textContent);
+  }
+  if (modelCatalog.state === "error") {
+    status.textContent = "Model catalog could not be loaded.";
+    const fallback = element("p", "state-message", `${status.textContent} `);
+    fallback.append(evidenceLink("View the model manifest on GitHub", modelManifest));
+    return fallback;
+  }
+  if (id && !terms.length) {
+    const model = modelCatalog.models.find(item => item.id === id);
+    if (model) return modelDetail(model);
+    status.textContent = "This model is not in the catalog.";
+    const missing = element("div", "empty-state");
+    missing.append(element("p", "", status.textContent), evidenceLink("Browse model catalog", "#models"));
+    return missing;
+  }
+
+  const fragment = document.createDocumentFragment();
+  const heading = element("header", "suite-intro");
+  heading.append(element("h2", "", "Model catalog"),
+    element("p", "", "Open a model for its pinned files, weight quantization, disk size, and test results. Disk sizes are based on recorded file bytes and exclude runtime memory and KV cache."));
+  fragment.append(heading);
+  const visible = modelCatalog.models.filter(model => containsAll(modelText(model), terms));
+  if (!visible.length) {
+    status.textContent = terms.length ? "No models match your search." : "No models are recorded.";
+    fragment.append(terms.length ? noMatches(status.textContent) : element("p", "state-message", status.textContent));
+    return fragment;
+  }
+  const table = {
+    title: "Model and checkpoint comparison",
+    columns: ["Model", "Role", "Type", "Format", "Quantization", "Disk size (GiB)"],
+    rows: visible.map(model => [
+      { text: model.name, href: `#models/${encodeURIComponent(model.id)}` },
+      ...[model.role, model.type, model.format, model.quantization].map(value => ({ text: value || "—" })),
+      Number.isFinite(model.diskBytes)
+        ? { text: sizeFormat.format(model.diskBytes / 1024 ** 3), sort: model.diskBytes }
+        : { text: model.diskLabel || "Not recorded", sort: null }
+    ])
+  };
+  status.textContent = `${visible.length} ${visible.length === 1 ? "model" : "models"}`;
+  if (terms.length) fragment.append(element("p", "search-summary", status.textContent));
+  const tableView = createTable(table, table.rows, "models/index");
+  tableView.classList.add("model-index");
+  fragment.append(tableView);
+  return fragment;
+}
+
+async function loadModelCatalog() {
+  modelCatalog.state = "loading";
+  try {
+    const response = await fetch("assets/model-catalog.json");
+    if (!response.ok) throw new Error("Model catalog request failed");
+    const data = await response.json();
+    if (!Array.isArray(data.models)) throw new Error("Invalid model catalog data");
+    modelCatalog = { state: "ready", models: data.models };
+  } catch {
+    modelCatalog.state = "error";
+  }
+  if (readRoute().suite === "models") {
+    render();
+    navigateToFragment();
+  }
+}
+
 function render() {
   if (!suites.size) return;
   const route = readRoute();
   updateNavigation(route.suite);
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (route.suite === "models") {
+    if (modelCatalog.state === "idle") void loadModelCatalog();
+    view.replaceChildren(showModels(terms, route.table));
+    return;
+  }
   if (route.suite === "raw-results") {
     view.replaceChildren(showRawResults(terms));
     return;

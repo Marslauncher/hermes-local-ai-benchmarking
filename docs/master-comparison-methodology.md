@@ -75,6 +75,10 @@ for name in ("all_sum", "all_gather", "send", "recv_like"):
     setattr(mx.distributed, name, on_cpu_stream(operation))
 ```
 
+### Fresh paired Ornith at 128K
+
+Both ranks restarted for a 128K-only retry. The retry kept 8-bit KV, disabled prompt retention between requests, and reduced prefill steps from 512 to 256 tokens. It processed 117,869 input tokens, reached the first token in 484.052 s, and decoded at 8.85 tok/s. It recovered all three record IDs and returned the required function signature. The sequential result and the fresh result retain their separate settings and outcomes. [Fresh 128K raw results](../results/repo-context/paired-ornith122-pipeline-131072-fresh.json) · [Sequential raw results](../results/repo-context/paired-ornith122-pipeline-131072.json)
+
 ### Qwen4 RPC comparison
 
 The paired Qwen4 run used llama.cpp b13104, the stock Unsloth GGUF, MTP4, and Q8_0 KV with one 131,072-token slot. The launcher split layers 1:1 and confirmed RDMA negotiation at both ends with nonzero target KV buffers on each Mac. The coding workload used cold prompts and the same 384-token response cap as the standalone tests. At the 128K tier, the 117,885-token prompt reached the first token in 142.804 s and decoded at 80.24 tok/s with all three record IDs and the required function signature. [Raw paired coding results](../results/repo-context/paired-qwen4-rdma-mtp4.json) · [RPC launcher and transport method](large-context-offload-rdma.md#evidence-and-reproduction)

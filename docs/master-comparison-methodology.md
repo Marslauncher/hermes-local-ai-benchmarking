@@ -74,3 +74,7 @@ for name in ("all_sum", "all_gather", "send", "recv_like"):
     operation = getattr(mx.distributed, name)
     setattr(mx.distributed, name, on_cpu_stream(operation))
 ```
+
+### Qwen4 RPC comparison
+
+The paired Qwen4 run used llama.cpp b13104, the stock Unsloth GGUF, MTP4, and Q8_0 KV with one 131,072-token slot. The launcher split layers 1:1 and confirmed RDMA negotiation at both ends with nonzero target KV buffers on each Mac. The coding workload used cold prompts and the same 384-token response cap as the standalone tests. At the 128K tier, the 117,885-token prompt reached the first token in 142.804 s and decoded at 80.24 tok/s with all three record IDs and the required function signature. [Raw paired coding results](../results/repo-context/paired-qwen4-rdma-mtp4.json) · [RPC launcher and transport method](large-context-offload-rdma.md#evidence-and-reproduction)

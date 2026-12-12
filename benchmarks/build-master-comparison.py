@@ -53,8 +53,15 @@ REPOSITORY_COHORT = (
     "Same synthetic repository task with fresh prompt prefixes and thinking disabled. Runs size the prompt using each target's tokenizer. "
     "Reported decode is the median over sustained completions. The recorded code and recall checks are static.",
 )
+ORA_COHORT = (
+    "ora-quant", "Ora and stock Qwen4 on Mac B",
+    "Matched 8-, 65-, and 230-function code fixtures on Mac B using Splash 1.8.0, Inco DFlash 2, INT8 KV, and a "
+    "524,288-token serving limit. The checkpoint changes between arms. Each tier uses three cold requests, capped "
+    "at 128 output tokens. The linked report includes separate Hermes coding checks.",
+)
 
 QWEN = ("Qwen4-35B-A3B · Unsloth GGUF", "qwen4-unsloth-gguf")
+QWEN_ORA = ("Qwen4-35B-A3B · Ora GGUF", "qwen4-ora-gguf")
 QWEN_MLX = ("Qwen4-35B-A3B · oQ4e MLX", "qwen4-oq4e-mlx")
 QWEN_EXL3 = ("Qwen4-35B-A3B · EXL3", "qwen4-exl3")
 SWIFT = ("Swift Qwen4-35B-A3B · GGUF", "qwen4-swift-gguf")
@@ -186,9 +193,32 @@ def standard_api_results(report):
     for name, tier in CODE_TIERS.items():
         workload = report["workloads"][name]
         eligible = [sample for sample in workload["samples"]
-                    if sample.get("reliable_decode_sample", sample["completion_tokens"] >= 32)]
-        results[tier] = api_cell(eligible)
+                    if sample.get("reliable_decode_sample", sample["completion_tokens"] >= 32)
+                    and sample.get("decode_tokens_per_second") is not None]
+        results[tier] = (api_cell(eligible) if eligible else
+                         cell(None, "", 0, note="No sustained decode sample."))
     return results
+
+
+def ora_quant_rows():
+    arms = (
+        ("ora", QWEN_ORA, "3.5 bpw"),
+        ("stock", QWEN, "UD-Q4_K_XL"),
+    )
+    paths = {arm: f"inference-watch/mac-b-{arm}-ora-ab-shared-code.json" for arm, _, _ in arms}
+    if not all((ROOT / "results" / filename).is_file() for filename in paths.values()):
+        return
+    reports = {arm: result_file(filename) for arm, filename in paths.items()}
+    if any("long_context_recall" not in report or not set(CODE_TIERS) <= report["workloads"].keys()
+           for report in reports.values()):
+        return
+
+    for arm, model, quant in arms:
+        report = reports[arm]
+        recall = "passed" if report["long_context_recall"]["passed"] else "failed"
+        yield comparison_row(f"watch-mac-b-{arm}-ora-ab", model, f"Splash 1.8.0 · Inco DFlash 2 · INT8 KV · {quant}",
+                             "Mac B", ORA_COHORT[0], standard_api_results(report), paths[arm],
+                             "docs/inference-watch.md#ora-35-bpw-on-mac-b", note=f"Separate fixture recall check {recall}.")
 
 
 def standard_api_rows():
@@ -537,11 +567,16 @@ def current_recommendation(repository):
 
 def build():
     repository = list(repository_rows())
+    ora_quant = list(ora_quant_rows())
     rows = [
-        *repository, *splash_rows(), *standard_api_rows(), *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
+        *repository, *ora_quant, *splash_rows(), *standard_api_rows(), *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
         *ornith_prefix_rows(), *special_runtime_rows(),
     ]
-    cohorts = (REPOSITORY_COHORT, *COHORTS) if repository else COHORTS
+    cohorts = (
+        *((REPOSITORY_COHORT,) if repository else ()),
+        *((ORA_COHORT,) if ora_quant else ()),
+        *COHORTS,
+    )
     used_tiers = {tier for row in rows for tier in row["results"]}
     return {
         "intro": INTRO,

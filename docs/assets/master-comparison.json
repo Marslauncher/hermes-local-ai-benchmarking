@@ -109,6 +109,11 @@
       "description": "Same synthetic repository task with fresh prompt prefixes and thinking disabled. Runs size the prompt using each target's tokenizer. Reported decode is the median over sustained completions. The recorded code and recall checks are static."
     },
     {
+      "id": "ora-quant",
+      "label": "Ora and stock Qwen4 on Mac B",
+      "description": "Matched 8-, 65-, and 230-function code fixtures on Mac B using Splash 1.8.0, Inco DFlash 2, INT8 KV, and a 524,288-token serving limit. The checkpoint changes between arms. Each tier uses three cold requests, capped at 128 output tokens. The linked report includes separate Hermes coding checks."
+    },
+    {
       "id": "splash-sweep",
       "label": "Splash context sweep",
       "description": "Same growing project ledger and edited follow-up on both Macs. Context limit 1,048,576 tokens, thinking off, up to 192 output tokens. The short control is cold. Longer cells are medians over a growing request and warm follow-up. Recall counts matter at 1M."
@@ -1409,6 +1414,80 @@
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/master-comparison-methodology.md#paired-repository-coding-runs"
       },
       "note": "Output cap 384 tokens. Tested context cap 131,072 tokens."
+    },
+    {
+      "id": "watch-mac-b-ora-ora-ab",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "Splash 1.8.0 · Inco DFlash 2 · INT8 KV · 3.5 bpw",
+      "host": "Mac B",
+      "cohort": "ora-quant",
+      "results": {
+        "1k": {
+          "decode": 302.8,
+          "input": "425–430",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 258.04,
+          "input": "2,821–2,826",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 245.21,
+          "input": "9,755–9,757",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-ora-ora-ab-shared-code.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#ora-35-bpw-on-mac-b"
+      },
+      "note": "Separate fixture recall check passed."
+    },
+    {
+      "id": "watch-mac-b-stock-ora-ab",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · Inco DFlash 2 · INT8 KV · UD-Q4_K_XL",
+      "host": "Mac B",
+      "cohort": "ora-quant",
+      "results": {
+        "1k": {
+          "decode": 235.59,
+          "input": "431–433",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 226.77,
+          "input": "2,818–2,825",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 202.28,
+          "input": "9,752–9,754",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-stock-ora-ab-shared-code.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#ora-35-bpw-on-mac-b"
+      },
+      "note": "Separate fixture recall check passed."
     },
     {
       "id": "splash-primary-int8",

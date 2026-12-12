@@ -109,6 +109,56 @@
       ]
     },
     {
+      "id": "qwen4-ora-gguf",
+      "name": "Qwen4-35B-A3B · Ora GGUF",
+      "role": "Inference target",
+      "type": "Multimodal MoE",
+      "format": "GGUF",
+      "quantization": "3.5 bpw mixed precision",
+      "description": "Ora Computing’s Qwen4 checkpoint ran on Mac B with Splash, Inco DFlash 2, and INT8 KV. Its second shard is byte-identical to the stock Unsloth IQ4_NL n-gram table.",
+      "sizeBasis": "Two GGUF shards totaling 27,007,431,136 bytes. Reusing the existing stock n-gram shard reduces the additional download to 15,487,172,896 bytes. The separate draft and optional vision projector are excluded.",
+      "revision": "9ec7eff2ded6ad0ed4b62ed43c0de63f1065e07b",
+      "diskBytes": 27007431136,
+      "files": [
+        {
+          "label": "Qwen4-35B-A3B-Ora-3.5bpw-00001-of-00002.gguf",
+          "url": "https://huggingface.co/oracomputing/Qwen4-35B-A3B-Ora-GGUF/blob/9ec7eff2ded6ad0ed4b62ed43c0de63f1065e07b/Qwen4-35B-A3B-Ora-3.5bpw-00001-of-00002.gguf",
+          "bytes": 15487172896
+        },
+        {
+          "label": "Qwen4-35B-A3B-Ora-3.5bpw-00002-of-00002.gguf",
+          "url": "https://huggingface.co/oracomputing/Qwen4-35B-A3B-Ora-GGUF/blob/9ec7eff2ded6ad0ed4b62ed43c0de63f1065e07b/Qwen4-35B-A3B-Ora-3.5bpw-00002-of-00002.gguf",
+          "bytes": 11520258240
+        }
+      ],
+      "parameters": "35B backbone, 3B active; 20B n-gram embeddings and 2B native MTP",
+      "context": "1,048,576 tokens native for the base architecture; 524,288 configured for the Mac B trials",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/oracomputing/Qwen4-35B-A3B-Ora-GGUF/tree/9ec7eff2ded6ad0ed4b62ed43c0de63f1065e07b"
+        },
+        {
+          "label": "Qwen4 model card",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B#model-overview"
+        },
+        {
+          "label": "Ora quantization benchmarks",
+          "url": "https://huggingface.co/oracomputing/Qwen4-35B-A3B-Ora-GGUF#benchmarks"
+        },
+        {
+          "label": "Benchmark download manifest",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/model-manifest.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Ora 3.5 bpw on Mac B",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#ora-35-bpw-on-mac-b"
+        }
+      ]
+    },
+    {
       "id": "qwen4-oq4e-mlx",
       "name": "Qwen4-35B-A3B · oQ4e MLX",
       "role": "Inference target",

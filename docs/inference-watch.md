@@ -25,3 +25,28 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build -j 6
 ctest --test-dir build --output-on-failure
 ```
+
+## Ora 3.5 bpw on Mac B
+
+Ora and stock Unsloth Qwen4-35B-A3B use the same Qwen4 architecture and a byte-identical 11.52 GB IQ4_NL n-gram shard. Ora's Qwen4 checkpoint pair occupied **27.01 GB** against **36.24 GB** for stock, a 25.5% reduction in checkpoint storage. The comparison used Splash 1.8.0, the pinned Inco DFlash 2 draft, INT8 KV, and a 524,288-token context cap on the same 48 GiB Mac. We verified both Ora shards by SHA-256 before loading. [Exact model files and checksums](../benchmarks/model-manifest.json) · [Publisher quality measurements](https://huggingface.co/oracomputing/Qwen4-35B-A3B-Ora-GGUF#benchmarks)
+
+The two arms used fresh prefixes and three measured samples per input tier. The Hermes run used Low reasoning on four isolated coding fixtures, three repeats each, plus the structured tool round trip. The dependency fixture verified the delegated child's receipt and the parent's final response. [Matched Ora runner](../benchmarks/inference-watch/bench-ora.py) · [Throughput driver](../scripts/mac-ai-bench.py) · [Hermes coding fixtures](../benchmarks/swift/bench-swift-hermes.py)
+
+### Matched cold shared-code throughput
+
+| Workload | Median input, stock / Ora (tokens) | Stock decode (tok/s) | Ora decode (tok/s) | Ora gain vs stock (%) | Stock first token (s) | Ora first token (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Short | 432 / 428 | 235.59 | **302.80** | +28.5% | 0.222 | 0.219 |
+| Medium | 2,824 / 2,821 | 226.77 | **258.04** | +13.8% | 1.117 | 1.105 |
+| Long | 9,753 / 9,756 | 202.28 | **245.21** | +21.2% | 3.907 | 3.835 |
+
+The earlier published Mac B 512K control recorded 250.31, 211.84, and 226.19 tok/s. Ora exceeded those values by **21.0%, 21.8%, and 8.4%**, respectively. In the fresh comparison, total time for a cold 128-output-token request fell by 15.8%, 4.9%, and 3.6%. Splash's fixed runtime memory plan dropped from 25.17 GiB to 17.50 GiB, a 30.5% reduction. This is the runtime's fixed allocation estimate. [Fresh Mac B control samples](../results/inference-watch/mac-b-stock-ora-ab-shared-code.json) · [Ora samples](../results/inference-watch/mac-b-ora-ora-ab-shared-code.json) · [Earlier control](../results/long-context/worker-throughput.json) · [Sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/ora-quant)
+
+### Native Hermes Low fixture results
+
+| Checkpoint | Independent coding passes (count) | Verified native delegations (count) | Total Hermes wall time (s) | Median Hermes trial wall time (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Stock UD-Q4_K_XL | 12/12 | 3/3 | 424.92 | 33.77 |
+| Ora 3.5 bpw | 12/12 | 3/3 | **321.57** | **26.39** |
+
+Both checkpoints passed the structured tool round trip and exact retrieval on a separate roughly 9.7K input. Ora reduced total Hermes task time by **24.3%** on these four synthetic fixtures. The broader capability rubric and long-context accuracy are separate tests. The active production profile passed readiness after restoration. [Native Hermes trial receipts](../results/inference-watch/mac-b-ora-stock-hermes.json) · [Comparison summary](../results/inference-watch/mac-b-ora-stock-comparison.json)

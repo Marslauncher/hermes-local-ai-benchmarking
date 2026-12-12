@@ -2,7 +2,7 @@
 
 Benchmark results and reproducible setup for two M5 Pro MacBook Pros with 48 GiB of unified memory each, tested independently and over Thunderbolt 5 RDMA.
 
-[Reasoning modes](#qwen4-reasoning-modes-in-hermes) · [Context scaling](#standalone-context-scaling) · [NVFP4](#qwen4-nvfp4-at-512k-and-1m) · [Swift coding](#swift-qwen4-on-hermes) · [EXL3](#qwen4-exl3-on-mac-a) · [Qwen4 runtimes](#matched-qwen4-runtimes) · [Paired inference](#paired-inference-over-thunderbolt-5) · [SSD offload](#ssd-expert-offload) · [Setup](#standalone-setup)
+[Reasoning modes](#qwen4-reasoning-modes-in-hermes) · [Runtime and checkpoint comparisons](#qwen4-runtime-and-checkpoint-comparisons) · [Context scaling](#standalone-context-scaling) · [NVFP4](#qwen4-nvfp4-at-512k-and-1m) · [Paired inference](#paired-inference-over-thunderbolt-5) · [SSD offload](#ssd-expert-offload) · [Setup](#standalone-setup)
 
 ## Benchmark comparisons
 
@@ -27,6 +27,46 @@ Medium resolves to High on the tested Qwen4 checkpoint. The expanded run used 32
 | Mac A + Mac B · Ornith 122B JACCL pipeline | 65,536 | 35.96 | 33.78 | 30.27 |
 
 Decode rates are medians. All three routes passed tool calls, native delegation, and coding tests. Splash and Ornith use different checkpoints and serving engines. [Mac A samples](results/long-context/primary-throughput.json) · [Mac B samples](results/long-context/worker-throughput.json) · [Paired Ornith samples](results/deployment/pair/throughput.json) · [512K verification](docs/large-context-testing-and-hermes.md#hermes-configuration-and-verification)
+
+### Qwen4 runtime and checkpoint comparisons
+
+Splash and `mlx-exl3` are serving runtimes. Unsloth supplied the stock Qwen4 GGUF and the b13121 mix build. Swift is a Qwen4 checkpoint variant. DFlash 2 and MTP4 are speculative decoding configurations. Each table records the checkpoint, workload, and settings that were compared.
+
+#### Matched Qwen4 runtimes
+
+Mac A ran the same stock Unsloth `UD-Q4_K_XL` GGUF with thinking Off, two repeats per input size, and 128 output tokens per sample. MTP4 used a four-token draft.
+
+| Serving stack | Median decode (tok/s)<br>649 input tokens | Median decode (tok/s)<br>2,791 input tokens | Median decode (tok/s)<br>9,722 input tokens | Median first token (s)<br>9,722 input tokens | Median total time (s)<br>9,722 input tokens |
+|---|---:|---:|---:|---:|---:|
+| llama.cpp b13104 · MTP4 | 103.23 | 99.97 | 95.50 | 10.455 | 11.786 |
+| Unsloth b13121 mix · MTP4 | 111.33 | 101.39 | 102.93 | 10.080 | 11.314 |
+| Unsloth b13121 mix · DFlash 2 | 155.34 | 130.24 | 136.86 | 10.177 | 11.105 |
+| **Splash 1.8.0 · DFlash 2** | **232.73** | **212.01** | **218.70** | **3.538** | **4.120** |
+
+Within Unsloth b13121 mix, DFlash 2 raised decode throughput by 28–40% over MTP4. At 9,722 input tokens, total time fell by 1.8% because prefill dominated. Splash led both decode and total time at every matched size. The DFlash 2 stacks used different drafts, with a Q4_K_M sidecar for Unsloth and Inco’s BF16 draft for Splash. [Matched test, settings, and raw samples](docs/solo-model-testing.md#matched-qwen-serving-stack-comparison-on-mac-a) · [MTP depth tuning](docs/solo-model-testing.md#mac-b-draft-depth-tuning)
+
+#### Swift Qwen4 on Hermes
+
+On Mac B, the stock and Swift GGUFs ran the same four coding fixtures twice using Hermes Low, Splash 1.8.0 with DFlash 2, INT8 KV, and a 524,288-token window.
+
+| Checkpoint | Coding trials (passed/attempted) | Native delegation (passed/attempted) | Total agent wall time (s) | Generated tokens (count) | Engine decode (tok/s) |
+|---|---:|---:|---:|---:|---:|
+| Stock Qwen4 · UD-Q4_K_XL | 8/8 | 2/2 | 234.55 | 22,747 | 162.70 |
+| Swift Qwen4 · Q4_K_M | 8/8 | 2/2 | **214.80** | **20,282** | 158.34 |
+
+Swift completed the fixture set 8.4% sooner. It generated 10.8% fewer tokens and made 65 model requests, compared with 74 for stock. [Task breakdown, settings, and raw results](docs/qwen4-nvfp4-and-swift.md#swift-hermes-coding-results)
+
+#### Qwen4 EXL3 on Mac A
+
+The `mlx-exl3` test used the separate Qwen4 EXL3 2.5 bits-per-weight checkpoint, thinking Off, and a 192-token response limit. Each size has one observation per setting. The native MTP arm used a two-token draft.
+
+| Input (tokens) | Ordinary decode (tok/s) | Native MTP decode (tok/s) | Ordinary first token (s) | Native MTP first token (s) |
+|---:|---:|---:|---:|---:|
+| 921 | 73.65 | 90.79 | 1.739 | 1.869 |
+| 7,481 | 63.55 | 84.03 | 10.009 | 16.372 |
+| 58,936 | 39.33 | 54.73 | 88.542 | 137.590 |
+
+At 58,936 input tokens, MTP improved decode by 39.2% and increased total request time from 93.41 to 141.08 s. Both modes recovered all three markers at each size. Peak MLX process allocation was 16.82 GiB for ordinary decode and 15.84 GiB with MTP. The MTP route also passed Hermes file access and native delegation. [EXL3 setup, raw results, and Hermes checks](docs/mlx-exl3-testing.md)
 
 ### Standalone context scaling
 
@@ -54,36 +94,6 @@ Decode is the median of the growing and warm requests. Recall counts three marke
 | MLX · NVFP4 | 1M | 996,109 | 85.17 | 95.81 | 4/6 · 4/6 |
 
 NVFP4 reduced target KV page size by 42%. MLX reduced planned fixed runtime memory from 25.17 to 22.29 GiB. Every configuration passed all recall checks at 512K. [All five context tiers, memory, latency, and raw results](docs/qwen4-nvfp4-and-swift.md)
-
-### Swift Qwen4 on Hermes
-
-| Model on Mac B | Coding trials (passed/attempted) | Native delegation (passed/attempted) | Total wall time (s) | Generated tokens (count) | Reasoning tokens (count) |
-|---|---:|---:|---:|---:|---:|
-| Stock Qwen4 | 8/8 | 2/2 | 234.55 | 22,747 | 6,767 |
-| Swift Qwen4 | 8/8 | 2/2 | **214.80** | **20,282** | 7,319 |
-
-Swift completed this fixture set 8.4% sooner. Both targets used Hermes low reasoning, Splash with DFlash 2, INT8 KV, and a 512K window. [Task breakdown, settings, and reproducibility](docs/qwen4-nvfp4-and-swift.md#swift-hermes-coding-results)
-
-### Qwen4 EXL3 on Mac A
-
-| Input (tokens) | Ordinary decode (tok/s) | Native MTP decode (tok/s) | Ordinary TTFT (s) | Native MTP TTFT (s) |
-|---:|---:|---:|---:|---:|
-| 921 | 73.65 | 90.79 | 1.739 | 1.869 |
-| 7,481 | 63.55 | 84.03 | 10.009 | 16.372 |
-| 58,936 | 39.33 | 54.73 | 88.542 | 137.590 |
-
-Both modes recovered all three markers at each size. The MTP route passed Hermes file access and native delegation. The largest recorded MLX allocation peak across the two modes was 16.82 GiB. [EXL3 setup, raw results, and upstream test findings](docs/mlx-exl3-testing.md)
-
-### Matched Qwen4 runtimes
-
-| Serving stack | Median decode (tok/s)<br>649 input tokens | Median decode (tok/s)<br>2,791 input tokens | Median decode (tok/s)<br>9,722 input tokens |
-|---|---:|---:|---:|
-| llama.cpp b13104 · MTP4 | 103.23 | 99.97 | 95.50 |
-| Unsloth b13121 mix · MTP4 | 111.33 | 101.39 | 102.93 |
-| Unsloth b13121 mix · DFlash 2 | 155.34 | 130.24 | 136.86 |
-| **Splash 1.8.0 · DFlash 2** | **232.73** | **212.01** | **218.70** |
-
-Each stack ran on Mac A with the same Qwen4 GGUF and generated 128 output tokens per sample. [Prefill, total request times, and raw samples](docs/solo-model-testing.md#matched-qwen-serving-stack-comparison-on-mac-a) · [Nanbeige and Ornith 35B comparisons](docs/solo-model-testing.md#historical-standalone-api-results)
 
 ### Paired inference over Thunderbolt 5
 

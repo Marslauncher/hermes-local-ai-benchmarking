@@ -19,6 +19,9 @@ from urllib.request import ProxyHandler, Request, build_opener
 
 CLIENT = build_opener(ProxyHandler({}))
 MODEL = 'mac-ai-qwen4'
+GGUF_MODEL = 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL'
+GGUF_REVISION = '3260a77'
+DRAFT_REVISION = 'c5a9152'
 WORKLOADS = (65536, 131072, 262144, 524288, 1048576)
 FEATURES = ('parser', 'indexer', 'validator', 'scheduler', 'exporter', 'renderer', 'cache', 'fixtures')
 VERBS = ('normalize', 'archive', 'inspect', 'validate', 'publish', 'summarize', 'verify', 'reconcile')
@@ -168,8 +171,8 @@ def stop(process):
             process.wait()
 
 
-def readiness(base, process, context):
-    deadline = time.monotonic() + 90
+def readiness(base, process, context, timeout):
+    deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if process.poll() is not None:
             raise RuntimeError(f'Splash exited before startup: {process.returncode}. See server log.')
@@ -185,15 +188,15 @@ def readiness(base, process, context):
                 raise RuntimeError(f'Splash advertised {actual}, requested {context}.')
             return actual
         time.sleep(1)
-    raise RuntimeError('Splash did not advertise its model within 90 seconds.')
+    raise RuntimeError(f'Splash did not advertise its model within {timeout} seconds.')
 
 
 def options(args):
     runtime = args.root / 'splash-1.8.0-arm64-macos26'
-    target = args.root / 'models/qwen4-unsloth-3260a77/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'
+    target = args.model_path or args.root / 'models/qwen4-unsloth-3260a77/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'
     draft = args.root / 'models/qwen4-dflash2-c5a9152'
     command = [str(runtime / 'python/bin/python3'), '-s', '-u', str(runtime / 'install/launcher.py'), 'serve',
-               '--model', 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL', '--model-dir', str(target),
+               '--model', args.model_id, '--model-dir', str(target),
                '--draft-model', str(draft), '--language-only', '--host', '127.0.0.1', '--port', str(args.port),
                '--max-context', str(args.context), '--kv-format', args.kv, '--max-cache-disk', '24G',
                '--max-concurrent-requests', '1', '--request-timeout', '7200s', '--no-webui', '--offline',
@@ -214,6 +217,9 @@ def run(args):
     if not args.keep_service:
         prior_service = subprocess.check_output([str(helper), 'suspend'], text=True, timeout=20).strip() == 'suspended'
     report = {'host': socket.gethostname(), 'started_utc': datetime.now(timezone.utc).isoformat(), 'kv_format': args.kv,
+              'runtime': 'Splash 1.8.0', 'model_id': args.model_id,
+              'model_revision': args.model_revision or (GGUF_REVISION if args.model_path is None else None),
+              'draft_revision': DRAFT_REVISION,
               'expert_memory': args.expert_memory or 'auto', 'requested_context': args.context, 'levels': {}, 'short_control': []}
     fixture_salt = secrets.token_hex(8)
     report['fixture_salt'] = fixture_salt
@@ -221,7 +227,7 @@ def run(args):
         with (result_dir / 'server.log').open('w') as log:
             process = subprocess.Popen(options(args), env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             try:
-                report['advertised_context'] = readiness(base, process, args.context)
+                report['advertised_context'] = readiness(base, process, args.context, args.startup_timeout)
                 report['startup'] = snapshot(base)
                 write(result_dir, report)
                 print(f'{report["host"]}: {args.context:,}-token Splash endpoint, {args.kv}, experts {report["expert_memory"]}', flush=True)
@@ -275,6 +281,10 @@ if __name__ == '__main__':
     parser.add_argument('--context', type=int, choices=WORKLOADS, default=1048576)
     parser.add_argument('--levels', nargs='*', type=int, choices=(*WORKLOADS, 8192))
     parser.add_argument('--kv', choices=('int8', 'nvfp4'), default='int8')
+    parser.add_argument('--model-id', default=GGUF_MODEL, help='repository ID for a custom local checkpoint')
+    parser.add_argument('--model-path', type=Path, help='local GGUF file or MLX checkpoint directory')
+    parser.add_argument('--model-revision', help='source snapshot revision recorded in benchmark results')
+    parser.add_argument('--startup-timeout', type=int, default=180, help='seconds to wait for the test model')
     parser.add_argument('--expert-memory', metavar='SIZE')
     parser.add_argument('--keep-service', action='store_true', help='leave the default service active only when safe')
     args = parser.parse_args()
@@ -282,6 +292,14 @@ if __name__ == '__main__':
         args.levels = [size for size in WORKLOADS if size <= args.context]
     if not 1 <= args.port <= 65535 or any(size > args.context for size in args.levels):
         parser.error('Choose a valid port and sweep levels at or below the advertised context.')
+    if args.startup_timeout < 1:
+        parser.error('The startup timeout must be positive.')
+    if args.model_id != GGUF_MODEL and args.model_path is None:
+        parser.error('A custom model ID requires --model-path.')
+    if args.model_path is not None:
+        args.model_path = args.model_path.resolve()
+        if not args.model_path.exists():
+            parser.error('The requested model path does not exist.')
     def terminate(*_):
         raise SystemExit(143)
     signal.signal(signal.SIGTERM, terminate)

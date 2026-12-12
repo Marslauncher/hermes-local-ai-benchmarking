@@ -64,6 +64,25 @@ The native microbenchmark isolates 512-token prefill and 128-token generation, t
 
 Install the pinned standalone Splash service and run one benchmark server per Mac. Use fresh output directories. The driver temporarily pauses that Mac's Splash service, starts the benchmark on loopback, and restores the service when done. Its 1,048,576-token configuration measures growing and repeated synthetic prefixes at the 64K, 128K, 256K, 512K, and 1M tiers. The 131,072-token SSD comparison changes only the expert budget and uses the same 7.7K and 61.8K workloads in each arm. [Method, measured results, and limitations](../docs/large-context-testing-and-hermes.md)
 
+### Qwen4 INT8 and NVFP4
+
+Stage the pinned MLX weights and Qwen's compatibility tokenizer before timing. Copying the official tokenizer into the MLX directory lets Splash load the model offline with its data-only tokenizer path. The NVFP4 sweeps reuse the original GGUF INT8 prompts, one request lane, automatic memory placement, and the same Inco DFlash 2 draft.
+
+```bash
+assets="$PWD/.bench-assets"
+python3 benchmarks/fetch-models.py qwen4-mlx --assets "$assets"
+mlx="$assets/models/Qwen4-35B-A3B-oQ4e-mtp"
+cp -R "$assets/models/Qwen4-35B-A3B/tokenizer-compat" "$mlx/"
+run_dir=$(mktemp -d)
+python3 benchmarks/long-context/splash-context-bench.py "$run_dir/gguf-int8" --kv int8
+python3 benchmarks/long-context/splash-context-bench.py "$run_dir/gguf-nvfp4" --kv nvfp4
+python3 benchmarks/long-context/splash-context-bench.py "$run_dir/mlx-nvfp4" --kv nvfp4 \
+  --model-id mlx-community/Qwen4-35B-A3B-oQ4e-mtp --model-path "$mlx" \
+  --model-revision b2ba2a33a33b9885ec2795ad418bcf54735499d1
+```
+
+### Expert budgets and Hermes context verification
+
 ```bash
 root=${MAC_AI_ROOT:-/Users/Shared/mac-local-ai}
 python="$root/venv/bin/python"
@@ -83,6 +102,23 @@ config=$(hermes -p mac-ai-splash config path)
 ```
 
 For a source-managed Hermes installation, use its installed virtual-environment interpreter for the final command. Set `PYTHONPATH` to the Hermes checkout when the interpreter loads its modules from that checkout.
+
+### Swift Hermes coding
+
+Fetch the pinned Swift GGUF before measuring. The runner compares it with the installed stock Qwen4 GGUF on the same Splash 1.8.0 and Inco DFlash 2 runtime. It runs four tasks twice for each model in fresh Hermes homes with the same `low` reasoning setting. The runner pauses and restores the installed standalone service and verifies edits with independent tests. [Measured results](../docs/qwen4-nvfp4-and-swift.md#swift-hermes-coding-results)
+
+```bash
+root=${MAC_AI_ROOT:-/Users/Shared/mac-local-ai}
+assets="$PWD/.bench-assets"
+python3 benchmarks/fetch-models.py swift-qwen4 --assets "$assets"
+swift="$assets/models/Swift-Qwen4-35B-A3B-GGUF/Q4_K_M/Swift-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf"
+hermes_cli="$HOME/.hermes/hermes-agent/.venv/bin/hermes"
+run_dir=$(mktemp -d)
+MAC_AI_ROOT="$root" "$root/venv/bin/python" benchmarks/swift/bench-swift-hermes.py \
+  "$swift" "$run_dir/swift" --runtime-root "$root" --hermes "$hermes_cli" --host-label worker
+```
+
+Set `hermes_cli` to the direct installed executable for your Hermes distribution. For a source-managed install, use the virtual-environment executable shown above so that the launcher can resolve its dependencies with an isolated `HERMES_HOME`. The public result is `swift-hermes-coding.json` in the output directory.
 
 ### Paired Qwen4 long context
 

@@ -2,7 +2,7 @@
 
 Benchmark results and reproducible setup for two M5 Pro MacBook Pros with 48 GiB of unified memory each, tested independently and over Thunderbolt 5 RDMA.
 
-[Context scaling](#standalone-context-scaling) · [Qwen4 runtimes](#matched-qwen4-runtimes) · [Paired inference](#paired-inference-over-thunderbolt-5) · [SSD offload](#ssd-expert-offload) · [Setup](#standalone-setup)
+[Context scaling](#standalone-context-scaling) · [NVFP4](#qwen4-nvfp4-at-512k-and-1m) · [Swift coding](#swift-qwen4-on-hermes) · [Qwen4 runtimes](#matched-qwen4-runtimes) · [Paired inference](#paired-inference-over-thunderbolt-5) · [SSD offload](#ssd-expert-offload) · [Setup](#standalone-setup)
 
 ## Benchmark comparisons
 
@@ -18,7 +18,7 @@ Decode rates are medians. All three routes passed tool calls, native delegation,
 
 ### Standalone context scaling
 
-**512K was the largest tier with full recall on both Macs.** At 498,041 input tokens, both Macs stayed within 3% of their 64K decode baselines. The warmed prompts produced their first tokens in 0.39–0.56 seconds.
+**512K was the largest tier with full recall on both Macs in the INT8 baseline.** At 498,041 input tokens, both Macs stayed within 3% of their 64K decode baselines. The warmed prompts produced their first tokens in 0.39–0.56 seconds.
 
 | Window tier (tokens) | Actual input (tokens) | Mac A decode (tok/s) | Mac B decode (tok/s) | Exact recall (found/total)<br>Mac A · Mac B |
 |---|---:|---:|---:|---:|
@@ -29,6 +29,28 @@ Decode rates are medians. All three routes passed tool calls, native delegation,
 | 1M | 996,109 | 112.22 | 99.23 | 5/6 · 3/6 |
 
 Decode is the median of the growing and warm requests. Recall counts three markers per request. At 512K, growing the prefix took 138–210 seconds to first token. [Full timings, memory, and recall](docs/large-context-testing-and-hermes.md#standalone-context-sweep)
+
+### Qwen4 NVFP4 at 512K and 1M
+
+| Serving target | Window tier (tokens) | Actual input (tokens) | Mac A decode (tok/s) | Mac B decode (tok/s) | Exact recall (found/total)<br>Mac A · Mac B |
+|---|---:|---:|---:|---:|---:|
+| GGUF · INT8 | 512K | 498,041 | 112.34 | 116.49 | 6/6 · 6/6 |
+| GGUF · NVFP4 | 512K | 498,041 | 111.22 | 106.12 | 6/6 · 6/6 |
+| MLX · NVFP4 | 512K | 498,041 | 97.53 | 100.94 | 6/6 · 6/6 |
+| GGUF · INT8 | 1M | 996,109 | 112.22 | 99.23 | 5/6 · 3/6 |
+| GGUF · NVFP4 | 1M | 996,109 | 109.92 | 108.14 | 4/6 · 4/6 |
+| MLX · NVFP4 | 1M | 996,109 | 85.17 | 95.81 | 4/6 · 4/6 |
+
+NVFP4 reduced target KV page size by 42%. MLX reduced planned fixed runtime memory from 25.17 to 22.29 GiB. Every configuration passed all recall checks at 512K. [All five context tiers, memory, latency, and raw results](docs/qwen4-nvfp4-and-swift.md)
+
+### Swift Qwen4 on Hermes
+
+| Model on Mac B | Coding trials (passed/attempted) | Native delegation (passed/attempted) | Total wall time (s) | Generated tokens (count) | Reasoning tokens (count) |
+|---|---:|---:|---:|---:|---:|
+| Stock Qwen4 | 8/8 | 2/2 | 234.55 | 22,747 | 6,767 |
+| Swift Qwen4 | 8/8 | 2/2 | **214.80** | **20,282** | 7,319 |
+
+Swift completed this fixture set 8.4% sooner. Both targets used Hermes low reasoning, Splash with DFlash 2, INT8 KV, and a 512K window. [Task breakdown, settings, and reproducibility](docs/qwen4-nvfp4-and-swift.md#swift-hermes-coding-results)
 
 ### Matched Qwen4 runtimes
 

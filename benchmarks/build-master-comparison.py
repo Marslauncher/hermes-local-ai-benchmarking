@@ -493,6 +493,48 @@ def repository_rows():
         yield row
 
 
+def current_recommendation(repository):
+    row_id = "repo-context-mac-b-splash-stock-int8"
+    evidence = "repo-context/mac-b-splash-stock-int8-512k-final.json"
+    if not any(row["id"] == row_id for row in repository) or not (ROOT / "results" / evidence).is_file():
+        return None
+    sample = result_file(evidence)["samples"][0]
+    return {
+        "modelId": QWEN[1],
+        "rowId": row_id,
+        "name": "Qwen4-35B-A3B with Splash + DFlash 2",
+        "configuration": "Unsloth UD-Q4_K_XL GGUF · sparse MoE · INT8 KV · 524,288-token window",
+        "summary": "Best overall for everyday Hermes use on the tested 48 GiB M5 Pro Macs. The sparse MoE activates about 3B parameters from its 35B backbone per token, and the DFlash 2 draft accelerates generation on a single Mac.",
+        "reasons": [
+            {
+                "title": "Verified agent work",
+                "text": "Both Macs passed structured tool calls, native delegation, and code edits with independent acceptance tests. Swift finished a smaller coding suite 8.4% sooner on one Mac. The stock checkpoint has broader verification across both Macs.",
+                "source": github_link("Hermes agent checks", "docs/local-ai-testing-and-deployment.md#production-standalone-verification"),
+            },
+            {
+                "title": "Headroom for long sessions",
+                "text": "Both Macs recalled all 6 records at 512K and missed records at 1M. Hermes starts local compaction at 393,216 tokens, leaving room for tool output and replies as the conversation grows.",
+                "source": github_link("Context and compaction results", "docs/large-context-testing-and-hermes.md"),
+            },
+            {
+                "title": "Decode and first-token latency",
+                "text": (
+                    f"At {sample['input_tokens']:,} fresh repository tokens, decode was {sample['decode_tok_s']:.2f} tok/s "
+                    f"after a {sample['ttft_s']:.2f}-second first-token wait. Keep routine prompts focused and reuse "
+                    "a stable prefix when possible."
+                ),
+                "source": github_link("512K repository run", f"results/{evidence}"),
+            },
+        ],
+        "profile": "hermes -p mac-ai-splash",
+        "links": [
+            {"label": "Model and checkpoint files", "url": f"#models/{QWEN[1]}"},
+            {"label": "Matched coding results", "url": "#master-comparison/repo-context"},
+            github_link("Swift coding comparison", "docs/qwen4-nvfp4-and-swift.md#swift-hermes-coding-results"),
+        ],
+    }
+
+
 def build():
     repository = list(repository_rows())
     rows = [
@@ -503,6 +545,7 @@ def build():
     used_tiers = {tier for row in rows for tier in row["results"]}
     return {
         "intro": INTRO,
+        "recommendation": current_recommendation(repository),
         "tiers": [{"id": id_, "label": label} for id_, label in TIERS if id_ in used_tiers],
         "cohorts": [{"id": id_, "label": label, "description": description} for id_, label, description in cohorts],
         "rows": rows,

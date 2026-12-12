@@ -182,6 +182,66 @@ h1 {
   font-size: clamp(2.7rem, 4.4vw, 4.2rem);
 }
 
+.benchmark-recommendation {
+  max-width: 76rem;
+  margin-bottom: 1.85rem;
+  padding: clamp(1rem, 2vw, 1.55rem);
+  border: 1px solid #e3d3b2;
+  border-left: .3rem solid #946014;
+  border-radius: 6px;
+  background: #fffaf0;
+}
+
+.recommendation-label {
+  margin-bottom: .2rem;
+  color: #724601;
+  font-size: .86rem;
+  font-weight: 750;
+}
+
+.recommendation-title {
+  margin-bottom: .25rem;
+  font-size: clamp(1.45rem, 2.7vw, 2.35rem);
+  font-weight: 760;
+  line-height: 1.18;
+  letter-spacing: -.029em;
+}
+
+.recommendation-config {
+  margin-bottom: .65rem;
+  color: var(--muted);
+  font-size: .92rem;
+}
+
+.recommendation-summary { max-width: 92ch; margin-bottom: 1rem; }
+.recommendation-reasons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .85rem 1.25rem;
+  margin: 0;
+  padding: .9rem 0 0;
+  border-top: 1px solid #e3d3b2;
+  list-style: none;
+  font-size: .91rem;
+}
+.recommendation-reasons p { margin: .2rem 0 0; }
+
+.recommendation-footer, .recommendation-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .4rem 1rem;
+  font-size: .9rem;
+}
+.recommendation-footer { margin-top: 1rem; }
+.recommendation-profile { margin: 0; }
+.recommendation-profile code {
+  display: inline-block;
+  padding: .06rem .35rem;
+  border-radius: 4px;
+  background: #f5ead4;
+}
+
 .subtitle {
   margin-bottom: 1.8rem;
   color: var(--muted);
@@ -530,6 +590,23 @@ th[aria-sort] .icon { fill: var(--accent); }
 }
 .master-table .cell-note { max-width: 22ch; white-space: normal; }
 .master-table td.metric .cell-note { margin-inline: auto; }
+.master-table td.best-metric {
+  color: #07564a;
+  background: #e1f4ed;
+  box-shadow: inset 0 -2px #79b9a7;
+  font-weight: 750;
+}
+.metric-best-marker, .current-best-marker {
+  display: block;
+  margin-top: .18rem;
+  font: 700 .75rem/1.25 system-ui, sans-serif;
+}
+.master-table td.best-metric .cell-detail { font-weight: 400; }
+.master-table tbody tr.recommended-run th[scope="row"] {
+  background: #fff1d6;
+  box-shadow: inset 3px 0 #946014, 1px 0 0 var(--line);
+}
+.current-best-marker { color: #724601; }
 
 @media (max-width: 1180px) {
   .toolbar { gap: 1rem; }

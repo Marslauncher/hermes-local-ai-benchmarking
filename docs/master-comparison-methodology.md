@@ -6,6 +6,8 @@ The [master table](https://marslauncher.github.io/mac-hermes-local-ai/#master-co
 
 Choose a workload in the table before comparing speeds. Each group shares a prompt fixture and cache protocol. Model tokenizers can produce different input counts for the same source text. Configuration and host columns show changes in runtimes, checkpoints, speculation, cache precision, and hardware. The table sorts within each workload. A dash marks a tier without a usable decode measurement. When a test reported a failure, the cell includes that reason.
 
+The table highlights the fastest visible decode rate in each workload and input tier. Rates tied to two decimal places are highlighted together. A tier with one visible measurement is marked **Only rate**. The **Current best model** recommendation also considers verified Hermes tool use, delegation, code edits, and context recall. [Hermes deployment checks](local-ai-testing-and-deployment.md#production-standalone-verification) · [Long-context Hermes verification](large-context-testing-and-hermes.md#hermes-configuration-and-verification)
+
 Short API and repository runs measure the streamed output interval after the first emitted token. Splash ledger sweeps report the median of growing and warm requests in the longer tiers. Warm Ornith tests keep cold and edited requests in separate groups. The llama.cpp generation microbenchmark reports the runtime's mean with zero input tokens. Engine aggregates from the Hermes coding suite have their own group.
 
 Decode rate measures answer generation after prefill. Time to first token, exact recall, tool use, and task completion provide additional information in the linked raw results. For example, a 1M-tier run can maintain its decode rate while missing facts in the prompt.

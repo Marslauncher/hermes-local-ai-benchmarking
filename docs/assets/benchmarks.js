@@ -7,6 +7,7 @@ const modelManifest = `${repository}/blob/main/benchmarks/model-manifest.json`;
 const searchInput = document.querySelector("#benchmark-search");
 const searchLabel = document.querySelector('label[for="benchmark-search"]');
 const view = document.querySelector("#benchmark-view");
+const recommendationPanel = document.querySelector("#benchmark-recommendation");
 const status = document.querySelector("#status");
 const methodology = document.querySelector("#methodology-link");
 const scriptLink = document.querySelector("#scripts-link");
@@ -123,6 +124,7 @@ function createTable(table, rows, key) {
       }
       for (const cells of ordered) {
         const row = document.createElement("tr");
+        if (cells[0]?.recommended) row.classList.add("recommended-run");
         table.columns.forEach((_, index) => {
           const cell = cells[index];
           const rowHeader = table.rowHeaders && index === 0;
@@ -139,6 +141,11 @@ function createTable(table, rows, key) {
             td.append(evidenceLink(cell.text, cell.href));
           } else {
             td.textContent = cell?.text ?? "";
+          }
+          if (cell?.recommended) td.append(element("span", "current-best-marker", "Current best"));
+          if (cell?.rateMarker) {
+            td.classList.add("best-metric");
+            td.append(element("span", "metric-best-marker", cell.rateMarker));
           }
           if (cell?.detail) td.append(element("span", "cell-detail", cell.detail));
           if (cell?.note) td.append(element("span", "cell-detail cell-note", cell.note));
@@ -514,15 +521,17 @@ async function loadModelCatalog() {
   }
 }
 
-function comparisonCell(result) {
+function comparisonCell(result, bestRate) {
   if (!result) return { text: "—", sort: null };
   const hasRate = Number.isFinite(result.decode);
+  const text = hasRate ? rateFormat.format(result.decode) : "—";
   const tokens = typeof result.input === "number" ? integerFormat.format(result.input) : result.input;
   const input = tokens ? `Input ${tokens}` : "";
   const samples = Number.isFinite(result.samples) ? `n=${result.samples}` : "";
   return {
-    text: hasRate ? rateFormat.format(result.decode) : "—",
+    text,
     sort: hasRate ? result.decode : null,
+    rateMarker: hasRate && text === bestRate?.value ? bestRate.label : null,
     detail: [input, samples].filter(Boolean).join(" · "),
     note: result.note || result.cache,
     tooltip: [
@@ -532,6 +541,14 @@ function comparisonCell(result) {
       result.note
     ].filter(Boolean).join(" · ")
   };
+}
+
+function bestDecodeRates(rows, tiers) {
+  return tiers.map(tier => {
+    const rates = rows.map(row => row.results[tier.id]?.decode).filter(Number.isFinite);
+    if (!rates.length) return null;
+    return { value: rateFormat.format(Math.max(...rates)), label: rates.length === 1 ? "Only rate" : "Best rate" };
+  });
 }
 
 function showMasterComparison(terms, selectedCohort) {
@@ -546,7 +563,7 @@ function showMasterComparison(terms, selectedCohort) {
     return element("p", "state-message", status.textContent);
   }
 
-  const { intro, tiers: allTiers, cohorts, rows } = masterComparison.data;
+  const { intro, tiers: allTiers, cohorts, rows, recommendation } = masterComparison.data;
   const cohort = cohorts.find(item => item.id === selectedCohort);
   const tiers = cohort
     ? allTiers.filter(tier => rows.some(row => row.cohort === cohort.id && row.results[tier.id]))
@@ -595,20 +612,23 @@ function showMasterComparison(terms, selectedCohort) {
     return fragment;
   }
 
-  function comparisonRow(row) {
-    const modelCell = { text: row.model };
+  function comparisonRow(row, bestRates) {
+    const modelCell = { text: row.model, recommended: row.id === recommendation?.rowId };
     if (row.modelId) modelCell.href = `#models/${encodeURIComponent(row.modelId)}`;
     return [
       modelCell,
       { text: row.run, note: row.note },
       { text: row.host },
-      ...tiers.map(tier => comparisonCell(row.results[tier.id])),
+      ...tiers.map((tier, index) => comparisonCell(row.results[tier.id], bestRates[index])),
       { text: "", links: [row.source, ...(row.additionalSources ?? []), row.method].filter(Boolean), forRow: `${row.model}, ${row.run}, ${row.host}` }
     ];
   }
 
   const columns = ["Model", "Configuration", "Host", ...tiers.map(tier => `${tier.label}\n(tok/s)`), "Evidence"];
-  const tableGroups = groups.map(group => ({ label: group.label, rows: group.rows.map(comparisonRow) }));
+  const tableGroups = groups.map(group => {
+    const bestRates = bestDecodeRates(group.rows, tiers);
+    return { label: group.label, rows: group.rows.map(row => comparisonRow(row, bestRates)) };
+  });
   const table = {
     title: "Decode speed by context tier",
     columns,
@@ -619,7 +639,7 @@ function showMasterComparison(terms, selectedCohort) {
   };
   status.textContent = `${visibleCount} benchmark ${visibleCount === 1 ? "run" : "runs"}`;
   const caption = element("p", "master-legend",
-    `${status.textContent} · n is the sample count. A dash marks a tier without a recorded rate. Scroll horizontally to see every tier.`);
+    `${status.textContent} · Best rate marks the fastest visible runs in each workload, including displayed ties. Only rate marks a lone measurement. Current best marks the verified Hermes choice. n is the sample count. A dash marks an unmeasured tier. Scroll horizontally to see every tier.`);
   const tableView = createTable(table, table.rows, `master-comparison/${cohort?.id ?? "all"}`);
   tableView.classList.add("master-table");
   fragment.append(caption, tableView);
@@ -637,12 +657,49 @@ async function loadMasterComparison() {
   } catch {
     masterComparison.state = "error";
   }
-  if (readRoute().suite === "master-comparison") render();
+  const suite = readRoute().suite;
+  if (suite === "master-comparison") render();
+  else if (suite === "overview") renderRecommendation(suite);
+}
+
+function renderRecommendation(suite) {
+  const recommendation = masterComparison.data?.recommendation;
+  recommendationPanel.hidden = !recommendation || !["overview", "master-comparison"].includes(suite);
+  if (recommendationPanel.hidden || recommendationPanel.hasChildNodes()) return;
+
+  const heading = element("p", "recommendation-label", "Current best model");
+  heading.id = "current-best-heading";
+  const reasons = element("ul", "recommendation-reasons");
+  for (const reason of recommendation.reasons) {
+    const item = element("li");
+    const explanation = element("p", "", `${reason.text} `);
+    explanation.append(evidenceLink(reason.source.label, reason.source.url));
+    item.append(element("strong", "", reason.title), explanation);
+    reasons.append(item);
+  }
+  const footer = element("div", "recommendation-footer");
+  const profile = element("p", "recommendation-profile", "Hermes profile ");
+  profile.append(element("code", "", recommendation.profile));
+  const links = element("div", "recommendation-links");
+  links.append(...recommendation.links.map(link => evidenceLink(link.label, link.url)));
+  footer.append(profile, links);
+  recommendationPanel.append(
+    heading,
+    element("p", "recommendation-title", recommendation.name),
+    element("p", "recommendation-config", recommendation.configuration),
+    element("p", "recommendation-summary", recommendation.summary),
+    reasons,
+    footer
+  );
 }
 
 function render() {
   if (!suites.size) return;
   const route = readRoute();
+  if (["overview", "master-comparison"].includes(route.suite) && masterComparison.state === "idle") {
+    void loadMasterComparison();
+  }
+  renderRecommendation(route.suite);
   updateNavigation(route.suite);
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (route.suite === "models") {
@@ -651,7 +708,6 @@ function render() {
     return;
   }
   if (route.suite === "master-comparison") {
-    if (masterComparison.state === "idle") void loadMasterComparison();
     view.replaceChildren(showMasterComparison(terms, route.table));
     return;
   }

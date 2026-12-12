@@ -149,6 +149,11 @@
       "id": "llama-exl3-smoke",
       "label": "Llama 1B API smoke test",
       "description": "Median visible streaming rate for three short, 96-output-token completion checks."
+    },
+    {
+      "id": "laya-routing",
+      "label": "Laya classification",
+      "description": "Closed-label routing records accuracy and latency. Decode columns apply to the generative models."
     }
   ],
   "rows": [
@@ -245,6 +250,148 @@
       "note": "Output cap 384 tokens. Serving context 65,536 tokens."
     },
     {
+      "id": "repo-context-mac-b-llama-exl3",
+      "model": "Llama 3.2 1B Instruct · EXL3",
+      "modelId": "llama-3-2-1b-exl3",
+      "run": "mlx-exl3 0.1.0 · EXL3 4.0 bpw · speculation off",
+      "host": "Mac B",
+      "cohort": "repo-context",
+      "results": {
+        "1k": {
+          "decode": 195.13,
+          "input": "599",
+          "samples": 1,
+          "note": "TTFT 0.08 s · IDs 0/3 · Signature 1/1 · 384 output tokens"
+        },
+        "3k": {
+          "decode": 177.25,
+          "input": "2,657",
+          "samples": 1,
+          "note": "TTFT 0.61 s · IDs 2/3 · Signature 1/1 · 384 output tokens"
+        },
+        "8k": {
+          "decode": 152.77,
+          "input": "7,471",
+          "samples": 1,
+          "note": "TTFT 0.86 s · IDs 0/3 · Signature 0/1 · 384 output tokens"
+        },
+        "10k": {
+          "decode": 144.39,
+          "input": "9,268",
+          "samples": 1,
+          "note": "TTFT 1.05 s · IDs 1/3 · Signature 0/1 · 384 output tokens"
+        },
+        "16k": {
+          "decode": 132.27,
+          "input": "14,794",
+          "samples": 1,
+          "note": "TTFT 1.84 s · IDs 0/3 · Signature 1/1 · 355 output tokens"
+        },
+        "32k": {
+          "decode": 112.46,
+          "input": "29,459",
+          "samples": 1,
+          "note": "TTFT 4.55 s · IDs 1/3 · Signature 1/1 · 384 output tokens"
+        },
+        "64k": {
+          "decode": 76.44,
+          "input": "58,990",
+          "samples": 1,
+          "note": "TTFT 13.47 s · IDs 0/3 · Signature 0/1 · 384 output tokens"
+        },
+        "128k": {
+          "decode": 42.94,
+          "input": "117,989",
+          "samples": 1,
+          "note": "TTFT 46.75 s · IDs 0/3 · Signature 0/1 · 384 output tokens"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/repo-context/mac-b-llama-exl3.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/master-comparison-methodology.md#repository-coding-workload"
+      },
+      "note": "Output cap 384 tokens. Serving context 131,072 tokens."
+    },
+    {
+      "id": "repo-context-mac-b-splash-mlx-nvfp4",
+      "model": "Qwen4-35B-A3B · oQ4e MLX",
+      "modelId": "qwen4-oq4e-mlx",
+      "run": "Splash 1.8.0 · Inco DFlash 2 · NVFP4 KV",
+      "host": "Mac B",
+      "cohort": "repo-context",
+      "results": {
+        "1k": {
+          "decode": 192.0,
+          "input": "545",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 0.33 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "3k": {
+          "decode": 181.55,
+          "input": "2,561",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 1.07 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "8k": {
+          "decode": 178.85,
+          "input": "7,360",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 2.85 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "10k": {
+          "decode": 187.65,
+          "input": "9,168",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 3.62 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "16k": {
+          "decode": 202.87,
+          "input": "14,686",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 5.90 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "32k": {
+          "decode": 180.17,
+          "input": "29,397",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 12.20 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "64k": {
+          "decode": 193.41,
+          "input": "58,965",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 25.21 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "128k": {
+          "decode": 170.28,
+          "input": "117,950",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 52.71 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/repo-context/mac-b-splash-mlx-nvfp4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/master-comparison-methodology.md#repository-coding-workload"
+      },
+      "note": "Output cap 384 tokens. Serving context 524,288 tokens."
+    },
+    {
       "id": "repo-context-mac-b-splash-stock-int8",
       "model": "Qwen4-35B-A3B · Unsloth GGUF",
       "modelId": "qwen4-unsloth-gguf",
@@ -312,6 +459,81 @@
       "source": {
         "label": "Raw results",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/repo-context/mac-b-splash-stock-int8.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/master-comparison-methodology.md#repository-coding-workload"
+      },
+      "note": "Output cap 384 tokens. Serving context 524,288 tokens."
+    },
+    {
+      "id": "repo-context-mac-b-splash-swift-int8",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "Splash 1.8.0 · Inco DFlash 2 · INT8 KV",
+      "host": "Mac B",
+      "cohort": "repo-context",
+      "results": {
+        "1k": {
+          "decode": 207.9,
+          "input": "549",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 0.28 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "3k": {
+          "decode": 176.69,
+          "input": "2,560",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 1.03 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "8k": {
+          "decode": 184.37,
+          "input": "7,359",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 2.91 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "10k": {
+          "decode": 182.96,
+          "input": "9,168",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 3.67 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "16k": {
+          "decode": 176.84,
+          "input": "14,689",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 6.02 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "32k": {
+          "decode": 180.53,
+          "input": "29,395",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 12.47 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "64k": {
+          "decode": 186.0,
+          "input": "58,966",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 25.80 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        },
+        "128k": {
+          "decode": 175.0,
+          "input": "117,948",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "TTFT 53.02 s · IDs 3/3 · Signature 1/1 · 384 output tokens"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/repo-context/mac-b-splash-swift-int8.json"
       },
       "method": {
         "label": "Methodology",
@@ -2713,6 +2935,30 @@
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/qwen4-nvfp4-and-swift.md#swift-hermes-coding-results"
       }
+    },
+    {
+      "id": "laya-gpu-routing",
+      "model": "Laya multilingual · MLX",
+      "modelId": "laya-mlx",
+      "run": "laya-mlx 0.12.0 · GPU",
+      "host": "Mac A",
+      "cohort": "laya-routing",
+      "results": {
+        "variable": {
+          "decode": null,
+          "input": "",
+          "samples": 0
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/laya/routing.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#laya-and-runtime-preflight"
+      },
+      "note": "15/15 correctly routed. 3.832 ms p50 and 4.123 ms p95 over 45 timed classifications."
     }
   ]
 }

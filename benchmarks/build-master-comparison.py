@@ -46,6 +46,7 @@ COHORTS = (
     ("inkling", "Inkling native workloads", "Aggregate native decode across short chat, code, and math fixtures. Each speculation arm has its own greedy control. The archived aggregate has no actual input-token counts."),
     ("swift-hermes", "Stock and Swift Hermes coding", "Aggregate Splash engine decode across four Hermes coding tasks, two repeats each, with reasoning Low. Each task involved multiple model requests. The server limit was 524,288 tokens."),
     ("llama-exl3-smoke", "Llama 1B API smoke test", "Median visible streaming rate for three short, 96-output-token completion checks."),
+    ("laya-routing", "Laya classification", "Closed-label routing records accuracy and latency. Decode columns apply to the generative models."),
 )
 REPOSITORY_COHORT = (
     "repo-context", "Repository coding task",
@@ -377,6 +378,20 @@ def special_runtime_rows():
         yield comparison_row(f"swift-coding-{name}", SWIFT if name == "swift" else QWEN,
                              "Splash DFlash 2 · INT8 KV · Hermes Low", "Mac B", "swift-hermes", results, filename,
                              "docs/qwen4-nvfp4-and-swift.md#swift-hermes-coding-results")
+
+
+    filename = "laya/routing.json"
+    routing = result_file(filename)
+    accuracy = routing["fixture_accuracy"]
+    latency = routing["warm_latency_ms"]
+    yield comparison_row(
+        "laya-gpu-routing", ("Laya multilingual · MLX", "laya-mlx"), "laya-mlx 0.12.0 · GPU",
+        "Mac A", "laya-routing", {"variable": cell(None, "", 0)}, filename,
+        "docs/solo-model-testing.md#laya-and-runtime-preflight",
+        note=(f"{accuracy['correct']}/{accuracy['total']} correctly routed. "
+              f"{latency['p50']:.3f} ms p50 and {latency['p95_nearest_rank']:.3f} ms p95 "
+              f"over {routing['timed_predictions']} timed classifications."),
+    )
 
 
 def repository_cell(attempts, settings):

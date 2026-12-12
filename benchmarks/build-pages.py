@@ -126,6 +126,7 @@ GROUPS = {
     "deployment": "Deployment verification", "exl3": "EXL3",
     "hermes-capability": "Hermes capability", "inkling": "Inkling", "laya": "Laya",
     "long-context": "Long context", "mtp-depth": "MTP depth",
+    "repo-context": "Repository coding",
     "paired-ornith": "Paired Ornith", "qwen-stack": "Qwen4 runtimes", "rpc": "RPC", "swift": "Swift",
 }
 FEATURED = ("matched-qwen4-runtimes", "qwen4-reasoning-modes-in-hermes",

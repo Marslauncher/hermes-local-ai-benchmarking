@@ -52,3 +52,25 @@ python3 benchmarks/long-context/splash-context-bench.py benchmark-runs/swift-con
 ```
 
 [Native Hermes coding comparison](qwen4-nvfp4-and-swift.md#swift-hermes-coding-results) · [Swift checkpoint files](https://marslauncher.github.io/mac-hermes-local-ai/#models/qwen4-swift-gguf)
+
+## Paired repository coding runs
+
+Before serving Ornith 122B, the two Macs verified a strict two-rank JACCL collective over their active Thunderbolt interfaces. The benchmark used a scratch copy of the legacy MLX-LM pipeline launcher with a 131,072-token serving cap and the deployed 8-bit KV policy. This allowed the 128K coding tier while retaining the full 384-token response budget.
+
+The initial GPU-stream attempt hit a Metal watchdog during distributed RNG synchronization before timing began. The retry scheduled and evaluated JACCL collectives on CPU streams, including the initial reduction. The model forward pass still used both Metal GPUs and JACCL still carried traffic over Thunderbolt RDMA. The sequential retry timed seven tiers through 64K. At 128K, Metal ran out of memory in the distributed forward pass after reporting progress through 99,328 of 117,941 input tokens. The stream ended before enough usage was available to calculate decode throughput. The prefix-cache report documents the related CPU-stream workaround on the V2 server. [Paired setup](dual-model-testing.md#methodology-and-metrics) · [CPU-stream workaround](paired-ornith-prefix-cache.md#what-changed-between-arms) · [Initial watchdog report](../results/repo-context/paired-ornith122-gpu-watchdog.json)
+
+For the retry, the scratch launcher's distributed initialization used the following wrapper after the strict rank check. The repository client then used `--context-limit 128K` and the same coding fixture. The launcher context cap was set in both the initial assignment and the mode-selection function.
+
+```python
+def on_cpu_stream(collective):
+    def synchronized(*args, **kwargs):
+        kwargs["stream"] = mx.cpu
+        result = collective(*args, **kwargs)
+        mx.eval(result)
+        return result
+    return synchronized
+
+for name in ("all_sum", "all_gather", "send", "recv_like"):
+    operation = getattr(mx.distributed, name)
+    setattr(mx.distributed, name, on_cpu_stream(operation))
+```

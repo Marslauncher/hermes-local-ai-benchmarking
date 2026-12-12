@@ -67,6 +67,7 @@ SOLO_METHOD = "docs/solo-model-testing.md#methodology-and-acceptance-criteria"
 SPLASH_METHOD = "docs/qwen4-nvfp4-and-swift.md#context-benchmark-method"
 SWIFT_SWEEP_METHOD = "docs/master-comparison-methodology.md#swift-context-sweep"
 REPOSITORY_METHOD = "docs/master-comparison-methodology.md#repository-coding-workload"
+PAIRED_REPOSITORY_METHOD = "docs/master-comparison-methodology.md#paired-repository-coding-runs"
 OFFLOAD_METHOD = "docs/large-context-testing-and-hermes.md#local-ssd-expert-offload"
 PAIR_METHOD = "docs/dual-model-testing.md#methodology-and-metrics"
 PREFIX_METHOD = "docs/paired-ornith-prefix-cache.md#workload-and-measurement"
@@ -399,6 +400,8 @@ def repository_cell(attempts, settings):
                 if sample["status"] == "measured" and sample.get("decode_tok_s") is not None]
     completed = [sample for sample in attempts if sample.get("input_tokens") is not None]
     measured_inputs = [sample["input_tokens"] for sample in measured or completed]
+    if not measured_inputs:
+        measured_inputs = [sample["server_input_tokens"] for sample in attempts if sample.get("server_input_tokens") is not None]
     markers = [sample["checks"] for sample in completed if sample.get("checks")]
     latencies = [sample["ttft_s"] for sample in measured or completed if sample.get("ttft_s") is not None]
     cached = [sample["cached_input_tokens"] for sample in measured if sample.get("cached_input_tokens") is not None]
@@ -419,8 +422,11 @@ def repository_cell(attempts, settings):
         notes.append("The minimum fixture and reserved output exceed this tier.")
     if short := sum(sample["status"] == "short_or_unmeasurable_output" for sample in attempts):
         notes.append(f"{short} replies without a sustained decode measurement.")
-    if failures := sum(sample["status"] == "request_failed" for sample in attempts):
-        notes.append(f"{failures} requests failed. See raw results for errors.")
+    failed = [sample for sample in attempts if sample["status"] == "request_failed"]
+    if any("out of memory" in sample.get("error", "").lower() for sample in failed):
+        notes.append("Metal out of memory")
+    elif failed:
+        notes.append(f"{len(failed)} requests failed. See raw results for errors.")
     rate = median(sample["decode_tok_s"] for sample in measured) if measured else None
     return cell(rate, measured_inputs or "Unrecorded", len(measured), cache=cached or None, note=" · ".join(notes))
 
@@ -475,8 +481,9 @@ def repository_rows():
             notes.append("Input calibration failed. See raw results for the error.")
         elif report.get("runner_error"):
             notes.append("The benchmark runner reported an error. See raw results.")
+        method = PAIRED_REPOSITORY_METHOD if host == "Mac A + Mac B" else REPOSITORY_METHOD
         row = comparison_row(f"repo-context-{series}", model, configuration, host, "repo-context",
-                             results, filename, REPOSITORY_METHOD, note=" ".join(notes),
+                             results, filename, method, note=" ".join(notes),
                              source_label=metadata.get("evidence_label", "Raw results"))
         if len(members) > 1:
             row["additionalSources"] = [

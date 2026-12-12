@@ -1,0 +1,447 @@
+"use strict";
+
+const repository = "https://github.com/Marslauncher/mac-hermes-local-ai";
+const scriptIndex = `${repository}/tree/main/benchmarks`;
+const methodologyIndex = `${repository}/blob/main/docs/local-ai-testing-and-deployment.md`;
+const searchInput = document.querySelector("#benchmark-search");
+const view = document.querySelector("#benchmark-view");
+const status = document.querySelector("#status");
+const methodology = document.querySelector("#methodology-link");
+const scriptLink = document.querySelector("#scripts-link");
+const navLinks = Array.from(document.querySelectorAll(".suite-nav [data-suite]"));
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
+const sorts = new Map();
+let suites = new Map();
+let sourceSuites = [];
+let rawResults;
+let query = "";
+let searchFrame = 0;
+const runtimeHeaders = new Map([
+  ["Median decode (tok/s) · 649 input tokens", "649 input (tok/s)"],
+  ["Median decode (tok/s) · 2,791 input tokens", "2,791 input (tok/s)"],
+  ["Median decode (tok/s) · 9,722 input tokens", "9,722 input (tok/s)"],
+  ["Median first token (s) · 9,722 input tokens", "First token at 9,722 (s)"],
+  ["Median total time (s) · 9,722 input tokens", "Total at 9,722 (s)"]
+]);
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function glyph(name) {
+  const ns = "http://www.w3.org/2000/svg";
+  const node = document.createElementNS(ns, "svg");
+  const use = document.createElementNS(ns, "use");
+  node.setAttribute("class", "icon");
+  node.setAttribute("aria-hidden", "true");
+  use.setAttribute("href", `#icon-${name}`);
+  node.append(use);
+  return node;
+}
+
+function evidenceLink(label, href, externalGlyph = false) {
+  const url = new URL(href, document.baseURI);
+  if (!["https:", "http:"].includes(url.protocol)) throw new Error("Invalid evidence link");
+  const link = element("a", "", label);
+  link.href = url.href;
+  if (externalGlyph) link.append(glyph("external"));
+  return link;
+}
+
+function sortValue(cell) {
+  if (!cell || cell.sort === null || !cell.text.trim() || /^(?:[—–-]|n\/?a)$/i.test(cell.text.trim())) {
+    return null;
+  }
+  return typeof cell.sort === "number" && Number.isFinite(cell.sort)
+    ? cell.sort : String(cell.sort ?? cell.text);
+}
+
+function compareRows(left, right, column, direction) {
+  const a = sortValue(left[column]);
+  const b = sortValue(right[column]);
+  if (a === null) return b === null ? 0 : 1;
+  if (b === null) return -1;
+  if (typeof a === "number" && typeof b === "number") return direction * (a - b);
+  if (typeof a !== typeof b) return direction * (typeof a === "number" ? -1 : 1);
+  return direction * collator.compare(a, b);
+}
+
+function numericColumns(table) {
+  return table.columns.map((_, index) => {
+    const values = table.rows.map(row => sortValue(row[index])).filter(value => value !== null);
+    return values.length > 0 && values.every(value => typeof value === "number");
+  });
+}
+
+function columnLabel(header) {
+  return header.replace(/\s+/g, " ").trim();
+}
+
+function createTable(table, rows, key) {
+  const viewport = element("div", "table-overflow");
+  viewport.tabIndex = 0;
+  viewport.setAttribute("role", "region");
+  viewport.setAttribute("aria-label", `${table.title} table`);
+  const matrix = element("table", table.columns.length > 6 ? "benchmark-table wide-table" : "benchmark-table");
+  const matchedRuntimes = table.id === "matched-qwen4-runtimes";
+  if (matchedRuntimes) matrix.classList.add("runtime-comparison");
+  matrix.append(element("caption", "visually-hidden", table.title));
+  const header = matrix.createTHead().insertRow();
+  const body = matrix.createTBody();
+  const types = numericColumns(table);
+  const controls = [];
+
+  function renderRows() {
+    const sort = sorts.get(key);
+    const ordered = sort
+      ? rows.slice().sort((a, b) => compareRows(a, b, sort.column, sort.direction))
+      : rows;
+    const fragment = document.createDocumentFragment();
+    for (const cells of ordered) {
+      const row = document.createElement("tr");
+      table.columns.forEach((_, index) => {
+        const cell = cells[index];
+        const td = element("td", types[index] ? "metric" : "");
+        if (cell?.href) td.append(evidenceLink(cell.text, cell.href));
+        else td.textContent = cell?.text ?? "";
+        row.append(td);
+      });
+      fragment.append(row);
+    }
+    body.replaceChildren(fragment);
+    controls.forEach(({ th, button, label }, index) => {
+      const active = sort?.column === index;
+      if (active) th.setAttribute("aria-sort", sort.direction === 1 ? "ascending" : "descending");
+      else th.removeAttribute("aria-sort");
+      const next = active && sort.direction === 1 ? "descending" : "ascending";
+      button.setAttribute("aria-label", `Sort by ${label}, ${next}`);
+    });
+  }
+
+  table.columns.forEach((heading, index) => {
+    const th = element("th", types[index] ? "metric" : "");
+    th.scope = "col";
+    const button = element("button", "sort-control");
+    button.type = "button";
+    const label = columnLabel(heading);
+    const display = matchedRuntimes ? (runtimeHeaders.get(label) ?? heading) : heading;
+    if (display !== heading) button.title = label;
+    const visibleLabel = element("span");
+    display.split("\n").forEach((line, lineIndex) => {
+      if (lineIndex) visibleLabel.append(document.createElement("br"));
+      visibleLabel.append(line);
+    });
+    button.append(visibleLabel, glyph("sort"));
+    button.addEventListener("click", () => {
+      const previous = sorts.get(key);
+      const direction = previous?.column === index && previous.direction === 1 ? -1 : 1;
+      sorts.set(key, { column: index, direction });
+      renderRows();
+      status.textContent = `${table.title} sorted by ${label}, ${direction === 1 ? "ascending" : "descending"}.`;
+    });
+    controls.push({ th, button, label });
+    th.append(button);
+    header.append(th);
+  });
+  renderRows();
+  viewport.append(matrix);
+  return viewport;
+}
+
+function tableSources(table) {
+  if (!table.source && !table.results?.length) return null;
+  const container = element("div", "sources");
+  container.append(element("span", "", "Source"));
+  if (table.source) {
+    const basename = new URL(table.source).pathname.split("/").at(-1);
+    container.append(evidenceLink(basename ? decodeURIComponent(basename) : "Benchmark report", table.source, true));
+  }
+  const results = table.results ?? [];
+  if (results.length === 1) {
+    container.append(evidenceLink(results[0].label, results[0].url, true));
+  } else if (results.length > 1) {
+    const disclosure = element("details", "source-disclosure");
+    const summary = element("summary", "", "Raw samples");
+    const links = element("ul");
+    for (const { label, url } of results) {
+      const item = element("li");
+      item.append(evidenceLink(label, url, true));
+      links.append(item);
+    }
+    disclosure.append(summary, links);
+    container.append(disclosure);
+  }
+  return container;
+}
+
+function comparison(suite, table, rows = table.rows, headingTag = "h2") {
+  const key = `${suite.id}/${table.id}`;
+  const section = element("section", "comparison");
+  section.id = key;
+  const header = element("div", "table-heading");
+  const heading = element(headingTag, "", table.title);
+  heading.id = `${key}-title`;
+  section.setAttribute("aria-labelledby", heading.id);
+  header.append(heading);
+  const sources = tableSources(table);
+  if (sources) header.append(sources);
+  section.append(header);
+  if (table.kind === "reference") {
+    section.append(element("p", "reference-note", "Reference information"));
+  }
+  section.append(createTable(table, rows, key));
+  if (table.notes) {
+    const details = element("details", "table-notes");
+    details.append(element("summary", "", "Test notes"), element("p", "", table.notes));
+    section.append(details);
+  }
+  return section;
+}
+
+function evidenceList(heading, links) {
+  const section = element("div", "evidence-list");
+  if (!links.length) return section;
+  section.append(element("h3", "", heading));
+  for (const { label, url } of links) section.append(evidenceLink(label, url));
+  return section;
+}
+
+function suiteIntroduction(suite) {
+  const intro = element("header", "suite-intro");
+  intro.append(element("h2", "", suite.title));
+  if (suite.description) intro.append(element("p", "", suite.description));
+  const details = element("details", "suite-evidence");
+  details.id = `${suite.id}/evidence`;
+  details.append(
+    element("summary", "", "Methodology, scripts, and raw results"),
+    evidenceList("Methodology", suite.methodology ? [{ label: "Benchmark method", url: suite.methodology }] : []),
+    evidenceList("Benchmark scripts", suite.scripts ?? []),
+    evidenceList("Raw results", suite.results ?? [])
+  );
+  intro.append(details);
+  return intro;
+}
+
+function readRoute() {
+  try {
+    const [suite, table] = decodeURIComponent(location.hash.slice(1)).split("/");
+    return { suite: suites.has(suite) || suite === "raw-results" ? suite : "overview", table };
+  } catch {
+    return { suite: "overview" };
+  }
+}
+
+function updateNavigation(id) {
+  navLinks.forEach(link => {
+    if (link.dataset.suite === id) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  const suite = suites.get(id);
+  methodology.href = suite?.methodology || methodologyIndex;
+  scriptLink.href = suite && suite.id !== "overview" && suite.scripts?.length
+    ? `#${suite.id}/evidence` : scriptIndex;
+}
+
+function containsAll(text, terms) {
+  const haystack = text.toLowerCase();
+  return terms.every(term => haystack.includes(term));
+}
+
+function searchTables(terms) {
+  return sourceSuites.map(suite => {
+    const hits = suite.tables.map(table => {
+      const metadata = `${suite.title} ${table.title} ${table.columns.join(" ")}`;
+      const rows = containsAll(metadata, terms) ? table.rows : table.rows.filter(row =>
+        containsAll(`${metadata} ${row.map(cell => cell.text).join(" ")}`, terms));
+      return { table, rows };
+    }).filter(hit => hit.rows.length);
+    return { suite, hits };
+  }).filter(group => group.hits.length);
+}
+
+function clearSearch() {
+  searchInput.value = "";
+  query = "";
+  render();
+}
+
+function noMatches() {
+  const empty = element("div", "empty-state");
+  const clear = element("button", "clear-search", "Clear search");
+  clear.type = "button";
+  clear.addEventListener("click", () => {
+    clearSearch();
+    searchInput.focus();
+  });
+  empty.append(element("p", "", "No results match your search."), clear);
+  return empty;
+}
+
+function resultSearch(terms) {
+  const fragment = document.createDocumentFragment();
+  const results = searchTables(terms);
+  if (!results.length) {
+    status.textContent = "No results match your search.";
+    return noMatches();
+  }
+  const count = results.reduce((total, group) => total + group.hits.length, 0);
+  const caption = `${count} matching ${count === 1 ? "table" : "tables"}`;
+  fragment.append(element("p", "search-summary", caption));
+  status.textContent = caption;
+  for (const { suite, hits } of results) {
+    const group = element("section", "search-suite");
+    group.append(element("h2", "", suite.title));
+    for (const { table, rows } of hits) group.append(comparison(suite, table, rows, "h3"));
+    fragment.append(group);
+  }
+  return fragment;
+}
+
+function showRawResults(terms) {
+  const fragment = document.createDocumentFragment();
+  const heading = element("header", "suite-intro");
+  heading.append(element("h2", "", "Raw results"),
+    element("p", "", "Benchmark samples, transcripts, and runtime evidence."));
+  fragment.append(heading);
+  const rows = terms.length ? rawResults.rows.filter(row => containsAll(row.map(cell => cell.text).join(" "), terms)) : rawResults.rows;
+  if (!rows.length) {
+    status.textContent = "No raw results match your search.";
+    fragment.append(noMatches());
+  } else {
+    status.textContent = `${rows.length} ${rows.length === 1 ? "artifact" : "artifacts"}`;
+    fragment.append(comparison({ id: "raw-results" }, rawResults, rows, "h3"));
+  }
+  return fragment;
+}
+
+function render() {
+  if (!suites.size) return;
+  const route = readRoute();
+  updateNavigation(route.suite);
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (route.suite === "raw-results") {
+    view.replaceChildren(showRawResults(terms));
+    return;
+  }
+  if (terms.length) {
+    view.replaceChildren(resultSearch(terms));
+    return;
+  }
+  const suite = suites.get(route.suite);
+  const fragment = document.createDocumentFragment();
+  if (suite.id !== "overview") fragment.append(suiteIntroduction(suite));
+  for (const table of suite.tables) {
+    fragment.append(comparison(suite, table, table.rows, suite.id === "overview" ? "h2" : "h3"));
+  }
+  if (suite.id === "overview") fragment.append(suiteIntroduction(suite));
+  status.textContent = `${suite.title}, ${suite.tables.length} comparison tables`;
+  view.replaceChildren(fragment);
+}
+
+function navigateToFragment() {
+  const route = readRoute();
+  if (!route.table) return;
+  const target = document.getElementById(`${route.suite}/${route.table}`);
+  if (!target) return;
+  if (target instanceof HTMLDetailsElement) target.open = true;
+  target.scrollIntoView({ block: "start" });
+}
+
+function orderOverview(tables, featured) {
+  const priority = ["matched-qwen4-runtimes", "qwen4-reasoning-modes-in-hermes"];
+  for (const item of featured) {
+    if (item.suite === "overview" && !priority.includes(item.table)) priority.push(item.table);
+  }
+  const rank = table => {
+    const index = priority.indexOf(table.id);
+    return index < 0 ? priority.length : index;
+  };
+  return tables.slice().sort((a, b) => rank(a) - rank(b));
+}
+
+function configure(data) {
+  sourceSuites = data.suites.map(suite => suite.id === "overview"
+    ? { ...suite, tables: orderOverview(suite.tables, data.featured ?? []) }
+    : suite);
+  suites = new Map(sourceSuites.map(suite => [suite.id, suite]));
+  const overview = suites.get("overview");
+  const standalone = suites.get("standalone");
+  const runtimes = overview.tables.filter(table => table.id === "matched-qwen4-runtimes");
+  const additionalRuntimeTables = standalone.tables.filter(table => /draft.depth|matched qwen|qwen4 runtime/i.test(table.title));
+  suites.set("serving-runtimes", {
+    ...standalone,
+    id: "serving-runtimes",
+    title: "Serving runtimes",
+    description: "Compare serving stacks and speculative decoding on the Qwen4 checkpoints.",
+    tables: [...runtimes, ...additionalRuntimeTables]
+  });
+
+  const exl3 = suites.get("exl3");
+  const swift = overview.tables.filter(table => table.id === "swift-qwen4-on-hermes");
+  suites.set("exl3", { ...exl3, title: "EXL3 and Swift", tables: [...exl3.tables, ...swift] });
+
+  rawResults = {
+    id: "inventory",
+    title: "Raw artifact inventory",
+    columns: ["Artifact", "Test family"],
+    source: `${repository}/tree/main/results`,
+    rows: data.artifacts.map(item => [
+      { text: item.path, href: item.url },
+      { text: item.group }
+    ])
+  };
+}
+
+searchInput.addEventListener("input", () => {
+  query = searchInput.value;
+  cancelAnimationFrame(searchFrame);
+  searchFrame = requestAnimationFrame(render);
+});
+
+document.addEventListener("click", event => {
+  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  if (event.target.closest(".skip-link")) {
+    event.preventDefault();
+    document.querySelector("#main").focus();
+    document.querySelector("#main").scrollIntoView({ block: "start" });
+    return;
+  }
+  const link = event.target.closest("a[data-suite], a[data-clear-search]");
+  if (!link || !link.getAttribute("href").startsWith("#")) return;
+  if (location.hash === link.hash) {
+    clearSearch();
+    if (readRoute().table) navigateToFragment();
+    else window.scrollTo(0, 0);
+  }
+});
+
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#main") return;
+  clearSearch();
+  if (readRoute().table) navigateToFragment();
+  else window.scrollTo(0, 0);
+});
+
+async function initialize() {
+  view.append(element("p", "state-message", "Loading benchmark results…"));
+  try {
+    const response = await fetch("assets/benchmark-data.json");
+    if (!response.ok) throw new Error(`Benchmark data request failed with HTTP ${response.status}`);
+    configure(await response.json());
+    render();
+    navigateToFragment();
+  } catch (error) {
+    console.error(error);
+    const fallback = element("p", "state-message", "Benchmark data could not be loaded. ");
+    fallback.append(evidenceLink("View benchmark comparisons on GitHub", `${repository}#benchmark-comparisons`));
+    view.replaceChildren(fallback);
+  } finally {
+    view.setAttribute("aria-busy", "false");
+  }
+}
+
+initialize();

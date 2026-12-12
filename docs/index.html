@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sortable local inference and Hermes benchmark results for two Apple Silicon Macs.">
+  <title>Local AI benchmarks</title>
+  <link rel="stylesheet" href="assets/benchmarks.css">
+  <script src="assets/benchmarks.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M10 9v12M16 15v6"/></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M13 4h7v7m0-7-9 9M20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6"/></symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 9v12h14V9m-10 12v-7h6v7"/></symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5m-20 4 10 5 10-5"/></symbol>
+    <symbol id="icon-box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm-9 5 9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="icon-document" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></symbol>
+    <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13.8a4.2 4.2 0 0 0 5.9 0l4.2-4.2a4.2 4.2 0 0 0-5.9-5.9l-2.7 2.7m2.5 3.8a4.2 4.2 0 0 0-5.9 0l-4.2 4.2a4.2 4.2 0 0 0 5.9 5.9l2.7-2.7"/></symbol>
+    <symbol id="icon-spark" viewBox="0 0 24 24"><path d="M12 1.8c1.3 6 4.2 8.9 10.2 10.2-6 1.3-8.9 4.2-10.2 10.2C10.7 16.2 7.8 13.3 1.8 12c6-1.3 8.9-4.2 10.2-10.2Z"/></symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></symbol>
+    <symbol id="icon-sliders" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11M8 4v4m6 2v4m-8 2v4"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="M3 5h18v14H3z"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5.5 5.5"/></symbol>
+    <symbol id="icon-sort" viewBox="0 0 16 20"><path class="sort-up" d="m8 4 4.5 5h-9l4.5-5Z"/><path class="sort-down" d="m8 16 4.5-5h-9l4.5 5Z"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to benchmarks</a>
+  <header class="masthead">
+    <a class="wordmark" href="#overview" data-suite="overview">
+      <svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg>
+      <span>Local AI benchmarks</span>
+    </a>
+    <a class="repository-link" href="https://github.com/Marslauncher/mac-hermes-local-ai">
+      GitHub repository
+      <svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+    </a>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav class="suite-nav" aria-label="Benchmark suites">
+        <a href="#overview" data-suite="overview" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg>Overview</a>
+        <a href="#serving-runtimes" data-suite="serving-runtimes"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg>Serving runtimes</a>
+        <a href="#standalone" data-suite="standalone"><svg class="icon" aria-hidden="true"><use href="#icon-box"></use></svg>Standalone models</a>
+        <a href="#long-context" data-suite="long-context"><svg class="icon" aria-hidden="true"><use href="#icon-document"></use></svg>Long context</a>
+        <a href="#quantization" data-suite="quantization"><svg class="icon" aria-hidden="true"><use href="#icon-sliders"></use></svg>Quantization</a>
+        <a href="#dual-mac" data-suite="dual-mac"><svg class="icon" aria-hidden="true"><use href="#icon-link"></use></svg>Paired inference</a>
+        <a href="#hermes" data-suite="hermes"><svg class="icon" aria-hidden="true"><use href="#icon-spark"></use></svg>Hermes capability</a>
+        <a href="#exl3" data-suite="exl3"><svg class="icon" aria-hidden="true"><use href="#icon-code"></use></svg>EXL3 and Swift</a>
+        <a href="#runtime-checks" data-suite="runtime-checks"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>Runtime checks</a>
+        <a href="#raw-results" data-suite="raw-results"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg>Raw results</a>
+      </nav>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <h1>Local AI benchmarks</h1>
+      <p class="subtitle">Compare local inference and Hermes performance on two 48 GiB Apple Silicon Macs.</p>
+      <div class="toolbar">
+        <div class="search">
+          <label class="visually-hidden" for="benchmark-search">Search tests and runtimes</label>
+          <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+          <input id="benchmark-search" type="search" placeholder="Search tests and runtimes" autocomplete="off" spellcheck="false">
+        </div>
+        <nav class="evidence-nav" aria-label="Benchmark evidence">
+          <a id="methodology-link" href="https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/local-ai-testing-and-deployment.md">Methodology</a>
+          <a id="scripts-link" data-clear-search href="https://github.com/Marslauncher/mac-hermes-local-ai/tree/main/benchmarks">Benchmark scripts</a>
+          <a href="#raw-results" data-suite="raw-results">Raw results</a>
+        </nav>
+      </div>
+      <div id="status" class="visually-hidden" role="status" aria-live="polite"></div>
+      <div id="benchmark-view" class="benchmark-view" aria-busy="true"></div>
+      <noscript>
+        <p>Enable JavaScript to sort and search, or read the <a href="https://github.com/Marslauncher/mac-hermes-local-ai#benchmark-comparisons">benchmark comparisons on GitHub</a>.</p>
+      </noscript>
+    </main>
+  </div>
+</body>
+</html>

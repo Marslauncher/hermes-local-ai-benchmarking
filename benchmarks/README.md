@@ -2,6 +2,17 @@
 
 Run these commands from the repository root on the supported Apple Silicon Macs. The scripts use synthetic fixtures and local inference. Run one model and one timed request at a time on each participating Mac. Use the setup guide to install the pinned base runtime and Qwen4 GGUF, and choose a test window without a competing inference service. The optional benchmark drivers create fresh directories under `benchmark-runs/`. Their downloaded assets go in `.bench-assets/`. [Setup guide](../docs/mac-local-ai-setup.md) · [Version pins and publisher assets](../docs/external-resources.md)
 
+## Benchmark website
+
+The GitHub Pages site serves `docs/` on `main`. Regenerate the table and evidence index from the checked-in reports and results, then run the local preview.
+
+```bash
+python3 benchmarks/build-pages.py
+python3 -m http.server 8765 --bind 127.0.0.1 --directory docs
+```
+
+[Live benchmark website](https://marslauncher.github.io/mac-hermes-local-ai/) · [Local preview](http://127.0.0.1:8765/)
+
 ## Matched Qwen4 serving stacks
 
 The four cases share the same Qwen4 GGUF target. They measure 14-, 65-, and 230-function prompts with a 128-token output cap and two repeats per size. Each case warms its runtime, probes structured tool selection and writes the individual observations to JSON. `--recall` adds the extended-context recall fixture, and `--hermes` adds the tool-result round trip, delegation, and repository-editing tests in a temporary Hermes home. The experimental ports are loopback only.

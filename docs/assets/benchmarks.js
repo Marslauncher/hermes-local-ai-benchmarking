@@ -603,7 +603,7 @@ function showMasterComparison(terms, selectedCohort) {
       { text: row.run, note: row.note },
       { text: row.host },
       ...tiers.map(tier => comparisonCell(row.results[tier.id])),
-      { text: "", links: [row.source, row.method].filter(Boolean), forRow: `${row.model}, ${row.run}, ${row.host}` }
+      { text: "", links: [row.source, ...(row.additionalSources ?? []), row.method].filter(Boolean), forRow: `${row.model}, ${row.run}, ${row.host}` }
     ];
   }
 

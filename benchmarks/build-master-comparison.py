@@ -431,22 +431,41 @@ def repository_rows():
         return
     catalog = json.loads((ROOT / "docs/assets/model-catalog.json").read_text())["models"]
     model_names = {model["id"]: model["name"] for model in catalog}
+    reports = defaultdict(list)
     for path in paths:
         filename = path.relative_to(ROOT / "results").as_posix()
         report = result_file(filename)
+        series = report.get("run_metadata", {}).get("comparison_series", path.stem)
+        reports[series].append((filename, report))
+    for series, members in reports.items():
+        members.sort(key=lambda item: Path(item[0]).stem != series)
+        filename, report = members[0]
         settings = report.get("client_settings", {})
         metadata = report.get("run_metadata", {})
         catalog_id = metadata.get("model_id")
         model = (model_names.get(catalog_id, report["model"]), catalog_id if catalog_id in model_names else None)
         host = metadata.get("host", "Unrecorded")
-        configuration = metadata.get("configuration", path.stem.replace("-", " "))
+        configuration = metadata.get("configuration", series.replace("-", " "))
         grouped = defaultdict(list)
-        for sample in report["samples"]:
-            grouped[REPOSITORY_WINDOWS[sample["level_tokens"]]].append(sample)
+        interruptions = defaultdict(list)
+        for _, trial in members:
+            tags = trial.get("run_metadata", {})
+            trial_settings = trial.get("client_settings", {})
+            comparison_settings = ("serving_context_limit_tokens", "max_output_tokens", "temperature", "reasoning", "prompt_cache")
+            if (tags.get("model_id") != catalog_id or tags.get("host", "Unrecorded") != host
+                    or trial["fixture"] != report["fixture"]
+                    or any(trial_settings.get(key) != settings.get(key) for key in comparison_settings)):
+                raise ValueError(f"Unmatched settings in benchmark series {series}.")
+            for sample in trial["samples"]:
+                grouped[REPOSITORY_WINDOWS[sample["level_tokens"]]].append(sample)
+            if interrupted := trial.get("interrupted_tier_tokens"):
+                interruptions[REPOSITORY_WINDOWS[interrupted]].append(trial.get("interruption", "Trial interrupted."))
         results = {tier: repository_cell(attempts, settings) for tier, attempts in grouped.items()}
-        if interrupted := report.get("interrupted_tier_tokens"):
-            results.setdefault(REPOSITORY_WINDOWS[interrupted],
-                               cell(None, "", 0, note=report.get("interruption", "Trial interrupted.")))
+        for tier, reasons in interruptions.items():
+            if tier not in results:
+                results[tier] = cell(None, "", 0, note=reasons[0])
+            else:
+                results[tier]["note"] += f" · {len(reasons)} interrupted attempts linked"
         notes = []
         if output_cap := settings.get("max_output_tokens"):
             notes.append(f"Output cap {output_cap:,} tokens.")
@@ -456,8 +475,15 @@ def repository_rows():
             notes.append("Input calibration failed. See raw results for the error.")
         elif report.get("runner_error"):
             notes.append("The benchmark runner reported an error. See raw results.")
-        yield comparison_row(f"repo-context-{path.stem}", model, configuration, host, "repo-context",
-                             results, filename, REPOSITORY_METHOD, note=" ".join(notes))
+        row = comparison_row(f"repo-context-{series}", model, configuration, host, "repo-context",
+                             results, filename, REPOSITORY_METHOD, note=" ".join(notes),
+                             source_label=metadata.get("evidence_label", "Raw results"))
+        if len(members) > 1:
+            row["additionalSources"] = [
+                github_link(trial["run_metadata"].get("evidence_label", "Additional raw results"), f"results/{extra}")
+                for extra, trial in members[1:]
+            ]
+        yield row
 
 
 def build():

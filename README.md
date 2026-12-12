@@ -2,7 +2,7 @@
 
 Benchmark results and reproducible setup for two M5 Pro MacBook Pros with 48 GiB of unified memory each, tested independently and over Thunderbolt 5 RDMA.
 
-[Context scaling](#standalone-context-scaling) · [NVFP4](#qwen4-nvfp4-at-512k-and-1m) · [Swift coding](#swift-qwen4-on-hermes) · [Qwen4 runtimes](#matched-qwen4-runtimes) · [Paired inference](#paired-inference-over-thunderbolt-5) · [SSD offload](#ssd-expert-offload) · [Setup](#standalone-setup)
+[Context scaling](#standalone-context-scaling) · [NVFP4](#qwen4-nvfp4-at-512k-and-1m) · [Swift coding](#swift-qwen4-on-hermes) · [EXL3](#qwen4-exl3-on-mac-a) · [Qwen4 runtimes](#matched-qwen4-runtimes) · [Paired inference](#paired-inference-over-thunderbolt-5) · [SSD offload](#ssd-expert-offload) · [Setup](#standalone-setup)
 
 ## Benchmark comparisons
 
@@ -51,6 +51,16 @@ NVFP4 reduced target KV page size by 42%. MLX reduced planned fixed runtime memo
 | Swift Qwen4 | 8/8 | 2/2 | **214.80** | **20,282** | 7,319 |
 
 Swift completed this fixture set 8.4% sooner. Both targets used Hermes low reasoning, Splash with DFlash 2, INT8 KV, and a 512K window. [Task breakdown, settings, and reproducibility](docs/qwen4-nvfp4-and-swift.md#swift-hermes-coding-results)
+
+### Qwen4 EXL3 on Mac A
+
+| Input (tokens) | Ordinary decode (tok/s) | Native MTP decode (tok/s) | Ordinary TTFT (s) | Native MTP TTFT (s) |
+|---:|---:|---:|---:|---:|
+| 921 | 73.65 | 90.79 | 1.739 | 1.869 |
+| 7,481 | 63.55 | 84.03 | 10.009 | 16.372 |
+| 58,936 | 39.33 | 54.73 | 88.542 | 137.590 |
+
+Both modes recovered all three markers at each size. The MTP route passed Hermes file access and native delegation. The largest recorded MLX allocation peak across the two modes was 16.82 GiB. [EXL3 setup, raw results, and upstream test findings](docs/mlx-exl3-testing.md)
 
 ### Matched Qwen4 runtimes
 

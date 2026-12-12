@@ -120,6 +120,26 @@ MAC_AI_ROOT="$root" "$root/venv/bin/python" benchmarks/swift/bench-swift-hermes.
 
 Set `hermes_cli` to the direct installed executable for your Hermes distribution. For a source-managed install, use the virtual-environment executable shown above so that the launcher can resolve its dependencies with an isolated `HERMES_HOME`. The public result is `swift-hermes-coding.json` in the output directory.
 
+### mlx-exl3
+
+Use Apple Silicon and Python 3.12. The staged Qwen4 EXL3 preset downloads the five shards containing the language-model tensors, then reuses the pinned stock GGUF's IQ4_NL n-gram table. The runner checks the index and confirms attachment before taking measurements. It runs two modes on the same EXL3 weights with separate loopback servers, then restores the stock Splash service. [Results and runtime limits](../docs/mlx-exl3-testing.md)
+
+```bash
+root=${MAC_AI_ROOT:-/Users/Shared/mac-local-ai}
+assets="$PWD/.bench-assets"
+runtime="$(mktemp -d)/mlx-exl3"
+git clone https://github.com/Weschera/mlx-exl3.git "$runtime"
+git -C "$runtime" checkout --detach 399ca6b02c6c5fda347d6d63cda7cd14bee5ba38
+(cd "$runtime" && uv sync --locked --no-editable --extra dev --python 3.12)
+python3 benchmarks/fetch-models.py exl3-qwen4 --assets "$assets"
+ple="$root/models/qwen4-unsloth-3260a77/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf"
+run_dir=$(mktemp -d)
+"$runtime/.venv/bin/python" benchmarks/bench-exl3-qwen4.py "$run_dir/qwen4" \
+  --runtime-root "$root" --model "$assets/models/Qwen4-35B-A3B-EXL3-2.5bpw" --ple "$ple"
+```
+
+Add `--hermes /path/to/direct/hermes` to test a local file read and native delegation on the MTP route. The test uses a temporary Hermes home. For the 1B smoke test, fetch `exl3-llama-smoke`, serve the staged model with `mlx-exl3 serve MODEL_PATH --host 127.0.0.1 --port 18184 --model-id exl3-llama-1b-smoke --speculative none --mem-limit-gb 4`, and pass the running server PID and an output filename to the [API smoke driver](exl3-api-smoke.py) as `python3 benchmarks/exl3-api-smoke.py results.json SERVER_PID`. The smoke driver also checks the configured production Splash window. Run `uv run --locked pytest -q -ra` in the pinned runtime checkout for the upstream suite.
+
 ### Paired Qwen4 long context
 
 Install the same pinned llama.cpp b13104 binaries on both Macs. Set `SSH_PEER` to the trusted worker SSH target and `WORKER_RDMA_IP` to that Mac's dedicated Thunderbolt IPv4 address. The launcher pauses both standalone services, starts a 131,072-token Qwen4 slot on the coordinator's loopback API, and checks RDMA logs from both ranks before sending the 640-, 61.8K-, and 124.5K-class requests. It restores the paused services when finished. [Transport and buffer evidence](../results/long-context/paired-rdma-evidence.md)

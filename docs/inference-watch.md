@@ -64,3 +64,24 @@ Ora scored **49/50** against stock's **48/50** using the five Expanded Low promp
 | Simulated approval | 10 | 10 |
 
 The short and roughly 3K decode gains exceeded 10% versus both the earlier published 512K results and the fresh controls, with both checkpoints passing the native Hermes checks and Ora matching or improving each objective prompt's median. Long-context accuracy remains a separate measurement. [Objective grade receipt](../results/inference-watch/mac-b-ora-expanded-low-objective.json) · [Published stock rubric and scoring methodology](hermes-capability-suite.md#scoring-and-timing)
+
+## mometal and Splash on Mac A
+
+The second mometal test used the runtime's pinned [`mlx-community` Qwen4 4-bit checkpoint](https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209) and [RadixArk DFlash 2 draft](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/tree/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8). The stock control used Unsloth UD-Q4_K_XL and Inco DFlash 2. Both used 8-bit KV, a 524,288-token context cap, fresh prefixes, and the same repository fixture. This is a comparison of two serving stacks. The mometal arm used its GPU prefill path. A separate ANE test can measure prefill changes while holding weights and draft fixed.
+
+| Context tier | Median input, Splash / mometal (tokens) | Splash decode (tok/s) | mometal decode (tok/s) | Splash first token (s) | mometal first token (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3K | 2,562 / 2,664 | 180.84 | **189.55** | **0.957** | 2.622 |
+| 10K | 9,166 / 9,168 | 177.66 | **195.04** | **3.322** | 8.952 |
+| 64K | 58,968 / 58,966 | 169.47 | **178.68** | **23.036** | 58.164 |
+
+Across the three cold tiers, mometal improved median decode by 4.8%, 9.8%, and 5.4%. Its first-token waits were 2.5–2.7 times as long as Splash's. Every repository reply from both arms retrieved all three identifiers and included the required Python function signature. These measurements use the repository fixture, which is separate from the 128-token shared-code fixture in the Ora comparison. [mometal request samples](../results/repo-context/mac-a-mometal-ab-mometal.json) · [Splash control](../results/repo-context/mac-a-mometal-ab-stock.json) · [Reproduction script](../benchmarks/inference-watch/bench-mometal.py)
+
+### mometal native Hermes Low results
+
+| Stack | Independent coding passes (count) | Verified native delegations (count) | Total Hermes wall time (s) | Median Hermes trial wall time (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Stock Splash | 12/12 | 3/3 | **261.20** | **23.21** |
+| mometal GPU prefill | 12/12 | 3/3 | 420.59 | 27.96 |
+
+Both passed the structured tool round trip. The tested mometal stack took 61.0% longer to finish all native Hermes trials. It used a working draft and took three independent repeats at each tier, with the existing stock standalone service restored after the benchmark. [Sanitized Hermes trial receipts](../results/inference-watch/mac-a-mometal-stock-hermes.json)

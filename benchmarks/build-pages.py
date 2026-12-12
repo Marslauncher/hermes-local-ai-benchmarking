@@ -38,6 +38,7 @@ SUITES = (
                     ("MTP4 validation", "benchmarks/validate-mtp4.sh"),
                     ("Inkling benchmark", "benchmarks/inkling-ab.py"),
                     ("Matched Ora coding and throughput", "benchmarks/inference-watch/bench-ora.py"),
+                    ("Matched mometal coding and throughput", "benchmarks/inference-watch/bench-mometal.py"),
                     ("Standalone benchmark commands", "benchmarks/README.md")),
         "results": (("Qwen4 runtime samples", "results/qwen-stack"),
                     ("MTP depth samples", "results/mtp-depth"),

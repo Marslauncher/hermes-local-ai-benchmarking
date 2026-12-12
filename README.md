@@ -2,9 +2,21 @@
 
 Benchmark results and reproducible setup for two M5 Pro MacBook Pros with 48 GiB of unified memory each, tested independently and over Thunderbolt 5 RDMA.
 
-[Context scaling](#standalone-context-scaling) · [NVFP4](#qwen4-nvfp4-at-512k-and-1m) · [Swift coding](#swift-qwen4-on-hermes) · [EXL3](#qwen4-exl3-on-mac-a) · [Qwen4 runtimes](#matched-qwen4-runtimes) · [Paired inference](#paired-inference-over-thunderbolt-5) · [SSD offload](#ssd-expert-offload) · [Setup](#standalone-setup)
+[Reasoning modes](#qwen4-reasoning-modes-in-hermes) · [Context scaling](#standalone-context-scaling) · [NVFP4](#qwen4-nvfp4-at-512k-and-1m) · [Swift coding](#swift-qwen4-on-hermes) · [EXL3](#qwen4-exl3-on-mac-a) · [Qwen4 runtimes](#matched-qwen4-runtimes) · [Paired inference](#paired-inference-over-thunderbolt-5) · [SSD offload](#ssd-expert-offload) · [Setup](#standalone-setup)
 
 ## Benchmark comparisons
+
+### Qwen4 reasoning modes in Hermes
+
+| Run | Reasoning | Suite score (/100) | Median wall (s) | Median first visible (s) | Visible answers (count) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Baseline | Off | 79 | 8.35 | 0.34 | 30/30 |
+| Baseline | Low | 97 | 24.50 | 15.86 | 30/30 |
+| Expanded | Off | 78 | 7.68 | 0.22 | 30/30 |
+| Expanded | Low | 97 | 13.80 | 8.87 | 30/30 |
+| Expanded | High / Medium alias | **99** | 31.50 | 20.70 | 30/30 |
+
+Medium resolves to High on the tested Qwen4 checkpoint. The expanded run used 32,768 total output tokens and a 24,576-token thinking cap per request. [Per-prompt results and method](docs/hermes-capability-suite.md) · [Questions and answer keys](docs/hermes-capability-questions.md) · [All visible model answers](results/hermes-capability/answers/)
 
 ### Verified Hermes deployments
 

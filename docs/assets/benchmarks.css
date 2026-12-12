@@ -167,6 +167,8 @@ main {
   scroll-margin-top: var(--masthead-height);
 }
 
+.layout:has([data-suite="master-comparison"][aria-current="page"]) main { max-width: none; }
+
 h1, h2, h3, p { margin-top: 0; }
 
 h1, h2, h3 {
@@ -183,7 +185,6 @@ h1 {
 }
 
 .benchmark-recommendation {
-  max-width: 76rem;
   margin-bottom: 1.85rem;
   padding: clamp(1rem, 2vw, 1.55rem);
   border: 1px solid #e3d3b2;
@@ -536,12 +537,14 @@ th[aria-sort] .icon { fill: var(--accent); }
 .master-legend { margin: .85rem 0 .55rem; }
 
 .master-table {
+  width: fit-content;
+  max-width: 100%;
   max-height: 74vh;
   isolation: isolate;
 }
 .master-table table {
   width: max-content;
-  min-width: 100%;
+  min-width: 0;
   font-size: .95rem;
 }
 .master-table thead th {
@@ -567,8 +570,17 @@ th[aria-sort] .icon { fill: var(--accent); }
 .master-table tbody tr:nth-child(even) th[scope="row"] { background: #fbfcfd; }
 .master-table tbody tr:hover th[scope="row"] { background: #f1f8f7; }
 .master-table td:nth-child(2) { width: 14rem; max-width: 16rem; min-width: 12rem; }
-.master-table td:nth-child(3) { min-width: 6rem; }
-.master-table .metric { min-width: 9rem; }
+.master-table td:nth-child(n+3) { padding-inline: .45rem; }
+.master-table :is(thead th, td):nth-child(3) { width: 4.75rem; max-width: 4.75rem; }
+.master-table :is(thead th, td):nth-child(n+4):not(:last-child) {
+  width: 6.5rem;
+  min-width: 6.5rem;
+  max-width: 6.5rem;
+  text-align: center;
+}
+.master-table thead th:nth-child(n+4):not(:last-child) .sort-control { justify-content: center; }
+.master-table thead th:nth-child(n+3) .sort-control { gap: .3rem; padding-inline: .45rem; }
+.master-table .plain-column-heading { padding-inline: .45rem; }
 .master-table .comparison-group th {
   padding-block: .4rem;
   text-align: left;
@@ -577,8 +589,8 @@ th[aria-sort] .icon { fill: var(--accent); }
   border-top: 1px solid var(--table-line);
 }
 .master-table .comparison-group span { position: sticky; left: .7rem; }
-.master-table .table-evidence { white-space: nowrap; }
-.master-table .table-evidence a { display: block; }
+.master-table :is(thead th:last-child, .table-evidence) { width: 8.25rem; max-width: 8.25rem; }
+.master-table .table-evidence a { display: block; overflow-wrap: anywhere; }
 .plain-column-heading { display: block; padding: .67rem .85rem; }
 .cell-detail {
   display: block;
@@ -590,6 +602,7 @@ th[aria-sort] .icon { fill: var(--accent); }
 }
 .master-table .cell-note { max-width: 22ch; white-space: normal; }
 .master-table td.metric .cell-note { margin-inline: auto; }
+.master-table td:nth-child(n+4) .cell-detail { white-space: normal; overflow-wrap: anywhere; }
 .master-table td.best-metric {
   color: #07564a;
   background: #e1f4ed;

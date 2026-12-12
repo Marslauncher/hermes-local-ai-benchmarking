@@ -4,10 +4,11 @@ Run these commands from the repository root on the supported Apple Silicon Macs.
 
 ## Benchmark website
 
-The GitHub Pages site serves `docs/` on `main`. Regenerate the table and evidence index from the checked-in reports and results, then run the local preview.
+The GitHub Pages site serves `docs/` on `main`. Regenerate the benchmark tables, evidence index, and context comparison from the checked-in reports and raw results. The master table groups rates by workload and cache protocol and shows the actual input tokens and sample count.
 
 ```bash
 python3 benchmarks/build-pages.py
+python3 benchmarks/build-master-comparison.py
 python3 -m http.server 8765 --bind 127.0.0.1 --directory docs
 ```
 

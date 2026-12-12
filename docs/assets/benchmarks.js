@@ -14,12 +14,15 @@ const navLinks = Array.from(document.querySelectorAll(".suite-nav [data-suite]")
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 const sizeFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 const integerFormat = new Intl.NumberFormat();
+const rateFormat = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const sorts = new Map();
 let suites = new Map();
 let sourceSuites = [];
 let rawResults;
 let modelCatalog = { state: "idle", models: [] };
+let masterComparison = { state: "idle" };
+let comparisonCohort = "";
 let query = "";
 let searchFrame = 0;
 const runtimeHeaders = new Map([
@@ -96,29 +99,58 @@ function createTable(table, rows, key) {
   if (matchedRuntimes) matrix.classList.add("runtime-comparison");
   matrix.append(element("caption", "visually-hidden", table.title));
   const header = matrix.createTHead().insertRow();
-  const body = matrix.createTBody();
+  const sections = (table.groups ?? [{ rows }]).map(group => ({
+    ...group,
+    body: matrix.createTBody()
+  }));
   const types = numericColumns(table);
   const controls = [];
 
   function renderRows() {
     const sort = sorts.get(key);
-    const ordered = sort
-      ? rows.slice().sort((a, b) => compareRows(a, b, sort.column, sort.direction))
-      : rows;
-    const fragment = document.createDocumentFragment();
-    for (const cells of ordered) {
-      const row = document.createElement("tr");
-      table.columns.forEach((_, index) => {
-        const cell = cells[index];
-        const td = element("td", types[index] ? "metric" : "");
-        if (cell?.href) td.append(evidenceLink(cell.text, cell.href));
-        else td.textContent = cell?.text ?? "";
-        row.append(td);
-      });
-      fragment.append(row);
+    for (const section of sections) {
+      const ordered = sort
+        ? section.rows.slice().sort((a, b) => compareRows(a, b, sort.column, sort.direction))
+        : section.rows;
+      const fragment = document.createDocumentFragment();
+      if (section.label) {
+        const groupRow = element("tr", "comparison-group");
+        const groupHeader = element("th");
+        groupHeader.scope = "rowgroup";
+        groupHeader.colSpan = table.columns.length;
+        groupHeader.append(element("span", "", section.label));
+        groupRow.append(groupHeader);
+        fragment.append(groupRow);
+      }
+      for (const cells of ordered) {
+        const row = document.createElement("tr");
+        table.columns.forEach((_, index) => {
+          const cell = cells[index];
+          const rowHeader = table.rowHeaders && index === 0;
+          const td = element(rowHeader ? "th" : "td", types[index] ? "metric" : "");
+          if (rowHeader) td.scope = "row";
+          if (cell?.links) {
+            td.classList.add("table-evidence");
+            for (const link of cell.links) {
+              const anchor = evidenceLink(link.label, link.url);
+              anchor.setAttribute("aria-label", `${link.label} for ${cell.forRow}`);
+              td.append(anchor);
+            }
+          } else if (cell?.href) {
+            td.append(evidenceLink(cell.text, cell.href));
+          } else {
+            td.textContent = cell?.text ?? "";
+          }
+          if (cell?.detail) td.append(element("span", "cell-detail", cell.detail));
+          if (cell?.note) td.append(element("span", "cell-detail cell-note", cell.note));
+          if (cell?.tooltip) td.title = cell.tooltip;
+          row.append(td);
+        });
+        fragment.append(row);
+      }
+      section.body.replaceChildren(fragment);
     }
-    body.replaceChildren(fragment);
-    controls.forEach(({ th, button, label }, index) => {
+    controls.forEach(({ th, button, label, index }) => {
       const active = sort?.column === index;
       if (active) th.setAttribute("aria-sort", sort.direction === 1 ? "ascending" : "descending");
       else th.removeAttribute("aria-sort");
@@ -130,6 +162,11 @@ function createTable(table, rows, key) {
   table.columns.forEach((heading, index) => {
     const th = element("th", types[index] ? "metric" : "");
     th.scope = "col";
+    if (index === table.evidenceColumn) {
+      th.append(element("span", "plain-column-heading", heading));
+      header.append(th);
+      return;
+    }
     const button = element("button", "sort-control");
     button.type = "button";
     const label = columnLabel(heading);
@@ -148,7 +185,7 @@ function createTable(table, rows, key) {
       renderRows();
       status.textContent = `${table.title} sorted by ${label}, ${direction === 1 ? "ascending" : "descending"}.`;
     });
-    controls.push({ th, button, label });
+    controls.push({ th, button, label, index });
     th.append(button);
     header.append(th);
   });
@@ -236,7 +273,8 @@ function readRoute() {
     const [suitePath, ...parts] = location.hash.slice(1).split("/");
     const suite = decodeURIComponent(suitePath);
     const table = parts.length ? decodeURIComponent(parts.join("/")) : undefined;
-    return { suite: suites.has(suite) || suite === "raw-results" || suite === "models" ? suite : "overview", table };
+    const additionalViews = ["raw-results", "models", "master-comparison"];
+    return { suite: suites.has(suite) || additionalViews.includes(suite) ? suite : "overview", table };
   } catch {
     return { suite: "overview" };
   }
@@ -248,7 +286,11 @@ function updateNavigation(id) {
     else link.removeAttribute("aria-current");
   });
   const suite = suites.get(id);
-  const searchText = id === "models" ? "Search models and checkpoints" : "Search tests and runtimes";
+  const searchNames = {
+    models: "Search models and checkpoints",
+    "master-comparison": "Search models, runtimes, and workloads"
+  };
+  const searchText = searchNames[id] ?? "Search tests and runtimes";
   searchLabel.textContent = searchText;
   searchInput.placeholder = searchText;
   methodology.href = suite?.methodology || methodologyIndex;
@@ -423,7 +465,8 @@ function showModels(terms, id) {
   const fragment = document.createDocumentFragment();
   const heading = element("header", "suite-intro");
   heading.append(element("h2", "", "Model catalog"),
-    element("p", "", "Open a model for its pinned files, weight quantization, disk size, and test results. Disk sizes are based on recorded file bytes and exclude runtime memory and KV cache."));
+    element("p", "", "Open a model for its pinned files, weight quantization, disk size, and test results. Disk sizes are based on recorded file bytes and exclude runtime memory and KV cache."),
+    evidenceLink("Compare decode speed across context windows", "#master-comparison"));
   fragment.append(heading);
   const visible = modelCatalog.models.filter(model => containsAll(modelText(model), terms));
   if (!visible.length) {
@@ -467,6 +510,128 @@ async function loadModelCatalog() {
   }
 }
 
+function comparisonCell(result) {
+  if (!result) return { text: "—", sort: null };
+  const hasRate = Number.isFinite(result.decode);
+  const tokens = typeof result.input === "number" ? integerFormat.format(result.input) : result.input;
+  const input = tokens ? `Input ${tokens}` : "";
+  const samples = Number.isFinite(result.samples) ? `n=${result.samples}` : "";
+  return {
+    text: hasRate ? rateFormat.format(result.decode) : "—",
+    sort: hasRate ? result.decode : null,
+    detail: [input, samples].filter(Boolean).join(" · "),
+    note: result.note || result.cache,
+    tooltip: [
+      tokens ? `Input tokens ${tokens}` : "",
+      samples ? `${result.samples} ${result.samples === 1 ? "sample" : "samples"}` : "",
+      result.cache,
+      result.note
+    ].filter(Boolean).join(" · ")
+  };
+}
+
+function showMasterComparison(terms) {
+  if (masterComparison.state === "error") {
+    status.textContent = "Master comparison could not be loaded.";
+    const fallback = element("p", "state-message", `${status.textContent} `);
+    fallback.append(evidenceLink("View the benchmark reports on GitHub", `${repository}#benchmark-comparisons`));
+    return fallback;
+  }
+  if (masterComparison.state !== "ready") {
+    status.textContent = "Loading master comparison…";
+    return element("p", "state-message", status.textContent);
+  }
+
+  const { intro, tiers, cohorts, rows } = masterComparison.data;
+  const cohort = cohorts.find(item => item.id === comparisonCohort);
+  const fragment = document.createDocumentFragment();
+  const heading = element("header", "suite-intro master-intro");
+  heading.append(element("h2", "", "Master context comparison"), element("p", "", intro));
+  const controls = element("div", "master-controls");
+  const label = element("label", "", "Matched workload");
+  label.htmlFor = "comparison-workload";
+  const picker = element("select");
+  picker.id = "comparison-workload";
+  picker.setAttribute("aria-describedby", "comparison-workload-detail");
+  for (const option of [{ id: "", label: "All workloads" }, ...cohorts]) {
+    const choice = element("option", "", option.label);
+    choice.value = option.id;
+    picker.append(choice);
+  }
+  picker.value = comparisonCohort;
+  picker.addEventListener("change", () => {
+    comparisonCohort = picker.value;
+    render();
+    document.querySelector("#comparison-workload")?.focus({ preventScroll: true });
+  });
+  controls.append(label, picker);
+  const explanation = element("p", "master-workload-detail",
+    cohort ? [cohort.description, cohort.metrics].filter(Boolean).join(" ")
+      : "Rows are grouped by workload. Sort a context column to rank runs within each group, or choose a workload to see only those runs.");
+  explanation.id = "comparison-workload-detail";
+  fragment.append(heading, controls, explanation);
+  const groups = (cohort ? [cohort] : cohorts).map(item => ({
+    label: cohort ? "" : item.label,
+    rows: rows.filter(row => row.cohort === item.id && containsAll([
+      row.model, row.run, row.host, row.note, item.label, item.description,
+      ...tiers.flatMap(tier => {
+        const result = row.results[tier.id];
+        return result ? [tier.label, result.input, result.cache, result.note] : [];
+      })
+    ].join(" "), terms))
+  })).filter(group => group.rows.length);
+  const visibleCount = groups.reduce((count, group) => count + group.rows.length, 0);
+  if (!visibleCount) {
+    status.textContent = "No benchmark runs match your search.";
+    fragment.append(noMatches(status.textContent));
+    return fragment;
+  }
+
+  function comparisonRow(row) {
+    const modelCell = { text: row.model };
+    if (row.modelId) modelCell.href = `#models/${encodeURIComponent(row.modelId)}`;
+    return [
+      modelCell,
+      { text: row.run, note: row.note },
+      { text: row.host },
+      ...tiers.map(tier => comparisonCell(row.results[tier.id])),
+      { text: "", links: [row.source, row.method].filter(Boolean), forRow: `${row.model}, ${row.run}, ${row.host}` }
+    ];
+  }
+
+  const columns = ["Model", "Configuration", "Host", ...tiers.map(tier => `${tier.label}\n(tok/s)`), "Evidence"];
+  const tableGroups = groups.map(group => ({ label: group.label, rows: group.rows.map(comparisonRow) }));
+  const table = {
+    title: "Decode speed by context tier",
+    columns,
+    rows: tableGroups.flatMap(group => group.rows),
+    groups: tableGroups,
+    rowHeaders: true,
+    evidenceColumn: columns.length - 1
+  };
+  status.textContent = `${visibleCount} benchmark ${visibleCount === 1 ? "run" : "runs"}`;
+  const caption = element("p", "master-legend",
+    `${status.textContent} · n is the sample count. A dash marks a tier without a recorded rate. Scroll horizontally to see every tier.`);
+  const tableView = createTable(table, table.rows, "master-comparison/index");
+  tableView.classList.add("master-table");
+  fragment.append(caption, tableView);
+  return fragment;
+}
+
+async function loadMasterComparison() {
+  masterComparison.state = "loading";
+  try {
+    const response = await fetch("assets/master-comparison.json");
+    if (!response.ok) throw new Error("Master comparison request failed");
+    const data = await response.json();
+    if (![data.tiers, data.cohorts, data.rows].every(Array.isArray)) throw new Error("Invalid master comparison data");
+    masterComparison = { state: "ready", data };
+  } catch {
+    masterComparison.state = "error";
+  }
+  if (readRoute().suite === "master-comparison") render();
+}
+
 function render() {
   if (!suites.size) return;
   const route = readRoute();
@@ -475,6 +640,11 @@ function render() {
   if (route.suite === "models") {
     if (modelCatalog.state === "idle") void loadModelCatalog();
     view.replaceChildren(showModels(terms, route.table));
+    return;
+  }
+  if (route.suite === "master-comparison") {
+    if (masterComparison.state === "idle") void loadMasterComparison();
+    view.replaceChildren(showMasterComparison(terms));
     return;
   }
   if (route.suite === "raw-results") {
@@ -487,7 +657,13 @@ function render() {
   }
   const suite = suites.get(route.suite);
   const fragment = document.createDocumentFragment();
-  if (suite.id !== "overview") fragment.append(suiteIntroduction(suite));
+  if (suite.id === "overview") {
+    const featuredLink = element("p", "master-discovery");
+    featuredLink.append(evidenceLink("Compare decode speed across context windows", "#master-comparison"));
+    fragment.append(featuredLink);
+  } else {
+    fragment.append(suiteIntroduction(suite));
+  }
   for (const table of suite.tables) {
     fragment.append(comparison(suite, table, table.rows, suite.id === "overview" ? "h2" : "h3"));
   }

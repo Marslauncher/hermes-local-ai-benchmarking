@@ -1,0 +1,2478 @@
+{
+  "intro": "Compare decode throughput by measured input size. Filter to one workload for like-for-like comparisons. Column labels are approximate input tiers. Each cell shows actual tokens and the contributing sample count.",
+  "tiers": [
+    {
+      "id": "zero",
+      "label": "0"
+    },
+    {
+      "id": "1k",
+      "label": "≤1K"
+    },
+    {
+      "id": "3k",
+      "label": "~3K"
+    },
+    {
+      "id": "8k",
+      "label": "~8K"
+    },
+    {
+      "id": "10k",
+      "label": "~10K"
+    },
+    {
+      "id": "16k",
+      "label": "16K"
+    },
+    {
+      "id": "32k",
+      "label": "32K"
+    },
+    {
+      "id": "64k",
+      "label": "64K"
+    },
+    {
+      "id": "128k",
+      "label": "128K"
+    },
+    {
+      "id": "256k",
+      "label": "256K"
+    },
+    {
+      "id": "512k",
+      "label": "512K"
+    },
+    {
+      "id": "1m",
+      "label": "1M"
+    },
+    {
+      "id": "variable",
+      "label": "Varied input"
+    }
+  ],
+  "cohorts": [
+    {
+      "id": "splash-sweep",
+      "label": "Splash context sweep",
+      "description": "Same growing project ledger and edited follow-up on both Macs. Context limit 1,048,576 tokens, thinking off, up to 192 output tokens. The short control is cold. Longer cells are medians over a growing request and warm follow-up. Recall counts matter at 1M."
+    },
+    {
+      "id": "standard-api",
+      "label": "Shared code fixture",
+      "description": "The 8, 65, and 230 Python function fixtures used unique prefixes and up to 128 output tokens. Input counts vary with the tokenizer and request label. Rows include standalone and paired hardware, with independent deployment repeats labeled."
+    },
+    {
+      "id": "serving-stacks",
+      "label": "Matched Qwen4 serving stacks",
+      "description": "Four Mac A serving configurations on identical 649, 2,791, and 9,722 input prompts, with 128 output tokens and thinking off. Each cell is the median of two runs."
+    },
+    {
+      "id": "stack-validation",
+      "label": "Serving stack validation",
+      "description": "Independent repeat of the matched 649, 2,791, and 9,722 input workload, with one throughput sample per tier. The raw report also records a separate extended recall probe and the coding and tool-use checks."
+    },
+    {
+      "id": "mtp-depth-cold",
+      "label": "Qwen4 MTP depth, cold",
+      "description": "Matched Mac B inputs across three draft depths. The ~10K request asked for a six-token recall response. Sustained throughput was measured on the other two sizes."
+    },
+    {
+      "id": "mtp-depth-warm",
+      "label": "Qwen4 MTP depth, warm",
+      "description": "Follow-ups to the matched Mac B draft-depth prompts. The ~10K request asked for a six-token recall response. Sustained throughput was measured on the other two sizes."
+    },
+    {
+      "id": "ssd-offload",
+      "label": "Splash expert offload",
+      "description": "Same project ledgers and INT8 KV on each Mac, with a 131,072-token server limit. The routed-expert cap varies. The short control is cold and the ~8K and 64K cells combine growing and warm requests."
+    },
+    {
+      "id": "rpc-extended",
+      "label": "Qwen4 RDMA context",
+      "description": "Independent cold requests on the paired llama.cpp RPC layer split with MTP4 and Q8_0 KV. Each request had 128 output tokens and three recall markers. Rates use the client-stream decode metric."
+    },
+    {
+      "id": "exl3-ledger",
+      "label": "EXL3, MTP off or on",
+      "description": "Matched Mac A ledgers with greedy settings, thinking off, and 192 output tokens. One observation per input size. The ~59K maximum input is shown in the 64K column."
+    },
+    {
+      "id": "ornith-prefix-cold",
+      "label": "Paired Ornith cold, sequential",
+      "description": "Same 16K and 32K shared-prefix fixtures as the edited follow-ups. Rates use the first request of each trial in the sequential series. V2 uses a different KV format from the deployed route."
+    },
+    {
+      "id": "ornith-prefix-edited",
+      "label": "Paired Ornith edited, sequential",
+      "description": "Identical edited questions for each arm in the sequential series. The 16K and 32K titles are shared-prefix sizes. The input includes the template and suffix. Each cell records actual cache reuse."
+    },
+    {
+      "id": "ornith-fresh-cold",
+      "label": "Paired Ornith cold, fresh 32K",
+      "description": "One 32K run per V2 arm, each on a newly started server. Rates use the first request."
+    },
+    {
+      "id": "ornith-fresh-edited",
+      "label": "Paired Ornith edited, fresh 32K",
+      "description": "One 32K run per V2 arm, each on a newly started server. Rates use the edited follow-up and show the observed cache reuse."
+    },
+    {
+      "id": "rpc-mtp",
+      "label": "Qwen4 solo and RDMA chat",
+      "description": "Same 642-token input and 128-token output with MTP4 on the standalone and layer-split llama.cpp API routes. Each cell is a median of three runs."
+    },
+    {
+      "id": "llama-bench",
+      "label": "llama-bench generation",
+      "description": "Mean of the pure generation microbenchmark, 128 generated tokens without a prompt. Prefill has a separate timing metric."
+    },
+    {
+      "id": "inkling",
+      "label": "Inkling native workloads",
+      "description": "Aggregate native decode across short chat, code, and math fixtures. Each speculation arm has its own greedy control. The archived aggregate has no actual input-token counts."
+    },
+    {
+      "id": "swift-hermes",
+      "label": "Stock and Swift Hermes coding",
+      "description": "Aggregate Splash engine decode across four Hermes coding tasks, two repeats each, with reasoning Low. Each task involved multiple model requests. The server limit was 524,288 tokens."
+    },
+    {
+      "id": "llama-exl3-smoke",
+      "label": "Llama 1B API smoke test",
+      "description": "Median visible streaming rate for three short, 96-output-token completion checks."
+    }
+  ],
+  "rows": [
+    {
+      "id": "splash-primary-int8",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · DFlash 2 · INT8 KV",
+      "host": "Mac A",
+      "cohort": "splash-sweep",
+      "results": {
+        "1k": {
+          "decode": 129.11,
+          "input": "916",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "20-record cold ledger."
+        },
+        "64k": {
+          "decode": 114.91,
+          "input": "61,759–61,760",
+          "samples": 2,
+          "cache": "0 growing / 61,728 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "128k": {
+          "decode": 123.55,
+          "input": "124,489–124,490",
+          "samples": 2,
+          "cache": "57,344 growing / 118,784 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "256k": {
+          "decode": 123.68,
+          "input": "249,006–249,007",
+          "samples": 2,
+          "cache": "61,664 growing / 248,992 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "512k": {
+          "decode": 112.335,
+          "input": "498,040–498,041",
+          "samples": 2,
+          "cache": "245,760 growing / 498,016 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "1m": {
+          "decode": 112.215,
+          "input": "996,108–996,109",
+          "samples": 2,
+          "cache": "495,616 growing / 996,096 warm cached",
+          "note": "Exact recall 5/6, 192 output tokens per request."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/long-context/primary-int8.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/qwen4-nvfp4-and-swift.md#context-benchmark-method"
+      }
+    },
+    {
+      "id": "splash-primary-gguf-nvfp4",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · DFlash 2 · NVFP4 KV",
+      "host": "Mac A",
+      "cohort": "splash-sweep",
+      "results": {
+        "1k": {
+          "decode": 128.91,
+          "input": "916",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "20-record cold ledger."
+        },
+        "64k": {
+          "decode": 121.555,
+          "input": "61,759–61,760",
+          "samples": 2,
+          "cache": "0 growing / 61,728 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "128k": {
+          "decode": 120.335,
+          "input": "124,489–124,490",
+          "samples": 2,
+          "cache": "57,344 growing / 118,784 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "256k": {
+          "decode": 108.355,
+          "input": "249,006–249,007",
+          "samples": 2,
+          "cache": "61,664 growing / 248,992 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "512k": {
+          "decode": 111.215,
+          "input": "498,040–498,041",
+          "samples": 2,
+          "cache": "245,760 growing / 498,016 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "1m": {
+          "decode": 109.92,
+          "input": "996,108–996,109",
+          "samples": 2,
+          "cache": "248,928 growing / 996,096 warm cached",
+          "note": "Exact recall 4/6, 192 output tokens per request."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/long-context/primary-gguf-nvfp4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/qwen4-nvfp4-and-swift.md#context-benchmark-method"
+      }
+    },
+    {
+      "id": "splash-primary-mlx-nvfp4",
+      "model": "Qwen4-35B-A3B · oQ4e MLX",
+      "modelId": "qwen4-oq4e-mlx",
+      "run": "Splash 1.8.0 · DFlash 2 · NVFP4 KV",
+      "host": "Mac A",
+      "cohort": "splash-sweep",
+      "results": {
+        "1k": {
+          "decode": 123.93,
+          "input": "916",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "20-record cold ledger."
+        },
+        "64k": {
+          "decode": 114.57,
+          "input": "61,759–61,760",
+          "samples": 2,
+          "cache": "0 growing / 61,728 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "128k": {
+          "decode": 131.315,
+          "input": "124,489–124,490",
+          "samples": 2,
+          "cache": "57,344 growing / 118,784 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "256k": {
+          "decode": 101.425,
+          "input": "249,006–249,007",
+          "samples": 2,
+          "cache": "61,664 growing / 248,992 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "512k": {
+          "decode": 97.53,
+          "input": "498,040–498,041",
+          "samples": 2,
+          "cache": "245,760 growing / 498,016 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "1m": {
+          "decode": 85.17,
+          "input": "996,108–996,109",
+          "samples": 2,
+          "cache": "495,616 growing / 996,096 warm cached",
+          "note": "Exact recall 4/6, 192 output tokens per request."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/long-context/primary-mlx-nvfp4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/qwen4-nvfp4-and-swift.md#context-benchmark-method"
+      }
+    },
+    {
+      "id": "ssd-primary-off",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash DFlash 2 · INT8 KV · resident experts",
+      "host": "Mac A",
+      "cohort": "ssd-offload",
+      "results": {
+        "1k": {
+          "decode": 129.09,
+          "input": "916",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "20-record cold ledger."
+        },
+        "8k": {
+          "decode": 113.21,
+          "input": "7,721–7,722",
+          "samples": 2,
+          "cache": "0 growing / 4,096 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "64k": {
+          "decode": 117.505,
+          "input": "61,759–61,760",
+          "samples": 2,
+          "cache": "0 growing / 61,728 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/long-context/primary-experts-off.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/large-context-testing-and-hermes.md#local-ssd-expert-offload"
+      }
+    },
+    {
+      "id": "ssd-primary-16g",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash DFlash 2 · INT8 KV · 16 GiB experts",
+      "host": "Mac A",
+      "cohort": "ssd-offload",
+      "results": {
+        "1k": {
+          "decode": 115.54,
+          "input": "916",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "20-record cold ledger."
+        },
+        "8k": {
+          "decode": 114.705,
+          "input": "7,721–7,722",
+          "samples": 2,
+          "cache": "0 growing / 4,096 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "64k": {
+          "decode": 111.15,
+          "input": "61,759–61,760",
+          "samples": 2,
+          "cache": "0 growing / 61,728 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/long-context/primary-experts-16g.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/large-context-testing-and-hermes.md#local-ssd-expert-offload"
+      }
+    },
+    {
+      "id": "ssd-primary-12g",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash DFlash 2 · INT8 KV · 12 GiB experts",
+      "host": "Mac A",
+      "cohort": "ssd-offload",
+      "results": {
+        "1k": {
+          "decode": 106.52,
+          "input": "916",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "20-record cold ledger."
+        },
+        "8k": {
+          "decode": 100.965,
+          "input": "7,721–7,722",
+          "samples": 2,
+          "cache": "0 growing / 4,096 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "64k": {
+          "decode": 97.61,
+          "input": "61,759–61,760",
+          "samples": 2,
+          "cache": "0 growing / 61,728 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/long-context/primary-experts-12g.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/large-context-testing-and-hermes.md#local-ssd-expert-offload"
+      }
+    },
+    {
+      "id": "splash-worker-int8",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · DFlash 2 · INT8 KV",
+      "host": "Mac B",
+      "cohort": "splash-sweep",
+      "results": {
+        "1k": {
+          "decode": 125.17,
+          "input": "916",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "20-record cold ledger."
+        },
+        "64k": {
+          "decode": 113.805,
+          "input": "61,759–61,760",
+          "samples": 2,
+          "cache": "0 growing / 61,728 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "128k": {
+          "decode": 110.99,
+          "input": "124,489–124,490",
+          "samples": 2,
+          "cache": "57,344 growing / 118,784 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "256k": {
+          "decode": 114.365,
+          "input": "249,006–249,007",
+          "samples": 2,
+          "cache": "61,664 growing / 248,992 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "512k": {
+          "decode": 116.49,
+          "input": "498,040–498,041",
+          "samples": 2,
+          "cache": "124,384 growing / 498,016 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "1m": {
+          "decode": 99.23,
+          "input": "996,108–996,109",
+          "samples": 2,
+          "cache": "248,928 growing / 996,096 warm cached",
+          "note": "Exact recall 3/6, 192 output tokens per request."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/long-context/worker-int8.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/qwen4-nvfp4-and-swift.md#context-benchmark-method"
+      }
+    },
+    {
+      "id": "splash-worker-gguf-nvfp4",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · DFlash 2 · NVFP4 KV",
+      "host": "Mac B",
+      "cohort": "splash-sweep",
+      "results": {
+        "1k": {
+          "decode": 118.4,
+          "input": "916",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "20-record cold ledger."
+        },
+        "64k": {
+          "decode": 118.055,
+          "input": "61,759–61,760",
+          "samples": 2,
+          "cache": "0 growing / 61,728 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "128k": {
+          "decode": 121.365,
+          "input": "124,489–124,490",
+          "samples": 2,
+          "cache": "57,344 growing / 118,784 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "256k": {
+          "decode": 111.6,
+          "input": "249,006–249,007",
+          "samples": 2,
+          "cache": "61,664 growing / 248,992 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "512k": {
+          "decode": 106.12,
+          "input": "498,040–498,041",
+          "samples": 2,
+          "cache": "245,760 growing / 498,016 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "1m": {
+          "decode": 108.145,
+          "input": "996,108–996,109",
+          "samples": 2,
+          "cache": "248,928 growing / 996,096 warm cached",
+          "note": "Exact recall 4/6, 192 output tokens per request."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/long-context/worker-gguf-nvfp4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/qwen4-nvfp4-and-swift.md#context-benchmark-method"
+      }
+    },
+    {
+      "id": "splash-worker-mlx-nvfp4",
+      "model": "Qwen4-35B-A3B · oQ4e MLX",
+      "modelId": "qwen4-oq4e-mlx",
+      "run": "Splash 1.8.0 · DFlash 2 · NVFP4 KV",
+      "host": "Mac B",
+      "cohort": "splash-sweep",
+      "results": {
+        "1k": {
+          "decode": 123.94,
+          "input": "916",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "20-record cold ledger."
+        },
+        "64k": {
+          "decode": 115.41,
+          "input": "61,759–61,760",
+          "samples": 2,
+          "cache": "0 growing / 61,728 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "128k": {
+          "decode": 125.71,
+          "input": "124,489–124,490",
+          "samples": 2,
+          "cache": "57,344 growing / 118,784 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "256k": {
+          "decode": 114.075,
+          "input": "249,006–249,007",
+          "samples": 2,
+          "cache": "61,664 growing / 248,992 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "512k": {
+          "decode": 100.935,
+          "input": "498,040–498,041",
+          "samples": 2,
+          "cache": "245,760 growing / 498,016 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "1m": {
+          "decode": 95.81,
+          "input": "996,108–996,109",
+          "samples": 2,
+          "cache": "495,616 growing / 996,096 warm cached",
+          "note": "Exact recall 4/6, 192 output tokens per request."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/long-context/worker-mlx-nvfp4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/qwen4-nvfp4-and-swift.md#context-benchmark-method"
+      }
+    },
+    {
+      "id": "ssd-worker-off",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash DFlash 2 · INT8 KV · resident experts",
+      "host": "Mac B",
+      "cohort": "ssd-offload",
+      "results": {
+        "1k": {
+          "decode": 123.7,
+          "input": "916",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "20-record cold ledger."
+        },
+        "8k": {
+          "decode": 121.04,
+          "input": "7,721–7,722",
+          "samples": 2,
+          "cache": "0 growing / 4,096 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "64k": {
+          "decode": 118.595,
+          "input": "61,759–61,760",
+          "samples": 2,
+          "cache": "0 growing / 61,728 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/long-context/worker-experts-off.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/large-context-testing-and-hermes.md#local-ssd-expert-offload"
+      }
+    },
+    {
+      "id": "ssd-worker-16g",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash DFlash 2 · INT8 KV · 16 GiB experts",
+      "host": "Mac B",
+      "cohort": "ssd-offload",
+      "results": {
+        "1k": {
+          "decode": 118.58,
+          "input": "916",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "20-record cold ledger."
+        },
+        "8k": {
+          "decode": 119.255,
+          "input": "7,721–7,722",
+          "samples": 2,
+          "cache": "0 growing / 4,096 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "64k": {
+          "decode": 109.25,
+          "input": "61,759–61,760",
+          "samples": 2,
+          "cache": "0 growing / 61,728 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/long-context/worker-experts-16g.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/large-context-testing-and-hermes.md#local-ssd-expert-offload"
+      }
+    },
+    {
+      "id": "ssd-worker-12g",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash DFlash 2 · INT8 KV · 12 GiB experts",
+      "host": "Mac B",
+      "cohort": "ssd-offload",
+      "results": {
+        "1k": {
+          "decode": 105.64,
+          "input": "916",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "20-record cold ledger."
+        },
+        "8k": {
+          "decode": 101.405,
+          "input": "7,721–7,722",
+          "samples": 2,
+          "cache": "0 growing / 4,096 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        },
+        "64k": {
+          "decode": 87.23,
+          "input": "61,759–61,760",
+          "samples": 2,
+          "cache": "0 growing / 61,728 warm cached",
+          "note": "Exact recall 6/6, 192 output tokens per request."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/long-context/worker-experts-12g.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/large-context-testing-and-hermes.md#local-ssd-expert-offload"
+      }
+    },
+    {
+      "id": "historical-primary-nanbeige",
+      "model": "Nanbeige4.3-33B · MLX",
+      "modelId": "nanbeige-33b-mlx",
+      "run": "MLX-LM · initial dense baseline",
+      "host": "Mac A",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 9.5,
+          "input": "489–491",
+          "samples": 2,
+          "cache": "24–26 cached"
+        },
+        "3k": {
+          "decode": 9.335,
+          "input": "3,225–3,227",
+          "samples": 2,
+          "cache": "26 cached"
+        },
+        "10k": {
+          "decode": 8.98,
+          "input": "11,148",
+          "samples": 2,
+          "cache": "26 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/primary-baseline.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#methodology-and-acceptance-criteria"
+      },
+      "note": "An Ornith download overlapped this run."
+    },
+    {
+      "id": "historical-worker-nanbeige",
+      "model": "Nanbeige4.3-33B · MLX",
+      "modelId": "nanbeige-33b-mlx",
+      "run": "MLX-LM · initial dense baseline",
+      "host": "Mac B",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 9.045,
+          "input": "490–491",
+          "samples": 2,
+          "cache": "24–26 cached"
+        },
+        "3k": {
+          "decode": 8.985,
+          "input": "3,224–3,227",
+          "samples": 2,
+          "cache": "26 cached"
+        },
+        "10k": {
+          "decode": 8.395,
+          "input": "11,147–11,148",
+          "samples": 2,
+          "cache": "27 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/worker-baseline.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#methodology-and-acceptance-criteria"
+      }
+    },
+    {
+      "id": "historical-a-dense-baseline",
+      "model": "Nanbeige4.3-33B · MLX",
+      "modelId": "nanbeige-33b-mlx",
+      "run": "MLX-LM · dense repeat",
+      "host": "Mac A",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 9.595,
+          "input": "490–491",
+          "samples": 2,
+          "cache": "24–26 cached"
+        },
+        "3k": {
+          "decode": 9.01,
+          "input": "3,227–3,229",
+          "samples": 2,
+          "cache": "26–27 cached"
+        },
+        "10k": {
+          "decode": 8.42,
+          "input": "11,147–11,148",
+          "samples": 2,
+          "cache": "27–28 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/standalone-moe-benchmarks.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#methodology-and-acceptance-criteria"
+      }
+    },
+    {
+      "id": "historical-a-ornith35",
+      "model": "Ornith 1.5 35B-A3B · MLX",
+      "modelId": "ornith-35b-mlx",
+      "run": "MLX-LM · INT8 KV",
+      "host": "Mac A",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 86.075,
+          "input": "418–420",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 78.515,
+          "input": "2,811–2,815",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 71.365,
+          "input": "9,743–9,744",
+          "samples": 2,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/standalone-moe-benchmarks.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#methodology-and-acceptance-criteria"
+      }
+    },
+    {
+      "id": "historical-a-qwen4-mtp-off",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama.cpp b13104 · MTP off",
+      "host": "Mac A",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 54.84,
+          "input": "432",
+          "samples": 2,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 54.28,
+          "input": "2,823",
+          "samples": 2,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 54.06,
+          "input": "9,755–9,756",
+          "samples": 2,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/standalone-moe-benchmarks.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#methodology-and-acceptance-criteria"
+      }
+    },
+    {
+      "id": "historical-a-qwen4-mtp-on",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama.cpp b13104 · MTP2",
+      "host": "Mac A",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 91.42,
+          "input": "429–433",
+          "samples": 2,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 88.295,
+          "input": "2,822–2,823",
+          "samples": 2,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 87.435,
+          "input": "9,757",
+          "samples": 2,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/standalone-moe-benchmarks.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#methodology-and-acceptance-criteria"
+      }
+    },
+    {
+      "id": "historical-b-ornith35",
+      "model": "Ornith 1.5 35B-A3B · MLX",
+      "modelId": "ornith-35b-mlx",
+      "run": "MLX-LM · INT8 KV",
+      "host": "Mac B",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 85.58,
+          "input": "418–422",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 78.345,
+          "input": "2,812–2,814",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 68.35,
+          "input": "9,742–9,743",
+          "samples": 2,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/standalone-moe-benchmarks.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#methodology-and-acceptance-criteria"
+      }
+    },
+    {
+      "id": "historical-b-qwen4-mtp-off",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama.cpp b13104 · MTP off",
+      "host": "Mac B",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 53.86,
+          "input": "430–432",
+          "samples": 2,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 54.23,
+          "input": "2,825–2,826",
+          "samples": 2,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 54.145,
+          "input": "9,754–9,755",
+          "samples": 2,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/standalone-moe-benchmarks.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#methodology-and-acceptance-criteria"
+      }
+    },
+    {
+      "id": "historical-b-qwen4-mtp-on",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama.cpp b13104 · MTP2",
+      "host": "Mac B",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 90.355,
+          "input": "429–432",
+          "samples": 2,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 89.475,
+          "input": "2,823–2,825",
+          "samples": 2,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 87.29,
+          "input": "9,755",
+          "samples": 2,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/standalone-moe-benchmarks.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#methodology-and-acceptance-criteria"
+      }
+    },
+    {
+      "id": "mtp4-mac-b-cold-validation",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama.cpp b13104 · MTP4 cold validation",
+      "host": "Mac B",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 103.15,
+          "input": "431",
+          "samples": 2,
+          "note": "Median input tokens from the archived summary."
+        },
+        "3k": {
+          "decode": 99.6,
+          "input": "2,820",
+          "samples": 2,
+          "note": "Median input tokens from the archived summary."
+        },
+        "10k": {
+          "decode": 99.325,
+          "input": "9,754.5",
+          "samples": 2,
+          "note": "Median input tokens from the archived summary."
+        }
+      },
+      "source": {
+        "label": "Results summary",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/mtp-depth/mtp4-validation-outcome.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#methodology-and-acceptance-criteria"
+      }
+    },
+    {
+      "id": "verified-primary-64k",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash DFlash 2 · deployed 64K limit",
+      "host": "Mac A",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 232.18,
+          "input": "427–432",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 221.83,
+          "input": "2,824–2,826",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 240.45,
+          "input": "9,750–9,757",
+          "samples": 2,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/deployment/primary/throughput.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/local-ai-testing-and-deployment.md#shared-methodology"
+      }
+    },
+    {
+      "id": "verified-primary-512k",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash DFlash 2 · deployed 512K limit",
+      "host": "Mac A",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 217.145,
+          "input": "432–433",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 232.8,
+          "input": "2,821–2,823",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 246.05,
+          "input": "9,755–9,757",
+          "samples": 2,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/long-context/primary-throughput.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/local-ai-testing-and-deployment.md#shared-methodology"
+      }
+    },
+    {
+      "id": "verified-worker-64k",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash DFlash 2 · deployed 64K limit",
+      "host": "Mac B",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 231.01,
+          "input": "432",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 212.51,
+          "input": "2,822–2,823",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 234.52,
+          "input": "9,753–9,754",
+          "samples": 2,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/deployment/worker/throughput.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/local-ai-testing-and-deployment.md#shared-methodology"
+      }
+    },
+    {
+      "id": "verified-worker-512k",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash DFlash 2 · deployed 512K limit",
+      "host": "Mac B",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 250.31,
+          "input": "430–433",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 211.835,
+          "input": "2,822–2,823",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 226.19,
+          "input": "9,754–9,755",
+          "samples": 2,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/long-context/worker-throughput.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/local-ai-testing-and-deployment.md#shared-methodology"
+      }
+    },
+    {
+      "id": "ornith-pipeline",
+      "model": "Ornith 1.5 122B · MLX",
+      "modelId": "ornith-122b-mlx",
+      "run": "JACCL pipeline",
+      "host": "Both Macs",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 35.78,
+          "input": "420–421",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 35.35,
+          "input": "2,812–2,813",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 30.53,
+          "input": "9,743–9,744",
+          "samples": 2,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/paired-ornith/pipeline-throughput.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/dual-model-testing.md#methodology-and-metrics"
+      }
+    },
+    {
+      "id": "ornith-tensor",
+      "model": "Ornith 1.5 122B · MLX",
+      "modelId": "ornith-122b-mlx",
+      "run": "JACCL tensor",
+      "host": "Both Macs",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 25.08,
+          "input": "418–421",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 24.695,
+          "input": "2,809–2,811",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 20.985,
+          "input": "9,741–9,744",
+          "samples": 2,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/paired-ornith/tensor-throughput.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/dual-model-testing.md#methodology-and-metrics"
+      }
+    },
+    {
+      "id": "ornith-deployment",
+      "model": "Ornith 1.5 122B · MLX",
+      "modelId": "ornith-122b-mlx",
+      "run": "JACCL pipeline · deployed retest",
+      "host": "Both Macs",
+      "cohort": "standard-api",
+      "results": {
+        "1k": {
+          "decode": 35.955,
+          "input": "419–420",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 33.775,
+          "input": "2,812–2,815",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 30.27,
+          "input": "9,742–9,743",
+          "samples": 2,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/deployment/pair/throughput.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/dual-model-testing.md#methodology-and-metrics"
+      }
+    },
+    {
+      "id": "upstream-mtp4",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama.cpp b13104 · MTP4",
+      "host": "Mac A",
+      "cohort": "serving-stacks",
+      "results": {
+        "1k": {
+          "decode": 103.23,
+          "input": "649",
+          "samples": 2,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 99.97,
+          "input": "2,791",
+          "samples": 2,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 95.5,
+          "input": "9,722",
+          "samples": 2,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/qwen-stack/upstream-mtp4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#matched-qwen-serving-stack-comparison-on-mac-a"
+      }
+    },
+    {
+      "id": "unsloth-mtp4",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Unsloth b13121 mix · MTP4",
+      "host": "Mac A",
+      "cohort": "serving-stacks",
+      "results": {
+        "1k": {
+          "decode": 111.325,
+          "input": "649",
+          "samples": 2,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 101.385,
+          "input": "2,791",
+          "samples": 2,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 102.925,
+          "input": "9,722",
+          "samples": 2,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/qwen-stack/unsloth-mtp4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#matched-qwen-serving-stack-comparison-on-mac-a"
+      }
+    },
+    {
+      "id": "unsloth-dflash2",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Unsloth b13121 mix · DFlash 2",
+      "host": "Mac A",
+      "cohort": "serving-stacks",
+      "results": {
+        "1k": {
+          "decode": 155.34,
+          "input": "649",
+          "samples": 2,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 130.24,
+          "input": "2,791",
+          "samples": 2,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 136.86,
+          "input": "9,722",
+          "samples": 2,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/qwen-stack/unsloth-dflash2.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#matched-qwen-serving-stack-comparison-on-mac-a"
+      }
+    },
+    {
+      "id": "splash-dflash2-retry",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · DFlash 2",
+      "host": "Mac A",
+      "cohort": "serving-stacks",
+      "results": {
+        "1k": {
+          "decode": 232.73,
+          "input": "649",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 212.01,
+          "input": "2,791",
+          "samples": 2,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 218.695,
+          "input": "9,722",
+          "samples": 2,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/qwen-stack/splash-dflash2-retry.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#matched-qwen-serving-stack-comparison-on-mac-a"
+      }
+    },
+    {
+      "id": "unsloth-dflash2-validation",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Unsloth b13121 mix · DFlash 2",
+      "host": "Mac A",
+      "cohort": "stack-validation",
+      "results": {
+        "1k": {
+          "decode": 148.73,
+          "input": "649",
+          "samples": 1,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 134.29,
+          "input": "2,791",
+          "samples": 1,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 130.61,
+          "input": "9,722",
+          "samples": 1,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/qwen-stack/unsloth-dflash2-validation.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#matched-qwen-serving-stack-comparison-on-mac-a"
+      }
+    },
+    {
+      "id": "splash-dflash2-validation",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · DFlash 2",
+      "host": "Mac A",
+      "cohort": "stack-validation",
+      "results": {
+        "1k": {
+          "decode": 224.49,
+          "input": "649",
+          "samples": 1,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 216.52,
+          "input": "2,791",
+          "samples": 1,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 210.43,
+          "input": "9,722",
+          "samples": 1,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/qwen-stack/splash-dflash2-validation.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#matched-qwen-serving-stack-comparison-on-mac-a"
+      }
+    },
+    {
+      "id": "mtp2-cold",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama.cpp b13104 · MTP2",
+      "host": "Mac B",
+      "cohort": "mtp-depth-cold",
+      "results": {
+        "1k": {
+          "decode": 92.36,
+          "input": "397",
+          "samples": 1,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 90.08,
+          "input": "2,806",
+          "samples": 1,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": null,
+          "input": "9,713",
+          "samples": 0,
+          "note": "Recall-only response, 6 generated tokens."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/mtp-depth/arm-n2.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#mac-b-draft-depth-tuning"
+      }
+    },
+    {
+      "id": "mtp2-warm",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama.cpp b13104 · MTP2",
+      "host": "Mac B",
+      "cohort": "mtp-depth-warm",
+      "results": {
+        "1k": {
+          "decode": 92.85,
+          "input": "397",
+          "samples": 1,
+          "cache": "393 cached"
+        },
+        "3k": {
+          "decode": 90.4,
+          "input": "2,806",
+          "samples": 1,
+          "cache": "2,802 cached"
+        },
+        "10k": {
+          "decode": null,
+          "input": "9,713",
+          "samples": 0,
+          "note": "Recall-only response, 6 generated tokens."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/mtp-depth/arm-n2.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#mac-b-draft-depth-tuning"
+      }
+    },
+    {
+      "id": "mtp3-cold",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama.cpp b13104 · MTP3",
+      "host": "Mac B",
+      "cohort": "mtp-depth-cold",
+      "results": {
+        "1k": {
+          "decode": 106.08,
+          "input": "397",
+          "samples": 1,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 90.82,
+          "input": "2,806",
+          "samples": 1,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": null,
+          "input": "9,713",
+          "samples": 0,
+          "note": "Recall-only response, 6 generated tokens."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/mtp-depth/arm-n3.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#mac-b-draft-depth-tuning"
+      }
+    },
+    {
+      "id": "mtp3-warm",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama.cpp b13104 · MTP3",
+      "host": "Mac B",
+      "cohort": "mtp-depth-warm",
+      "results": {
+        "1k": {
+          "decode": 105.1,
+          "input": "397",
+          "samples": 1,
+          "cache": "393 cached"
+        },
+        "3k": {
+          "decode": 92.32,
+          "input": "2,806",
+          "samples": 1,
+          "cache": "2,802 cached"
+        },
+        "10k": {
+          "decode": null,
+          "input": "9,713",
+          "samples": 0,
+          "note": "Recall-only response, 6 generated tokens."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/mtp-depth/arm-n3.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#mac-b-draft-depth-tuning"
+      }
+    },
+    {
+      "id": "mtp4-cold",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama.cpp b13104 · MTP4",
+      "host": "Mac B",
+      "cohort": "mtp-depth-cold",
+      "results": {
+        "1k": {
+          "decode": 110.32,
+          "input": "397",
+          "samples": 1,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 107.94,
+          "input": "2,806",
+          "samples": 1,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": null,
+          "input": "9,713",
+          "samples": 0,
+          "note": "Recall-only response, 6 generated tokens."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/mtp-depth/arm-n4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#mac-b-draft-depth-tuning"
+      }
+    },
+    {
+      "id": "mtp4-warm",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama.cpp b13104 · MTP4",
+      "host": "Mac B",
+      "cohort": "mtp-depth-warm",
+      "results": {
+        "1k": {
+          "decode": 109.52,
+          "input": "397",
+          "samples": 1,
+          "cache": "393 cached"
+        },
+        "3k": {
+          "decode": 107.76,
+          "input": "2,806",
+          "samples": 1,
+          "cache": "2,802 cached"
+        },
+        "10k": {
+          "decode": null,
+          "input": "9,713",
+          "samples": 0,
+          "note": "Recall-only response, 6 generated tokens."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/mtp-depth/arm-n4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#mac-b-draft-depth-tuning"
+      }
+    },
+    {
+      "id": "llama-bench-solo",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama-bench · Metal",
+      "host": "Mac A",
+      "cohort": "llama-bench",
+      "results": {
+        "zero": {
+          "decode": 55.404215,
+          "input": "0",
+          "samples": 3,
+          "note": "128 generated tokens per run."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/rpc/solo.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/dual-model-testing.md#no-speculation-matched-microbenchmarks"
+      }
+    },
+    {
+      "id": "llama-bench-rdma",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama-bench · RPC over RDMA",
+      "host": "Both Macs",
+      "cohort": "llama-bench",
+      "results": {
+        "zero": {
+          "decode": 50.710634,
+          "input": "0",
+          "samples": 3,
+          "note": "128 generated tokens per run."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/rpc/rdma.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/dual-model-testing.md#no-speculation-matched-microbenchmarks"
+      }
+    },
+    {
+      "id": "llama-bench-tcp",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama-bench · RPC over TCP",
+      "host": "Both Macs",
+      "cohort": "llama-bench",
+      "results": {
+        "zero": {
+          "decode": 45.958313,
+          "input": "0",
+          "samples": 3,
+          "note": "128 generated tokens per run."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/rpc/tcp.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/dual-model-testing.md#no-speculation-matched-microbenchmarks"
+      }
+    },
+    {
+      "id": "rpc-solo-mtp4",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama.cpp MTP4 · Metal",
+      "host": "Mac A",
+      "cohort": "rpc-mtp",
+      "results": {
+        "1k": {
+          "decode": 100.08,
+          "input": "642",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/rpc/solo-mtp4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/dual-model-testing.md#mtp4-through-the-chat-api"
+      }
+    },
+    {
+      "id": "rpc-split-rdma-mtp4",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama.cpp MTP4 · RPC over RDMA",
+      "host": "Both Macs",
+      "cohort": "rpc-mtp",
+      "results": {
+        "1k": {
+          "decode": 99.84,
+          "input": "642",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/rpc/split-rdma-mtp4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/dual-model-testing.md#mtp4-through-the-chat-api"
+      }
+    },
+    {
+      "id": "rpc-rdma-extended",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "llama.cpp MTP4 · RPC over RDMA",
+      "host": "Both Macs",
+      "cohort": "rpc-extended",
+      "results": {
+        "1k": {
+          "decode": 87.61,
+          "input": "669",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3, 128 output tokens."
+        },
+        "64k": {
+          "decode": 86.29,
+          "input": "61,809",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3, 128 output tokens."
+        },
+        "128k": {
+          "decode": 78.04,
+          "input": "124,511",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3, 128 output tokens."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/long-context/paired-qwen4-rdma.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/large-context-testing-and-hermes.md#combining-the-macs-over-thunderbolt-5"
+      }
+    },
+    {
+      "id": "ornith-legacy-cold",
+      "model": "Ornith 1.5 122B · MLX",
+      "modelId": "ornith-122b-mlx",
+      "run": "Deployed pipeline · INT8 KV",
+      "host": "Both Macs",
+      "cohort": "ornith-prefix-cold",
+      "results": {
+        "16k": {
+          "decode": 28.32,
+          "input": "16,452",
+          "samples": 2,
+          "cache": "0 cached",
+          "note": "Exact recall 5/6."
+        },
+        "32k": {
+          "decode": 22.77,
+          "input": "32,836",
+          "samples": 2,
+          "cache": "0 cached",
+          "note": "Exact recall 6/6."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/paired-ornith/warm-cache/legacy.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/paired-ornith-prefix-cache.md#workload-and-measurement"
+      }
+    },
+    {
+      "id": "ornith-legacy-edited",
+      "model": "Ornith 1.5 122B · MLX",
+      "modelId": "ornith-122b-mlx",
+      "run": "Deployed pipeline · INT8 KV",
+      "host": "Both Macs",
+      "cohort": "ornith-prefix-edited",
+      "results": {
+        "16k": {
+          "decode": 28.51,
+          "input": "16,452",
+          "samples": 2,
+          "cache": "0 cached",
+          "note": "Exact recall 6/6."
+        },
+        "32k": {
+          "decode": 23.29,
+          "input": "32,836",
+          "samples": 2,
+          "cache": "0 cached",
+          "note": "Exact recall 3/6."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/paired-ornith/warm-cache/legacy.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/paired-ornith-prefix-cache.md#workload-and-measurement"
+      }
+    },
+    {
+      "id": "ornith-v2-parent-cold",
+      "model": "Ornith 1.5 122B · MLX",
+      "modelId": "ornith-122b-mlx",
+      "run": "V2 parent · unquantized KV",
+      "host": "Both Macs",
+      "cohort": "ornith-prefix-cold",
+      "results": {
+        "16k": {
+          "decode": 31.065,
+          "input": "16,452",
+          "samples": 2,
+          "cache": "0 cached",
+          "note": "Exact recall 6/6."
+        },
+        "32k": {
+          "decode": 12.83,
+          "input": "32,836",
+          "samples": 2,
+          "cache": "0 cached",
+          "note": "Exact recall 6/6."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/paired-ornith/warm-cache/v2-parent.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/paired-ornith-prefix-cache.md#workload-and-measurement"
+      }
+    },
+    {
+      "id": "ornith-v2-parent-edited",
+      "model": "Ornith 1.5 122B · MLX",
+      "modelId": "ornith-122b-mlx",
+      "run": "V2 parent · unquantized KV",
+      "host": "Both Macs",
+      "cohort": "ornith-prefix-edited",
+      "results": {
+        "16k": {
+          "decode": 31.415,
+          "input": "16,452",
+          "samples": 2,
+          "cache": "0 cached",
+          "note": "Exact recall 5/6."
+        },
+        "32k": {
+          "decode": 11.17,
+          "input": "32,836",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3. A second trial ran out of Metal memory."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/paired-ornith/warm-cache/v2-parent.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/paired-ornith-prefix-cache.md#workload-and-measurement"
+      }
+    },
+    {
+      "id": "ornith-v2-pr-cold",
+      "model": "Ornith 1.5 122B · MLX",
+      "modelId": "ornith-122b-mlx",
+      "run": "V2 with PR #2154 · unquantized KV",
+      "host": "Both Macs",
+      "cohort": "ornith-prefix-cold",
+      "results": {
+        "16k": {
+          "decode": 30.715,
+          "input": "16,452",
+          "samples": 2,
+          "cache": "0 cached",
+          "note": "Exact recall 6/6."
+        },
+        "32k": {
+          "decode": null,
+          "input": "32,836 planned",
+          "samples": 0,
+          "note": "Metal out of memory."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/paired-ornith/warm-cache/v2-pr.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/paired-ornith-prefix-cache.md#workload-and-measurement"
+      }
+    },
+    {
+      "id": "ornith-v2-pr-edited",
+      "model": "Ornith 1.5 122B · MLX",
+      "modelId": "ornith-122b-mlx",
+      "run": "V2 with PR #2154 · unquantized KV",
+      "host": "Both Macs",
+      "cohort": "ornith-prefix-edited",
+      "results": {
+        "16k": {
+          "decode": 28.225,
+          "input": "16,452",
+          "samples": 2,
+          "cache": "16,384 cached",
+          "note": "Exact recall 5/6."
+        },
+        "32k": {
+          "decode": null,
+          "input": "32,836 planned",
+          "samples": 0,
+          "note": "Metal out of memory."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/paired-ornith/warm-cache/v2-pr.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/paired-ornith-prefix-cache.md#workload-and-measurement"
+      }
+    },
+    {
+      "id": "ornith-v2-parent-fresh-32k-cold",
+      "model": "Ornith 1.5 122B · MLX",
+      "modelId": "ornith-122b-mlx",
+      "run": "V2 parent · fresh server",
+      "host": "Both Macs",
+      "cohort": "ornith-fresh-cold",
+      "results": {
+        "32k": {
+          "decode": 27.93,
+          "input": "32,836",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/paired-ornith/warm-cache/v2-parent-fresh-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/paired-ornith-prefix-cache.md#workload-and-measurement"
+      }
+    },
+    {
+      "id": "ornith-v2-parent-fresh-32k-edited",
+      "model": "Ornith 1.5 122B · MLX",
+      "modelId": "ornith-122b-mlx",
+      "run": "V2 parent · fresh server",
+      "host": "Both Macs",
+      "cohort": "ornith-fresh-edited",
+      "results": {
+        "32k": {
+          "decode": 27.48,
+          "input": "32,836",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/paired-ornith/warm-cache/v2-parent-fresh-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/paired-ornith-prefix-cache.md#workload-and-measurement"
+      }
+    },
+    {
+      "id": "ornith-v2-pr-fresh-32k-cold",
+      "model": "Ornith 1.5 122B · MLX",
+      "modelId": "ornith-122b-mlx",
+      "run": "V2 with PR #2154 · fresh server",
+      "host": "Both Macs",
+      "cohort": "ornith-fresh-cold",
+      "results": {
+        "32k": {
+          "decode": 27.5,
+          "input": "32,836",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/paired-ornith/warm-cache/v2-pr-fresh-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/paired-ornith-prefix-cache.md#workload-and-measurement"
+      }
+    },
+    {
+      "id": "ornith-v2-pr-fresh-32k-edited",
+      "model": "Ornith 1.5 122B · MLX",
+      "modelId": "ornith-122b-mlx",
+      "run": "V2 with PR #2154 · fresh server",
+      "host": "Both Macs",
+      "cohort": "ornith-fresh-edited",
+      "results": {
+        "32k": {
+          "decode": 20.19,
+          "input": "32,836",
+          "samples": 1,
+          "cache": "32,768 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/paired-ornith/warm-cache/v2-pr-fresh-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/paired-ornith-prefix-cache.md#workload-and-measurement"
+      }
+    },
+    {
+      "id": "qwen4-exl3-none",
+      "model": "Qwen4-35B-A3B · EXL3",
+      "modelId": "qwen4-exl3",
+      "run": "mlx-exl3 0.1.0 · MTP off",
+      "host": "Mac A",
+      "cohort": "exl3-ledger",
+      "results": {
+        "1k": {
+          "decode": 73.65,
+          "input": "921",
+          "samples": 1,
+          "note": "Exact recall 3/3, 192 output tokens."
+        },
+        "8k": {
+          "decode": 63.55,
+          "input": "7,481",
+          "samples": 1,
+          "note": "Exact recall 3/3, 192 output tokens."
+        },
+        "64k": {
+          "decode": 39.33,
+          "input": "58,936",
+          "samples": 1,
+          "note": "Exact recall 3/3, 192 output tokens."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/exl3/primary-qwen4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/mlx-exl3-testing.md#qwen4-25-bpw-on-mac-a"
+      }
+    },
+    {
+      "id": "qwen4-exl3-mtp",
+      "model": "Qwen4-35B-A3B · EXL3",
+      "modelId": "qwen4-exl3",
+      "run": "mlx-exl3 0.1.0 · MTP2",
+      "host": "Mac A",
+      "cohort": "exl3-ledger",
+      "results": {
+        "1k": {
+          "decode": 90.79,
+          "input": "921",
+          "samples": 1,
+          "note": "Exact recall 3/3, 192 output tokens."
+        },
+        "8k": {
+          "decode": 84.03,
+          "input": "7,481",
+          "samples": 1,
+          "note": "Exact recall 3/3, 192 output tokens."
+        },
+        "64k": {
+          "decode": 54.73,
+          "input": "58,936",
+          "samples": 1,
+          "note": "Exact recall 3/3, 192 output tokens."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/exl3/primary-qwen4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/mlx-exl3-testing.md#qwen4-25-bpw-on-mac-a"
+      }
+    },
+    {
+      "id": "llama-exl3-stream",
+      "model": "Llama 3.2 1B Instruct · EXL3",
+      "modelId": "llama-3-2-1b-exl3",
+      "run": "mlx-exl3 0.1.0 · API stream",
+      "host": "Mac B",
+      "cohort": "llama-exl3-smoke",
+      "results": {
+        "1k": {
+          "decode": 210.31,
+          "input": "47–55",
+          "samples": 3
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/exl3/worker-llama-api.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/mlx-exl3-testing.md#runtime-and-api-checks-on-mac-b"
+      }
+    },
+    {
+      "id": "inkling-dspark-greedy",
+      "model": "Inkling 2 Mini",
+      "modelId": "inkling-2-mini",
+      "run": "Greedy control for Bundled DSpark",
+      "host": "Mac A",
+      "cohort": "inkling",
+      "results": {
+        "variable": {
+          "decode": 36.5,
+          "input": "Unrecorded",
+          "samples": 9,
+          "note": "Three repeats each of short chat, code, and math."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inkling/dspark.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#inkling-2-mini"
+      }
+    },
+    {
+      "id": "inkling-dspark-draft",
+      "model": "Inkling 2 Mini",
+      "modelId": "inkling-2-mini",
+      "run": "Bundled DSpark",
+      "host": "Mac A",
+      "cohort": "inkling",
+      "results": {
+        "variable": {
+          "decode": 54.5,
+          "input": "Unrecorded",
+          "samples": 9,
+          "note": "Three repeats each of short chat, code, and math."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inkling/dspark.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#inkling-2-mini"
+      }
+    },
+    {
+      "id": "inkling-dflash-greedy",
+      "model": "Inkling 2 Mini",
+      "modelId": "inkling-2-mini",
+      "run": "Greedy control for Inco DFlash 2",
+      "host": "Mac A",
+      "cohort": "inkling",
+      "results": {
+        "variable": {
+          "decode": 37.2,
+          "input": "Unrecorded",
+          "samples": 9,
+          "note": "Three repeats each of short chat, code, and math."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inkling/dflash.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#inkling-2-mini"
+      }
+    },
+    {
+      "id": "inkling-dflash-draft",
+      "model": "Inkling 2 Mini",
+      "modelId": "inkling-2-mini",
+      "run": "Inco DFlash 2",
+      "host": "Mac A",
+      "cohort": "inkling",
+      "results": {
+        "variable": {
+          "decode": 86.9,
+          "input": "Unrecorded",
+          "samples": 9,
+          "note": "Three repeats each of short chat, code, and math."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inkling/dflash.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#inkling-2-mini"
+      }
+    },
+    {
+      "id": "swift-coding-stock",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash DFlash 2 · INT8 KV · Hermes Low",
+      "host": "Mac B",
+      "cohort": "swift-hermes",
+      "results": {
+        "variable": {
+          "decode": 162.699867,
+          "input": "Varies",
+          "samples": 8,
+          "note": "Engine decode rate aggregated over all requests in the coding fixtures."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/swift/worker-coding.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/qwen4-nvfp4-and-swift.md#swift-hermes-coding-results"
+      }
+    },
+    {
+      "id": "swift-coding-swift",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "Splash DFlash 2 · INT8 KV · Hermes Low",
+      "host": "Mac B",
+      "cohort": "swift-hermes",
+      "results": {
+        "variable": {
+          "decode": 158.340653,
+          "input": "Varies",
+          "samples": 8,
+          "note": "Engine decode rate aggregated over all requests in the coding fixtures."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/swift/worker-coding.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/qwen4-nvfp4-and-swift.md#swift-hermes-coding-results"
+      }
+    }
+  ]
+}

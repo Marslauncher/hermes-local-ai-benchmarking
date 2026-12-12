@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""Build the decode-throughput comparison from recorded benchmark samples."""
+
+import argparse
+import json
+from pathlib import Path
+from statistics import median
+
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "docs/assets/master-comparison.json"
+GITHUB = "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main"
+INTRO = (
+    "Compare decode throughput by measured input size. Filter to one workload for "
+    "like-for-like comparisons. Column labels are approximate input tiers. Each cell "
+    "shows actual tokens and the contributing sample count."
+)
+TIERS = (
+    ("zero", "0"), ("1k", "≤1K"), ("3k", "~3K"), ("8k", "~8K"), ("10k", "~10K"),
+    ("16k", "16K"), ("32k", "32K"), ("64k", "64K"), ("128k", "128K"),
+    ("256k", "256K"), ("512k", "512K"), ("1m", "1M"), ("variable", "Varied input"),
+)
+SPLASH_WINDOWS = dict(zip((65536, 131072, 262144, 524288, 1048576), ("64k", "128k", "256k", "512k", "1m")))
+CODE_TIERS = {"short": "1k", "medium": "3k", "long": "10k"}
+MACS = {"primary": "Mac A", "worker": "Mac B"}
+
+COHORTS = (
+    ("splash-sweep", "Splash context sweep", "Same growing project ledger and edited follow-up on both Macs. Context limit 1,048,576 tokens, thinking off, up to 192 output tokens. The short control is cold. Longer cells are medians over a growing request and warm follow-up. Recall counts matter at 1M."),
+    ("standard-api", "Shared code fixture", "The 8, 65, and 230 Python function fixtures used unique prefixes and up to 128 output tokens. Input counts vary with the tokenizer and request label. Rows include standalone and paired hardware, with independent deployment repeats labeled."),
+    ("serving-stacks", "Matched Qwen4 serving stacks", "Four Mac A serving configurations on identical 649, 2,791, and 9,722 input prompts, with 128 output tokens and thinking off. Each cell is the median of two runs."),
+    ("stack-validation", "Serving stack validation", "Independent repeat of the matched 649, 2,791, and 9,722 input workload, with one throughput sample per tier. The raw report also records a separate extended recall probe and the coding and tool-use checks."),
+    ("mtp-depth-cold", "Qwen4 MTP depth, cold", "Matched Mac B inputs across three draft depths. The ~10K request asked for a six-token recall response. Sustained throughput was measured on the other two sizes."),
+    ("mtp-depth-warm", "Qwen4 MTP depth, warm", "Follow-ups to the matched Mac B draft-depth prompts. The ~10K request asked for a six-token recall response. Sustained throughput was measured on the other two sizes."),
+    ("ssd-offload", "Splash expert offload", "Same project ledgers and INT8 KV on each Mac, with a 131,072-token server limit. The routed-expert cap varies. The short control is cold and the ~8K and 64K cells combine growing and warm requests."),
+    ("rpc-extended", "Qwen4 RDMA context", "Independent cold requests on the paired llama.cpp RPC layer split with MTP4 and Q8_0 KV. Each request had 128 output tokens and three recall markers. Rates use the client-stream decode metric."),
+    ("exl3-ledger", "EXL3, MTP off or on", "Matched Mac A ledgers with greedy settings, thinking off, and 192 output tokens. One observation per input size. The ~59K maximum input is shown in the 64K column."),
+    ("ornith-prefix-cold", "Paired Ornith cold, sequential", "Same 16K and 32K shared-prefix fixtures as the edited follow-ups. Rates use the first request of each trial in the sequential series. V2 uses a different KV format from the deployed route."),
+    ("ornith-prefix-edited", "Paired Ornith edited, sequential", "Identical edited questions for each arm in the sequential series. The 16K and 32K titles are shared-prefix sizes. The input includes the template and suffix. Each cell records actual cache reuse."),
+    ("ornith-fresh-cold", "Paired Ornith cold, fresh 32K", "One 32K run per V2 arm, each on a newly started server. Rates use the first request."),
+    ("ornith-fresh-edited", "Paired Ornith edited, fresh 32K", "One 32K run per V2 arm, each on a newly started server. Rates use the edited follow-up and show the observed cache reuse."),
+    ("rpc-mtp", "Qwen4 solo and RDMA chat", "Same 642-token input and 128-token output with MTP4 on the standalone and layer-split llama.cpp API routes. Each cell is a median of three runs."),
+    ("llama-bench", "llama-bench generation", "Mean of the pure generation microbenchmark, 128 generated tokens without a prompt. Prefill has a separate timing metric."),
+    ("inkling", "Inkling native workloads", "Aggregate native decode across short chat, code, and math fixtures. Each speculation arm has its own greedy control. The archived aggregate has no actual input-token counts."),
+    ("swift-hermes", "Stock and Swift Hermes coding", "Aggregate Splash engine decode across four Hermes coding tasks, two repeats each, with reasoning Low. Each task involved multiple model requests. The server limit was 524,288 tokens."),
+    ("llama-exl3-smoke", "Llama 1B API smoke test", "Median visible streaming rate for three short, 96-output-token completion checks."),
+)
+
+QWEN = ("Qwen4-35B-A3B · Unsloth GGUF", "qwen4-unsloth-gguf")
+QWEN_MLX = ("Qwen4-35B-A3B · oQ4e MLX", "qwen4-oq4e-mlx")
+QWEN_EXL3 = ("Qwen4-35B-A3B · EXL3", "qwen4-exl3")
+SWIFT = ("Swift Qwen4-35B-A3B · GGUF", "qwen4-swift-gguf")
+NANBEIGE = ("Nanbeige4.3-33B · MLX", "nanbeige-33b-mlx")
+ORNITH_35 = ("Ornith 1.5 35B-A3B · MLX", "ornith-35b-mlx")
+ORNITH_122 = ("Ornith 1.5 122B · MLX", "ornith-122b-mlx")
+INKLING = ("Inkling 2 Mini", "inkling-2-mini")
+LLAMA = ("Llama 3.2 1B Instruct · EXL3", "llama-3-2-1b-exl3")
+SOLO_METHOD = "docs/solo-model-testing.md#methodology-and-acceptance-criteria"
+SPLASH_METHOD = "docs/qwen4-nvfp4-and-swift.md#context-benchmark-method"
+OFFLOAD_METHOD = "docs/large-context-testing-and-hermes.md#local-ssd-expert-offload"
+PAIR_METHOD = "docs/dual-model-testing.md#methodology-and-metrics"
+PREFIX_METHOD = "docs/paired-ornith-prefix-cache.md#workload-and-measurement"
+MTP_DEPTH_METHOD = "docs/solo-model-testing.md#mac-b-draft-depth-tuning"
+DEPLOYMENT_METHOD = "docs/local-ai-testing-and-deployment.md#shared-methodology"
+
+
+def result_file(path):
+    return json.loads((ROOT / "results" / path).read_text())
+
+
+def github_link(label, path):
+    return {"label": label, "url": f"{GITHUB}/{path}"}
+
+
+def comparison_row(id_, model, run, host, cohort, results, source, method, *, note=None, source_label="Raw results"):
+    name, model_id = model
+    row = {
+        "id": id_, "model": name, "modelId": model_id, "run": run, "host": host, "cohort": cohort,
+        "results": results, "source": github_link(source_label, f"results/{source}"),
+        "method": github_link("Methodology", method),
+    }
+    if note:
+        row["note"] = note
+    return row
+
+
+def token_range(values):
+    first, last = min(values), max(values)
+    return f"{first:,}".removesuffix(".0") if first == last else f"{first:,}–{last:,}"
+
+
+def cell(rate, inputs, samples, *, cache=None, note=None):
+    measurement = {
+        "decode": None if rate is None else round(rate, 6),
+        "input": inputs if isinstance(inputs, str) else token_range(inputs),
+        "samples": samples,
+    }
+    if cache is not None:
+        measurement["cache"] = cache if isinstance(cache, str) else f"{token_range(cache)} cached"
+    if note:
+        measurement["note"] = note
+    return measurement
+
+
+def from_samples(samples, *, input_key, rate_key, engine_cache_key=None, note=None):
+    rates = [sample[rate_key] for sample in samples]
+    cache = [sample[engine_cache_key] for sample in samples] if engine_cache_key else None
+    return cell(median(rates), [sample[input_key] for sample in samples], len(samples), cache=cache, note=note)
+
+
+def api_cell(samples, *, note=None):
+    return from_samples(samples, input_key="prompt_tokens", rate_key="decode_tokens_per_second",
+                        engine_cache_key="cached_prompt_tokens", note=note)
+
+
+def splash_results(data, window_tiers):
+    results = {"1k": from_samples(data["short_control"], input_key="input_tokens", rate_key="decode_tok_s",
+                                  engine_cache_key="cached_input_tokens", note="20-record cold ledger.")}
+    for window, tier in window_tiers.items():
+        level = data["levels"][str(window)]
+        requests = [level[phase] for phase in ("extension", "warm")]
+        recalled = sum(request["retrieved"] for request in requests)
+        expected = sum(request["expected"] for request in requests)
+        prefix, followup = (request["cached_input_tokens"] for request in requests)
+        results[tier] = cell(level["median_decode_tok_s"], [request["input_tokens"] for request in requests], 2,
+                             cache=f"{prefix:,} growing / {followup:,} warm cached",
+                             note=f"Exact recall {recalled}/{expected}, 192 output tokens per request.")
+    return results
+
+
+def splash_rows():
+    for host_key, host in MACS.items():
+        for config, model, kv in (
+            ("int8", QWEN, "INT8"), ("gguf-nvfp4", QWEN, "NVFP4"), ("mlx-nvfp4", QWEN_MLX, "NVFP4"),
+        ):
+            filename = f"long-context/{host_key}-{config}.json"
+            yield comparison_row(f"splash-{host_key}-{config}", model, f"Splash 1.8.0 · DFlash 2 · {kv} KV",
+                                 host, "splash-sweep", splash_results(result_file(filename), SPLASH_WINDOWS),
+                                 filename, SPLASH_METHOD)
+        for mode, budget in (("off", "resident experts"), ("16g", "16 GiB experts"), ("12g", "12 GiB experts")):
+            filename = f"long-context/{host_key}-experts-{mode}.json"
+            yield comparison_row(f"ssd-{host_key}-{mode}", QWEN, f"Splash DFlash 2 · INT8 KV · {budget}",
+                                 host, "ssd-offload", splash_results(result_file(filename), {8192: "8k", 65536: "64k"}),
+                                 filename, OFFLOAD_METHOD)
+
+
+def standard_api_results(report):
+    results = {}
+    for name, tier in CODE_TIERS.items():
+        workload = report["workloads"][name]
+        eligible = [sample for sample in workload["samples"]
+                    if sample.get("reliable_decode_sample", sample["completion_tokens"] >= 32)]
+        results[tier] = api_cell(eligible)
+    return results
+
+
+def standard_api_rows():
+    for host_key, host in MACS.items():
+        filename = f"{host_key}-baseline.json"
+        data = result_file(filename)
+        yield comparison_row(f"historical-{host_key}-nanbeige", NANBEIGE, "MLX-LM · initial dense baseline",
+                             host, "standard-api", standard_api_results(data["benchmark"]), filename, SOLO_METHOD,
+                             note="An Ornith download overlapped this run." if host_key == "primary" else None)
+
+    filename = "standalone-moe-benchmarks.json"
+    runs = result_file(filename)["runs"]
+    stack_names = {
+        "dense-baseline": (NANBEIGE, "MLX-LM · dense repeat"),
+        "ornith35": (ORNITH_35, "MLX-LM · INT8 KV"),
+        "qwen4-mtp-off": (QWEN, "llama.cpp b13104 · MTP off"),
+        "qwen4-mtp-on": (QWEN, "llama.cpp b13104 · MTP2"),
+    }
+    for host, arms in runs.items():
+        for arm, report in arms.items():
+            model, run = stack_names[arm]
+            yield comparison_row(f"historical-{host[-1].lower()}-{arm}", model, run, host, "standard-api",
+                                 standard_api_results(report["benchmark"]), filename, SOLO_METHOD)
+
+    filename = "mtp-depth/mtp4-validation-outcome.json"
+    medians = result_file(filename)["throughput_medians"]
+    cells = {tier: cell(medians[name]["decode_tokens_per_second"], [medians[name]["prompt_tokens"]], 2,
+                        note="Median input tokens from the archived summary.")
+             for name, tier in CODE_TIERS.items()}
+    yield comparison_row("mtp4-mac-b-cold-validation", QWEN, "llama.cpp b13104 · MTP4 cold validation",
+                         "Mac B", "standard-api", cells, filename, SOLO_METHOD, source_label="Results summary")
+
+    for host_key, host in MACS.items():
+        for directory, window in (("deployment", "64K"), ("long-context", "512K")):
+            filename = (f"deployment/{host_key}/throughput.json" if directory == "deployment" else
+                        f"long-context/{host_key}-throughput.json")
+            yield comparison_row(f"verified-{host_key}-{window.lower()}", QWEN,
+                                 f"Splash DFlash 2 · deployed {window} limit", host, "standard-api",
+                                 standard_api_results(result_file(filename)), filename, DEPLOYMENT_METHOD)
+
+    paired_runs = (
+        ("ornith-pipeline", "JACCL pipeline", "paired-ornith/pipeline-throughput.json"),
+        ("ornith-tensor", "JACCL tensor", "paired-ornith/tensor-throughput.json"),
+        ("ornith-deployment", "JACCL pipeline · deployed retest", "deployment/pair/throughput.json"),
+    )
+    for id_, run, filename in paired_runs:
+        yield comparison_row(id_, ORNITH_122, run, "Both Macs", "standard-api",
+                             standard_api_results(result_file(filename)), filename, PAIR_METHOD)
+
+
+def stack_rows():
+    arms = (
+        ("upstream-mtp4", "llama.cpp b13104 · MTP4"),
+        ("unsloth-mtp4", "Unsloth b13121 mix · MTP4"),
+        ("unsloth-dflash2", "Unsloth b13121 mix · DFlash 2"),
+        ("splash-dflash2-retry", "Splash 1.8.0 · DFlash 2"),
+    )
+    method = "docs/solo-model-testing.md#matched-qwen-serving-stack-comparison-on-mac-a"
+    for arm, run in arms:
+        filename = f"qwen-stack/{arm}.json"
+        data = result_file(filename)
+        results = {tier: api_cell(data["workloads"][name]) for name, tier in CODE_TIERS.items()}
+        yield comparison_row(arm, QWEN, run, "Mac A", "serving-stacks", results, filename, method)
+
+    for arm, run in (("unsloth-dflash2", "Unsloth b13121 mix · DFlash 2"),
+                     ("splash-dflash2", "Splash 1.8.0 · DFlash 2")):
+        filename = f"qwen-stack/{arm}-validation.json"
+        data = result_file(filename)
+        results = {tier: api_cell(data["workloads"][name]) for name, tier in CODE_TIERS.items()}
+        yield comparison_row(f"{arm}-validation", QWEN, run, "Mac A", "stack-validation", results, filename, method)
+
+
+def mtp_depth_rows():
+    for depth in (2, 3, 4):
+        filename = f"mtp-depth/arm-n{depth}.json"
+        prompts = result_file(filename)["prompts"]
+        for phase in ("cold", "warm"):
+            results = {}
+            for prompt in prompts:
+                request = prompt[phase]
+                output_tokens = request["completion_tokens"]
+                if output_tokens >= 32:
+                    measurement = api_cell([request])
+                else:
+                    measurement = cell(None, [request["prompt_tokens"]], 0,
+                                       note=f"Recall-only response, {output_tokens} generated tokens.")
+                results[CODE_TIERS[prompt["name"]]] = measurement
+            yield comparison_row(f"mtp{depth}-{phase}", QWEN, f"llama.cpp b13104 · MTP{depth}",
+                                 "Mac B", f"mtp-depth-{phase}", results, filename, MTP_DEPTH_METHOD)
+
+
+def rpc_rows():
+    for transport, execution, host in (
+        ("solo", "Metal", "Mac A"), ("rdma", "RPC over RDMA", "Both Macs"), ("tcp", "RPC over TCP", "Both Macs"),
+    ):
+        filename = f"rpc/{transport}.json"
+        generation = next(sample for sample in result_file(filename) if sample["n_prompt"] == 0 and sample["n_gen"])
+        results = {"zero": cell(generation["avg_ts"], [0], len(generation["samples_ts"]),
+                                note=f"{generation['n_gen']} generated tokens per run.")}
+        yield comparison_row(f"llama-bench-{transport}", QWEN, f"llama-bench · {execution}", host, "llama-bench",
+                             results, filename, "docs/dual-model-testing.md#no-speculation-matched-microbenchmarks")
+
+    for arm, execution, host in (("solo-mtp4", "Metal", "Mac A"), ("split-rdma-mtp4", "RPC over RDMA", "Both Macs")):
+        filename = f"rpc/{arm}.json"
+        results = {"1k": api_cell(result_file(filename)["samples"])}
+        yield comparison_row(f"rpc-{arm}", QWEN, f"llama.cpp MTP4 · {execution}", host, "rpc-mtp", results,
+                             filename, "docs/dual-model-testing.md#mtp4-through-the-chat-api")
+
+    filename = "long-context/paired-qwen4-rdma.json"
+    results = {}
+    for tier, sample in zip(("1k", "64k", "128k"), result_file(filename)["samples"], strict=True):
+        markers = sample["sentinels"].values()
+        results[tier] = cell(sample["client_decode_tokens_per_second"], [sample["input_tokens"]], 1,
+                             cache=[sample["cached_input_tokens"]],
+                             note=f"Exact recall {sum(markers)}/{len(markers)}, {sample['output_tokens']} output tokens.")
+    yield comparison_row("rpc-rdma-extended", QWEN, "llama.cpp MTP4 · RPC over RDMA", "Both Macs", "rpc-extended",
+                         results, filename, "docs/large-context-testing-and-hermes.md#combining-the-macs-over-thunderbolt-5")
+
+
+def ornith_prefix_rows():
+    arms = (
+        ("legacy", "Deployed pipeline · INT8 KV"), ("v2-parent", "V2 parent · unquantized KV"),
+        ("v2-pr", "V2 with PR #2154 · unquantized KV"), ("v2-parent-fresh-32k", "V2 parent · fresh server"),
+        ("v2-pr-fresh-32k", "V2 with PR #2154 · fresh server"),
+    )
+    for arm, run in arms:
+        filename = f"paired-ornith/warm-cache/{arm}.json"
+        data = result_file(filename)
+        freshness = "fresh" if "fresh" in arm else "prefix"
+        for phase in ("cold", "edited"):
+            results = {}
+            for prefix, tier in ((16384, "16k"), (32768, "32k")):
+                trials = [trial for trial in data["samples"] if trial["shared_prefix_tokens"] == prefix]
+                if not trials:
+                    continue
+                requests = [trial["requests"][phase] for trial in trials if phase in trial["requests"]]
+                if requests:
+                    found = sum(request["recall_found"] for request in requests)
+                    total = sum(request["recall_total"] for request in requests)
+                    memory_note = " A second trial ran out of Metal memory." if len(requests) < len(trials) else ""
+                    measurement = from_samples(requests, input_key="input_tokens", rate_key="decode_tokens_per_second",
+                                               engine_cache_key="cached_input_tokens",
+                                               note=f"Exact recall {found}/{total}.{memory_note}")
+                else:
+                    measurement = cell(None, "32,836 planned", 0, note="Metal out of memory.")
+                results[tier] = measurement
+            yield comparison_row(f"ornith-{arm}-{phase}", ORNITH_122, run, "Both Macs",
+                                 f"ornith-{freshness}-{phase}", results, filename, PREFIX_METHOD)
+
+
+def special_runtime_rows():
+    filename = "exl3/primary-qwen4.json"
+    for mode, arm in result_file(filename)["arms"].items():
+        run = "mlx-exl3 0.1.0 · MTP2" if mode == "mtp" else "mlx-exl3 0.1.0 · MTP off"
+        results = {}
+        for name, tier in (("short", "1k"), ("medium", "8k"), ("long", "64k")):
+            case = arm["cases"][name]
+            results[tier] = cell(case["decode_tok_s"], [case["input_tokens"]], 1,
+                                 note=f"Exact recall {case['retrieved']}/{case['expected']}, {case['output_tokens']} output tokens.")
+        yield comparison_row(f"qwen4-exl3-{mode}", QWEN_EXL3, run, "Mac A", "exl3-ledger", results, filename,
+                             "docs/mlx-exl3-testing.md#qwen4-25-bpw-on-mac-a")
+
+    filename = "exl3/worker-llama-api.json"
+    streams = result_file(filename)["streaming_runs"]
+    results = {"1k": cell(median(stream["sse_tokens_per_s_after_first"] for stream in streams),
+                          [stream["usage"]["prompt_tokens"] for stream in streams], len(streams))}
+    yield comparison_row("llama-exl3-stream", LLAMA, "mlx-exl3 0.1.0 · API stream", "Mac B", "llama-exl3-smoke",
+                         results, filename, "docs/mlx-exl3-testing.md#runtime-and-api-checks-on-mac-b")
+
+    for arm, speculative in (("dspark", "Bundled DSpark"), ("dflash", "Inco DFlash 2")):
+        filename = f"inkling/{arm}.json"
+        for run in result_file(filename)["runs"]:
+            baseline = run["run"] == "baseline"
+            label = f"Greedy control for {speculative}" if baseline else speculative
+            results = {"variable": cell(run["decode_tok_s"], "Unrecorded", 9,
+                                        note="Three repeats each of short chat, code, and math.")}
+            yield comparison_row(f"inkling-{arm}-{'greedy' if baseline else 'draft'}", INKLING, label,
+                                 "Mac A", "inkling", results, filename, "docs/solo-model-testing.md#inkling-2-mini")
+
+    filename = "swift/worker-coding.json"
+    for name, record in result_file(filename)["models"].items():
+        trials = record["trials"]
+        metrics = [trial["splash_metrics_delta"] for trial in trials]
+        outputs = sum(trial["decode_output_tokens"] for trial in metrics)
+        decode_s = sum(trial["decode_wall_ms"] for trial in metrics) / 1000
+        results = {"variable": cell(outputs / decode_s, "Varies", len(trials),
+                                    note="Engine decode rate aggregated over all requests in the coding fixtures.")}
+        yield comparison_row(f"swift-coding-{name}", SWIFT if name == "swift" else QWEN,
+                             "Splash DFlash 2 · INT8 KV · Hermes Low", "Mac B", "swift-hermes", results, filename,
+                             "docs/qwen4-nvfp4-and-swift.md#swift-hermes-coding-results")
+
+
+def build():
+    rows = [
+        *splash_rows(), *standard_api_rows(), *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
+        *ornith_prefix_rows(), *special_runtime_rows(),
+    ]
+    return {
+        "intro": INTRO,
+        "tiers": [{"id": id_, "label": label} for id_, label in TIERS],
+        "cohorts": [{"id": id_, "label": label, "description": description} for id_, label, description in COHORTS],
+        "rows": rows,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Fail if the published JSON is missing or stale.")
+    args = parser.parse_args()
+    data = build()
+    rendered = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    if args.check:
+        if not OUTPUT.exists() or OUTPUT.read_text() != rendered:
+            parser.exit(1, f"{OUTPUT.relative_to(ROOT)} is stale. Run python3 benchmarks/build-master-comparison.py.\n")
+    else:
+        OUTPUT.write_text(rendered)
+    print(f"{len(data['rows'])} rows across {len(data['cohorts'])} workloads and {len(data['tiers'])} input tiers")
+
+
+if __name__ == "__main__":
+    main()

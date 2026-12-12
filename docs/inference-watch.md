@@ -50,3 +50,17 @@ The earlier published Mac B 512K control recorded 250.31, 211.84, and 226.19 tok
 | Ora 3.5 bpw | 12/12 | 3/3 | **321.57** | **26.39** |
 
 Both checkpoints passed the structured tool round trip and exact retrieval on a separate roughly 9.7K input. Ora reduced total Hermes task time by **24.3%** on these four synthetic fixtures. The broader capability rubric and long-context accuracy are separate tests. The active production profile passed readiness after restoration. [Native Hermes trial receipts](../results/inference-watch/mac-b-ora-stock-hermes.json) · [Comparison summary](../results/inference-watch/mac-b-ora-stock-comparison.json)
+
+### Matched objective capability subset
+
+Ora scored **49/50** against stock's **48/50** using the five Expanded Low prompts originally run on Mac B, with three repeats per prompt. Both used the same prompts, 32,768-token output budget, 24,576-token thinking budget, and local objective grader. The score sums the median rubric points per prompt. This subset covers instruction following, math, hidden-test coding, JSON extraction, and a simulated approval workflow.
+
+| Objective prompt | Stock median score (/10) | Ora median score (/10) |
+| --- | ---: | ---: |
+| Exact instructions | 10 | 10 |
+| Multi-step math | 10 | 10 |
+| Hidden-test parser | 8 | 9 |
+| JSON extraction | 10 | 10 |
+| Simulated approval | 10 | 10 |
+
+The short and roughly 3K decode gains exceeded 10% versus both the earlier published 512K results and the fresh controls, with both checkpoints passing the native Hermes checks and Ora matching or improving each objective prompt's median. Long-context accuracy remains a separate measurement. [Objective grade receipt](../results/inference-watch/mac-b-ora-expanded-low-objective.json) · [Published stock rubric and scoring methodology](hermes-capability-suite.md#scoring-and-timing)

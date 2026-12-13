@@ -65,6 +65,23 @@ Ora scored **49/50** against stock's **48/50** using the five Expanded Low promp
 
 The short and roughly 3K decode gains exceeded 10% versus both the earlier published 512K results and the fresh controls, with both checkpoints passing the native Hermes checks and Ora matching or improving each objective prompt's median. Long-context accuracy remains a separate measurement. [Objective grade receipt](../results/inference-watch/mac-b-ora-expanded-low-objective.json) · [Published stock rubric and scoring methodology](hermes-capability-suite.md#scoring-and-timing)
 
+## Ora objective capability across both Macs
+
+The December 12 follow-up ran the five even-numbered prompts on Mac A, matching the original stock host assignment. All 15 Ora trials returned complete answers. Both checkpoints used Hermes Agent v0.23.6, Splash 1.8.0, Inco DFlash 2, INT8 KV, a 524,288-token context cap, and the same Low sampling, prompt fixtures, seeds, output budget, and thinking budget. The Mac A stock samples are archived. Mac B uses the previously published odd-numbered subset. [Full scored receipt](../results/inference-watch/ora-expanded-low-objective.json) · [Stock scoring method](hermes-capability-suite.md#scoring-and-timing)
+
+| Objective prompt or subset | Maximum (points) | Stock (points) | Ora (points) |
+| --- | ---: | ---: | ---: |
+| Mac A · Factual accuracy | 10 | 10 | 10 |
+| Mac A · Logical deduction | 8 | 8 | 8 |
+| Mac A · Debugging and code reading | 3 | 3 | 3 |
+| Mac A · Long-document cross-referencing | 10 | 10 | 10 |
+| Mac A · Data analysis capstone | 8.5 | 8.5 | 8.5 |
+| Mac A subtotal | 39.5 | 39.5 | 39.5 |
+| Mac B subtotal | 50 | 48 | 49 |
+| Both Macs | 89.5 | 87.5 | **88.5** |
+
+Scores sum the median objective rubric points for each prompt across three repeats. Criteria requiring subjective grading are outside these totals. Ora tied stock on the five Mac A medians, and its one-point lead across both Macs came from the Mac B hidden-test parser. Mac A's stock 512K endpoint passed its readiness check after the benchmark. [Per-prompt and per-trial evidence](../results/inference-watch/ora-expanded-low-objective.json)
+
 ## mometal and Splash on Mac A
 
 The second mometal test used the runtime's pinned [`mlx-community` Qwen4 4-bit checkpoint](https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209) and [RadixArk DFlash 2 draft](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/tree/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8). The stock control used Unsloth UD-Q4_K_XL and Inco DFlash 2. Both used 8-bit KV, a 524,288-token context cap, fresh prefixes, and the same repository fixture. This is a comparison of two serving stacks. The mometal arm used its GPU prefill path. A separate ANE test can measure prefill changes while holding weights and draft fixed.

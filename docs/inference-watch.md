@@ -128,3 +128,64 @@ Flint v1.1 UD-Q4_K_XL at `3a53d35c54c9cc25c24d535df4d262e10ab04b33` loaded on Ma
 | Long | 8,572 | 2.598 | 160.69 | 3.388 | 3 |
 
 Each request used a fresh prefix and a 128-output-token budget. A separate 8,546-input-token fixture asked for an exact identifier with a 48-output-token budget. Flint failed that recall check, so the run stopped before the planned fresh stock control, native Hermes trials, and larger contexts. The stock 512K production endpoint passed readiness after restoration. [Raw throughput and recall](../results/inference-watch/mac-b-flint-ab-shared-code.json) · [Qualification receipt](../results/inference-watch/mac-b-flint-qualification.json) · [Shared fixture driver](../scripts/mac-ai-bench.py) · [Sortable qualification results](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/flint-qualification)
+
+## Splash 1.8.1 versus 1.8.0 on Mac A
+
+The December 13 comparison changed the runtime release while holding the stock Unsloth Qwen4-35B-A3B GGUF, Inco DFlash 2 draft, INT8 KV, and 524,288-token server limit fixed. Both arms ran sequentially on the same 48 GiB M5 Pro with one inference slot. Splash 1.8.1 was tested first. Both arms reported 25.17 GiB of planned fixed runtime memory. The release's published speed claim used MLX weights on an M5 Max. [Splash 1.8.1 release](https://github.com/incoai/splash/releases/tag/1.8.1) · [Pinned model files](../benchmarks/model-manifest.json) · [Matched result receipt](../results/inference-watch/mac-a-splash-181-vs-180.json)
+
+The tested `splash-1.8.1-arm64-macos26.tar.gz` archive had SHA-256 `a0870c23da7f04941a1ebccdbd3ac6bbe9a7baf2eb5b0d4a6f5f03a4393d08a9`. The result receipt records both runtime commits and the shared target and draft revisions. [Release archive](https://github.com/incoai/splash/releases/download/1.8.1/splash-1.8.1-arm64-macos26.tar.gz)
+
+### Matched Qwen4 runtime throughput
+
+The shared-code fixture uses 8, 65, and 230 Python functions. Both releases ran three cold requests per tier with thinking off and up to 128 output tokens. All measured requests reported zero cached input tokens. The input counts differ slightly because each request uses a fresh label. [Shared fixture driver](../scripts/mac-ai-bench.py) · [1.8.0 samples](../results/inference-watch/mac-a-splash-1.8.0-shared-code.json) · [1.8.1 samples](../results/inference-watch/mac-a-splash-1.8.1-shared-code.json) · [Sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-181-runtime)
+
+| Workload | Median input, 1.8.0 / 1.8.1 (tokens) | 1.8.0 decode (tok/s) | 1.8.1 decode (tok/s) | Decode change (%) | 1.8.0 first token (s) | 1.8.1 first token (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Short | 430 / 432 | 246.34 | 238.59 | −3.15% | 0.210 | 0.208 |
+| Medium | 2,823 / 2,824 | 246.01 | 237.98 | −3.26% | 0.990 | 1.000 |
+| Long | 9,754 / 9,755 | 222.06 | 221.71 | −0.16% | 3.466 | 3.491 |
+
+### Fresh repository coding and recall
+
+Each tier contains three cold completions. Both releases recalled all three identifiers and returned a parseable Python block with the required function signature in all nine responses. The largest decode gain was 5.15% at roughly 9K input. First-token latency rose slightly at all three tiers. [Repository prompt and checks](master-comparison-methodology.md#repository-coding-workload) · [Per-request results](../results/inference-watch/mac-a-splash-181-vs-180.json)
+
+| Context tier | Median input, 1.8.0 / 1.8.1 (tokens) | 1.8.0 decode (tok/s) | 1.8.1 decode (tok/s) | 1.8.0 first token (s) | 1.8.1 first token (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3K | 2,560 / 2,561 | 174.10 | 176.84 | 0.922 | 0.945 |
+| 10K | 9,168 / 9,167 | 175.47 | 184.50 | 3.321 | 3.363 |
+| 64K | 58,964 / 58,967 | 175.15 | 178.11 | 23.115 | 23.319 |
+
+### Native Hermes Low results
+
+The same Hermes Agent build ran four isolated coding fixtures three times per release at Low reasoning. Both releases passed the structured tool round trip and the separate exact-identifier recall test. The coding checks used independent acceptance tests and verified the delegated child's receipt on the dependency fixture. [Hermes fixture driver](../benchmarks/swift/bench-swift-hermes.py) · [Sanitized trial receipts](../results/inference-watch/mac-a-splash-181-vs-180.json)
+
+| Runtime | Independent coding passes (count) | Verified native delegations (count) | Total Hermes wall time (s) | Median Hermes trial wall time (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Splash 1.8.0 | 12/12 | 3/3 | 266.57 | 22.36 |
+| Splash 1.8.1 | 12/12 | 3/3 | 341.93 | 23.05 |
+
+Splash 1.8.1 took 28.3% longer in total on the native fixture batch. The maximum decode gain against the earlier published same-host 512K shared-code results was 9.88%, on the short prompt. The freshly matched 1.8.0 control was faster on all three shared-code tiers. Mac A's original 512K service passed readiness after both arms. [Earlier Mac A 512K samples](../results/long-context/primary-throughput.json) · [Fresh comparison](../results/inference-watch/mac-a-splash-181-vs-180.json)
+
+### Cold and warm ledger recall
+
+Each release used the same synthetic project ledger, temperature 0, seed 321, thinking off, and a 192-output-token budget. Each tier began with a fresh cache salt and then asked an edited follow-up on the same prefix. Cold requests target approximately 95% of the labeled tier. Recall checks three exact identifiers per request. This sweep used one cold and one warm request per tier at the same 524,288-token server limit and 4 GiB disk cache limit. The 512K and 1M input tiers are pending for this release comparison. [Ledger benchmark driver](../benchmarks/long-context/splash-context-bench.py)
+
+#### Cold ledger requests
+
+| Tier | Actual input (tokens) | 1.8.0 decode (tok/s) | 1.8.1 decode (tok/s) | 1.8.0 first token (s) | 1.8.1 first token (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 64K | 62,252 | 106.33 | 116.34 | 24.759 | 24.676 |
+| 128K | 124,490 | 111.30 | 117.82 | 52.094 | 52.311 |
+| 256K | 249,007 | 109.93 | 114.77 | 111.858 | 111.621 |
+
+All cold requests reported zero cached tokens and recalled all three identifiers. Cold first-token latency stayed within 0.5% across the releases. [Per-request results](../results/inference-watch/mac-a-splash-181-vs-180-ledger.json) · [Sortable cold comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-181-ledger-cold)
+
+#### Warm ledger follow-ups
+
+| Tier | Actual input (tokens) | Cached input (tokens) | 1.8.0 decode (tok/s) | 1.8.1 decode (tok/s) | 1.8.0 first token (s) | 1.8.1 first token (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 64K | 62,251 | 62,240 | 110.93 | 124.34 | 0.069 | 0.069 |
+| 128K | 124,489 | 118,784 | 120.25 | 119.60 | 2.679 | 2.677 |
+| 256K | 249,006 | 248,992 | 86.26 | 101.88 | 0.216 | 0.214 |
+
+All warm requests recalled all three identifiers. The 64K and 256K warm decode gains versus the fresh control were 12.1% and 18.1% in these single observations. The earlier stock sweep at a 1M serving cap reached 130.95 tok/s on the 256K follow-up with the same actual input and cache counts. The warm numbers need matched repeats to establish a release-level gain. [Per-request results](../results/inference-watch/mac-a-splash-181-vs-180-ledger.json) · [Earlier 1M-cap stock sweep](../results/long-context/primary-int8.json) · [Sortable warm comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-181-ledger-warm)

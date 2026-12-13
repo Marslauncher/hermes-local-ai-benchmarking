@@ -63,6 +63,16 @@ FLINT_COHORT = (
     "flint-qualification", "Flint v1.1 qualification on Mac B",
     "Three fresh requests per shared-code prompt, with a 128-output-token budget. The separate exact identifier recall gate did not pass. The matched stock control, native Hermes trials, and longer sweeps did not run.",
 )
+SPLASH_RELEASE_COHORT = (
+    "splash-181-runtime", "Splash 1.8.1 and 1.8.0 on Mac A",
+    "Matched 8-, 65-, and 230-function code fixtures with three fresh requests per tier and a 128-token response cap. "
+    "Only the Splash release changes. Both arms use stock Qwen4 UD-Q4_K_XL, the same Inco DFlash 2 draft, "
+    "INT8 KV, and a 524,288-token serving limit.",
+)
+SPLASH_RELEASE_CONTEXT_COHORTS = (
+    ("splash-181-ledger-cold", "Splash release ledger, cold", "One fresh project-ledger request per tier and release on Mac A."),
+    ("splash-181-ledger-warm", "Splash release ledger, warm", "One edited follow-up per tier and release on Mac A. Cells show actual cache reuse."),
+)
 
 QWEN = ("Qwen4-35B-A3B · Unsloth GGUF", "qwen4-unsloth-gguf")
 QWEN_ORA = ("Qwen4-35B-A3B · Ora GGUF", "qwen4-ora-gguf")
@@ -241,6 +251,46 @@ def flint_qualification_rows():
         "Splash 1.8.0 · Flint DFlash 2 · INT8 KV", "Mac B", FLINT_COHORT[0], standard_api_results(report),
         filename, "docs/inference-watch.md#flint-v11-standalone-qualification", note="Exact identifier recall failed.",
     )
+
+
+def splash_release_rows():
+    versions = ("1.8.0", "1.8.1")
+    files = {version: f"inference-watch/mac-a-splash-{version}-shared-code.json" for version in versions}
+    if not all((ROOT / "results" / filename).is_file() for filename in files.values()):
+        return
+    method = "docs/inference-watch.md#splash-181-versus-180-on-mac-a"
+    for version in versions:
+        report = result_file(files[version])
+        recall = "passed" if report["long_context_recall"]["passed"] else "failed"
+        yield comparison_row(
+            f"watch-mac-a-splash-{version.replace('.', '-')}", QWEN,
+            f"Splash {version} · Inco DFlash 2 · INT8 KV", "Mac A", SPLASH_RELEASE_COHORT[0],
+            standard_api_results(report), files[version], method, note=f"Separate fixture recall check {recall}.",
+        )
+
+
+def splash_release_context_rows():
+    filename = "inference-watch/mac-a-splash-181-vs-180-ledger.json"
+    if not (ROOT / "results" / filename).is_file():
+        return
+    report = result_file(filename)
+    method = "docs/inference-watch.md#cold-and-warm-ledger-recall"
+    for version, arm in report["arms"].items():
+        for phase, (cohort, _, _) in zip(("cold", "warm"), SPLASH_RELEASE_CONTEXT_COHORTS):
+            results = {}
+            for window, tier in SPLASH_WINDOWS.items():
+                sample = arm["ledger"].get(str(window), {}).get(phase)
+                if sample is None:
+                    continue
+                rate = sample["decode_tok_s"] if sample["output_tokens"] >= 64 else None
+                recall = f"Exact recall {sample['retrieved']}/{sample['expected']}."
+                results[tier] = cell(rate, [sample["input_tokens"]], int(rate is not None),
+                                     cache=[sample["cached_input_tokens"]], note=recall)
+            yield comparison_row(
+                f"watch-mac-a-splash-{version.replace('.', '-')}-ledger-{phase}", QWEN,
+                f"Splash {version} · Inco DFlash 2 · INT8 KV", "Mac A", cohort, results,
+                filename, method, note=f"Tested context cap {report['context_tokens']:,} tokens.",
+            )
 
 
 def standard_api_rows():
@@ -591,8 +641,11 @@ def build():
     repository = list(repository_rows())
     ora_quant = list(ora_quant_rows())
     flint_qualification = list(flint_qualification_rows())
+    splash_release = list(splash_release_rows())
+    splash_release_context = list(splash_release_context_rows())
     rows = [
-        *repository, *ora_quant, *flint_qualification, *splash_rows(), *standard_api_rows(),
+        *repository, *ora_quant, *flint_qualification, *splash_release, *splash_release_context,
+        *splash_rows(), *standard_api_rows(),
         *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
         *ornith_prefix_rows(), *special_runtime_rows(),
     ]
@@ -600,6 +653,8 @@ def build():
         *((REPOSITORY_COHORT,) if repository else ()),
         *((ORA_COHORT,) if ora_quant else ()),
         *((FLINT_COHORT,) if flint_qualification else ()),
+        *((SPLASH_RELEASE_COHORT,) if splash_release else ()),
+        *(SPLASH_RELEASE_CONTEXT_COHORTS if splash_release_context else ()),
         *COHORTS,
     )
     used_tiers = {tier for row in rows for tier in row["results"]}

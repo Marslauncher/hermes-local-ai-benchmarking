@@ -116,3 +116,15 @@ The standalone ledger test used the same Mac B, growing software-project ledger,
 | 1M | 996,109 / 996,109 | 99.23 | 104.96 | +5.8 | 3/6 | 3/6 | 368.569 / 1.056 |
 
 **512K remained the largest tier with complete recall.** The growing 512K Ora request reused 245,760 tokens against 124,384 for stock. At 1M it reused 495,616 against 248,928. The warm comparison at each of those tiers reused the same token count on both runs. Treat the growing first-token differences as observations under the recorded cache states. No active KV spill was recorded, and the standard 512K Hermes service passed readiness after the sweep. [Ora raw results](../results/inference-watch/mac-b-ora-int8-context.json) · [Cache reuse, timing, and memory summary](../results/inference-watch/mac-b-ora-int8-context-comparison.json) · [Sortable ledger comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-sweep)
+
+## Flint v1.1 standalone qualification
+
+Flint v1.1 UD-Q4_K_XL at `3a53d35c54c9cc25c24d535df4d262e10ab04b33` loaded on Mac B with Splash 1.8.0, the Flint DFlash 2 draft at `39b0a7f7a12a14461b9eac8d90a9fcec24168889`, INT8 KV, and a 262,144-token window. Splash reported 24.73 GiB of planned fixed runtime memory. The structured tool round trip passed. Splash exposed no reasoning switch for this model, so Flint selected when to think. [Flint model card](https://huggingface.co/RecursiveSI/flint-v1.1) · [Pinned benchmark files](../benchmarks/model-manifest.json)
+
+| Shared-code workload | Median input (tokens) | Median first token (s) | Median decode (tok/s) | Median request wall time (s) | Samples (count) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Short | 357 | 0.180 | 161.50 | 0.966 | 3 |
+| Medium | 2,466 | 0.732 | 152.39 | 1.562 | 3 |
+| Long | 8,572 | 2.598 | 160.69 | 3.388 | 3 |
+
+Each request used a fresh prefix and a 128-output-token budget. A separate 8,546-input-token fixture asked for an exact identifier with a 48-output-token budget. Flint failed that recall check, so the run stopped before the planned fresh stock control, native Hermes trials, and larger contexts. The stock 512K production endpoint passed readiness after restoration. [Raw throughput and recall](../results/inference-watch/mac-b-flint-ab-shared-code.json) · [Qualification receipt](../results/inference-watch/mac-b-flint-qualification.json) · [Shared fixture driver](../scripts/mac-ai-bench.py) · [Sortable qualification results](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/flint-qualification)

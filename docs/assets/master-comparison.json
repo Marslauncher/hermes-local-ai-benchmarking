@@ -114,6 +114,11 @@
       "description": "Matched 8-, 65-, and 230-function code fixtures on Mac B using Splash 1.8.0, Inco DFlash 2, INT8 KV, and a 524,288-token serving limit. The checkpoint changes between arms. Each tier uses three cold requests, capped at 128 output tokens. The linked report includes separate Hermes coding checks."
     },
     {
+      "id": "flint-qualification",
+      "label": "Flint v1.1 qualification on Mac B",
+      "description": "Three fresh requests per shared-code prompt, with a 128-output-token budget. The separate exact identifier recall gate did not pass. The matched stock control, native Hermes trials, and longer sweeps did not run."
+    },
+    {
       "id": "splash-sweep",
       "label": "Splash context sweep",
       "description": "Same growing project ledger and edited follow-up on both Macs. Context limit 1,048,576 tokens, thinking off, up to 192 output tokens. The short control is cold. Longer cells are medians over a growing request and warm follow-up. Recall counts matter at 1M."
@@ -1568,6 +1573,43 @@
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#ora-35-bpw-on-mac-b"
       },
       "note": "Separate fixture recall check passed."
+    },
+    {
+      "id": "watch-mac-b-flint-v11",
+      "model": "Flint v1.1 · Unsloth GGUF",
+      "modelId": "flint-v11-gguf",
+      "run": "Splash 1.8.0 · Flint DFlash 2 · INT8 KV",
+      "host": "Mac B",
+      "cohort": "flint-qualification",
+      "results": {
+        "1k": {
+          "decode": 161.5,
+          "input": "355–360",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 152.39,
+          "input": "2,465–2,468",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 160.69,
+          "input": "8,571–8,573",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-flint-ab-shared-code.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#flint-v11-standalone-qualification"
+      },
+      "note": "Exact identifier recall failed."
     },
     {
       "id": "splash-primary-int8",

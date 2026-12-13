@@ -974,6 +974,47 @@
       ]
     },
     {
+      "id": "flint-v11-gguf",
+      "name": "Flint v1.1 · Unsloth GGUF",
+      "role": "Inference target",
+      "type": "Text MoE",
+      "format": "GGUF",
+      "quantization": "UD-Q4_K_XL",
+      "description": "Mac B ran Splash 1.8.0 with Inco DFlash 2 and INT8 KV. Flint passed a structured tool smoke check and produced three short throughput samples per tested tier. It failed the independent exact identifier recall check, which ended qualification before native Hermes coding.",
+      "sizeBasis": "One target GGUF. The Inco DFlash 2 draft is cataloged separately.",
+      "revision": "3a53d35c54c9cc25c24d535df4d262e10ab04b33",
+      "diskBytes": 25105479424,
+      "files": [
+        {
+          "label": "flint-v1.1-UD-Q4_K_XL.gguf",
+          "url": "https://huggingface.co/unsloth/flint-v1.1-GGUF/blob/3a53d35c54c9cc25c24d535df4d262e10ab04b33/flint-v1.1-UD-Q4_K_XL.gguf",
+          "bytes": 25105479424
+        }
+      ],
+      "parameters": "39.8B total, 2.5B active",
+      "context": "262,144 tokens native and configured; measured short prompts only",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/unsloth/flint-v1.1-GGUF/tree/3a53d35c54c9cc25c24d535df4d262e10ab04b33"
+        },
+        {
+          "label": "Recursive Superintelligence model card",
+          "url": "https://huggingface.co/RecursiveSI/flint-v1.1"
+        },
+        {
+          "label": "Benchmark download manifest",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/model-manifest.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Flint v1.1 standalone qualification",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#flint-v11-standalone-qualification"
+        }
+      ]
+    },
+    {
       "id": "llama-3-2-1b-exl3",
       "name": "Llama 3.2 1B Instruct · EXL3",
       "role": "Runtime smoke test",
@@ -1312,6 +1353,47 @@
         {
           "label": "Inkling standalone results",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#inkling-2-mini"
+        }
+      ]
+    },
+    {
+      "id": "inco-flint-dflash2",
+      "name": "Flint · Inco DFlash 2",
+      "role": "Speculative draft",
+      "type": "DFlash 2 draft",
+      "format": "Safetensors",
+      "quantization": "BF16",
+      "description": "Draft paired with the Flint v1.1 Unsloth GGUF on Mac B for startup, structured tool smoke, and short throughput tests. The target verifies the draft tokens.",
+      "sizeBasis": "One draft weight file and its config.",
+      "revision": "39b0a7f7a12a14461b9eac8d90a9fcec24168889",
+      "diskBytes": 805138758,
+      "files": [
+        {
+          "label": "config.json",
+          "url": "https://huggingface.co/incoai/Flint-DFlash2/blob/39b0a7f7a12a14461b9eac8d90a9fcec24168889/config.json",
+          "bytes": 1286
+        },
+        {
+          "label": "model.safetensors",
+          "url": "https://huggingface.co/incoai/Flint-DFlash2/blob/39b0a7f7a12a14461b9eac8d90a9fcec24168889/model.safetensors",
+          "bytes": 805137472
+        }
+      ],
+      "parameters": "402.6M checkpoint tensor elements",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/incoai/Flint-DFlash2/tree/39b0a7f7a12a14461b9eac8d90a9fcec24168889"
+        },
+        {
+          "label": "Benchmark download manifest",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/model-manifest.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Flint v1.1 standalone qualification",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#flint-v11-standalone-qualification"
         }
       ]
     },

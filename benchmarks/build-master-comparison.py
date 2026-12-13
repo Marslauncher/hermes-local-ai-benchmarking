@@ -59,6 +59,10 @@ ORA_COHORT = (
     "524,288-token serving limit. The checkpoint changes between arms. Each tier uses three cold requests, capped "
     "at 128 output tokens. The linked report includes separate Hermes coding checks.",
 )
+FLINT_COHORT = (
+    "flint-qualification", "Flint v1.1 qualification on Mac B",
+    "Three fresh requests per shared-code prompt, with a 128-output-token budget. The separate exact identifier recall gate did not pass. The matched stock control, native Hermes trials, and longer sweeps did not run.",
+)
 
 QWEN = ("Qwen4-35B-A3B · Unsloth GGUF", "qwen4-unsloth-gguf")
 QWEN_ORA = ("Qwen4-35B-A3B · Ora GGUF", "qwen4-ora-gguf")
@@ -225,6 +229,18 @@ def ora_quant_rows():
         yield comparison_row(f"watch-mac-b-{arm}-ora-ab", model, f"Splash 1.8.0 · Inco DFlash 2 · INT8 KV · {quant}",
                              "Mac B", ORA_COHORT[0], standard_api_results(report), paths[arm],
                              "docs/inference-watch.md#ora-35-bpw-on-mac-b", note=f"Separate fixture recall check {recall}.")
+
+
+def flint_qualification_rows():
+    filename = "inference-watch/mac-b-flint-ab-shared-code.json"
+    if not (ROOT / "results" / filename).is_file():
+        return
+    report = result_file(filename)
+    yield comparison_row(
+        "watch-mac-b-flint-v11", ("Flint v1.1 · Unsloth GGUF", "flint-v11-gguf"),
+        "Splash 1.8.0 · Flint DFlash 2 · INT8 KV", "Mac B", FLINT_COHORT[0], standard_api_results(report),
+        filename, "docs/inference-watch.md#flint-v11-standalone-qualification", note="Exact identifier recall failed.",
+    )
 
 
 def standard_api_rows():
@@ -574,13 +590,16 @@ def current_recommendation(repository):
 def build():
     repository = list(repository_rows())
     ora_quant = list(ora_quant_rows())
+    flint_qualification = list(flint_qualification_rows())
     rows = [
-        *repository, *ora_quant, *splash_rows(), *standard_api_rows(), *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
+        *repository, *ora_quant, *flint_qualification, *splash_rows(), *standard_api_rows(),
+        *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
         *ornith_prefix_rows(), *special_runtime_rows(),
     ]
     cohorts = (
         *((REPOSITORY_COHORT,) if repository else ()),
         *((ORA_COHORT,) if ora_quant else ()),
+        *((FLINT_COHORT,) if flint_qualification else ()),
         *COHORTS,
     )
     used_tiers = {tier for row in rows for tier in row["results"]}

@@ -149,6 +149,16 @@
       "description": "One edited follow-up per tier and release on Mac A, with a 1,048,576-token window and 24 GiB disk cache limit."
     },
     {
+      "id": "qwegn-64k-cap",
+      "label": "Qwegn and Splash on Mac A at 64K",
+      "description": "Fresh shared-code prompts, three runs per tier. Qwegn versions share QWP_4, Q4 KV and a DFlash 2 draft. Splash uses stock GGUF, INT8 KV and the Inco draft. All three arms use a 65,536-token configured budget."
+    },
+    {
+      "id": "luceloop-qualification",
+      "label": "LuceLoop Fast and stock Qwen4 on Mac B",
+      "description": "LuceLoop completed three cold shared-code runs per tier. The stock arm stopped before measurement at the memory check. Both arms use Splash 1.8.0, INT8 KV, a 524,288-token cap, and their own model and Inco draft."
+    },
+    {
       "id": "splash-sweep",
       "label": "Splash context sweep",
       "description": "Same growing project ledger and edited follow-up on both Macs. Context limit 1,048,576 tokens, thinking off, up to 192 output tokens. The short control is cold. Longer cells are medians over a growing request and warm follow-up. Recall counts matter at 1M."
@@ -2076,6 +2086,191 @@
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-release-ledger-at-512k-and-1m"
       },
       "note": "Tested context cap 1,048,576 tokens."
+    },
+    {
+      "id": "qwegn-64k-cap-0-52-1",
+      "model": "Qwen4-35B-A3B QAT · QWP_4",
+      "modelId": "qwen4-qwegn-qwp4",
+      "run": "Qwegn 0.52.1 · DFlash 2 · Q4 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-64k-cap",
+      "results": {
+        "1k": {
+          "decode": 127.51,
+          "input": "429–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 121.31,
+          "input": "2,823–2,825",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 116.23,
+          "input": "9,754–9,755",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-qwp-ab.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-qwp4-on-mac-a"
+      },
+      "note": "Separate fixture recall passed."
+    },
+    {
+      "id": "qwegn-64k-cap-0-53-0",
+      "model": "Qwen4-35B-A3B QAT · QWP_4",
+      "modelId": "qwen4-qwegn-qwp4",
+      "run": "Qwegn 0.53.0 · DFlash 2 · Q4 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-64k-cap",
+      "results": {
+        "1k": {
+          "decode": 156.08,
+          "input": "430–433",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 174.05,
+          "input": "2,821–2,825",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 165.0,
+          "input": "9,754–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-qwp-ab.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-qwp4-on-mac-a"
+      },
+      "note": "Separate fixture recall passed."
+    },
+    {
+      "id": "qwegn-64k-cap-stock",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · Inco DFlash 2 · INT8 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-64k-cap",
+      "results": {
+        "1k": {
+          "decode": 235.57,
+          "input": "429–433",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 233.66,
+          "input": "2,822–2,825",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 208.98,
+          "input": "9,753–9,755",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-qwp-ab.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-qwp4-on-mac-a"
+      },
+      "note": "Separate fixture recall passed."
+    },
+    {
+      "id": "luceloop-qualification-luceloop",
+      "model": "LuceLoop 26B Fast · GGUF",
+      "modelId": "luceloop-fast-gguf",
+      "run": "Splash 1.8.0 · Inkling DFlash 2 · INT8 KV",
+      "host": "Mac B",
+      "cohort": "luceloop-qualification",
+      "results": {
+        "1k": {
+          "decode": 70.21,
+          "input": "473–475",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 69.54,
+          "input": "3,322–3,324",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 75.79,
+          "input": "11,573–11,576",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-luceloop-fast-ab.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#luceloop-26b-fast-on-mac-b"
+      },
+      "note": "Separate fixture recall failed."
+    },
+    {
+      "id": "luceloop-qualification-stock",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · Inco DFlash 2 · INT8 KV",
+      "host": "Mac B",
+      "cohort": "luceloop-qualification",
+      "results": {
+        "1k": {
+          "decode": null,
+          "input": "",
+          "samples": 0,
+          "note": "No sustained decode sample."
+        },
+        "3k": {
+          "decode": null,
+          "input": "",
+          "samples": 0,
+          "note": "No sustained decode sample."
+        },
+        "10k": {
+          "decode": null,
+          "input": "",
+          "samples": 0,
+          "note": "No sustained decode sample."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-luceloop-fast-ab.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#luceloop-26b-fast-on-mac-b"
+      },
+      "note": "Separate fixture recall unmeasured."
     },
     {
       "id": "splash-primary-int8",

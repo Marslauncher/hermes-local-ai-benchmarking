@@ -1480,6 +1480,110 @@
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/hermes-capability/moa-verification.json"
         }
       ]
+    },
+    {
+      "id": "qwen4-qwegn-qwp4",
+      "name": "Qwen4-35B-A3B QAT · QWP_4",
+      "role": "Inference target",
+      "type": "Multimodal MoE",
+      "format": "QWP",
+      "quantization": "QWP_4",
+      "description": "Qwegn packed QAT checkpoint with a separately streamed VQ2_G32 n-gram table. The release A/B held these files fixed.",
+      "sizeBasis": "Weight pack and n-gram table. Tokenizer, configuration, and the separately listed DFlash draft are excluded.",
+      "revision": "1e3bda5f02e5efe4645a625b1db63d1ecedbf918",
+      "diskBytes": 33958346134,
+      "files": [
+        {
+          "label": "model.qwp",
+          "url": "https://huggingface.co/qwegnai/Qwen4-35B-A3B-QAT-QWP_4/blob/1e3bda5f02e5efe4645a625b1db63d1ecedbf918/model.qwp",
+          "bytes": 22255222166
+        },
+        {
+          "label": "ngram.bin",
+          "url": "https://huggingface.co/qwegnai/Qwen4-35B-A3B-QAT-QWP_4/blob/1e3bda5f02e5efe4645a625b1db63d1ecedbf918/ngram.bin",
+          "bytes": 11703123968
+        }
+      ],
+      "parameters": "35B backbone and 3B active",
+      "context": "65,536-token configured test budget",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/qwegnai/Qwen4-35B-A3B-QAT-QWP_4/tree/1e3bda5f02e5efe4645a625b1db63d1ecedbf918"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Standalone benchmark results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-qwp4-on-mac-a"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-qwegn-dflash-qwp4",
+      "name": "Qwegn Qwen4 DFlash 2 · QWP_4",
+      "role": "Speculative draft",
+      "type": "Block-diffusion draft",
+      "format": "QWP",
+      "quantization": "QWP_4",
+      "description": "DFlash 2 draft held fixed across the two Qwegn releases in the standalone test.",
+      "sizeBasis": "Draft weight pack. Configuration files are excluded.",
+      "revision": "2d6bfcf81c2b76164d719f80e8a58fd09eb0e500",
+      "diskBytes": 421246297,
+      "files": [
+        {
+          "label": "model.qwp",
+          "url": "https://huggingface.co/qwegnai/Qwen4-35B-A3B-DFlash2-QWP_4/blob/2d6bfcf81c2b76164d719f80e8a58fd09eb0e500/model.qwp",
+          "bytes": 421246297
+        }
+      ],
+      "parameters": "Qwen4-35B-A3B-compatible draft",
+      "context": "Five proposed tokens per draft window in the comparison",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/qwegnai/Qwen4-35B-A3B-DFlash2-QWP_4/tree/2d6bfcf81c2b76164d719f80e8a58fd09eb0e500"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Standalone benchmark results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-qwp4-on-mac-a"
+        }
+      ]
+    },
+    {
+      "id": "luceloop-fast-gguf",
+      "name": "LuceLoop 26B Fast · GGUF",
+      "role": "Inference target",
+      "type": "MoE language model",
+      "format": "GGUF",
+      "quantization": "UD-Q8_K_XL",
+      "description": "LuceLoop Fast checkpoint tested with Splash and the separately listed Inco Inkling 2 Mini DFlash 2 draft.",
+      "sizeBasis": "One GGUF target file. The separately sourced draft is excluded.",
+      "revision": "11260ec9d1f92c529c81e88814d5d96873b55a4a",
+      "diskBytes": 22867451616,
+      "files": [
+        {
+          "label": "LuceLoop-26B-Fast-UD-Q8_K_XL.gguf",
+          "url": "https://huggingface.co/Lucebox/LuceLoop-26B-Fast-GGUF/blob/11260ec9d1f92c529c81e88814d5d96873b55a4a/LuceLoop-26B-Fast-UD-Q8_K_XL.gguf",
+          "bytes": 22867451616
+        }
+      ],
+      "parameters": "26B model",
+      "context": "524,288-token configured cap, with benchmark inputs through the 64K tier",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/Lucebox/LuceLoop-26B-Fast-GGUF/tree/11260ec9d1f92c529c81e88814d5d96873b55a4a"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Standalone benchmark results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#luceloop-26b-fast-on-mac-b"
+        }
+      ]
     }
   ]
 }

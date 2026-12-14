@@ -266,3 +266,102 @@ The two releases used the same four coding fixtures at Low reasoning, with three
 | Splash 1.8.1 | 12/12 | 3/3 | 350.20 | 24.76 |
 
 Splash 1.8.1 reduced total fixture time by 11.35% against the fresh Mac B stock run. The earlier Mac B Ora run completed the same fixture set in 321.57 s. On Mac A the 1.8.1 batch was slower than its fresh stock control. [Mac A comparison](#splash-181-versus-180-on-mac-a) · [Earlier Mac B Ora result](#native-hermes-low-fixture-results)
+
+## Qwegn QWP_4 on Mac A
+
+The standalone comparison uses Qwegn v0.52.1 and v0.53.0 with the same Qwen4 QAT QWP_4 pack, Qwegn DFlash 2 QWP draft, streamed n-grams, and Q4 KV. Each release uses one inference slot and a five-token draft proposal budget under `--dflash-window 6`. The fresh Splash 1.8.0 control uses stock Unsloth Qwen4 GGUF, the Inco draft, and INT8 KV. That arm compares complete serving stacks. [Qwegn v0.52.1](https://github.com/qwegnai/qwegn/releases/tag/v0.52.1) · [Qwegn v0.53.0](https://github.com/qwegnai/qwegn/releases/tag/v0.53.0) · [QWP target](https://huggingface.co/qwegnai/Qwen4-35B-A3B-QAT-QWP_4/tree/1e3bda5f02e5efe4645a625b1db63d1ecedbf918) · [QWP draft](https://huggingface.co/qwegnai/Qwen4-35B-A3B-DFlash2-QWP_4/tree/2d6bfcf81c2b76164d719f80e8a58fd09eb0e500)
+
+All clients used a 65,536-token test budget. The Qwegn engine reported a 65,536-token configured budget and its model card exposed 66,560 tokens. The warm and SSD cache limits for Qwegn were 1 GiB and 4 GiB. Each run used private cache and state directories. The first setup attempt used a cache switch that Qwegn accepts for `run` only. The next setup attempt stopped on the distinction between the model card and configured budget. The measured Qwegn arms use supported server options and verify both reported values. [Qwegn serve options](https://github.com/qwegnai/qwegn/blob/v0.53.0/Sources/Apps/qwg/QwgReplAndServe.swift) · [Shared-code fixture](../scripts/mac-ai-bench.py) · [Repository workload](../benchmarks/bench-repo-context.py) · [Ledger fixture](../benchmarks/long-context/splash-context-bench.py)
+
+Run each pinned `qwg` version separately with its own prefix directory and a free local port. Use the cited target and draft directories.
+
+```sh
+qwg serve ./target --host 127.0.0.1 --port 18460 \
+  --model-name mac-ai-qwen4 --model-alias mac-ai-qwen4 --pin-model \
+  --no-profile --no-lazy --cache-dir ./prefix \
+  --ssd-cache-limit 4 --warm-cache-limit 1 \
+  --context-tokens 65536 --max-concurrent-sessions 1 --kv-mode q4 \
+  --memory-policy safe --stream-ngrams --no-load-vision \
+  --dflash-draft-pack ./draft --dflash-window 6
+```
+
+### Qwegn 64K-cap shared-code throughput
+
+Three cold samples per workload used unique cache salts and up to 128 generated tokens. All three arms passed the separate exact-identifier recall fixture. Qwegn v0.53.0 improved decode 22.4%, 43.5%, and 42.0% over v0.52.1 at the short, medium, and long tiers. The fresh 64K Splash control decoded faster at every tier. [Per-request results](../results/inference-watch/mac-a-qwegn-qwp-ab.json) · [Sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/qwegn-64k-cap)
+
+| Workload | Median input, 0.52.1 / 0.53.0 / Splash (tokens) | Qwegn 0.52.1 decode (tok/s) | Qwegn 0.53.0 decode (tok/s) | Splash 1.8.0 decode (tok/s) | First token, 0.52.1 / 0.53.0 / Splash (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Short | 431 / 431 / 433 | 127.51 | 156.08 | 235.57 | 0.210 / 0.194 / 0.215 |
+| Medium | 2,823 / 2,824 / 2,823 | 121.31 | 174.05 | 233.66 | 0.968 / 1.006 / 1.000 |
+| Long | 9,754 / 9,754 / 9,755 | 116.23 | 165.00 | 208.98 | 3.414 / 3.418 / 3.485 |
+
+The shared-code request logs corroborate zero cache on both Qwegn releases. Draft acceptance rose from 803 of 1,189 proposals (67.54%) to 915 of 1,019 (89.79%). Splash reported 983 of 1,678 (58.58%) with its different DFlash draft and verifier. [Cache and draft counts](../results/inference-watch/mac-a-qwegn-qwp-ab.json)
+
+### Qwegn repository coding and recall
+
+All 27 repository requests recorded zero cached input. Every answer contained the three full marker strings and a parseable Python block with the required function signature. Qwegn calibrated input using two one-token usage probes, while Splash provided the count-only route. Actual inputs are shown because the calibration can select different numbers of synthetic files. [Quality checks and samples](../results/inference-watch/mac-a-qwegn-qwp-ab.json)
+
+| Runtime | Tier | Median input (tokens) | Median first token (s) | Median decode (tok/s) | Static checks passed (count) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Qwegn 0.52.1 | 3K | 2,665 | 0.947 | 105.14 | 3/3 |
+| Qwegn 0.53.0 | 3K | 2,665 | 1.011 | 145.90 | 3/3 |
+| Splash 1.8.0 | 3K | 2,563 | 0.932 | 181.13 | 3/3 |
+| Qwegn 0.52.1 | 10K | 9,168 | 3.307 | 104.51 | 3/3 |
+| Qwegn 0.53.0 | 10K | 9,169 | 3.484 | 146.94 | 3/3 |
+| Splash 1.8.0 | 10K | 9,166 | 3.347 | 174.19 | 3/3 |
+| Qwegn 0.52.1 | 64K | 58,964 | 22.387 | 96.76 | 3/3 |
+| Qwegn 0.53.0 | 64K | 58,967 | 22.008 | 136.59 | 3/3 |
+| Splash 1.8.0 | 64K | 58,966 | 23.151 | 173.53 | 3/3 |
+
+### Qwegn native Hermes Low results
+
+All three arms passed the direct structured tool round trip. The native suite used three repeats of four coding fixtures, including an independently verified delegation fixture. Aggregate timing includes all 12 attempts. The measured Qwegn arms both took longer than the fresh stock baseline. [Native trial receipts](../results/inference-watch/mac-a-qwegn-qwp-ab.json) · [Hermes fixture driver](../benchmarks/swift/bench-swift-hermes.py)
+
+| Runtime | Independent coding passes (count) | Verified native delegations (count) | Total Hermes wall time (s) | Median trial wall time (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Qwegn 0.52.1 | 10/12 | 3/3 | 656.94 | 45.60 |
+| Qwegn 0.53.0 | 11/12 | 3/3 | 477.29 | 33.38 |
+| Splash 1.8.0 | 12/12 | 3/3 | 234.93 | 18.70 |
+
+Splash remains the tested Hermes default on Mac A. It completed every native coding trial and finished the batch in about half the time of Qwegn 0.53.0.
+
+### Qwegn 64K cold and warm ledger results
+
+One fresh ledger request and one edited follow-up ran per arm with up to 192 output tokens each. Compare warm timing with the measured cache counts in view. The recall score counts exact marker strings wherever they appear in the response. Neither the qualification configuration nor these results establish an upper context limit for Qwegn. [Ledger requests](../results/inference-watch/mac-a-qwegn-qwp-ab.json) · [Ledger fixture functions](../benchmarks/long-context/splash-context-bench.py)
+
+| Runtime | Cache state | Actual input (tokens) | Cached input (tokens) | First token (s) | Decode (tok/s) | Exact recall (count) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Qwegn 0.52.1 | Cold | 62,252 | 0 | 23.532 | 75.15 | 3/3 |
+| Qwegn 0.52.1 | Warm | 62,251 | 57,344 | 2.213 | 75.82 | 3/3 |
+| Qwegn 0.53.0 | Cold | 62,252 | 0 | 23.354 | 106.17 | 3/3 |
+| Qwegn 0.53.0 | Warm | 62,251 | 62,080 | 0.325 | 100.37 | 3/3 |
+| Splash 1.8.0 | Cold | 62,252 | 0 | 24.772 | 103.73 | 3/3 |
+| Splash 1.8.0 | Warm | 62,251 | 62,240 | 0.071 | 131.85 | 3/3 |
+
+## LuceLoop 26B Fast on Mac B
+
+The standalone test used LuceLoop 26B Fast UD-Q8_K_XL with the Inco Inkling 2 Mini DFlash 2 draft on Splash 1.8.0, with INT8 KV and a 524,288-token serving limit. Actual benchmark inputs reached roughly 59,000 tokens. A fresh stock Qwen4 control warmed successfully but stayed in memory warning throughout its readiness gate. The test recorded zero fresh control samples, restored the stock 524,288-token endpoint, and deferred another attempt because the memory warning persisted. [LuceLoop pinned GGUF](https://huggingface.co/Lucebox/LuceLoop-26B-Fast-GGUF/tree/11260ec9d1f92c529c81e88814d5d96873b55a4a) · [Inkling draft](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2/tree/4f9088ea66c21f2b99ed657d1941c306b03e84d2) · [Hermes fixture driver](../benchmarks/swift/bench-swift-hermes.py) · [Sanitized evidence](../results/inference-watch/mac-b-luceloop-fast-ab.json)
+
+### LuceLoop cold shared-code results
+
+Three fresh requests per tier had explicitly zero cached tokens and a 128-output-token budget. The draft accepted 838 of 2,304 proposals across these nine samples, or 36.37%. Splash reported 19.98 GiB of planned fixed runtime memory. LuceLoop failed the separate exact-identifier recall fixture. [Samples and memory plan](../results/inference-watch/mac-b-luceloop-fast-ab.json) · [Sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/luceloop-qualification)
+
+| Workload | Median input (tokens) | Median first streamed token (s) | Median decode (tok/s) | Median wall time (s) | Samples (count) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Short | 474 | 0.390 | 70.21 | 2.200 | 3 |
+| Medium | 3,323 | 2.087 | 69.54 | 3.914 | 3 |
+| Long | 11,575 | 7.408 | 75.79 | 9.096 | 3 |
+
+### LuceLoop repository recall and visible answers
+
+The server logged thinking disabled for all nine repository requests. Each streamed reasoning and reached the 384-token limit before emitting visible answer text. The decode rates in this table therefore measure generated reasoning. There were zero retrieved markers out of 27, zero parseable Python blocks, and zero requested function signatures. Larger output budgets and warm long-context recall were outside this qualification run. [Per-request outcomes](../results/inference-watch/mac-b-luceloop-fast-ab.json) · [Repository fixture](../benchmarks/bench-repo-context.py)
+
+| Tier | Median input (tokens) | Median first streamed token (s) | Median decode (tok/s) | Visible answers (count) | Recall and signature passes (count) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 3K | 2,648 | 1.759 | 83.78 | 0/3 | 0/3 |
+| 10K | 9,146 | 6.220 | 80.80 | 0/3 | 0/3 |
+| 64K | 58,899 | 45.810 | 77.97 | 0/3 | 0/3 |
+
+### LuceLoop native Hermes Low results
+
+LuceLoop passed all 12 independent coding trials, all three native delegations and the structured tool round trip. Its batch took 299.29 s in total and the median task took 20.79 s. Earlier Mac B batches using the same fixtures took 395.02 s with stock Splash 1.8.0 and 321.57 s with Ora. The repository and separate recall failures leave LuceLoop short of qualification. [Native trial and token counts](../results/inference-watch/mac-b-luceloop-fast-ab.json) · [Earlier stock timings](#native-hermes-low-results-on-mac-b) · [Earlier Ora timings](#native-hermes-low-fixture-results)

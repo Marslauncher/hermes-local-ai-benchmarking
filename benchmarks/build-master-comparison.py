@@ -82,11 +82,23 @@ SPLASH_RELEASE_LONG_CONTEXT_COHORTS = (
     ("splash-181-ledger-1m-warm", "Splash release ledger at 1M cap, warm",
      "One edited follow-up per tier and release on Mac A, with a 1,048,576-token window and 24 GiB disk cache limit."),
 )
+QWEGN_COHORT = (
+    "qwegn-64k-cap", "Qwegn and Splash on Mac A at 64K",
+    "Fresh shared-code prompts, three runs per tier. Qwegn versions share QWP_4, Q4 KV and a DFlash 2 draft. "
+    "Splash uses stock GGUF, INT8 KV and the Inco draft. All three arms use a 65,536-token configured budget.",
+)
+LUCELOOP_COHORT = (
+    "luceloop-qualification", "LuceLoop Fast and stock Qwen4 on Mac B",
+    "LuceLoop completed three cold shared-code runs per tier. The stock arm stopped before measurement at the memory check. "
+    "Both arms use Splash 1.8.0, INT8 KV, a 524,288-token cap, and their own model and Inco draft.",
+)
 
 QWEN = ("Qwen4-35B-A3B · Unsloth GGUF", "qwen4-unsloth-gguf")
 QWEN_ORA = ("Qwen4-35B-A3B · Ora GGUF", "qwen4-ora-gguf")
 QWEN_MLX = ("Qwen4-35B-A3B · oQ4e MLX", "qwen4-oq4e-mlx")
 QWEN_EXL3 = ("Qwen4-35B-A3B · EXL3", "qwen4-exl3")
+QWEN_QWP = ("Qwen4-35B-A3B QAT · QWP_4", "qwen4-qwegn-qwp4")
+LUCELOOP = ("LuceLoop 26B Fast · GGUF", "luceloop-fast-gguf")
 SWIFT = ("Swift Qwen4-35B-A3B · GGUF", "qwen4-swift-gguf")
 NANBEIGE = ("Nanbeige4.3-33B · MLX", "nanbeige-33b-mlx")
 ORNITH_35 = ("Ornith 1.5 35B-A3B · MLX", "ornith-35b-mlx")
@@ -315,6 +327,23 @@ def splash_release_context_rows(filename, method, cohorts):
                 f"Splash {version} · Inco DFlash 2 · INT8 KV", "Mac A", cohort, results,
                 filename, method, note=f"Tested context cap {report['context_tokens']:,} tokens.",
             )
+
+
+def watch_stack_rows(filename, host, cohort, anchor, configurations):
+    if not (ROOT / "results" / filename).is_file():
+        return
+    report = result_file(filename)
+    for name, model, configuration in configurations:
+        if name not in report["arms"]:
+            continue
+        shared = report["arms"][name]["shared_code"]
+        recall = shared["long_context_recall"]["passed"]
+        note = {True: "passed", False: "failed", None: "unmeasured"}[recall]
+        yield comparison_row(
+            f"{cohort}-{name.replace('.', '-')}", model, configuration, host, cohort,
+            standard_api_results(shared), filename, f"docs/inference-watch.md#{anchor}",
+            note=f"Separate fixture recall {note}.",
+        )
 
 
 def standard_api_rows():
@@ -679,9 +708,22 @@ def build():
         "inference-watch/mac-a-splash-181-vs-180-ledger-1m.json",
         "docs/inference-watch.md#splash-release-ledger-at-512k-and-1m", SPLASH_RELEASE_LONG_CONTEXT_COHORTS,
     ))
+    qwegn = list(watch_stack_rows(
+        "inference-watch/mac-a-qwegn-qwp-ab.json", "Mac A", QWEGN_COHORT[0], "qwegn-qwp4-on-mac-a", (
+            ("0.52.1", QWEN_QWP, "Qwegn 0.52.1 · DFlash 2 · Q4 KV"),
+            ("0.53.0", QWEN_QWP, "Qwegn 0.53.0 · DFlash 2 · Q4 KV"),
+            ("stock", QWEN, "Splash 1.8.0 · Inco DFlash 2 · INT8 KV"),
+        ),
+    ))
+    luceloop = list(watch_stack_rows(
+        "inference-watch/mac-b-luceloop-fast-ab.json", "Mac B", LUCELOOP_COHORT[0], "luceloop-26b-fast-on-mac-b", (
+            ("luceloop", LUCELOOP, "Splash 1.8.0 · Inkling DFlash 2 · INT8 KV"),
+            ("stock", QWEN, "Splash 1.8.0 · Inco DFlash 2 · INT8 KV"),
+        ),
+    ))
     rows = [
         *repository, *ora_quant, *flint_qualification, *splash_release, *splash_release_worker, *splash_release_context,
-        *splash_release_long_context,
+        *splash_release_long_context, *qwegn, *luceloop,
         *splash_rows(), *standard_api_rows(),
         *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
         *ornith_prefix_rows(), *special_runtime_rows(),
@@ -694,6 +736,8 @@ def build():
         *((SPLASH_RELEASE_WORKER_COHORT,) if splash_release_worker else ()),
         *(SPLASH_RELEASE_CONTEXT_COHORTS if splash_release_context else ()),
         *(SPLASH_RELEASE_LONG_CONTEXT_COHORTS if splash_release_long_context else ()),
+        *((QWEGN_COHORT,) if qwegn else ()),
+        *((LUCELOOP_COHORT,) if luceloop else ()),
         *COHORTS,
     )
     used_tiers = {tier for row in rows for tier in row["results"]}

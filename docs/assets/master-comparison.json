@@ -124,6 +124,11 @@
       "description": "Matched 8-, 65-, and 230-function code fixtures with three fresh requests per tier and a 128-token response cap. Only the Splash release changes. Both arms use stock Qwen4 UD-Q4_K_XL, the same Inco DFlash 2 draft, INT8 KV, and a 524,288-token serving limit."
     },
     {
+      "id": "splash-181-runtime-mac-b",
+      "label": "Splash 1.8.1 and 1.8.0 on Mac B",
+      "description": "Matched 8-, 65-, and 230-function code fixtures with three fresh requests per tier and a 128-token response cap. Only the Splash release changes. Both arms use stock Qwen4 UD-Q4_K_XL, the same Inco DFlash 2 draft, INT8 KV, and a 524,288-token serving limit."
+    },
+    {
       "id": "splash-181-ledger-cold",
       "label": "Splash release ledger, cold",
       "description": "One fresh project-ledger request per tier and release on Mac A."
@@ -132,6 +137,16 @@
       "id": "splash-181-ledger-warm",
       "label": "Splash release ledger, warm",
       "description": "One edited follow-up per tier and release on Mac A. Cells show actual cache reuse."
+    },
+    {
+      "id": "splash-181-ledger-1m-cold",
+      "label": "Splash release ledger at 1M cap, cold",
+      "description": "One fresh project-ledger request per tier and release on Mac A, with a 1,048,576-token window and 24 GiB disk cache limit."
+    },
+    {
+      "id": "splash-181-ledger-1m-warm",
+      "label": "Splash release ledger at 1M cap, warm",
+      "description": "One edited follow-up per tier and release on Mac A, with a 1,048,576-token window and 24 GiB disk cache limit."
     },
     {
       "id": "splash-sweep",
@@ -1701,6 +1716,80 @@
       "note": "Separate fixture recall check passed."
     },
     {
+      "id": "watch-mac-b-splash-1-8-0",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · Inco DFlash 2 · INT8 KV",
+      "host": "Mac B",
+      "cohort": "splash-181-runtime-mac-b",
+      "results": {
+        "1k": {
+          "decode": 240.55,
+          "input": "426–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 222.91,
+          "input": "2,824–2,825",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 209.53,
+          "input": "9,752–9,757",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-splash-1.8.0-shared-code.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-181-versus-180-on-mac-b"
+      },
+      "note": "Separate fixture recall check passed."
+    },
+    {
+      "id": "watch-mac-b-splash-1-8-1",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.1 · Inco DFlash 2 · INT8 KV",
+      "host": "Mac B",
+      "cohort": "splash-181-runtime-mac-b",
+      "results": {
+        "1k": {
+          "decode": 255.88,
+          "input": "428–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 251.86,
+          "input": "2,823–2,826",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 244.55,
+          "input": "9,754–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-splash-1.8.1-shared-code.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-181-versus-180-on-mac-b"
+      },
+      "note": "Separate fixture recall check passed."
+    },
+    {
       "id": "watch-mac-a-splash-1-8-0-ledger-cold",
       "model": "Qwen4-35B-A3B · Unsloth GGUF",
       "modelId": "qwen4-unsloth-gguf",
@@ -1859,6 +1948,134 @@
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#cold-and-warm-ledger-recall"
       },
       "note": "Tested context cap 524,288 tokens."
+    },
+    {
+      "id": "watch-mac-a-splash-1-8-0-ledger-1m-cold",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · Inco DFlash 2 · INT8 KV",
+      "host": "Mac A",
+      "cohort": "splash-181-ledger-1m-cold",
+      "results": {
+        "512k": {
+          "decode": 120.4,
+          "input": "498,041",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        },
+        "1m": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "Deferred after the candidate stopped for memory pressure."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-splash-181-vs-180-ledger-1m.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-release-ledger-at-512k-and-1m"
+      },
+      "note": "Tested context cap 1,048,576 tokens."
+    },
+    {
+      "id": "watch-mac-a-splash-1-8-0-ledger-1m-warm",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · Inco DFlash 2 · INT8 KV",
+      "host": "Mac A",
+      "cohort": "splash-181-ledger-1m-warm",
+      "results": {
+        "512k": {
+          "decode": 118.87,
+          "input": "498,040",
+          "samples": 1,
+          "cache": "498,016 cached",
+          "note": "Exact recall 3/3."
+        },
+        "1m": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "Deferred after the candidate stopped for memory pressure."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-splash-181-vs-180-ledger-1m.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-release-ledger-at-512k-and-1m"
+      },
+      "note": "Tested context cap 1,048,576 tokens."
+    },
+    {
+      "id": "watch-mac-a-splash-1-8-1-ledger-1m-cold",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.1 · Inco DFlash 2 · INT8 KV",
+      "host": "Mac A",
+      "cohort": "splash-181-ledger-1m-cold",
+      "results": {
+        "512k": {
+          "decode": 117.9,
+          "input": "498,041",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        },
+        "1m": {
+          "decode": null,
+          "input": "996,109",
+          "samples": 0,
+          "note": "Cold prefill stopped after sustained memory warnings. No warm request followed."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-splash-181-vs-180-ledger-1m.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-release-ledger-at-512k-and-1m"
+      },
+      "note": "Tested context cap 1,048,576 tokens."
+    },
+    {
+      "id": "watch-mac-a-splash-1-8-1-ledger-1m-warm",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.1 · Inco DFlash 2 · INT8 KV",
+      "host": "Mac A",
+      "cohort": "splash-181-ledger-1m-warm",
+      "results": {
+        "512k": {
+          "decode": 113.51,
+          "input": "498,040",
+          "samples": 1,
+          "cache": "498,016 cached",
+          "note": "Exact recall 3/3."
+        },
+        "1m": {
+          "decode": null,
+          "input": "996,109",
+          "samples": 0,
+          "note": "Cold prefill stopped after sustained memory warnings. No warm request followed."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-splash-181-vs-180-ledger-1m.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-release-ledger-at-512k-and-1m"
+      },
+      "note": "Tested context cap 1,048,576 tokens."
     },
     {
       "id": "splash-primary-int8",

@@ -69,9 +69,18 @@ SPLASH_RELEASE_COHORT = (
     "Only the Splash release changes. Both arms use stock Qwen4 UD-Q4_K_XL, the same Inco DFlash 2 draft, "
     "INT8 KV, and a 524,288-token serving limit.",
 )
+SPLASH_RELEASE_WORKER_COHORT = (
+    "splash-181-runtime-mac-b", "Splash 1.8.1 and 1.8.0 on Mac B", SPLASH_RELEASE_COHORT[2],
+)
 SPLASH_RELEASE_CONTEXT_COHORTS = (
     ("splash-181-ledger-cold", "Splash release ledger, cold", "One fresh project-ledger request per tier and release on Mac A."),
     ("splash-181-ledger-warm", "Splash release ledger, warm", "One edited follow-up per tier and release on Mac A. Cells show actual cache reuse."),
+)
+SPLASH_RELEASE_LONG_CONTEXT_COHORTS = (
+    ("splash-181-ledger-1m-cold", "Splash release ledger at 1M cap, cold",
+     "One fresh project-ledger request per tier and release on Mac A, with a 1,048,576-token window and 24 GiB disk cache limit."),
+    ("splash-181-ledger-1m-warm", "Splash release ledger at 1M cap, warm",
+     "One edited follow-up per tier and release on Mac A, with a 1,048,576-token window and 24 GiB disk cache limit."),
 )
 
 QWEN = ("Qwen4-35B-A3B · Unsloth GGUF", "qwen4-unsloth-gguf")
@@ -253,41 +262,56 @@ def flint_qualification_rows():
     )
 
 
-def splash_release_rows():
+def splash_release_rows(host, cohort, method):
     versions = ("1.8.0", "1.8.1")
-    files = {version: f"inference-watch/mac-a-splash-{version}-shared-code.json" for version in versions}
+    slug = host.lower().replace(" ", "-")
+    files = {version: f"inference-watch/{slug}-splash-{version}-shared-code.json" for version in versions}
     if not all((ROOT / "results" / filename).is_file() for filename in files.values()):
         return
-    method = "docs/inference-watch.md#splash-181-versus-180-on-mac-a"
     for version in versions:
         report = result_file(files[version])
         recall = "passed" if report["long_context_recall"]["passed"] else "failed"
         yield comparison_row(
-            f"watch-mac-a-splash-{version.replace('.', '-')}", QWEN,
-            f"Splash {version} · Inco DFlash 2 · INT8 KV", "Mac A", SPLASH_RELEASE_COHORT[0],
+            f"watch-{slug}-splash-{version.replace('.', '-')}", QWEN,
+            f"Splash {version} · Inco DFlash 2 · INT8 KV", host, cohort,
             standard_api_results(report), files[version], method, note=f"Separate fixture recall check {recall}.",
         )
 
 
-def splash_release_context_rows():
-    filename = "inference-watch/mac-a-splash-181-vs-180-ledger.json"
+def splash_release_context_rows(filename, method, cohorts):
     if not (ROOT / "results" / filename).is_file():
         return
     report = result_file(filename)
-    method = "docs/inference-watch.md#cold-and-warm-ledger-recall"
+    requested_windows = report.get("requested_windows", ())
     for version, arm in report["arms"].items():
-        for phase, (cohort, _, _) in zip(("cold", "warm"), SPLASH_RELEASE_CONTEXT_COHORTS):
+        for phase, (cohort, _, _) in zip(("cold", "warm"), cohorts):
             results = {}
             for window, tier in SPLASH_WINDOWS.items():
-                sample = arm["ledger"].get(str(window), {}).get(phase)
+                entry = arm["ledger"].get(str(window), {})
+                sample = entry.get(phase)
                 if sample is None:
+                    if window in requested_windows:
+                        count = entry.get("counted_input_tokens")
+                        status = entry.get("status")
+                        note = {
+                            "stopped_for_memory_pressure": "Cold prefill stopped after sustained memory warnings. No warm request followed.",
+                            "deferred_after_candidate_stop": "Deferred after the candidate stopped for memory pressure.",
+                        }.get(status, "No completed sample at this tier. See the benchmark notes.")
+                        results[tier] = cell(None, [count] if count else "Unrecorded", 0,
+                                             note=note)
                     continue
-                rate = sample["decode_tok_s"] if sample["output_tokens"] >= 64 else None
+                cached = sample["cached_input_tokens"]
+                matched_cache = cached == 0 if phase == "cold" else cached > 0
+                matched_cache = sample.get("cached_input_reported", True) and matched_cache
+                rate = sample["decode_tok_s"] if matched_cache and sample["output_tokens"] >= 64 else None
                 recall = f"Exact recall {sample['retrieved']}/{sample['expected']}."
+                if not matched_cache:
+                    recall += " Observed cache reuse differs from this comparison's cache state."
                 results[tier] = cell(rate, [sample["input_tokens"]], int(rate is not None),
-                                     cache=[sample["cached_input_tokens"]], note=recall)
+                                     cache=[cached], note=recall)
+            suffix = cohort.removeprefix("splash-181-")
             yield comparison_row(
-                f"watch-mac-a-splash-{version.replace('.', '-')}-ledger-{phase}", QWEN,
+                f"watch-mac-a-splash-{version.replace('.', '-')}-{suffix}", QWEN,
                 f"Splash {version} · Inco DFlash 2 · INT8 KV", "Mac A", cohort, results,
                 filename, method, note=f"Tested context cap {report['context_tokens']:,} tokens.",
             )
@@ -641,10 +665,23 @@ def build():
     repository = list(repository_rows())
     ora_quant = list(ora_quant_rows())
     flint_qualification = list(flint_qualification_rows())
-    splash_release = list(splash_release_rows())
-    splash_release_context = list(splash_release_context_rows())
+    splash_release = list(splash_release_rows(
+        "Mac A", SPLASH_RELEASE_COHORT[0], "docs/inference-watch.md#splash-181-versus-180-on-mac-a",
+    ))
+    splash_release_worker = list(splash_release_rows(
+        "Mac B", SPLASH_RELEASE_WORKER_COHORT[0], "docs/inference-watch.md#splash-181-versus-180-on-mac-b",
+    ))
+    splash_release_context = list(splash_release_context_rows(
+        "inference-watch/mac-a-splash-181-vs-180-ledger.json",
+        "docs/inference-watch.md#cold-and-warm-ledger-recall", SPLASH_RELEASE_CONTEXT_COHORTS,
+    ))
+    splash_release_long_context = list(splash_release_context_rows(
+        "inference-watch/mac-a-splash-181-vs-180-ledger-1m.json",
+        "docs/inference-watch.md#splash-release-ledger-at-512k-and-1m", SPLASH_RELEASE_LONG_CONTEXT_COHORTS,
+    ))
     rows = [
-        *repository, *ora_quant, *flint_qualification, *splash_release, *splash_release_context,
+        *repository, *ora_quant, *flint_qualification, *splash_release, *splash_release_worker, *splash_release_context,
+        *splash_release_long_context,
         *splash_rows(), *standard_api_rows(),
         *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
         *ornith_prefix_rows(), *special_runtime_rows(),
@@ -654,7 +691,9 @@ def build():
         *((ORA_COHORT,) if ora_quant else ()),
         *((FLINT_COHORT,) if flint_qualification else ()),
         *((SPLASH_RELEASE_COHORT,) if splash_release else ()),
+        *((SPLASH_RELEASE_WORKER_COHORT,) if splash_release_worker else ()),
         *(SPLASH_RELEASE_CONTEXT_COHORTS if splash_release_context else ()),
+        *(SPLASH_RELEASE_LONG_CONTEXT_COHORTS if splash_release_long_context else ()),
         *COHORTS,
     )
     used_tiers = {tier for row in rows for tier in row["results"]}

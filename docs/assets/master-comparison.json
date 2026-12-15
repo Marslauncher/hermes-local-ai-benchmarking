@@ -169,6 +169,16 @@
       "description": "Three code samples per tier on Windows 3090 A. Both use llama.cpp CUDA, Q8 KV, and 26 CPU-expert layers with the remaining layers on CUDA."
     },
     {
+      "id": "windows-gguf-repo-64k",
+      "label": "Qwen4 and SelfForge repository prompts on RTX 3090 at 64K",
+      "description": "Three fresh repository inputs per tier on Windows 3090 A with an unchanged CUDA placement and Q8 KV. Cells include exact identifier recall, Python signature checks and first-token latency."
+    },
+    {
+      "id": "windows-strata-16k",
+      "label": "Liqdmetal Strata pack on RTX 3090 at 16K",
+      "description": "Standalone Windows 3090 B results using the official SM86 build and built-in lookup depth 2. Three fresh code samples per tier. This workload has one measured configuration."
+    },
+    {
       "id": "splash-sweep",
       "label": "Splash context sweep",
       "description": "Same growing project ledger and edited follow-up on both Macs. Context limit 1,048,576 tokens, thinking off, up to 192 output tokens. The short control is cold. Longer cells are medians over a growing request and warm follow-up. Recall counts matter at 1M."
@@ -2429,6 +2439,121 @@
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwen4-and-selfforge-gguf-at-16k"
       },
       "note": "Separate fixture recall passed."
+    },
+    {
+      "id": "windows-a-gguf-repo-qwen",
+      "model": "Qwen4-35B-A3B · GGML GGUF",
+      "modelId": "qwen4-ggml-gguf",
+      "run": "llama.cpp b13265 CUDA · Q4_K_M · 26 CPU-expert layers",
+      "host": "Windows 3090 A",
+      "cohort": "windows-gguf-repo-64k",
+      "results": {
+        "3k": {
+          "decode": 48.53,
+          "input": "2,662–2,665",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "TTFT 8.36 s · IDs 9/9 · Signature 3/3 · 384 output tokens"
+        },
+        "10k": {
+          "decode": 48.66,
+          "input": "9,169–9,170",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "TTFT 25.88 s · IDs 9/9 · Signature 3/3 · 384 output tokens"
+        },
+        "64k": {
+          "decode": 48.08,
+          "input": "58,965–58,967",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "TTFT 146.53 s · IDs 9/9 · Signature 3/3 · 384 output tokens"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/windows-a-gguf-64k-repository.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#rtx-3090-repository-prompts-at-64k"
+      }
+    },
+    {
+      "id": "windows-a-gguf-repo-selfforge",
+      "model": "SelfForge 35B Gen 3.2 · GGUF",
+      "modelId": "selfforge-35b-gen32-gguf",
+      "run": "llama.cpp b13265 CUDA · Q4_K_M · 26 CPU-expert layers",
+      "host": "Windows 3090 A",
+      "cohort": "windows-gguf-repo-64k",
+      "results": {
+        "3k": {
+          "decode": 61.53,
+          "input": "2,662–2,664",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "TTFT 9.00 s · IDs 9/9 · Signature 3/3 · 384 output tokens"
+        },
+        "10k": {
+          "decode": 61.27,
+          "input": "9,163–9,169",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "TTFT 28.15 s · IDs 9/9 · Signature 3/3 · 384 output tokens"
+        },
+        "64k": {
+          "decode": 58.77,
+          "input": "58,962–58,966",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "TTFT 163.19 s · IDs 9/9 · Signature 3/3 · 384 output tokens"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/windows-a-gguf-64k-repository.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#rtx-3090-repository-prompts-at-64k"
+      }
+    },
+    {
+      "id": "windows-b-strata-liqdmetal",
+      "model": "Qwen4-35B-A3B · Liqdmetal Strata",
+      "modelId": "qwen4-liqdmetal-strata",
+      "run": "Strata 0.1.79 CUDA · Lookup depth 2 · Q4 KV",
+      "host": "Windows 3090 B",
+      "cohort": "windows-strata-16k",
+      "results": {
+        "1k": {
+          "decode": 33.89,
+          "input": "417",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 27.21,
+          "input": "2,811",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 37.93,
+          "input": "9,741",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/windows-b-liqdmetal-strata-16k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#liqdmetal-strata-pack-on-rtx-3090"
+      },
+      "note": "Exact cold identifier recall and the typed tool round trip passed."
     },
     {
       "id": "splash-primary-int8",

@@ -1692,7 +1692,7 @@
         }
       ],
       "parameters": "35B backbone, 3B active.",
-      "context": "16,384 configured tokens; 9,741 measured shared-code input tokens.",
+      "context": "65,536 configured tokens; 62,211 measured ledger input tokens.",
       "sources": [
         {
           "label": "Pinned Hugging Face checkpoint",
@@ -1725,7 +1725,7 @@
         }
       ],
       "parameters": "35B backbone, 3B active.",
-      "context": "16,384 configured tokens; 9,741 measured shared-code input tokens.",
+      "context": "65,536 configured tokens; 62,211 measured ledger input tokens.",
       "sources": [
         {
           "label": "Pinned Hugging Face checkpoint",
@@ -1736,6 +1736,109 @@
         {
           "label": "RTX 3090 GGUF comparison",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwen4-and-selfforge-gguf-at-16k"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-liqdmetal-strata",
+      "name": "Qwen4-35B-A3B · Liqdmetal Strata",
+      "role": "Inference target",
+      "type": "MoE",
+      "format": "Strata pack / GGUF",
+      "quantization": "Unsloth UD-Q4_K_XL repacked native IQ",
+      "description": "The RTX 3090 trial used the SM86 CUDA engine with the pinned external PLE shard and built-in lookup depth 2.",
+      "sizeBasis": "All 15 verified pack, trunk, tokenizer, profile and external PLE files.",
+      "revision": "77c18edda5a1432693259393098db60a12d34525",
+      "diskBytes": 57856219757,
+      "files": [
+        {
+          "label": "pack/compat-bf16.json",
+          "url": "https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/blob/77c18edda5a1432693259393098db60a12d34525/pack/compat-bf16.json",
+          "bytes": 32399
+        },
+        {
+          "label": "pack/conversions.json",
+          "url": "https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/blob/77c18edda5a1432693259393098db60a12d34525/pack/conversions.json",
+          "bytes": 129955
+        },
+        {
+          "label": "pack/dense.bin",
+          "url": "https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/blob/77c18edda5a1432693259393098db60a12d34525/pack/dense.bin",
+          "bytes": 809652736
+        },
+        {
+          "label": "pack/experts.bin",
+          "url": "https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/blob/77c18edda5a1432693259393098db60a12d34525/pack/experts.bin",
+          "bytes": 21390950400
+        },
+        {
+          "label": "pack/experts.bin.src.json",
+          "url": "https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/blob/77c18edda5a1432693259393098db60a12d34525/pack/experts.bin.src.json",
+          "bytes": 229
+        },
+        {
+          "label": "pack/index.txt",
+          "url": "https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/blob/77c18edda5a1432693259393098db60a12d34525/pack/index.txt",
+          "bytes": 77108
+        },
+        {
+          "label": "pack/native_experts.txt",
+          "url": "https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/blob/77c18edda5a1432693259393098db60a12d34525/pack/native_experts.txt",
+          "bytes": 2698
+        },
+        {
+          "label": "pack/prof40x256-full.bin",
+          "url": "https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/blob/77c18edda5a1432693259393098db60a12d34525/pack/prof40x256-full.bin",
+          "bytes": 40984
+        },
+        {
+          "label": "pack/tokenizer/chat_template.jinja",
+          "url": "https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/blob/77c18edda5a1432693259393098db60a12d34525/pack/tokenizer/chat_template.jinja",
+          "bytes": 13150
+        },
+        {
+          "label": "pack/tokenizer/merges.txt",
+          "url": "https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/blob/77c18edda5a1432693259393098db60a12d34525/pack/tokenizer/merges.txt",
+          "bytes": 3353258
+        },
+        {
+          "label": "pack/tokenizer/token_type.json",
+          "url": "https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/blob/77c18edda5a1432693259393098db60a12d34525/pack/tokenizer/token_type.json",
+          "bytes": 744960
+        },
+        {
+          "label": "pack/tokenizer/tokenizer.json",
+          "url": "https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/blob/77c18edda5a1432693259393098db60a12d34525/pack/tokenizer/tokenizer.json",
+          "bytes": 523
+        },
+        {
+          "label": "pack/tokenizer/vocab.json",
+          "url": "https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/blob/77c18edda5a1432693259393098db60a12d34525/pack/tokenizer/vocab.json",
+          "bytes": 5737005
+        },
+        {
+          "label": "trunk40-4kxl.gguf",
+          "url": "https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/blob/77c18edda5a1432693259393098db60a12d34525/trunk40-4kxl.gguf",
+          "bytes": 24125226112
+        },
+        {
+          "label": "Pinned Unsloth PLE shard · UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+          "bytes": 11520258240
+        }
+      ],
+      "parameters": "Qwen4-35B-A3B backbone.",
+      "context": "16,384 configured tokens; 9,741 measured shared-code input tokens.",
+      "sources": [
+        {
+          "label": "Pinned Strata pack",
+          "url": "https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/tree/77c18edda5a1432693259393098db60a12d34525"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "RTX 3090 Strata pack result",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#liqdmetal-strata-pack-on-rtx-3090"
         }
       ]
     }

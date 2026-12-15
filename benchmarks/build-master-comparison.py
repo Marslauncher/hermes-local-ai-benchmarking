@@ -102,6 +102,16 @@ WINDOWS_GGUF_COHORT = (
     "Three code samples per tier on Windows 3090 A. Both use llama.cpp CUDA, Q8 KV, "
     "and 26 CPU-expert layers with the remaining layers on CUDA.",
 )
+WINDOWS_REPOSITORY_COHORT = (
+    "windows-gguf-repo-64k", "Qwen4 and SelfForge repository prompts on RTX 3090 at 64K",
+    "Three fresh repository inputs per tier on Windows 3090 A with an unchanged CUDA placement and Q8 KV. "
+    "Cells include exact identifier recall, Python signature checks and first-token latency.",
+)
+WINDOWS_STRATA_COHORT = (
+    "windows-strata-16k", "Liqdmetal Strata pack on RTX 3090 at 16K",
+    "Standalone Windows 3090 B results using the official SM86 build and built-in lookup depth 2. "
+    "Three fresh code samples per tier. This workload has one measured configuration.",
+)
 
 QWEN = ("Qwen4-35B-A3B · Unsloth GGUF", "qwen4-unsloth-gguf")
 QWEN_ORA = ("Qwen4-35B-A3B · Ora GGUF", "qwen4-ora-gguf")
@@ -110,6 +120,7 @@ QWEN_EXL3 = ("Qwen4-35B-A3B · EXL3", "qwen4-exl3")
 QWEN_WINDOWS_EXL3 = ("Qwen4-35B-A3B · EXL3 v2", "qwen4-exl3-v2-rtx3090")
 QWEN_GGML_GGUF = ("Qwen4-35B-A3B · GGML GGUF", "qwen4-ggml-gguf")
 SELFFORGE = ("SelfForge 35B Gen 3.2 · GGUF", "selfforge-35b-gen32-gguf")
+STRATA_QWEN = ("Qwen4-35B-A3B · Liqdmetal Strata", "qwen4-liqdmetal-strata")
 QWEN_QWP = ("Qwen4-35B-A3B QAT · QWP_4", "qwen4-qwegn-qwp4")
 LUCELOOP = ("LuceLoop 26B Fast · GGUF", "luceloop-fast-gguf")
 SWIFT = ("Swift Qwen4-35B-A3B · GGUF", "qwen4-swift-gguf")
@@ -378,6 +389,19 @@ def windows_exl3_rows():
         )
 
 
+def windows_strata_row():
+    filename = "inference-watch/windows-b-liqdmetal-strata-16k.json"
+    if not (ROOT / "results" / filename).is_file():
+        return None
+    report = result_file(filename)
+    return comparison_row(
+        "windows-b-strata-liqdmetal", STRATA_QWEN, "Strata 0.1.79 CUDA · Lookup depth 2 · Q4 KV",
+        "Windows 3090 B", WINDOWS_STRATA_COHORT[0], standard_api_results(report["shared_code"]),
+        filename, "docs/inference-watch.md#liqdmetal-strata-pack-on-rtx-3090",
+        note="Exact cold identifier recall and the typed tool round trip passed.",
+    )
+
+
 def standard_api_rows():
     for host_key, host in MACS.items():
         filename = f"{host_key}-baseline.json"
@@ -618,6 +642,24 @@ def repository_cell(attempts, settings):
     return cell(rate, measured_inputs or "Unrecorded", len(measured), cache=cached or None, note=" · ".join(notes))
 
 
+def windows_repository_rows():
+    filename = "inference-watch/windows-a-gguf-64k-repository.json"
+    if not (ROOT / "results" / filename).is_file():
+        return
+    arms = result_file(filename)["arms"]
+    for name, model in (("qwen", QWEN_GGML_GGUF), ("selfforge", SELFFORGE)):
+        report = arms[name]["report"]
+        groups = defaultdict(list)
+        for sample in report["samples"]:
+            groups[REPOSITORY_WINDOWS[sample["level_tokens"]]].append(sample)
+        results = {tier: repository_cell(samples, report["client_settings"]) for tier, samples in groups.items()}
+        yield comparison_row(
+            f"windows-a-gguf-repo-{name}", model, "llama.cpp b13265 CUDA · Q4_K_M · 26 CPU-expert layers",
+            "Windows 3090 A", WINDOWS_REPOSITORY_COHORT[0], results, filename,
+            "docs/inference-watch.md#rtx-3090-repository-prompts-at-64k",
+        )
+
+
 def repository_rows():
     paths = sorted((ROOT / "results/repo-context").glob("*.json"))
     if not paths:
@@ -754,6 +796,8 @@ def build():
         ),
     ))
     windows_exl3 = list(windows_exl3_rows())
+    windows_repository = list(windows_repository_rows())
+    windows_strata = windows_strata_row()
     windows_gguf = list(watch_stack_rows(
         "inference-watch/windows-a-gguf-16k-resident-experts.json", "Windows 3090 A", WINDOWS_GGUF_COHORT[0],
         "qwen4-and-selfforge-gguf-at-16k",
@@ -764,7 +808,8 @@ def build():
     ))
     rows = [
         *repository, *ora_quant, *flint_qualification, *splash_release, *splash_release_worker, *splash_release_context,
-        *splash_release_long_context, *qwegn, *luceloop, *windows_exl3, *windows_gguf,
+        *splash_release_long_context, *qwegn, *luceloop, *windows_exl3, *windows_gguf, *windows_repository,
+        *([windows_strata] if windows_strata else []),
         *splash_rows(), *standard_api_rows(),
         *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
         *ornith_prefix_rows(), *special_runtime_rows(),
@@ -781,6 +826,8 @@ def build():
         *((LUCELOOP_COHORT,) if luceloop else ()),
         *((WINDOWS_EXL3_COHORT,) if windows_exl3 else ()),
         *((WINDOWS_GGUF_COHORT,) if windows_gguf else ()),
+        *((WINDOWS_REPOSITORY_COHORT,) if windows_repository else ()),
+        *((WINDOWS_STRATA_COHORT,) if windows_strata else ()),
         *COHORTS,
     )
     used_tiers = {tier for row in rows for tier in row["results"]}

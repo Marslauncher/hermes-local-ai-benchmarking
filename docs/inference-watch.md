@@ -448,3 +448,40 @@ From the benchmark directory, run these separately on each host. The admission c
 py.exe -3.14 .\bench-cuda.py --arm qwen --context 16384 --quick --moe-cache-mib 0 --cpu-expert-layers 26
 py.exe -3.14 .\bench-cuda.py --arm selfforge --context 16384 --quick --moe-cache-mib 0 --cpu-expert-layers 26
 ```
+
+### RTX 3090 repository prompts at 64K
+
+Windows 3090 A ran the same two checkpoints at a 65,536-token configured cap, using the partial-residency CUDA setup with 26 CPU-expert layers and the GPU expert cache disabled. Both arms ran three fresh repository requests per tier, with a 384-token output budget. Every request reused 13 common-prefix tokens. Each arm passed all nine tests for exact record IDs, a parseable Python block and the required function signature. [Per-request data](../results/inference-watch/windows-a-gguf-64k-repository.json) · [Repository fixture](master-comparison-methodology.md#repository-coding-workload)
+
+| Nominal tier | Qwen4 input (tokens) | SelfForge input (tokens) | Qwen4 decode (tok/s) | SelfForge decode (tok/s) | Qwen4 first token (s) | SelfForge first token (s) | Qwen4 wall time (s) | SelfForge wall time (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3K | 2,663 | 2,664 | 48.53 | 61.53 | 8.364 | 8.996 | 16.299 | 15.220 |
+| 10K | 9,169 | 9,167 | 48.66 | 61.27 | 25.876 | 28.152 | 33.807 | 34.403 |
+| 64K | 58,966 | 58,965 | 48.08 | 58.77 | 146.525 | 163.187 | 154.573 | 169.689 |
+
+SelfForge decoded 22–27% faster across these repository tiers. The first-token wait rose at all three tiers, and total time was lower at 3K and higher at 10K and 64K. This workload measures repository retrieval and a requested function signature, with separate evidence needed for broader agent coding performance. [Sortable repository comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/windows-gguf-repo-64k)
+
+#### Cold and warm ledger
+
+Each model ran a fresh request and an edited follow-up with 192 generated tokens. Both passed the typed tool check and retrieved all three exact ledger entries from both cache states. [Shared-code and ledger receipts](../results/inference-watch/windows-a-gguf-64k-ledger.json)
+
+| Checkpoint | Cache state | Input (tokens) | Reused input (tokens) | First token (s) | Decode (tok/s) | Wall time (s) | Exact recall (count) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stock Qwen4 | Cold | 62,211 | 13 | 140.350 | 43.27 | 144.767 | 3/3 |
+| Stock Qwen4 | Warm | 62,210 | 61,951 | 0.938 | 46.68 | 5.031 | 3/3 |
+| SelfForge | Cold | 62,211 | 13 | 153.492 | 60.32 | 156.659 | 3/3 |
+| SelfForge | Warm | 62,210 | 61,951 | 0.896 | 61.13 | 4.021 | 3/3 |
+
+### Liqdmetal Strata pack on RTX 3090
+
+Windows 3090 B ran the pinned Liqdmetal Qwen4 Strata pack with the official Strata 0.1.79 CUDA 13 SM86 package, Q4 KV, direct PLE reads, configured expert memory budget of 12 GiB, and one slot. The pack and its separate Unsloth PLE shard occupied 57,856,219,757 bytes. The original recipe uses an SM120 executable and a substantially larger resident context allocation. This comparison used 16,384 configured tokens, built-in lookup depth 2, and no MTP, DFlash or steering sidecar. The loader rejected lookup depth 0 before the first 8K request. Setting it to 2 passed the 8K completion and typed tool smoke before the 16K run. [Pinned pack](https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/tree/77c18edda5a1432693259393098db60a12d34525) · [Official compatible CUDA package](https://github.com/Niko1221/Strata/releases/tag/v0.2.30) · [8K smoke](../results/inference-watch/windows-b-liqdmetal-strata-8k-smoke.json)
+
+Each tier ran three fresh requests with 128 output tokens per request and zero cached prompt tokens. The checkpoint recalled the exact identifier at 9,720 input tokens and completed the typed tool round trip. Peak GPU memory used in readiness and sampling was 14,064 MiB, including the display workload present before the test. The isolated server exited and available VRAM returned to its 23,026 MiB baseline. [Per-request metrics and memory](../results/inference-watch/windows-b-liqdmetal-strata-16k.json)
+
+| Workload | Median input (tokens) | Median first token (s) | Median prefill (tok/s) | Median decode (tok/s) | Median wall time (s) | Requests (count) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Short | 417 | 1.161 | 380.90 | 33.89 | 4.848 | 3 |
+| Medium | 2,811 | 5.304 | 533.30 | 27.21 | 9.933 | 3 |
+| Long | 9,741 | 14.682 | 667.10 | 37.93 | 18.105 | 3 |
+
+The measured context range reaches 9,741 input tokens. The 1M context claim and publisher 5090 numbers require separate validation. Reproduce the Windows request sequence with the [16K configuration template](../benchmarks/windows/liqdmetal.sm86.spec2-16k.template.json), [artifact manifest](../benchmarks/windows/sm86-artifact-manifest.json) and [fixture driver](../benchmarks/windows/bench-liqdmetal-16k.py). The [pinned HTTP wrapper](https://github.com/Niko1221/Strata/tree/68d642db54d4e41054f74ff09d9d173dbcaa446d/terminal/serve) opens a private localhost listener. [Sortable result](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/windows-strata-16k)

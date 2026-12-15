@@ -440,7 +440,8 @@ def fleet_reasoning_cohorts(records):
     return [settings for settings in cohorts.values() if len(settings) > 1]
 
 
-def fleet_reasoning_coverage(cohorts, native_baselines):
+def fleet_reasoning_coverage(records, cohorts, native_baselines):
+    all_trials = Counter(receipt["host"] for receipt, _, _ in records)
     counts = defaultdict(Counter)
     for settings in cohorts:
         for setting, runs in settings.items():
@@ -451,7 +452,7 @@ def fleet_reasoning_coverage(cohorts, native_baselines):
     baselines_by_host = {report["host"]: (report, source) for report, source in native_baselines}
     rows = []
     links = []
-    for system in dict.fromkeys((*FLEET_SYSTEMS, *counts, *baselines_by_host)):
+    for system in dict.fromkeys((*FLEET_SYSTEMS, *all_trials, *baselines_by_host)):
         report, source = baselines_by_host.get(system, ({}, None))
         baseline = "—"
         if trials := report.get("trials"):
@@ -459,15 +460,17 @@ def fleet_reasoning_coverage(cohorts, native_baselines):
             baseline = f"{passed}/{len(trials)} passed"
             if (throughput := report.get("end_to_end_output_tokens_per_second")) is not None:
                 baseline += f" · {throughput:.2f} end-to-end tok/s"
-        rows.append((system, *(counts[system][level] for level in levels),
+        rows.append((system, all_trials[system], *(counts[system][level] for level in levels),
                      sum(counts[system][level] for level in FLEET_REASONING_LEVELS[5:]), baseline))
         links.append(source)
 
     table = build_table(
         "Fleet reasoning coverage",
-        ("System", *(fleet_reasoning_label(level) for level in levels), "Other settings", "Earlier native coding"),
+        ("System", "Fleet fixture trials", *(fleet_reasoning_label(level) for level in levels),
+         "Other settings", "Earlier native coding"),
         rows, "results/fleet",
-        "Counts reflect attempted trials in matched cohorts by requested effort, including capped attempts and aliases. "
+        "Fleet fixture trials includes standalone baselines. Effort columns count attempted trials in matched cohorts, "
+        "including capped attempts and aliases. "
         "The earlier native coding suite used different fixtures. Its end-to-end rate includes the full trial wall time.",
     )
     for row, source in zip(table["rows"], links, strict=True):
@@ -564,7 +567,7 @@ def fleet_tables():
         native_baselines.append((receipt, source))
 
     cohorts = fleet_reasoning_cohorts(records)
-    yield fleet_reasoning_coverage(cohorts, native_baselines)
+    yield fleet_reasoning_coverage(records, cohorts, native_baselines)
     yield from fleet_reasoning_tables(cohorts)
 
     baseline_urls = []

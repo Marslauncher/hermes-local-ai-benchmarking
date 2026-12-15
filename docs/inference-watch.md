@@ -365,3 +365,47 @@ The server logged thinking disabled for all nine repository requests. Each strea
 ### LuceLoop native Hermes Low results
 
 LuceLoop passed all 12 independent coding trials, all three native delegations and the structured tool round trip. Its batch took 299.29 s in total and the median task took 20.79 s. Earlier Mac B batches using the same fixtures took 395.02 s with stock Splash 1.8.0 and 321.57 s with Ora. The repository and separate recall failures leave LuceLoop short of qualification. [Native trial and token counts](../results/inference-watch/mac-b-luceloop-fast-ab.json) · [Earlier stock timings](#native-hermes-low-results-on-mac-b) · [Earlier Ora timings](#native-hermes-low-fixture-results)
+
+## Standalone Windows RTX 3090 qualification
+
+The December 14 runs used two independent Windows PCs with one 24,576 MiB RTX 3090 each. Windows 3090 A had 64 GiB DDR5 at 5,600 MT/s and an i9-13900K. Windows 3090 B had 128 GiB DDR4, reported at 3,568 MT/s, and a Ryzen 9 5950X. Each model and runtime is tested on the same host across its paired arms.
+
+### CUDA preflight and memory-limited test
+
+| Host | Portable CUDA workload | Prompt (tokens) | Output (tokens) | Throughput (tok/s) | Runs (count) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Windows 3090 A | Qwen3 0.6B Q8_0 synthetic prefill | 128 | 0 | 13,521.35 | 3 |
+| Windows 3090 A | Qwen3 0.6B Q8_0 synthetic decode | 0 | 32 | 504.85 | 3 |
+| Windows 3090 B | Qwen4 Q4_K_M all-CPU routed experts and GPU trunk | 417 | 128 | 2.78 | 1 |
+
+On Windows 3090 A, each 35B arm stopped before loading at 6,849 MiB free VRAM and about 28–29 GiB available RAM. Both 35B checkpoint transfers passed their exact hashes. The 0.6B CUDA smoke used llama.cpp b13265 and reports arithmetic means for separate prefill and decode calls. On Windows 3090 B, one Qwen4 Q4_K_M request completed at a 65,536-token configured cap with all routed experts on the host, a concurrent download, and no GPU expert cache. It measured 63.324 s to first token and 6.39 tok/s prefill after reusing 13 tokens. This run was stopped after the first measurement to qualify a GPU expert cache configuration. [CUDA smoke](../results/inference-watch/windows-a-cuda-functional-smoke.json) · [35B preflight receipts](../results/inference-watch/windows-a-gguf-admission.json) · [Preliminary Qwen4 sample](../results/inference-watch/windows-b-qwen4-gguf-preliminary.json)
+
+### Qwen4 EXL3 v2 native 16K comparison
+
+The initial candidate is Qwen4-35B-A3B EXL3 v2 at 2.5 bits per routed expert weight, revision `6866645ee44b889c9a417d84dd586057f53d7ca3`. The model manifest includes two text and multimodal weight shards and a separate 9.84 GiB Engram table. The embedded draft is recorded as one MTP layer. The publisher reports 12.03 GiB of resident text weights, a 23.55 GiB checkpoint, 93.85% top-token agreement and 0.0417 KL divergence against BF16. Published 430.4 tok/s with MTP versus 233.6 tok/s without MTP came from an RTX PRO 6000. The planned benchmark uses a 16,384-token cap. The model config advertises 1,048,576 tokens. [Pinned model card and files](https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-v2-16GB/tree/6866645ee44b889c9a417d84dd586057f53d7ca3)
+
+The isolated CPU-side preparation uses CPython 3.11.15, ExLlamaV3 1.7.1 at source revision `0ae901ba08387d3b5d4237af0bd2d798ad75d22c`, the official CUDA 12.8 PyTorch 2.10.0 Windows wheel, and Triton for Windows 3.6.0.post26. The host reported driver 621.01 and compute capability 8.6. The wheel lock records the SHA-256 of each package. The model downloader verifies the three large safetensors files and verifies other data files against LFS hashes or the pinned Git object. Files from the model card that execute Python are outside this test. [ExLlamaV3 release files](https://github.com/turboderp-org/exllamav3/releases/tag/v1.7.1) · [PyTorch CUDA 12.8 package index](https://download.pytorch.org/whl/cu128/torch/) · [Triton compatibility](https://github.com/triton-lang/triton-windows/blob/readme/README.md) · [Pinned Triton wheel](https://pypi.org/project/triton-windows/3.6.0.post26/)
+
+The two arms use separate native ExLlamaV3 processes, one active request at a time, Q8 KV, the Engram table in host RAM, an empty starting context, deterministic greedy decoding with Qwen4 reasoning off, and the same three synthetic shared-code prompt sizes with three samples each. The second process enables the embedded MTP draft with two proposals. The native runner records streamed first-token latency, engine decode throughput, work time, generated and cached token counts, acceptance and rejection counts, and exact-text recall. It requires both the model verification marker and dedicated RTX 3090 availability. Native generation is an isolated runtime measurement. Hermes tool calls and delegation would require a separate validated serving and harness run. [Native ExLlamaV3 generator implementation](https://github.com/turboderp-org/exllamav3/blob/0ae901ba08387d3b5d4237af0bd2d798ad75d22c/exllamav3/generator/generator.py) · [Shared-code fixture](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/scripts/mac-ai-bench.py)
+
+## Setup verification
+
+The 39 hash-pinned wheels installed into a dedicated environment. `pip check` reported no broken requirements. The official precompiled EXL3 extension imported and enumerated the RTX 3090 with compute capability 8.6. CUDA object inspection confirmed native SM86 images in the extension. The probe loaded no weights and exited in 5.62 seconds.
+
+All 10 pinned model files matched their published digests or pinned Git objects. They occupy 25,289,269,370 bytes (23.55 GiB). Four concurrent range workers resumed the slow second transfer from complete chunks. The initial benchmark launcher misread the exit state of a truncated PowerShell `nvidia-smi` pipeline. The retry read the complete command output and confirmed 23,121 MiB free before loading either model arm. The guarded attempt produced no samples.
+
+#### Results
+
+| Workload | Median input (tokens) | Plain decode (tok/s) | MTP2 decode (tok/s) | Decode gain (%) | Plain first token (s) | MTP2 first token (s) | Plain wall time (s) | MTP2 wall time (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Short | 431 | 48.88 | 83.39 | +70.6 | 0.858 | 0.771 | 3.439 | 2.132 |
+| Medium | 2,822 | 49.92 | 84.80 | +69.9 | 5.955 | 2.331 | 8.472 | 3.787 |
+| Long | 9,755 | 47.55 | 90.09 | +89.5 | 2.063 | 2.313 | 4.742 | 3.657 |
+
+All 18 benchmark streams generated 128 tokens and recorded zero cached input. MTP accepted 750 of 804 recorded proposals, or 93.3%. The exact-recall and Python-signature smoke outputs matched byte for byte across the two arms. Six of nine shared-code completions matched byte for byte. The remaining completions have respective raw output hashes and no independent quality grades. Both arms recalled the exact identifier at 9,715 input tokens and returned a parseable Python block with the requested function signature. The recall first-token time was 6.934 s plain and 11.706 s with MTP2. These were the first longer requests after model warm-up, and the difference has one observation per arm.
+
+Peak GPU memory allocated by PyTorch was 12.61 GiB plain and 13.10 GiB with MTP2. The process-level startup loads took 200.24 s and 40.45 s, respectively. The plain process ran first and paid the cold disk and kernel setup costs. The MTP2 process had the benefit of the operating-system and compiled-kernel caches from the previous arm. Both processes exited successfully and 23,120 MiB of dedicated GPU memory was available when the device was handed back. [Sanitized per-request results](../results/inference-watch/windows-b-exl3-v2-16384-ab.json) · [Native workload driver](../benchmarks/windows/bench-exl3-v2.py) · [Pinned verified model files](../benchmarks/model-manifest.json)
+
+#### Reproducing the native comparison
+
+Use CPython 3.11 and a dedicated environment on Windows. Install the pinned CUDA 12.8 wheels from the [dependency lock](../benchmarks/windows/exl3-v2.requirements.lock). Stage the target and generate its verification marker using the [checkpoint verifier](../benchmarks/windows/prepare-exl3-v2.py). The [optional ranged downloader](../benchmarks/windows/fetch-ranges.py) can resume large Xet files through `HERMES_EXL3_RANGE_HELPER`. Run the same [native driver](../benchmarks/windows/bench-exl3-v2.py) once per drafting mode after checking device headroom. Keep the one-slot 16,384-token context, host Engram storage, Q8 KV and sampling settings fixed. The [sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/windows-exl3-v2-mtp) groups both arms.

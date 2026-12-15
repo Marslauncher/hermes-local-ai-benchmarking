@@ -159,6 +159,11 @@
       "description": "LuceLoop completed three cold shared-code runs per tier. The stock arm stopped before measurement at the memory check. Both arms use Splash 1.8.0, INT8 KV, a 524,288-token cap, and their own model and Inco draft."
     },
     {
+      "id": "windows-exl3-v2-mtp",
+      "label": "Qwen4 EXL3 v2 on RTX 3090 at 16K",
+      "description": "Two native ExLlamaV3 arms share the checkpoint and Q8 KV. Three cold code samples per tier, with MTP disabled or two proposed tokens."
+    },
+    {
       "id": "splash-sweep",
       "label": "Splash context sweep",
       "description": "Same growing project ledger and edited follow-up on both Macs. Context limit 1,048,576 tokens, thinking off, up to 192 output tokens. The short control is cold. Longer cells are medians over a growing request and warm follow-up. Recall counts matter at 1M."
@@ -2271,6 +2276,80 @@
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#luceloop-26b-fast-on-mac-b"
       },
       "note": "Separate fixture recall unmeasured."
+    },
+    {
+      "id": "windows-exl3-v2-plain",
+      "model": "Qwen4-35B-A3B · EXL3 v2",
+      "modelId": "qwen4-exl3-v2-rtx3090",
+      "run": "ExLlamaV3 1.7.1 · Plain",
+      "host": "Windows 3090 B",
+      "cohort": "windows-exl3-v2-mtp",
+      "results": {
+        "1k": {
+          "decode": 48.880795,
+          "input": "426–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 49.923818,
+          "input": "2,822–2,827",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 47.551113,
+          "input": "9,754–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/windows-b-exl3-v2-16384-ab.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwen4-exl3-v2-native-16k-comparison"
+      },
+      "note": "Native CUDA generation. Exact recall and Python signature checks passed."
+    },
+    {
+      "id": "windows-exl3-v2-mtp2",
+      "model": "Qwen4-35B-A3B · EXL3 v2",
+      "modelId": "qwen4-exl3-v2-rtx3090",
+      "run": "ExLlamaV3 1.7.1 · MTP2",
+      "host": "Windows 3090 B",
+      "cohort": "windows-exl3-v2-mtp",
+      "results": {
+        "1k": {
+          "decode": 83.387776,
+          "input": "426–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 84.79943,
+          "input": "2,822–2,827",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 90.092838,
+          "input": "9,754–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/windows-b-exl3-v2-16384-ab.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwen4-exl3-v2-native-16k-comparison"
+      },
+      "note": "Native CUDA generation. Exact recall and Python signature checks passed."
     },
     {
       "id": "splash-primary-int8",

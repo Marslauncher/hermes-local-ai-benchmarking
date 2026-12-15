@@ -92,11 +92,17 @@ LUCELOOP_COHORT = (
     "LuceLoop completed three cold shared-code runs per tier. The stock arm stopped before measurement at the memory check. "
     "Both arms use Splash 1.8.0, INT8 KV, a 524,288-token cap, and their own model and Inco draft.",
 )
+WINDOWS_EXL3_COHORT = (
+    "windows-exl3-v2-mtp", "Qwen4 EXL3 v2 on RTX 3090 at 16K",
+    "Two native ExLlamaV3 arms share the checkpoint and Q8 KV. Three cold code samples per tier, "
+    "with MTP disabled or two proposed tokens.",
+)
 
 QWEN = ("Qwen4-35B-A3B · Unsloth GGUF", "qwen4-unsloth-gguf")
 QWEN_ORA = ("Qwen4-35B-A3B · Ora GGUF", "qwen4-ora-gguf")
 QWEN_MLX = ("Qwen4-35B-A3B · oQ4e MLX", "qwen4-oq4e-mlx")
 QWEN_EXL3 = ("Qwen4-35B-A3B · EXL3", "qwen4-exl3")
+QWEN_WINDOWS_EXL3 = ("Qwen4-35B-A3B · EXL3 v2", "qwen4-exl3-v2-rtx3090")
 QWEN_QWP = ("Qwen4-35B-A3B QAT · QWP_4", "qwen4-qwegn-qwp4")
 LUCELOOP = ("LuceLoop 26B Fast · GGUF", "luceloop-fast-gguf")
 SWIFT = ("Swift Qwen4-35B-A3B · GGUF", "qwen4-swift-gguf")
@@ -343,6 +349,25 @@ def watch_stack_rows(filename, host, cohort, anchor, configurations):
             f"{cohort}-{name.replace('.', '-')}", model, configuration, host, cohort,
             standard_api_results(shared), filename, f"docs/inference-watch.md#{anchor}",
             note=f"Separate fixture recall {note}.",
+        )
+
+
+def windows_exl3_rows():
+    filename = "inference-watch/windows-b-exl3-v2-16384-ab.json"
+    if not (ROOT / "results" / filename).is_file():
+        return
+    arms = result_file(filename)["arms"]
+    for mode, configuration in (("plain", "ExLlamaV3 1.7.1 · Plain"), ("mtp2", "ExLlamaV3 1.7.1 · MTP2")):
+        results = {}
+        for workload, tier in CODE_TIERS.items():
+            requests = [sample for sample in arms[mode]["shared_code"] if sample["tier"] == workload]
+            results[tier] = from_samples(
+                requests, input_key="prompt_tokens", rate_key="decode_tok_s", engine_cache_key="cached_input_tokens",
+            )
+        yield comparison_row(
+            f"windows-exl3-v2-{mode}", QWEN_WINDOWS_EXL3, configuration, "Windows 3090 B",
+            WINDOWS_EXL3_COHORT[0], results, filename, "docs/inference-watch.md#qwen4-exl3-v2-native-16k-comparison",
+            note="Native CUDA generation. Exact recall and Python signature checks passed.",
         )
 
 
@@ -721,9 +746,10 @@ def build():
             ("stock", QWEN, "Splash 1.8.0 · Inco DFlash 2 · INT8 KV"),
         ),
     ))
+    windows_exl3 = list(windows_exl3_rows())
     rows = [
         *repository, *ora_quant, *flint_qualification, *splash_release, *splash_release_worker, *splash_release_context,
-        *splash_release_long_context, *qwegn, *luceloop,
+        *splash_release_long_context, *qwegn, *luceloop, *windows_exl3,
         *splash_rows(), *standard_api_rows(),
         *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
         *ornith_prefix_rows(), *special_runtime_rows(),
@@ -738,6 +764,7 @@ def build():
         *(SPLASH_RELEASE_LONG_CONTEXT_COHORTS if splash_release_long_context else ()),
         *((QWEGN_COHORT,) if qwegn else ()),
         *((LUCELOOP_COHORT,) if luceloop else ()),
+        *((WINDOWS_EXL3_COHORT,) if windows_exl3 else ()),
         *COHORTS,
     )
     used_tiers = {tier for row in rows for tier in row["results"]}

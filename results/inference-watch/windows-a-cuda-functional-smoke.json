@@ -1,0 +1,48 @@
+{
+  "kind": "cuda-backend-functional-smoke",
+  "test_time_utc": "2026-12-15T00:36:30Z",
+  "host": "Windows 3090 A",
+  "hardware": {
+    "gpu": "RTX 3090",
+    "gpu_memory_mib": 24576,
+    "cpu": "Intel Core i9-13900K",
+    "system_memory_gib": 64,
+    "system_memory_mts": 5600,
+    "memory_condition": "6.7 GiB of VRAM free in preflight while another system workload was present"
+  },
+  "model": {
+    "repository": "Qwen/Qwen3-0.6B-GGUF",
+    "revision": "23749fefcc72300e3a2ad315e1317431b06b590a",
+    "filename": "Qwen3-0.6B-Q8_0.gguf",
+    "file_bytes": 639446688,
+    "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"
+  },
+  "runtime": {
+    "name": "llama.cpp b13265",
+    "revision": "d6d4bb970bfc78caa05259f73641d686e9ab1afc",
+    "backend": "CUDA 12.4",
+    "program": "llama-bench.exe",
+    "arguments": ["-p", "128", "-n", "32", "-ngl", "99", "-r", "3", "-o", "csv"],
+    "exit_code": 0
+  },
+  "samples": [
+    {
+      "prefill_tokens": 128,
+      "generated_tokens": 0,
+      "repeats": 3,
+      "mean_elapsed_ns": 10116433,
+      "stdev_elapsed_ns": 3428246,
+      "mean_tok_s": 13521.352902,
+      "stdev_tok_s": 3848.126414
+    },
+    {
+      "prefill_tokens": 0,
+      "generated_tokens": 32,
+      "repeats": 3,
+      "mean_elapsed_ns": 63402966,
+      "stdev_elapsed_ns": 1298364,
+      "mean_tok_s": 504.849796,
+      "stdev_tok_s": 10.369647
+    }
+  ]
+}

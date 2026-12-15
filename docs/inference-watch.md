@@ -409,3 +409,42 @@ Peak GPU memory allocated by PyTorch was 12.61 GiB plain and 13.10 GiB with MTP2
 #### Reproducing the native comparison
 
 Use CPython 3.11 and a dedicated environment on Windows. Install the pinned CUDA 12.8 wheels from the [dependency lock](../benchmarks/windows/exl3-v2.requirements.lock). Stage the target and generate its verification marker using the [checkpoint verifier](../benchmarks/windows/prepare-exl3-v2.py). The [optional ranged downloader](../benchmarks/windows/fetch-ranges.py) can resume large Xet files through `HERMES_EXL3_RANGE_HELPER`. Run the same [native driver](../benchmarks/windows/bench-exl3-v2.py) once per drafting mode after checking device headroom. Keep the one-slot 16,384-token context, host Engram storage, Q8 KV and sampling settings fixed. The [sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/windows-exl3-v2-mtp) groups both arms.
+
+### Qwen4 and SelfForge GGUF at 16K
+
+Both Windows 3090 A runs used a 16,384-token window, Q8_0 KV, the same prompt and sampling settings, and llama.cpp b13265 CUDA 12.4. The first 26 layers' routed experts ran on the CPU. The remaining routed experts ran on the GPU, with the optional GPU expert cache disabled. Both arms ran three samples per prompt tier. [Stock Qwen4 GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/tree/3491e7cd686ae33d406931faf76db98fc6cb9c06) · [SelfForge 35B Gen 3.2 GGUF](https://huggingface.co/joshuaswarren/SelfForge-35B/tree/7bad7ad6fdcc9b4e78c652d69016644efc3ee17d) · [llama.cpp Windows release](https://github.com/ggml-org/llama.cpp/releases/tag/b13265)
+
+| Workload | Median input (tokens) | Qwen4 decode (tok/s) | SelfForge decode (tok/s) | Qwen4 first token (s) | SelfForge first token (s) | Qwen4 wall time (s) | SelfForge wall time (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Short | 417 | 58.59 | 58.60 | 1.482 | 1.613 | 3.637 | 3.855 |
+| Medium | 2,811 | 59.24 | 62.33 | 6.198 | 6.998 | 8.358 | 9.033 |
+| Long | 9,741 | 58.59 | 61.56 | 19.037 | 21.818 | 21.176 | 23.865 |
+
+Both arms passed exact recall with 9,720 input tokens and returned a correct result from the typed tool round trip. SelfForge used more host memory and finished the requests later at all three tiers. The GPU expert cache was faster in the separate Windows 3090 A experiment. Stock Qwen4 reached 89.48, 87.49, and 89.25 tok/s with the 8 GiB host-scheduled cache. SelfForge reached 87.78 and 89.91 tok/s in the first two tiers, then the host memory guard stopped it before the long tier. [Matched samples](../results/inference-watch/windows-a-gguf-16k-resident-experts.json) · [Expert-cache samples](../results/inference-watch/windows-a-gguf-16k-host-scheduled-cache.json) · [Sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/windows-gguf-16k)
+
+On Windows 3090 B, SelfForge passed exact recall and the typed tool round trip with all three CUDA placement configurations below. Stock Qwen4 stopped at CUDA synchronization during all three configurations, after at least two shared-code samples in each. Its uncompleted tiers have no matched comparison.
+
+| Windows 3090 B SelfForge configuration | Short decode (tok/s) | Medium decode (tok/s) | Long decode (tok/s) | Finished code runs (count) |
+| --- | ---: | ---: | ---: | ---: |
+| 8 GiB in-graph expert cache | 85.33 | 82.48 | 86.85 | 9 |
+| 8 GiB host-scheduled expert cache | 72.39 | 74.83 | 74.03 | 9 |
+| Partial CPU experts, GPU cache disabled | 30.61 | 31.37 | 32.99 | 9 |
+
+Each Windows 3090 B configuration used a 16,384-token context with Q8_0 KV. The in-graph result used the 8 GiB expert cache with host pinned weights. A separate environment flag scheduled the copy through the host in the second configuration. The last arm kept the first 26 routed-expert layers on the CPU. [In-graph data](../results/inference-watch/windows-b-gguf-16k-in-graph-cache.json) · [Host-scheduled data](../results/inference-watch/windows-b-gguf-16k-host-scheduled-cache.json) · [Partial-residency data](../results/inference-watch/windows-b-gguf-16k-resident-experts.json)
+
+#### Reproducing the Windows GGUF benchmark
+
+Use Windows with Python 3.14, curl, and an NVIDIA driver that supports the pinned CUDA build. Place the [range downloader](../benchmarks/windows/fetch-ranges.py) and [benchmark driver](../benchmarks/windows/bench-cuda.py) in `%LOCALAPPDATA%\HermesBench\cuda-dec14`. The [staging script](../benchmarks/windows/stage.ps1) verifies both CUDA archives and the checkpoint shards. The driver also verifies these three fixtures under their local names.
+
+| Repository fixture at the tested revision | Local filename |
+| --- | --- |
+| [Shared-code fixture](https://github.com/Marslauncher/mac-hermes-local-ai/blob/4d1ab5d3f7e74cab302b1aef686dac88de37f9d3/scripts/mac-ai-bench.py) | `public-shared-code.py` |
+| [Repository coding fixture](https://github.com/Marslauncher/mac-hermes-local-ai/blob/4d1ab5d3f7e74cab302b1aef686dac88de37f9d3/benchmarks/bench-repo-context.py) | `public-repo-context.py` |
+| [Cold and warm ledger](https://github.com/Marslauncher/mac-hermes-local-ai/blob/4d1ab5d3f7e74cab302b1aef686dac88de37f9d3/benchmarks/long-context/splash-context-bench.py) | `public-context-ledger.py` |
+
+From the benchmark directory, run these separately on each host. The admission checks record host and GPU headroom before each arm.
+
+```powershell
+py.exe -3.14 .\bench-cuda.py --arm qwen --context 16384 --quick --moe-cache-mib 0 --cpu-expert-layers 26
+py.exe -3.14 .\bench-cuda.py --arm selfforge --context 16384 --quick --moe-cache-mib 0 --cpu-expert-layers 26
+```

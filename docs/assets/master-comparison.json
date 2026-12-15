@@ -164,6 +164,11 @@
       "description": "Two native ExLlamaV3 arms share the checkpoint and Q8 KV. Three cold code samples per tier, with MTP disabled or two proposed tokens."
     },
     {
+      "id": "windows-gguf-16k",
+      "label": "Qwen4 and SelfForge GGUF on RTX 3090 at 16K",
+      "description": "Three code samples per tier on Windows 3090 A. Both use llama.cpp CUDA, Q8 KV, and 26 CPU-expert layers with the remaining layers on CUDA."
+    },
+    {
       "id": "splash-sweep",
       "label": "Splash context sweep",
       "description": "Same growing project ledger and edited follow-up on both Macs. Context limit 1,048,576 tokens, thinking off, up to 192 output tokens. The short control is cold. Longer cells are medians over a growing request and warm follow-up. Recall counts matter at 1M."
@@ -2350,6 +2355,80 @@
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwen4-exl3-v2-native-16k-comparison"
       },
       "note": "Native CUDA generation. Exact recall and Python signature checks passed."
+    },
+    {
+      "id": "windows-gguf-16k-qwen",
+      "model": "Qwen4-35B-A3B · GGML GGUF",
+      "modelId": "qwen4-ggml-gguf",
+      "run": "llama.cpp b13265 CUDA · Q4_K_M · 26 CPU-expert layers",
+      "host": "Windows 3090 A",
+      "cohort": "windows-gguf-16k",
+      "results": {
+        "1k": {
+          "decode": 58.59,
+          "input": "417",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 59.24,
+          "input": "2,811",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 58.59,
+          "input": "9,741",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/windows-a-gguf-16k-resident-experts.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwen4-and-selfforge-gguf-at-16k"
+      },
+      "note": "Separate fixture recall passed."
+    },
+    {
+      "id": "windows-gguf-16k-selfforge",
+      "model": "SelfForge 35B Gen 3.2 · GGUF",
+      "modelId": "selfforge-35b-gen32-gguf",
+      "run": "llama.cpp b13265 CUDA · Q4_K_M · 26 CPU-expert layers",
+      "host": "Windows 3090 A",
+      "cohort": "windows-gguf-16k",
+      "results": {
+        "1k": {
+          "decode": 58.6,
+          "input": "417",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 62.33,
+          "input": "2,811",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 61.56,
+          "input": "9,741",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/windows-a-gguf-16k-resident-experts.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwen4-and-selfforge-gguf-at-16k"
+      },
+      "note": "Separate fixture recall passed."
     },
     {
       "id": "splash-primary-int8",

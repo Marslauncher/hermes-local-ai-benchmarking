@@ -97,12 +97,19 @@ WINDOWS_EXL3_COHORT = (
     "Two native ExLlamaV3 arms share the checkpoint and Q8 KV. Three cold code samples per tier, "
     "with MTP disabled or two proposed tokens.",
 )
+WINDOWS_GGUF_COHORT = (
+    "windows-gguf-16k", "Qwen4 and SelfForge GGUF on RTX 3090 at 16K",
+    "Three code samples per tier on Windows 3090 A. Both use llama.cpp CUDA, Q8 KV, "
+    "and 26 CPU-expert layers with the remaining layers on CUDA.",
+)
 
 QWEN = ("Qwen4-35B-A3B · Unsloth GGUF", "qwen4-unsloth-gguf")
 QWEN_ORA = ("Qwen4-35B-A3B · Ora GGUF", "qwen4-ora-gguf")
 QWEN_MLX = ("Qwen4-35B-A3B · oQ4e MLX", "qwen4-oq4e-mlx")
 QWEN_EXL3 = ("Qwen4-35B-A3B · EXL3", "qwen4-exl3")
 QWEN_WINDOWS_EXL3 = ("Qwen4-35B-A3B · EXL3 v2", "qwen4-exl3-v2-rtx3090")
+QWEN_GGML_GGUF = ("Qwen4-35B-A3B · GGML GGUF", "qwen4-ggml-gguf")
+SELFFORGE = ("SelfForge 35B Gen 3.2 · GGUF", "selfforge-35b-gen32-gguf")
 QWEN_QWP = ("Qwen4-35B-A3B QAT · QWP_4", "qwen4-qwegn-qwp4")
 LUCELOOP = ("LuceLoop 26B Fast · GGUF", "luceloop-fast-gguf")
 SWIFT = ("Swift Qwen4-35B-A3B · GGUF", "qwen4-swift-gguf")
@@ -747,9 +754,17 @@ def build():
         ),
     ))
     windows_exl3 = list(windows_exl3_rows())
+    windows_gguf = list(watch_stack_rows(
+        "inference-watch/windows-a-gguf-16k-resident-experts.json", "Windows 3090 A", WINDOWS_GGUF_COHORT[0],
+        "qwen4-and-selfforge-gguf-at-16k",
+        (
+            ("qwen", QWEN_GGML_GGUF, "llama.cpp b13265 CUDA · Q4_K_M · 26 CPU-expert layers"),
+            ("selfforge", SELFFORGE, "llama.cpp b13265 CUDA · Q4_K_M · 26 CPU-expert layers"),
+        ),
+    ))
     rows = [
         *repository, *ora_quant, *flint_qualification, *splash_release, *splash_release_worker, *splash_release_context,
-        *splash_release_long_context, *qwegn, *luceloop, *windows_exl3,
+        *splash_release_long_context, *qwegn, *luceloop, *windows_exl3, *windows_gguf,
         *splash_rows(), *standard_api_rows(),
         *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
         *ornith_prefix_rows(), *special_runtime_rows(),
@@ -765,6 +780,7 @@ def build():
         *((QWEGN_COHORT,) if qwegn else ()),
         *((LUCELOOP_COHORT,) if luceloop else ()),
         *((WINDOWS_EXL3_COHORT,) if windows_exl3 else ()),
+        *((WINDOWS_GGUF_COHORT,) if windows_gguf else ()),
         *COHORTS,
     )
     used_tiers = {tier for row in rows for tier in row["results"]}

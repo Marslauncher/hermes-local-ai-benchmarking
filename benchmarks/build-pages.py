@@ -433,8 +433,8 @@ def fleet_reasoning_cohorts(records):
         setting = fleet_requested(receipt)
         if not receipt.get("fixture_sha256") or setting not in FLEET_REASONING_LEVELS:
             continue
-        configuration = {field: receipt.get(field) for field in FLEET_MATCH_FIELDS}
-        key = json.dumps([configuration, item["case"]], sort_keys=True)
+        configuration = tuple(receipt.get(field) for field in FLEET_MATCH_FIELDS)
+        key = (configuration, item["case"])
         cohorts[key][setting].append((receipt, item, source))
 
     return [settings for settings in cohorts.values() if len(settings) > 1]

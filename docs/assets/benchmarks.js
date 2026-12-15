@@ -16,11 +16,16 @@ const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "bas
 const sizeFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 const integerFormat = new Intl.NumberFormat();
 const rateFormat = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fleetReasoningTables = new Set(["matched-fleet-reasoning", "measured-fleet-trials"]);
+const effortOrder = ["Off", "Low", "Medium", "High", "XHigh"];
 
 const sorts = new Map();
+const fleetFilters = new Map();
 let suites = new Map();
 let sourceSuites = [];
 let rawResults;
+let benchmarkPayload;
+let lastBenchmarkCheck = 0;
 let modelCatalog = { state: "idle", models: [] };
 let masterComparison = { state: "idle" };
 let query = "";
@@ -226,6 +231,77 @@ function tableSources(table) {
   return container;
 }
 
+function fleetReasoningControls(table, rows, key) {
+  const systemColumn = table.columns.indexOf("System");
+  const effortColumn = table.columns.indexOf("Requested reasoning");
+  const trialsColumn = table.columns.indexOf("Trials");
+  if (systemColumn < 0 || effortColumn < 0) return createTable(table, rows, key);
+
+  const systemName = row => row[systemColumn].text;
+  const effort = row => row[effortColumn].text;
+  const systems = Array.from(new Set(rows.map(systemName))).sort(collator.compare);
+  const efforts = new Set(rows.map(effort));
+  const levels = [...effortOrder, ...[...efforts].filter(level => !effortOrder.includes(level)).sort(collator.compare)];
+  const controls = element("div", "fleet-trial-controls");
+  const systemLabel = element("label", "fleet-system-filter", "System");
+  const system = element("select");
+  system.append(new Option("All systems", ""), ...systems.map(name => new Option(name, name)));
+  const previous = fleetFilters.get(key);
+  if (systems.includes(previous?.system)) system.value = previous.system;
+  systemLabel.append(system);
+  const effortButtons = element("div", "fleet-effort-options");
+  effortButtons.setAttribute("role", "group");
+  effortButtons.setAttribute("aria-label", "Requested reasoning effort");
+  effortButtons.append(element("span", "fleet-effort-label", "Requested effort"));
+  const viewport = element("div");
+  let activeEffort = previous?.effort ?? "";
+  const buttons = ["", ...levels].map(level => {
+    const button = element("button", "fleet-effort-option");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      activeEffort = level;
+      refresh(true);
+    });
+    effortButtons.append(button);
+    return { level, button };
+  });
+
+  function refresh(announce = false) {
+    const onSystem = system.value ? rows.filter(row => systemName(row) === system.value) : rows;
+    const counts = new Map();
+    let total = 0;
+    for (const row of onSystem) {
+      const attempts = trialsColumn < 0 ? 1 : row[trialsColumn].sort;
+      const level = effort(row);
+      counts.set(level, (counts.get(level) ?? 0) + attempts);
+      total += attempts;
+    }
+    if (activeEffort && !counts.has(activeEffort)) activeEffort = "";
+    fleetFilters.set(key, { system: system.value, effort: activeEffort });
+    for (const { level, button } of buttons) {
+      const count = level ? (counts.get(level) ?? 0) : total;
+      button.textContent = `${level || "All efforts"} (${integerFormat.format(count)})`;
+      button.setAttribute("aria-pressed", String(activeEffort === level));
+      button.disabled = Boolean(level && count === 0);
+    }
+    const visible = activeEffort ? onSystem.filter(row => effort(row) === activeEffort) : onSystem;
+    const priority = row => effort(row) === "Off" ? 1 : 0;
+    const ordered = trialsColumn < 0 ? visible.slice().sort((a, b) => priority(a) - priority(b)) : visible;
+    viewport.replaceChildren(createTable(table, ordered, key));
+    if (announce) {
+      const count = activeEffort ? counts.get(activeEffort) : total;
+      status.textContent = `${integerFormat.format(count)} trials showing in ${table.title}.`;
+    }
+  }
+
+  system.addEventListener("change", () => refresh(true));
+  controls.append(systemLabel, effortButtons);
+  refresh();
+  const fragment = document.createDocumentFragment();
+  fragment.append(controls, viewport);
+  return fragment;
+}
+
 function comparison(suite, table, rows = table.rows, headingTag = "h2") {
   const key = `${suite.id}/${table.id}`;
   const section = element("section", "comparison");
@@ -241,7 +317,8 @@ function comparison(suite, table, rows = table.rows, headingTag = "h2") {
   if (table.kind === "reference") {
     section.append(element("p", "reference-note", "Reference information"));
   }
-  section.append(createTable(table, rows, key));
+  section.append(suite.id === "fleet" && fleetReasoningTables.has(table.id)
+    ? fleetReasoningControls(table, rows, key) : createTable(table, rows, key));
   if (table.notes) {
     const details = element("details", "table-notes");
     details.append(element("summary", "", "Test notes"), element("p", "", table.notes));
@@ -818,14 +895,35 @@ window.addEventListener("hashchange", () => {
   clearSearch();
   if (readRoute().table) navigateToFragment();
   else window.scrollTo(0, 0);
+  void revalidateFleet();
 });
+
+document.addEventListener("visibilitychange", () => void revalidateFleet());
+
+async function readBenchmarkData() {
+  lastBenchmarkCheck = Date.now();
+  const response = await fetch("assets/benchmark-data.json", { cache: "no-cache" });
+  if (!response.ok) throw new Error(`Benchmark data request failed with HTTP ${response.status}`);
+  const payload = await response.text();
+  if (payload === benchmarkPayload) return false;
+  configure(JSON.parse(payload));
+  benchmarkPayload = payload;
+  return true;
+}
+
+async function revalidateFleet() {
+  if (document.hidden || readRoute().suite !== "fleet" || Date.now() - lastBenchmarkCheck < 60_000) return;
+  try {
+    if (await readBenchmarkData()) render();
+  } catch (error) {
+    console.warn("Could not refresh fleet results.", error);
+  }
+}
 
 async function initialize() {
   view.append(element("p", "state-message", "Loading benchmark results…"));
   try {
-    const response = await fetch("assets/benchmark-data.json");
-    if (!response.ok) throw new Error(`Benchmark data request failed with HTTP ${response.status}`);
-    configure(await response.json());
+    await readBenchmarkData();
     render();
     navigateToFragment();
   } catch (error) {

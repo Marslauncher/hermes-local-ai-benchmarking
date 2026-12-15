@@ -391,6 +391,7 @@ def hermes_trials():
 
 
 FLEET_REASONING_LEVELS = ("off", "low", "medium", "high", "xhigh", "default", "auto")
+FLEET_SYSTEMS = ("Mac A", "Mac B", "Windows 3090 A", "Windows 3090 B", "Mac C")
 FLEET_MATCH_FIELDS = (
     "host", "model", "model_revision", "runtime", "runtime_revision", "mode", "hermes_revision",
     "hermes_version", "context_tokens", "context_source", "fixture_sha256", "max_output_tokens",
@@ -426,7 +427,7 @@ def fleet_metric(items, name, statistic, decimals=2):
     return fleet_number(statistic(values) if values else None, decimals)
 
 
-def fleet_reasoning_tables(records):
+def fleet_reasoning_cohorts(records):
     cohorts = defaultdict(lambda: defaultdict(list))
     for receipt, item, source in records:
         setting = fleet_requested(receipt)
@@ -436,11 +437,49 @@ def fleet_reasoning_tables(records):
         key = json.dumps([configuration, item["case"]], sort_keys=True)
         cohorts[key][setting].append((receipt, item, source))
 
+    return [settings for settings in cohorts.values() if len(settings) > 1]
+
+
+def fleet_reasoning_coverage(cohorts, native_baselines):
+    counts = defaultdict(Counter)
+    for settings in cohorts:
+        for setting, runs in settings.items():
+            for receipt, _, _ in runs:
+                counts[receipt["host"]][setting] += 1
+
+    levels = FLEET_REASONING_LEVELS[:5]
+    baselines_by_host = {report["host"]: (report, source) for report, source in native_baselines}
     rows = []
     links = []
-    for settings in cohorts.values():
-        if len(settings) < 2:
-            continue
+    for system in dict.fromkeys((*FLEET_SYSTEMS, *counts, *baselines_by_host)):
+        report, source = baselines_by_host.get(system, ({}, None))
+        baseline = "—"
+        if trials := report.get("trials"):
+            passed = sum(trial["passed"] for trial in trials)
+            baseline = f"{passed}/{len(trials)} passed"
+            if (throughput := report.get("end_to_end_output_tokens_per_second")) is not None:
+                baseline += f" · {throughput:.2f} end-to-end tok/s"
+        rows.append((system, *(counts[system][level] for level in levels),
+                     sum(counts[system][level] for level in FLEET_REASONING_LEVELS[5:]), baseline))
+        links.append(source)
+
+    table = build_table(
+        "Fleet reasoning coverage",
+        ("System", *(fleet_reasoning_label(level) for level in levels), "Other settings", "Earlier native coding"),
+        rows, "results/fleet",
+        "Counts reflect attempted trials in matched cohorts by requested effort, including capped attempts and aliases. "
+        "The earlier native coding suite used different fixtures. Its end-to-end rate includes the full trial wall time.",
+    )
+    for row, source in zip(table["rows"], links, strict=True):
+        if source:
+            row[-1]["href"] = source
+    return table
+
+
+def fleet_reasoning_tables(cohorts):
+    rows = []
+    links = []
+    for settings in cohorts:
         for setting in FLEET_REASONING_LEVELS:
             if setting not in settings:
                 continue
@@ -518,7 +557,27 @@ def fleet_tables():
                 fleet_number(item.get("accuracy_score")), fleet_number(item.get("function_score")),
             ))
             records.append((receipt, item, source))
-    yield from fleet_reasoning_tables(records)
+    native_baselines = []
+    for path in sorted((ROOT / "results/fleet/baselines").glob("*.json")):
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        source = repo_url(path.relative_to(ROOT).as_posix())
+        native_baselines.append((receipt, source))
+
+    cohorts = fleet_reasoning_cohorts(records)
+    yield fleet_reasoning_coverage(cohorts, native_baselines)
+    yield from fleet_reasoning_tables(cohorts)
+
+    baseline_urls = []
+    for receipt, source in native_baselines:
+        for item in receipt["trials"]:
+            baseline_urls.append(source)
+            rows.append((
+                receipt["host"], receipt["model"], receipt["runtime"], "native hermes",
+                receipt["context_tokens"], fleet_reasoning_label(receipt.get("reasoning_effort", "—")),
+                "—", "—", "—", "—", "Earlier coding", "Earlier native Hermes coding", item["fixture"],
+                "passed" if item["passed"] else "failed", item["repeat"], "—", "—", "—",
+                fleet_number(item.get("wall_s"), 3), "—", "—", "—", "—", "—",
+            ))
     table = build_table(
         "Measured fleet trials",
         ("System", "Checkpoint", "Runtime", "Mode", "Context (tokens)", "Requested reasoning",
@@ -528,12 +587,15 @@ def fleet_tables():
          "Accuracy (/1)", "Functionality (/1)"),
         rows, "results/fleet",
         "Requested, sent and resolved settings are recorded separately. A reasoning channel can appear even "
-        "when token counts are unavailable. A system link opens its trial receipt.",
+        "when token counts are unavailable. Earlier native Hermes coding rows record the original suite's "
+        "acceptance result and wall time. The system link opens the receipt.",
     )
-    for row, (receipt, item, url) in zip(table["rows"], records, strict=True):
+    for row, (receipt, item, url) in zip(table["rows"][:len(records)], records, strict=True):
         row[0]["href"] = url
         if resolution := item.get("reasoning_resolution") or receipt.get("reasoning_resolution"):
             row[7]["tooltip"] = resolution
+    for row, source in zip(table["rows"][len(records):], baseline_urls, strict=True):
+        row[0]["href"] = source
     yield table
 
 
@@ -616,7 +678,6 @@ def artifacts():
 
 def build_data():
     additional = {
-        "fleet": fleet_tables,
         "hermes": hermes_trials,
         "exl3": exl3_tables,
         "runtime-checks": lambda: (*laya_tables(), *preflight_tables()),
@@ -628,7 +689,9 @@ def build_data():
         suite["scripts"] = resources(spec["scripts"])
         suite["results"] = resources(spec["results"])
         tables = [table for source in spec["documents"] for table in markdown_tables(source)]
-        if suite["id"] in additional:
+        if suite["id"] == "fleet":
+            tables[:0] = fleet_tables()
+        elif suite["id"] in additional:
             tables.extend(additional[suite["id"]]())
         if suite["id"] == "overview":
             order = {table_id: index for index, table_id in enumerate(FEATURED)}

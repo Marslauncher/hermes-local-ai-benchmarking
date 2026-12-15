@@ -340,6 +340,42 @@ h1 {
   font-size: clamp(1.5rem, 2.45vw, 2.27rem);
 }
 
+.fleet-trial-controls, .fleet-system-filter, .fleet-effort-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .55rem;
+}
+
+.fleet-trial-controls {
+  gap: .55rem 1.35rem;
+  margin-bottom: .8rem;
+  font-size: .93rem;
+}
+
+.fleet-system-filter, .fleet-effort-label { font-weight: 650; }
+
+.fleet-system-filter select, .fleet-effort-option {
+  min-height: 40px;
+  max-width: 100%;
+  padding: .3rem .65rem;
+  border: 1px solid var(--table-line);
+  border-radius: 5px;
+  color: var(--ink);
+  background: var(--paper);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.fleet-effort-option[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--selected);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.fleet-effort-option:not(:disabled):hover { border-color: var(--accent); }
+.fleet-effort-option:disabled { color: var(--muted); background: var(--sidebar); cursor: default; }
+
 .sources {
   display: flex;
   flex-wrap: wrap;

@@ -119,6 +119,11 @@
       "description": "Three fresh requests per shared-code prompt, with a 128-output-token budget. The separate exact identifier recall gate did not pass. The matched stock control, native Hermes trials, and longer sweeps did not run."
     },
     {
+      "id": "gmlx-qualification",
+      "label": "gmlx DFlash 2 qualification on Mac A",
+      "description": "Shared-code fixtures at 16K and 64K configured limits. Both runs stopped at the macOS memory guard. Completed tiers report three requests. Interrupted tiers link to individual observations."
+    },
+    {
       "id": "splash-181-runtime",
       "label": "Splash 1.8.1 and 1.8.0 on Mac A",
       "description": "Matched 8-, 65-, and 230-function code fixtures with three fresh requests per tier and a 128-token response cap. Only the Splash release changes. Both arms use stock Qwen4 UD-Q4_K_XL, the same Inco DFlash 2 draft, INT8 KV, and a 524,288-token serving limit."
@@ -1670,6 +1675,74 @@
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#flint-v11-standalone-qualification"
       },
       "note": "Exact identifier recall failed."
+    },
+    {
+      "id": "gmlx-0513-64k",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "gmlx 0.5.13 · DFlash 2 · 64K cap · automatic cache",
+      "host": "Mac A",
+      "cohort": "gmlx-qualification",
+      "results": {
+        "1k": {
+          "decode": 135.99,
+          "input": "428–433",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": null,
+          "input": "2,824",
+          "samples": 2,
+          "note": "Incomplete tier. See raw results for the individual requests completed before the memory stop."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-gmlx-0513-qualification.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#gmlx-0513-on-mac-a"
+      },
+      "note": "DFlash 2 accepted draft tokens. The runtime dropped the requested 8-bit KV. Memory pressure ended the run."
+    },
+    {
+      "id": "gmlx-0513-16k-compact-cache",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "gmlx 0.5.13 · DFlash 2 · 16K cap · compact cache",
+      "host": "Mac A",
+      "cohort": "gmlx-qualification",
+      "results": {
+        "1k": {
+          "decode": 132.68,
+          "input": "427–430",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 117.11,
+          "input": "2,823–2,826",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": null,
+          "input": "9,753",
+          "samples": 1,
+          "note": "Incomplete tier. See raw results for the individual requests completed before the memory stop."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-gmlx-0513-qualification.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#gmlx-0513-on-mac-a"
+      },
+      "note": "DFlash 2 accepted draft tokens. The runtime dropped the requested 8-bit KV. Memory pressure ended the run."
     },
     {
       "id": "watch-mac-a-splash-1-8-0",

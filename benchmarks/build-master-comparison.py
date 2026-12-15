@@ -63,6 +63,11 @@ FLINT_COHORT = (
     "flint-qualification", "Flint v1.1 qualification on Mac B",
     "Three fresh requests per shared-code prompt, with a 128-output-token budget. The separate exact identifier recall gate did not pass. The matched stock control, native Hermes trials, and longer sweeps did not run.",
 )
+GMLX_COHORT = (
+    "gmlx-qualification", "gmlx DFlash 2 qualification on Mac A",
+    "Shared-code fixtures at 16K and 64K configured limits. Both runs stopped at the macOS memory guard. "
+    "Completed tiers report three requests. Interrupted tiers link to individual observations.",
+)
 SPLASH_RELEASE_COHORT = (
     "splash-181-runtime", "Splash 1.8.1 and 1.8.0 on Mac A",
     "Matched 8-, 65-, and 230-function code fixtures with three fresh requests per tier and a 128-token response cap. "
@@ -264,6 +269,28 @@ def standard_api_results(report):
         results[tier] = (api_cell(eligible) if eligible else
                          cell(None, "", 0, note="No sustained decode sample."))
     return results
+
+
+def gmlx_rows():
+    filename = "inference-watch/mac-a-gmlx-0513-qualification.json"
+    if not (ROOT / "results" / filename).is_file():
+        return
+    for name, run in result_file(filename)["runs"].items():
+        results = {CODE_TIERS[key]: api_cell(workload["samples"])
+                   for key, workload in run["workloads"].items()}
+        interrupted = run["interrupted_tier"]
+        missed = CODE_TIERS[interrupted["workload"]]
+        results[missed] = cell(
+            None, [sample["prompt_tokens"] for sample in interrupted["samples"]], len(interrupted["samples"]),
+            note="Incomplete tier. See raw results for the individual requests completed before the memory stop.",
+        )
+        cap = run["context_tokens"] // 1024
+        cache = "compact cache" if run["compact_cache"] else "automatic cache"
+        yield comparison_row(
+            f"gmlx-0513-{name}", QWEN, f"gmlx 0.5.13 · DFlash 2 · {cap}K cap · {cache}", "Mac A",
+            GMLX_COHORT[0], results, filename, "docs/inference-watch.md#gmlx-0513-on-mac-a",
+            note="DFlash 2 accepted draft tokens. The runtime dropped the requested 8-bit KV. Memory pressure ended the run.",
+        )
 
 
 def ora_quant_rows():
@@ -778,6 +805,7 @@ def build():
     repository = list(repository_rows())
     ora_quant = list(ora_quant_rows())
     flint_qualification = list(flint_qualification_rows())
+    gmlx = list(gmlx_rows())
     splash_release = list(splash_release_rows(
         "Mac A", SPLASH_RELEASE_COHORT[0], "docs/inference-watch.md#splash-181-versus-180-on-mac-a",
     ))
@@ -817,7 +845,7 @@ def build():
         ),
     ))
     rows = [
-        *repository, *ora_quant, *flint_qualification, *splash_release, *splash_release_worker, *splash_release_context,
+        *repository, *ora_quant, *flint_qualification, *gmlx, *splash_release, *splash_release_worker, *splash_release_context,
         *splash_release_long_context, *qwegn, *luceloop, *windows_exl3, *windows_gguf, *windows_repository,
         *windows_strata,
         *splash_rows(), *standard_api_rows(),
@@ -828,6 +856,7 @@ def build():
         *((REPOSITORY_COHORT,) if repository else ()),
         *((ORA_COHORT,) if ora_quant else ()),
         *((FLINT_COHORT,) if flint_qualification else ()),
+        *((GMLX_COHORT,) if gmlx else ()),
         *((SPLASH_RELEASE_COHORT,) if splash_release else ()),
         *((SPLASH_RELEASE_WORKER_COHORT,) if splash_release_worker else ()),
         *(SPLASH_RELEASE_CONTEXT_COHORTS if splash_release_context else ()),

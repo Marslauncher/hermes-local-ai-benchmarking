@@ -500,6 +500,8 @@ All nine requests generated 128 tokens and reported zero cached input. Exact rec
 
 Compact had 2.89–4.08× the median decode rate of the Liqdmetal configuration with the same host and shared-code prompts. The checkpoint layout, expert placement and native executable all differ between those stacks. The measurements cover direct generation, exact recall and a typed tool round trip. [Sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/windows-strata-16k) · [Pinned artifact manifest](../benchmarks/windows/sm86-artifact-manifest.json) · [Configuration template](../benchmarks/windows/compact-v3.sm86.template.json) · [Shared-code driver](../benchmarks/windows/bench-strata-16k.py)
 
+The 16K route passed direct HTTP testing. Hermes 0.23.6+3019.g5ba2a34 rejected all four native fixture sessions at its 64,000-token agent admission check, before inference or tool calls. Those attempts yielded no coding or delegation score. Native Hermes qualification requires a separate run with a verified server context of at least 64,000 tokens. [Native admission receipts](../results/inference-watch/windows-b-strata-compact-v3-16k-hermes-admission.json)
+
 ### Native Hermes coding on RTX 3090
 
 Windows 3090 A ran each of the four native Hermes coding fixtures once per checkpoint through the same 65,536-token llama.cpp server configuration. The private Hermes harness used the installed Windows source at revision `3c4aac36` with Low reasoning. A complete agent pass requires a finished structured turn and independent acceptance. The setup failures from the earlier launcher attempts ended before inference and are recorded with the ledger receipts. [Hermes trial data](../results/inference-watch/windows-a-gguf-64k-native-hermes.json) · [Windows native fixture adapter](../benchmarks/windows/native-hermes.py) · [Fixture source](../benchmarks/swift/bench-swift-hermes.py)
@@ -510,3 +512,20 @@ Windows 3090 A ran each of the four native Hermes coding fixtures once per check
 | SelfForge | 3/4 | 4/4 | 1/1 | 725.564 |
 
 Stock Qwen4 finished all four agent turns and the four-fixture batch in 522.509 s. SelfForge passed all four independent code checks and finished three turns. Its inventory turn hit the 195-second limit after retrying a failed patch, even though the edited code passed. The SelfForge batch took 725.564 s. These single-repeat native results add real tool and delegation evidence to the shared-code timing and repository measurements. [Detailed receipts](../results/inference-watch/windows-a-gguf-64k-native-hermes.json)
+
+### gmlx 0.5.13 on Mac A
+
+gmlx loaded the stock Qwen4 UD-Q4_K_XL GGUF with the Unsloth Q4_K_M conversion of the RadixArk DFlash 2 draft. The pinned arm64 environment used Python 3.12.16, MLX 0.32.3, and mlx-kquant 0.5.22. The server logged the DFlash 2 loader and accepted draft tokens. It also reported that its Qwen4 cache stack could not apply the requested uniform 8-bit KV setting. [Runtime source](https://github.com/asher/gmlx/tree/e82899693b4c376dfe69ed9f6fa5ac5591f940ae) · [Draft provenance](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/MTP/DFLASH_NOTICE)
+
+| Configured cap (tokens) | Shared-code tier | Median input (tokens) | Median first token (s) | Median decode (tok/s) | Median wall time (s) | Completed requests (count) |
+| ---: | --- | ---: | ---: | ---: | ---: | --- |
+| 65,536 | Short | 431 | 0.285 | 135.99 | 1.213 | 3/3 |
+| 65,536 | Medium | — | — | — | — | 2/3 |
+| 65,536 | Long | — | — | — | — | 0/3 |
+| 16,384 | Short | 427 | 0.277 | 132.68 | 1.234 | 3/3 |
+| 16,384 | Medium | 2,825 | 1.100 | 117.11 | 2.185 | 3/3 |
+| 16,384 | Long | — | — | — | — | 1/3 |
+
+The host memory guard stopped both runs. With smaller runtime and prefix caches at 16K, the first long request completed at 121.81 tok/s on 9,753 input tokens. The guard interrupted the next request. Native Hermes, repository coding and long-context ledger qualification remain unmeasured for this route. The standalone 524,288-token Splash service resumed after each attempt. The comparison shows medians only for tiers with all three requests. [Raw timing, memory and speculation receipts](../results/inference-watch/mac-a-gmlx-0513-qualification.json) · [Sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/gmlx-qualification)
+
+To reproduce, use the verified gmlx wheel with its headless dependencies in an isolated environment. The 16K run capped the MLX buffer cache at 1.5 GiB, the APC block pool at 384 blocks, and the checkpoint, anchor, and draft sidecar caches at 512, 256, and 128 MiB. The benchmark opens one loopback inference slot, checks production availability and macOS memory pressure, and restores the existing Splash service after the test. [Benchmark driver](../benchmarks/inference-watch/bench-gmlx.py)

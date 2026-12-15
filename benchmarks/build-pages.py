@@ -39,6 +39,7 @@ SUITES = (
                     ("Inkling benchmark", "benchmarks/inkling-ab.py"),
                     ("Matched Ora coding and throughput", "benchmarks/inference-watch/bench-ora.py"),
                     ("Matched mometal coding and throughput", "benchmarks/inference-watch/bench-mometal.py"),
+                    ("gmlx DFlash 2 qualification", "benchmarks/inference-watch/bench-gmlx.py"),
                     ("Standalone benchmark commands", "benchmarks/README.md")),
         "results": (("Qwen4 runtime samples", "results/qwen-stack"),
                     ("MTP depth samples", "results/mtp-depth"),

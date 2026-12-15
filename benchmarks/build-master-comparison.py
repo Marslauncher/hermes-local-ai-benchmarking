@@ -112,6 +112,11 @@ WINDOWS_REPOSITORY_COHORT = (
     "Three fresh repository inputs per tier on Windows 3090 A with an unchanged CUDA placement and Q8 KV. "
     "Cells include exact identifier recall, Python signature checks and first-token latency.",
 )
+WINDOWS_REPOSITORY_128K_COHORT = (
+    "windows-gguf-repo-128k", "Qwen4 and SelfForge repository prompts on RTX 3090 at 128K",
+    "Three fresh repository inputs per tier with the same CUDA placement and Q8 KV on Windows 3090 A. "
+    "The configured ceiling is 131,072 tokens.",
+)
 WINDOWS_STRATA_COHORT = (
     "windows-strata-16k", "Strata checkpoint stacks on RTX 3090 at 16K",
     "Three fresh code samples per tier on Windows 3090 B with the official SM86 build. "
@@ -679,8 +684,8 @@ def repository_cell(attempts, settings):
     return cell(rate, measured_inputs or "Unrecorded", len(measured), cache=cached or None, note=" · ".join(notes))
 
 
-def windows_repository_rows():
-    filename = "inference-watch/windows-a-gguf-64k-repository.json"
+def windows_repository_rows(context, cohort):
+    filename = f"inference-watch/windows-a-gguf-{context}-repository.json"
     if not (ROOT / "results" / filename).is_file():
         return
     arms = result_file(filename)["arms"]
@@ -690,10 +695,11 @@ def windows_repository_rows():
         for sample in report["samples"]:
             groups[REPOSITORY_WINDOWS[sample["level_tokens"]]].append(sample)
         results = {tier: repository_cell(samples, report["client_settings"]) for tier, samples in groups.items()}
+        row_prefix = "windows-a-gguf-repo" if context == "64k" else f"windows-a-gguf-repo-{context}"
         yield comparison_row(
-            f"windows-a-gguf-repo-{name}", model, "llama.cpp b13265 CUDA · Q4_K_M · 26 CPU-expert layers",
-            "Windows 3090 A", WINDOWS_REPOSITORY_COHORT[0], results, filename,
-            "docs/inference-watch.md#rtx-3090-repository-prompts-at-64k",
+            f"{row_prefix}-{name}", model, "llama.cpp b13265 CUDA · Q4_K_M · 26 CPU-expert layers",
+            "Windows 3090 A", cohort[0], results, filename,
+            f"docs/inference-watch.md#rtx-3090-repository-prompts-at-{context}",
         )
 
 
@@ -834,7 +840,8 @@ def build():
         ),
     ))
     windows_exl3 = list(windows_exl3_rows())
-    windows_repository = list(windows_repository_rows())
+    windows_repository = list(windows_repository_rows("64k", WINDOWS_REPOSITORY_COHORT))
+    windows_repository_128k = list(windows_repository_rows("128k", WINDOWS_REPOSITORY_128K_COHORT))
     windows_strata = list(windows_strata_rows())
     windows_gguf = list(watch_stack_rows(
         "inference-watch/windows-a-gguf-16k-resident-experts.json", "Windows 3090 A", WINDOWS_GGUF_COHORT[0],
@@ -847,7 +854,7 @@ def build():
     rows = [
         *repository, *ora_quant, *flint_qualification, *gmlx, *splash_release, *splash_release_worker, *splash_release_context,
         *splash_release_long_context, *qwegn, *luceloop, *windows_exl3, *windows_gguf, *windows_repository,
-        *windows_strata,
+        *windows_repository_128k, *windows_strata,
         *splash_rows(), *standard_api_rows(),
         *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
         *ornith_prefix_rows(), *special_runtime_rows(),
@@ -866,6 +873,7 @@ def build():
         *((WINDOWS_EXL3_COHORT,) if windows_exl3 else ()),
         *((WINDOWS_GGUF_COHORT,) if windows_gguf else ()),
         *((WINDOWS_REPOSITORY_COHORT,) if windows_repository else ()),
+        *((WINDOWS_REPOSITORY_128K_COHORT,) if windows_repository_128k else ()),
         *((WINDOWS_STRATA_COHORT,) if windows_strata else ()),
         *COHORTS,
     )

@@ -179,6 +179,11 @@
       "description": "Three fresh repository inputs per tier on Windows 3090 A with an unchanged CUDA placement and Q8 KV. Cells include exact identifier recall, Python signature checks and first-token latency."
     },
     {
+      "id": "windows-gguf-repo-128k",
+      "label": "Qwen4 and SelfForge repository prompts on RTX 3090 at 128K",
+      "description": "Three fresh repository inputs per tier with the same CUDA placement and Q8 KV on Windows 3090 A. The configured ceiling is 131,072 tokens."
+    },
+    {
       "id": "windows-strata-16k",
       "label": "Strata checkpoint stacks on RTX 3090 at 16K",
       "description": "Three fresh code samples per tier on Windows 3090 B with the official SM86 build. The two stacks use different checkpoint layouts and native engine paths."
@@ -2589,6 +2594,98 @@
       "method": {
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#rtx-3090-repository-prompts-at-64k"
+      }
+    },
+    {
+      "id": "windows-a-gguf-repo-128k-qwen",
+      "model": "Qwen4-35B-A3B · GGML GGUF",
+      "modelId": "qwen4-ggml-gguf",
+      "run": "llama.cpp b13265 CUDA · Q4_K_M · 26 CPU-expert layers",
+      "host": "Windows 3090 A",
+      "cohort": "windows-gguf-repo-128k",
+      "results": {
+        "3k": {
+          "decode": 59.1,
+          "input": "2,663–2,665",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "TTFT 8.27 s · IDs 9/9 · Signature 3/3 · 384 output tokens"
+        },
+        "10k": {
+          "decode": 57.83,
+          "input": "9,166–9,169",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "TTFT 25.67 s · IDs 9/9 · Signature 3/3 · 384 output tokens"
+        },
+        "64k": {
+          "decode": 57.61,
+          "input": "59,077–59,080",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "TTFT 146.24 s · IDs 9/9 · Signature 3/3 · 384 output tokens"
+        },
+        "128k": {
+          "decode": 55.59,
+          "input": "117,950–117,951",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "TTFT 289.89 s · IDs 9/9 · Signature 3/3 · 384 output tokens"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/windows-a-gguf-128k-repository.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#rtx-3090-repository-prompts-at-128k"
+      }
+    },
+    {
+      "id": "windows-a-gguf-repo-128k-selfforge",
+      "model": "SelfForge 35B Gen 3.2 · GGUF",
+      "modelId": "selfforge-35b-gen32-gguf",
+      "run": "llama.cpp b13265 CUDA · Q4_K_M · 26 CPU-expert layers",
+      "host": "Windows 3090 A",
+      "cohort": "windows-gguf-repo-128k",
+      "results": {
+        "3k": {
+          "decode": 60.11,
+          "input": "2,664–2,665",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "TTFT 8.98 s · IDs 9/9 · Signature 3/3 · 384 output tokens"
+        },
+        "10k": {
+          "decode": 60.15,
+          "input": "9,166–9,168",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "TTFT 27.98 s · IDs 9/9 · Signature 3/3 · 384 output tokens"
+        },
+        "64k": {
+          "decode": 59.86,
+          "input": "58,967–58,968",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "TTFT 162.17 s · IDs 9/9 · Signature 3/3 · 384 output tokens"
+        },
+        "128k": {
+          "decode": 57.4,
+          "input": "117,948–117,951",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "TTFT 318.95 s · IDs 9/9 · Signature 3/3 · 384 output tokens"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/windows-a-gguf-128k-repository.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#rtx-3090-repository-prompts-at-128k"
       }
     },
     {

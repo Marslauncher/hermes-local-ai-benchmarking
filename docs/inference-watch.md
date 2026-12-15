@@ -472,6 +472,28 @@ Each model ran a fresh request and an edited follow-up with 192 generated tokens
 | SelfForge | Cold | 62,211 | 13 | 153.492 | 60.32 | 156.659 | 3/3 |
 | SelfForge | Warm | 62,210 | 61,951 | 0.896 | 61.13 | 4.021 | 3/3 |
 
+### RTX 3090 repository prompts at 128K
+
+Windows 3090 A completed both previously pinned llama.cpp b13265 CUDA 12.4 runs at a 131,072-token cap. Both used Q8 KV, 26 CPU-expert layers, no expert cache, reasoning off, and three fresh requests per tier with a 384-token output cap. Each checkpoint passed all 12 repository checks. The controls and candidate used their exact previously staged weights, and both private runs restored available GPU memory after teardown. [Repository receipts](../results/inference-watch/windows-a-gguf-128k-repository.json) · [Sortable 128K comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/windows-gguf-repo-128k)
+
+| Nominal tier | Qwen4 input (tokens) | SelfForge input (tokens) | Qwen4 decode (tok/s) | SelfForge decode (tok/s) | Qwen4 first token (s) | SelfForge first token (s) | Qwen4 wall time (s) | SelfForge wall time (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3K | 2,665 | 2,664 | 59.10 | 60.11 | 8.273 | 8.979 | 14.753 | 15.292 |
+| 10K | 9,169 | 9,167 | 57.83 | 60.15 | 25.671 | 27.984 | 32.309 | 34.345 |
+| 64K | 59,079 | 58,967 | 57.61 | 59.86 | 146.237 | 162.170 | 152.875 | 168.650 |
+| 128K | 117,951 | 117,950 | 55.59 | 57.40 | 289.887 | 318.952 | 296.684 | 325.627 |
+
+SelfForge decoded 3.26% faster at the largest tier. The first token took 10.03% longer and the total request took 9.76% longer. These runs measure repository retrieval and exact code signature checks over HTTP. [Independent native Hermes results at 64K](#native-hermes-coding-on-rtx-3090)
+
+Both checkpoints also retrieved all three ledger entries from a 124,490-token cold request and a warm follow-up with 124,230 cached tokens. Both passed the typed tool round trip. Each cache state has one sample per checkpoint. [Ledger and tool receipts](../results/inference-watch/windows-a-gguf-128k-ledger.json)
+
+| Checkpoint | Cache state | Input (tokens) | Reused input (tokens) | First token (s) | Decode (tok/s) | Wall time (s) | Exact recall (count) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stock Qwen4 | Cold | 124,490 | 13 | 280.399 | 54.32 | 283.917 | 3/3 |
+| Stock Qwen4 | Warm | 124,489 | 124,230 | 0.856 | 55.50 | 4.299 | 3/3 |
+| SelfForge | Cold | 124,490 | 13 | 306.391 | 57.67 | 309.705 | 3/3 |
+| SelfForge | Warm | 124,489 | 124,230 | 0.932 | 57.19 | 4.274 | 3/3 |
+
 ### Liqdmetal Strata pack on RTX 3090
 
 Windows 3090 B ran the pinned Liqdmetal Qwen4 Strata pack with the official Strata 0.1.79 CUDA 13 SM86 package, Q4 KV, direct PLE reads, configured expert memory budget of 12 GiB, and one slot. The pack and its separate Unsloth PLE shard occupied 57,856,219,757 bytes. The original recipe uses an SM120 executable and a substantially larger resident context allocation. This comparison used 16,384 configured tokens, built-in lookup depth 2, and no MTP, DFlash or steering sidecar. The loader rejected lookup depth 0 before the first 8K request. Setting it to 2 passed the 8K completion and typed tool smoke before the 16K run. [Pinned pack](https://huggingface.co/liqdmetal/Qwen4-35B-A3B-1M-Strata-Pack/tree/77c18edda5a1432693259393098db60a12d34525) · [Official compatible CUDA package](https://github.com/Niko1221/Strata/releases/tag/v0.2.30) · [8K smoke](../results/inference-watch/windows-b-liqdmetal-strata-8k-smoke.json)

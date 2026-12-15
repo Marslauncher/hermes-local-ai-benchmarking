@@ -118,7 +118,18 @@ The Mac pair offers 96 GiB across two separate 48 GiB memory pools. A distribute
 
 MacSeek demonstrates SSD-streamed 1214 inference in the compact Atomic stock layout on a single 64 GB M5 Pro. It recommends at least 240 GB free on the internal SSD and does not document sharding across Macs. Atomic Engine’s 1214 Maya path uses CUDA 13 on x86-64 and has no Metal worker. DwarfStar documents paired resident shards on 128 GB Macs. No reviewed runtime demonstrated the combination of 1214 expert streaming and paired RDMA on these two 48 GiB Macs. [MacSeek requirements and measurements](https://github.com/arnavprabhu/deepseek-v4-flash-mac/blob/17aaec9d2c16bb6872314db585726201823a8b13/README.md) · [Atomic Engine CUDA Maya](https://github.com/AtomicBot-ai/atomic-engine/blob/802cd18a3e75416a691bf270e90bcf616ac25fbb/tools/maya/README.md) · [DwarfStar distributed inference](https://github.com/bell-kevin/dwarfStar/blob/b7e9f0091139999b6c070a57590c447c5741da5c/README.md#distributed-inference)
 
-Both model requests stopped at feasibility screening before any weight download. There are no paired model throughput, context or Hermes quality samples.
+The December 14 attempts stopped at feasibility screening before any weight download. That check produced no model throughput, context or Hermes quality samples.
+
+### December 15 recovery with SSD-backed weights
+
+The exact Atomic compact GGUF contains 123.00 GiB of routed experts, 78.68 GiB of Engram and 5.88 GiB of other tensors. The existing llama.cpp b13104 loader can keep the routed experts in file-backed CPU mappings and read Engram rows on demand. The allocation planner recognized all seven exact shard headers and split the remaining Metal tensors across both Macs. The worker logged two Apple RDMA connections with zero observed TCP fallback. [DeepSeek loader](https://github.com/ggml-org/llama.cpp/blob/b13104/src/models/deepseek41.cpp) · [Planning receipt](../results/inference-watch/deepseek-1214-rdma-fit.json)
+
+| Planned device | Model tensors (MiB) | Context buffers (MiB) | Compute buffers (MiB) |
+| --- | ---: | ---: | ---: |
+| Mac A Metal | 2,819 | 17 | 196 |
+| Mac B Metal over RDMA | 2,770 | 9 | 194 |
+
+The planner used a 4,096-token context. It read headers without allocating real weights or generating tokens. Its 206,957 MiB host model figure describes logical storage. Actual RAM, SSD reads and throughput require a full-weight smoke test. Exact checksum-verified downloads started on Mac A and Windows 3090 B. The Windows Abyss and standalone MacSeek lanes remain separate from paired inference. [Abyss 1214 release](https://github.com/zephel01/Abyss/releases/tag/v1.3.266) · [MacSeek source](https://github.com/arnavprabhu/MacSeek/tree/cde88d1a8973508be66320bd978d09b2518edcd0)
 
 ## Reproduce the paired suite
 

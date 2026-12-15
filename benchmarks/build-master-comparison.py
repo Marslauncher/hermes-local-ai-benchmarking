@@ -108,9 +108,9 @@ WINDOWS_REPOSITORY_COHORT = (
     "Cells include exact identifier recall, Python signature checks and first-token latency.",
 )
 WINDOWS_STRATA_COHORT = (
-    "windows-strata-16k", "Liqdmetal Strata pack on RTX 3090 at 16K",
-    "Standalone Windows 3090 B results using the official SM86 build and built-in lookup depth 2. "
-    "Three fresh code samples per tier. This workload has one measured configuration.",
+    "windows-strata-16k", "Strata checkpoint stacks on RTX 3090 at 16K",
+    "Three fresh code samples per tier on Windows 3090 B with the official SM86 build. "
+    "The two stacks use different checkpoint layouts and native engine paths.",
 )
 
 QWEN = ("Qwen4-35B-A3B · Unsloth GGUF", "qwen4-unsloth-gguf")
@@ -121,6 +121,7 @@ QWEN_WINDOWS_EXL3 = ("Qwen4-35B-A3B · EXL3 v2", "qwen4-exl3-v2-rtx3090")
 QWEN_GGML_GGUF = ("Qwen4-35B-A3B · GGML GGUF", "qwen4-ggml-gguf")
 SELFFORGE = ("SelfForge 35B Gen 3.2 · GGUF", "selfforge-35b-gen32-gguf")
 STRATA_QWEN = ("Qwen4-35B-A3B · Liqdmetal Strata", "qwen4-liqdmetal-strata")
+STRATA_COMPACT = ("Qwen4-35B-A3B · Strata Compact v3", "qwen4-strata-compact-v3")
 QWEN_QWP = ("Qwen4-35B-A3B QAT · QWP_4", "qwen4-qwegn-qwp4")
 LUCELOOP = ("LuceLoop 26B Fast · GGUF", "luceloop-fast-gguf")
 SWIFT = ("Swift Qwen4-35B-A3B · GGUF", "qwen4-swift-gguf")
@@ -389,17 +390,26 @@ def windows_exl3_rows():
         )
 
 
-def windows_strata_row():
-    filename = "inference-watch/windows-b-liqdmetal-strata-16k.json"
-    if not (ROOT / "results" / filename).is_file():
-        return None
-    report = result_file(filename)
-    return comparison_row(
-        "windows-b-strata-liqdmetal", STRATA_QWEN, "Strata 0.1.79 CUDA · Lookup depth 2 · Q4 KV",
-        "Windows 3090 B", WINDOWS_STRATA_COHORT[0], standard_api_results(report["shared_code"]),
-        filename, "docs/inference-watch.md#liqdmetal-strata-pack-on-rtx-3090",
-        note="Exact cold identifier recall and the typed tool round trip passed.",
+def windows_strata_rows():
+    configurations = (
+        (
+            "liqdmetal", STRATA_QWEN, "Strata 0.1.79 CUDA · Lookup depth 2 · Q4 KV",
+            "inference-watch/windows-b-liqdmetal-strata-16k.json", "liqdmetal-strata-pack-on-rtx-3090",
+        ),
+        (
+            "compact-v3", STRATA_COMPACT, "Strata 0.1.79 CUDA · Compact v3 · Q4 KV",
+            "inference-watch/windows-b-strata-compact-v3-16k.json", "strata-compact-v3-on-rtx-3090",
+        ),
     )
+    for key, model, configuration, filename, anchor in configurations:
+        if not (ROOT / "results" / filename).is_file():
+            continue
+        results = standard_api_results(result_file(filename)["shared_code"])
+        yield comparison_row(
+            f"windows-b-strata-{key}", model, configuration, "Windows 3090 B",
+            WINDOWS_STRATA_COHORT[0], results, filename, f"docs/inference-watch.md#{anchor}",
+            note="Exact cold identifier recall and the typed tool round trip passed.",
+        )
 
 
 def standard_api_rows():
@@ -797,7 +807,7 @@ def build():
     ))
     windows_exl3 = list(windows_exl3_rows())
     windows_repository = list(windows_repository_rows())
-    windows_strata = windows_strata_row()
+    windows_strata = list(windows_strata_rows())
     windows_gguf = list(watch_stack_rows(
         "inference-watch/windows-a-gguf-16k-resident-experts.json", "Windows 3090 A", WINDOWS_GGUF_COHORT[0],
         "qwen4-and-selfforge-gguf-at-16k",
@@ -809,7 +819,7 @@ def build():
     rows = [
         *repository, *ora_quant, *flint_qualification, *splash_release, *splash_release_worker, *splash_release_context,
         *splash_release_long_context, *qwegn, *luceloop, *windows_exl3, *windows_gguf, *windows_repository,
-        *([windows_strata] if windows_strata else []),
+        *windows_strata,
         *splash_rows(), *standard_api_rows(),
         *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
         *ornith_prefix_rows(), *special_runtime_rows(),

@@ -175,8 +175,8 @@
     },
     {
       "id": "windows-strata-16k",
-      "label": "Liqdmetal Strata pack on RTX 3090 at 16K",
-      "description": "Standalone Windows 3090 B results using the official SM86 build and built-in lookup depth 2. Three fresh code samples per tier. This workload has one measured configuration."
+      "label": "Strata checkpoint stacks on RTX 3090 at 16K",
+      "description": "Three fresh code samples per tier on Windows 3090 B with the official SM86 build. The two stacks use different checkpoint layouts and native engine paths."
     },
     {
       "id": "splash-sweep",
@@ -2552,6 +2552,43 @@
       "method": {
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#liqdmetal-strata-pack-on-rtx-3090"
+      },
+      "note": "Exact cold identifier recall and the typed tool round trip passed."
+    },
+    {
+      "id": "windows-b-strata-compact-v3",
+      "model": "Qwen4-35B-A3B · Strata Compact v3",
+      "modelId": "qwen4-strata-compact-v3",
+      "run": "Strata 0.1.79 CUDA · Compact v3 · Q4 KV",
+      "host": "Windows 3090 B",
+      "cohort": "windows-strata-16k",
+      "results": {
+        "1k": {
+          "decode": 115.36,
+          "input": "417",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 111,
+          "input": "2,811",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 109.77,
+          "input": "9,741",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/windows-b-strata-compact-v3-16k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#strata-compact-v3-on-rtx-3090"
       },
       "note": "Exact cold identifier recall and the typed tool round trip passed."
     },

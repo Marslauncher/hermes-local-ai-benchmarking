@@ -25,6 +25,19 @@ def stream_events(path):
             yield parsed
 
 
+def isolated_launcher(hermes, home):
+    active_python = SOURCE.with_name("hermes-python.ready")
+    if not active_python.is_file():
+        return [hermes], {}
+    executable = Path(active_python.read_text(encoding="ascii").strip())
+    source = Path(hermes).resolve().parent.parent / "hermes-agent"
+    if not executable.is_file() or not (source / "hermes_cli" / "main.py").is_file():
+        raise RuntimeError("The verified installed Windows Hermes interpreter became unavailable.")
+    return [str(executable), "-m", "hermes_cli.main"], {
+        "PYTHONPATH": str(source), "HERMES_INSTALL_STATE_DIR": str(home / "install-state"),
+    }
+
+
 def native_trials(endpoint, model, context, output, repeats):
     if hashlib.sha256(SOURCE.read_bytes()).hexdigest() != SHA:
         raise RuntimeError("Native fixture file did not match its pinned digest.")
@@ -63,8 +76,10 @@ def run_trial(hermes, endpoint, model, context, output, fixture, write_fixture):
     query = output / "prompt.txt"
     query.write_text(prompt, encoding="utf-8")
     options = "file,terminal,delegation" if fixture.note else "file,terminal"
-    command = [hermes, "chat", "--cli", "--oneshot", "--ignore-rules", "--format", "stream-json", "--in", str(worktree),
-               "--reasoning", "low", "--max-turns", "20", "--run-budget", "180", "-t", options,
+    launcher, launch_settings = isolated_launcher(hermes, home)
+    env.update(launch_settings)
+    command = [*launcher, "chat", "--cli", "--oneshot", "--ignore-rules", "--format", "stream-json", "--in", str(worktree),
+               "--reasoning", "low", "--max-turns", "20", "-t", options,
                "--query-file", str(query)]
     events_file = output / "events.jsonl"
     started = time.monotonic()

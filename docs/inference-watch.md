@@ -485,3 +485,28 @@ Each tier ran three fresh requests with 128 output tokens per request and zero c
 | Long | 9,741 | 14.682 | 667.10 | 37.93 | 18.105 | 3 |
 
 The measured context range reaches 9,741 input tokens. The 1M context claim and publisher 5090 numbers require separate validation. Reproduce the Windows request sequence with the [16K configuration template](../benchmarks/windows/liqdmetal.sm86.spec2-16k.template.json), [artifact manifest](../benchmarks/windows/sm86-artifact-manifest.json) and [fixture driver](../benchmarks/windows/bench-liqdmetal-16k.py). The [pinned HTTP wrapper](https://github.com/Niko1221/Strata/tree/68d642db54d4e41054f74ff09d9d173dbcaa446d/terminal/serve) opens a private localhost listener. [Sortable result](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/windows-strata-16k)
+
+### Strata Compact v3 on RTX 3090
+
+The official Compact v3 QAT pack and its PLE table and tokenizer occupied 26,796,165,809 bytes. The 16K run used strata-q4-lite 0.1.79 on the same Windows 3090 B with CUDA 13 SM86, Q4 KV and one slot. The runtime reported 10 GiB of expert weights in VRAM, 1.34 GiB of experts in pinned host RAM and 10.7 GiB of locked host PLE. No speculative sidecar was active. The 8K completion and typed tool check passed before the 16K run. [Official checkpoint](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/tree/7075570aadec5c33168c9295521d032bc2b83c48) · [8K smoke](../results/inference-watch/windows-b-strata-compact-v3-8k-smoke.json)
+
+| Workload | Median input (tokens) | Median first token (s) | Median decode (tok/s) | Median wall time (s) | Requests (count) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Short | 417 | 0.195 | 115.36 | 1.292 | 3 |
+| Medium | 2,811 | 1.215 | 111.00 | 2.357 | 3 |
+| Long | 9,741 | 3.930 | 109.77 | 5.087 | 3 |
+
+All nine requests generated 128 tokens and reported zero cached input. Exact recall passed at 9,720 cold input tokens and the typed tool returned the expected result. Peak sampled GPU usage was 14,875 MiB, with 1,299 MiB in use before the test. Available VRAM returned to 23,027 MiB after the private listener closed. [Per-request metrics and teardown](../results/inference-watch/windows-b-strata-compact-v3-16k.json)
+
+Compact had 2.89–4.08× the median decode rate of the Liqdmetal configuration with the same host and shared-code prompts. The checkpoint layout, expert placement and native executable all differ between those stacks. The measurements cover direct generation, exact recall and a typed tool round trip. [Sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/windows-strata-16k) · [Pinned artifact manifest](../benchmarks/windows/sm86-artifact-manifest.json) · [Configuration template](../benchmarks/windows/compact-v3.sm86.template.json) · [Shared-code driver](../benchmarks/windows/bench-strata-16k.py)
+
+### Native Hermes coding on RTX 3090
+
+Windows 3090 A ran each of the four native Hermes coding fixtures once per checkpoint through the same 65,536-token llama.cpp server configuration. The private Hermes harness used the installed Windows source at revision `3c4aac36` with Low reasoning. A complete agent pass requires a finished structured turn and independent acceptance. The setup failures from the earlier launcher attempts ended before inference and are recorded with the ledger receipts. [Hermes trial data](../results/inference-watch/windows-a-gguf-64k-native-hermes.json) · [Windows native fixture adapter](../benchmarks/windows/native-hermes.py) · [Fixture source](../benchmarks/swift/bench-swift-hermes.py)
+
+| Checkpoint | Complete agent passes (count) | Independent code passes (count) | Verified delegations (count) | Total wall time (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Stock Qwen4 | 4/4 | 4/4 | 1/1 | 522.509 |
+| SelfForge | 3/4 | 4/4 | 1/1 | 725.564 |
+
+Stock Qwen4 finished all four agent turns and the four-fixture batch in 522.509 s. SelfForge passed all four independent code checks and finished three turns. Its inventory turn hit the 195-second limit after retrying a failed patch, even though the edited code passed. The SelfForge batch took 725.564 s. These single-repeat native results add real tool and delegation evidence to the shared-code timing and repository measurements. [Detailed receipts](../results/inference-watch/windows-a-gguf-64k-native-hermes.json)

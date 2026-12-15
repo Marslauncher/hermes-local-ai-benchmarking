@@ -6,8 +6,9 @@ import csv
 import html
 import json
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
+from statistics import mean, median
 from urllib.parse import quote, unquote, urlsplit
 
 
@@ -389,40 +390,150 @@ def hermes_trials():
     yield table
 
 
+FLEET_REASONING_LEVELS = ("off", "low", "medium", "high", "xhigh", "default", "auto")
+FLEET_MATCH_FIELDS = (
+    "host", "model", "model_revision", "runtime", "runtime_revision", "mode", "hermes_revision",
+    "hermes_version", "context_tokens", "context_source", "fixture_sha256", "max_output_tokens",
+    "thinking_budget_tokens", "thinking_token_budget", "strict_thinking",
+    "temperature", "top_p", "seed", "max_turns", "timeout_s",
+    "cache_policy", "comparison_id",
+)
+
+
+def fleet_number(number, decimals=2):
+    return "—" if number is None else f"{number:.{decimals}f}"
+
+
+def fleet_requested(receipt):
+    return receipt.get("reasoning_requested") or receipt.get("reasoning") or "—"
+
+
+def fleet_reasoning_label(setting):
+    if setting == "none":
+        return "Off (none)"
+    if setting == "xhigh":
+        return "XHigh"
+    return setting.capitalize() if setting in FLEET_REASONING_LEVELS else setting
+
+
+def fleet_effective(receipt, item):
+    return fleet_reasoning_label(item.get("reasoning_effective") or receipt.get("reasoning_effective")
+                                 or receipt.get("effective_reasoning") or "—")
+
+
+def fleet_metric(items, name, statistic, decimals=2):
+    values = [item[name] for item in items if item.get(name) is not None]
+    return fleet_number(statistic(values) if values else None, decimals)
+
+
+def fleet_reasoning_tables(records):
+    cohorts = defaultdict(lambda: defaultdict(list))
+    for receipt, item, source in records:
+        setting = fleet_requested(receipt)
+        if not receipt.get("fixture_sha256") or setting not in FLEET_REASONING_LEVELS:
+            continue
+        configuration = {field: receipt.get(field) for field in FLEET_MATCH_FIELDS}
+        key = json.dumps([configuration, item["case"]], sort_keys=True)
+        cohorts[key][setting].append((receipt, item, source))
+
+    rows = []
+    links = []
+    for settings in cohorts.values():
+        if len(settings) < 2:
+            continue
+        for setting in FLEET_REASONING_LEVELS:
+            if setting not in settings:
+                continue
+            runs = settings[setting]
+            receipt, example, source = runs[0]
+            attempted = [item for _, item, _ in runs]
+            completed = [item for item in attempted if item["status"] in ("passed", "failed")]
+            observed = [item["reasoning_channel_observed"] for item in attempted
+                        if item.get("reasoning_channel_observed") is not None]
+            effective = sorted({fleet_effective(report, item) for report, item, _ in runs} - {"—"})
+            rows.append((
+                receipt["host"], receipt["model"], receipt["runtime"], receipt["mode"].replace("_", " "),
+                receipt.get("context_tokens") or "—", receipt["fixture_sha256"][:12], example["case"],
+                fleet_reasoning_label(setting),
+                " / ".join(effective) or "—", receipt.get("max_output_tokens") or "—",
+                fleet_number(receipt.get("thinking_budget_tokens"), 0),
+                fleet_number(receipt.get("thinking_token_budget"), 0), len(runs), len(completed),
+                sum(item["status"] == "passed" for item in completed),
+                f"{sum(observed)}/{len(observed)}" if observed else "—",
+                fleet_metric(attempted, "reasoning_tokens", median, 1),
+                fleet_metric(attempted, "first_token_s", median, 3),
+                fleet_metric(attempted, "first_visible_token_s", median, 3),
+                fleet_metric(attempted, "wall_s", median, 3),
+                fleet_metric(attempted, "decode_tok_s", median),
+                fleet_metric(attempted, "end_to_end_tok_s", median),
+                fleet_metric(completed, "accuracy_score", mean),
+                fleet_metric(completed, "function_score", mean),
+            ))
+            links.append(source)
+    if rows:
+        table = build_table(
+            "Matched fleet reasoning",
+            ("System", "Checkpoint", "Runtime", "Mode", "Context (tokens)", "Fixture digest", "Case",
+             "Requested reasoning", "Resolved reasoning", "Output cap (tokens/request)",
+             "Requested thinking cap (tokens/request)", "Server thinking cap (tokens/request)",
+             "Trials", "Completed", "Passed", "Reasoning observed (trials)", "Median reasoning (tokens)",
+             "Median first token (s)", "Median first visible (s)", "Median wall (s)", "Median decode (tok/s)",
+             "Median end-to-end (tok/s)", "Mean accuracy (/1)", "Mean functionality (/1)"),
+            rows, "results/fleet",
+            "A match requires the same case, fixture, hardware, builds, harness, context and recorded controls. "
+            "Timing and token medians include attempted trials with measurements. Accuracy and functionality means use scored trials. "
+            "Reasoning token totals cover the whole trial when each model request reports them. "
+            "First visible measures the first text delta, which can precede the final answer.",
+        )
+        for row, source in zip(table["rows"], links, strict=True):
+            row[0]["href"] = source
+        yield table
+
+
 def fleet_tables():
     files = sorted((ROOT / "results/fleet").glob("*.json"))
     if not files:
         return
 
-    def value(number, decimals=2):
-        return "—" if number is None else f"{number:.{decimals}f}"
-
     rows = []
-    evidence = []
+    records = []
     for path in files:
         receipt = json.loads(path.read_text(encoding="utf-8"))
+        source = repo_url(path.relative_to(ROOT).as_posix())
         for item in receipt["results"]:
+            observed = item.get("reasoning_channel_observed")
+            reasoning_tokens = item.get("reasoning_tokens")
             rows.append((
                 receipt["host"], receipt["model"], receipt["runtime"], receipt["mode"].replace("_", " "),
-                receipt.get("context_tokens") or "—", receipt.get("reasoning", "—"),
+                receipt.get("context_tokens") or "—", fleet_reasoning_label(fleet_requested(receipt)),
+                fleet_reasoning_label(item.get("reasoning_effort_sent") or "—"), fleet_effective(receipt, item),
+                reasoning_tokens if reasoning_tokens is not None else "—",
+                {True: "Yes", False: "No", None: "—"}[observed],
                 (receipt.get("fixture_sha256") or "Initial")[:12], item["category"], item["case"],
-                item["status"], item["repeat"], value(item["decode_tok_s"]),
-                value(item.get("first_token_s"), 3), value(item.get("wall_s"), 3),
+                item["status"], item["repeat"], fleet_number(item["decode_tok_s"]),
+                fleet_number(item.get("first_token_s"), 3), fleet_number(item.get("first_visible_token_s"), 3),
+                fleet_number(item.get("wall_s"), 3), fleet_number(item.get("end_to_end_tok_s")),
                 item.get("input_tokens") if item.get("input_tokens") is not None else "—",
                 item.get("output_tokens") if item.get("output_tokens") is not None else "—",
-                value(item.get("accuracy_score")), value(item.get("function_score")),
+                fleet_number(item.get("accuracy_score")), fleet_number(item.get("function_score")),
             ))
-            evidence.append(repo_url(path.relative_to(ROOT).as_posix()))
+            records.append((receipt, item, source))
+    yield from fleet_reasoning_tables(records)
     table = build_table(
         "Measured fleet trials",
-        ("System", "Checkpoint", "Runtime", "Mode", "Context (tokens)", "Reasoning", "Fixture digest",
-         "Workload", "Case", "Status", "Repeat", "Decode (tok/s)", "First token (s)", "Wall time (s)",
-         "Input (tokens)", "Output (tokens)", "Accuracy (/1)", "Functionality (/1)"),
+        ("System", "Checkpoint", "Runtime", "Mode", "Context (tokens)", "Requested reasoning",
+         "Sent reasoning", "Resolved reasoning", "Reasoning (tokens)", "Reasoning channel observed", "Fixture digest",
+         "Workload", "Case", "Status", "Repeat", "Decode (tok/s)", "First token (s)", "First visible (s)",
+         "Wall time (s)", "End-to-end (tok/s)", "Input (tokens)", "Output (tokens)",
+         "Accuracy (/1)", "Functionality (/1)"),
         rows, "results/fleet",
-        "Match the fixture digest, case, mode, reasoning and cache state. A system link opens its trial receipt.",
+        "Requested, sent and resolved settings are recorded separately. A reasoning channel can appear even "
+        "when token counts are unavailable. A system link opens its trial receipt.",
     )
-    for row, url in zip(table["rows"], evidence, strict=True):
+    for row, (receipt, item, url) in zip(table["rows"], records, strict=True):
         row[0]["href"] = url
+        if resolution := item.get("reasoning_resolution") or receipt.get("reasoning_resolution"):
+            row[7]["tooltip"] = resolution
     yield table
 
 

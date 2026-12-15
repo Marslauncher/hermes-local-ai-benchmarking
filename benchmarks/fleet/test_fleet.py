@@ -9,10 +9,14 @@ import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
 from time import sleep
+from types import SimpleNamespace
+from urllib.request import ProxyHandler, Request, build_opener
 import unittest
 
 from cases import CASES
 from fixture_tools import Fixture, RETRY_EXAMPLES, assess_code, parse_response, response_shape
+from native_hermes import meter
+from provider_metrics import ProviderMeasurement, summarize
 
 
 RETRY_CODE = """def decision(status, attempts, budget):
@@ -27,7 +31,7 @@ RETRY_CODE = """def decision(status, attempts, budget):
 
 
 @contextmanager
-def sample_backend():
+def sample_backend(*, reasoning=False, stopped=False):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
             return
@@ -36,6 +40,9 @@ def sample_backend():
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
+            if self.path == "/status" and reasoning:
+                self.wfile.write(b'{"reasoning_effort_aliases":{"xhigh":"high"}}')
+                return
             self.wfile.write(b'{"data":[{"id":"fixture-model","context_length":65536}]}')
 
         def do_POST(self):
@@ -64,6 +71,11 @@ def sample_backend():
                                                               "checkpoints": case.expected}) + "\n\x60\x60\x60")
                 chunks = [{"content": report[:8]}, {"content": report[8:]}]
                 reason = "stop"
+            if reasoning:
+                chunks.insert(0, {"reasoning_content": "Synthetic reasoning."})
+            if stopped:
+                chunks = [{"reasoning_content": "Reasoning without a final answer."}]
+                reason = "length"
             self.send_response(200)
             if not request.get("stream"):
                 self.send_header("Content-Type", "application/json")
@@ -86,6 +98,8 @@ def sample_backend():
                 sleep(0.002)
             event = {"choices": [{"index": 0, "delta": {}, "finish_reason": reason}],
                      "usage": {"prompt_tokens": 500, "completion_tokens": 20}}
+            if reasoning:
+                event["usage"]["completion_tokens_details"] = {"reasoning_tokens": 8}
             self.wfile.write(b"data: " + json.dumps(event).encode() + b"\n\ndata: [DONE]\n\n")
 
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
@@ -99,6 +113,82 @@ def sample_backend():
 
 
 class FleetTests(unittest.TestCase):
+    def test_first_visible_spans_tool_turns_and_missing_usage_stays_unknown(self):
+        first = ProviderMeasurement({"reasoning_effort": "high"}, 100.0)
+        first.record({"choices": [{"delta": {"reasoning_content": "first"}}]}, 100.5)
+        first.record({"choices": [{"delta": {"tool_calls": [{"function": {"name": "mock"}}]}}]}, 101.0)
+        first.record({"usage": {"completion_tokens_details": {"reasoning_tokens": 3}}}, 101.1)
+        second = ProviderMeasurement({"reasoning_effort": "high"}, 103.0)
+        second.record({"choices": [{"delta": {"content": "answer"}}]}, 104.0)
+        summary = summarize([second.result(), first.result()])
+        self.assertEqual(summary["first_token_s"], 0.5)
+        self.assertEqual(summary["first_visible_token_s"], 4.0)
+        self.assertEqual(summary["reasoning_effort_sent"], "high")
+        self.assertIsNone(summary["reasoning_effective"])
+        self.assertIsNone(summary["reasoning_tokens"])
+        self.assertEqual(summary["reasoning_token_reports"], 1)
+        self.assertTrue(summary["reasoning_channel_observed"])
+
+    def test_non_streamed_reasoning_usage_is_available_without_timing(self):
+        measure = ProviderMeasurement({"reasoning": {"effort": "none"}}, 5.0)
+        measure.record({"choices": [{"message": {"content": "answer", "reasoning_content": None}}],
+                        "usage": {"completion_tokens_details": {"reasoning_tokens": 0}}}, 8.0, stream=False)
+        summary = summarize([measure.result()])
+        self.assertEqual(summary["reasoning_tokens"], 0)
+        self.assertEqual(summary["reasoning_effort_sent"], "off")
+        self.assertTrue(summary["reasoning_channel_exposed"])
+        self.assertFalse(summary["reasoning_channel_observed"])
+        self.assertIsNone(summary["first_visible_token_s"])
+
+    def test_capped_reasoning_run_keeps_usage_and_alias_evidence(self):
+        with TemporaryDirectory() as folder, sample_backend(reasoning=True, stopped=True) as backend:
+            path = Path(folder) / "run.json"
+            command = [sys.executable, str(Path(__file__).with_name("run-fleet.py")),
+                       "--endpoint", backend, "--model", "fixture-model", "--host", "Mock",
+                       "--runtime", "Mock", "--model-revision", "mock", "--output", str(path),
+                       "--case", "retry_classifier", "--reasoning", "xhigh", "--thinking-budget", "1024"]
+            result = subprocess.run(command, capture_output=True, timeout=5)
+            self.assertEqual(result.returncode, 1, result.stderr.decode())
+            report = json.loads(path.read_text())
+            self.assertEqual(report["reasoning_requested"], "xhigh")
+            self.assertEqual(report["thinking_budget_tokens"], 1024)
+            row = report["results"][0]
+            self.assertEqual(row["blocker"], "output_token_limit")
+            self.assertIsNone(row["accuracy_score"])
+            self.assertEqual(row["reasoning_tokens"], 8)
+            self.assertEqual(row["thinking_budget_sent_tokens"], 1024)
+            self.assertEqual(row["reasoning_effective"], "high")
+            self.assertEqual(row["reasoning_effective_evidence"], "server_alias")
+            self.assertTrue(row["reasoning_channel_observed"])
+            self.assertIsNone(row["first_visible_token_s"])
+
+    def test_native_proxy_measures_the_forwarded_reasoning_mode(self):
+        fixture = Fixture(CASES["retry_classifier"])
+        observed = []
+        client = build_opener(ProxyHandler({}))
+
+        def request(base, path, body, *, timeout):
+            data = json.dumps(body).encode()
+            return client.open(Request(base + path, data, {"Content-Type": "application/json"}), timeout=timeout)
+
+        with sample_backend(reasoning=True) as upstream:
+            options = SimpleNamespace(endpoint=upstream, model="fixture-model", timeout=5,
+                                      max_output=1024, thinking_budget=256)
+            with meter(options, fixture, request, observed) as endpoint:
+                body = {"model": "fixture-model", "reasoning_effort": "low", "stream": True,
+                        "messages": [{"role": "user", "content": fixture.prompt(fixture.case.title)}],
+                        "tools": [{"type": "function", "function": {"name": f"mcp_fleet_fixture_{tool['name']}"}}
+                                  for tool in fixture.tools()]}
+                with request(endpoint, "/v1/chat/completions", body, timeout=5) as response:
+                    wire = response.read()
+        row = summarize(observed)
+        self.assertIn(b"data: [DONE]\n\n", wire)
+        self.assertEqual(row["reasoning_tokens"], 8)
+        self.assertEqual(row["reasoning_effort_sent"], "low")
+        self.assertEqual(row["thinking_budget_sent_tokens"], 256)
+        self.assertIsNone(row["reasoning_effective"])
+        self.assertIsNone(row["first_visible_token_s"])
+
     def test_guarded_python_coding(self):
         self.assertEqual(assess_code(RETRY_CODE), len(RETRY_EXAMPLES))
         with self.assertRaises(ValueError):

@@ -12,6 +12,7 @@ from threading import Thread
 from time import monotonic
 
 from fixture_tools import TrialBlocked
+from provider_metrics import ProviderMeasurement
 
 
 def clean_runtime_env(directory):
@@ -24,21 +25,6 @@ def clean_runtime_env(directory):
                HERMES_DISABLE_LAZY_INSTALLS="1", PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1",
                NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
     return env
-
-
-def metrics(usage, timings, first, last, started):
-    output = usage.get("completion_tokens")
-    tokens = output - 1 if type(output) is int and output > 1 and first is not None and last > first else None
-    engine_ms = timings.get("predicted_ms")
-    engine_n = timings.get("predicted_n")
-    return {
-        "first_token_s": first - started if first is not None else None,
-        "client_decode_window_s": last - first if tokens is not None else None,
-        "client_decode_tokens": tokens,
-        "input_tokens": usage.get("prompt_tokens"), "output_tokens": output,
-        "engine_decode_s": engine_ms / 1000 if type(engine_ms) in (int, float) and engine_ms > 0 else None,
-        "engine_decode_tokens": engine_n if type(engine_n) is int and engine_n > 0 else None,
-    }
 
 
 @contextmanager
@@ -77,11 +63,13 @@ def meter(options, fixture, request, measurements):
                     return
                 data["max_tokens"] = options.max_output
                 data.pop("max_completion_tokens", None)
+                if options.thinking_budget is not None:
+                    data["thinking_token_budget"] = options.thinking_budget
                 if data.get("stream"):
                     data["stream_options"] = {"include_usage": True}
                 start = monotonic()
-                first = last = None
-                usage, timing = {}, {}
+                measure = ProviderMeasurement(data, start)
+                complete = False
                 with request(options.endpoint, self.path, data, timeout=options.timeout) as response:
                     self.send_response(200)
                     self.send_header("Content-Type", response.headers.get("Content-Type", "application/json"))
@@ -90,25 +78,21 @@ def meter(options, fixture, request, measurements):
                         for raw in response:
                             now = monotonic()
                             line = raw.strip()
-                            if line.startswith(b"data: ") and line != b"data: [DONE]":
-                                event = json.loads(line[6:])
-                                usage = event.get("usage") or usage
-                                timing = event.get("timings") or timing
-                                for choice in event.get("choices") or []:
-                                    delta = choice.get("delta") or {}
-                                    if any(delta.get(key) for key in
-                                           ("content", "reasoning_content", "reasoning", "tool_calls")):
-                                        first = now if first is None else first
-                                        last = now
+                            if line == b"data: [DONE]" and not complete:
+                                # Save telemetry before forwarding the completion marker.
+                                measurements.append(measure.result())
+                                complete = True
+                            elif line.startswith(b"data: "):
+                                if not complete:
+                                    measure.record(json.loads(line[6:]), now)
                             self.wfile.write(raw)
                             self.wfile.flush()
                     else:
                         raw = response.read(2 * 1024 * 1024)
                         event = json.loads(raw)
-                        usage = event.get("usage") or {}
-                        timing = event.get("timings") or {}
+                        measure.record(event, monotonic(), stream=False)
+                        measurements.append(measure.result())
                         self.wfile.write(raw)
-                measurements.append(metrics(usage, timing, first, last, start))
             except (ValueError, KeyError, TypeError, OSError):
                 self.close_connection = True
 
@@ -163,13 +147,19 @@ def trial(options, case_name, fixture, identifier, request, summarize):
                    "-t", "fleet_fixture", "--max-turns", str(options.max_turns), "--query-file", str(query)]
         if options.reasoning != "default":
             command.extend(("--reasoning", "none" if options.reasoning == "off" else options.reasoning))
-        result = subprocess.run(command, cwd=directory, env=env, text=True, encoding="utf-8", errors="replace",
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=options.timeout + 5)
+        try:
+            result = subprocess.run(command, cwd=directory, env=env, text=True, encoding="utf-8", errors="replace",
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=options.timeout + 5)
+        except subprocess.TimeoutExpired as error:
+            error.measured = summarize(measurements)
+            raise
         reply = final_reply(result.stdout)
         if not measurements:
             raise TrialBlocked("native_local_route_not_used")
         if result.returncode != 0 or not reply:
-            raise TrialBlocked("native_turn_incomplete")
+            error = TrialBlocked("native_turn_incomplete")
+            error.measured = summarize(measurements)
+            raise error
         state_data = json.loads(state.read_text(encoding="utf-8")) if state.is_file() else fixture.state()
         return {**fixture.score(reply, state_data), **summarize(measurements),
                 "tool_calls": len(state_data["tool_calls"]), "_reply": reply}

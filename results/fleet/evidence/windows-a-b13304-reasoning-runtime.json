@@ -1,0 +1,282 @@
+{
+  "system": "Windows 3090 A",
+  "model_repository": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/tree/3491e7cd686ae33d406931faf76db98fc6cb9c06",
+  "quantization": "GGUF Q4_K_M",
+  "model_revision": "3491e7cd686ae33d406931faf76db98fc6cb9c06",
+  "runtime_release": "https://github.com/ggml-org/llama.cpp/releases/tag/b13304",
+  "runtime_revision": "2dbf557",
+  "runtime_build_archive_sha256": "5d35bc5d631b88859768ae503b15653533b0c1d65236a76dd5cfe05e9b150ef0",
+  "runtime_cuda_dll_sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+  "fixture_sha256": "6b2f2d9ad9f2ae12d43d58a0f9b36f9b676bd41fb56408d7a20aa8a5adcb4d19",
+  "max_output_tokens": 2048,
+  "thinking_token_budget": 1024,
+  "thinking_budget_source": "llama-server --reasoning-budget",
+  "context_source": "Verified via /props.default_generation_settings.n_ctx",
+  "temperature": 0,
+  "seed": 321,
+  "max_turns": 12,
+  "timeout_s": 135,
+  "cache_policy": "Server default prompt cache and fresh fixture ID per trial. XHigh was run after a dedicated restart.",
+  "comparison_id": "windows-a-b13304-diagnostics-reasoning-65536-2048-1024",
+  "capability_only": {
+    "medium": {
+      "reasoning_requested": "medium",
+      "reasoning_effort_probe": "medium",
+      "status": "template_capability_rejected",
+      "http_status": 400,
+      "reasoning_effective": null,
+      "case_counts": {
+        "inference_diagnostics": {
+          "attempted": 0,
+          "completed": 0,
+          "passed": 0
+        }
+      }
+    }
+  },
+  "arms": {
+    "off_low_high": {
+      "status": "complete",
+      "started_utc": "2026-12-15T08:50:34.819077+00:00",
+      "finished_utc": "2026-12-15T08:53:09.064620+00:00",
+      "context_tokens": 65536,
+      "fixture_files_sha256": {
+        "run-fleet.py": "31ae9d141f68c6f29e97756e1f7a1650e72bf913bf6dc414da2542625bbd29a0",
+        "cases.py": "1ffd08fcd8fce9e224fdd95c93abbf6e3adc284c2cf49d6e6fd4eb67a30f65ae",
+        "fixture_tools.py": "d8199775799d924a2e5ea2ff9c97527bafbcf71b6820abbe467f2729805aea2c",
+        "native_hermes.py": "b3a9e8178bde5d914cfbccc184aca0dddf013b2130c9730cd87151573c8632c4",
+        "serve-fixture.py": "6e7941f8197d35fe90ca75aea2035e15d6d4d5639cb0811e90982eb4692984a2"
+      },
+      "bench_script_sha256": "077d2037421d796b358f2bf7440c98eebfc7331cff5d673d9ba241465fcd122f",
+      "server_flags": [
+        "--ctx-size",
+        "65536",
+        "--parallel",
+        "1",
+        "--jinja",
+        "--flash-attn",
+        "on",
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+        "--device",
+        "CUDA0",
+        "-ngl",
+        "all",
+        "--fit",
+        "on",
+        "--fit-target",
+        "2048",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "-b",
+        "512",
+        "-ub",
+        "256",
+        "--no-webui",
+        "--n-cpu-moe",
+        "26",
+        "--load-mode",
+        "none",
+        "--lazy-mode",
+        "off",
+        "--offline",
+        "--reasoning-budget",
+        "1024"
+      ],
+      "controls": {
+        "template_capabilities": {
+          "reasoning_effort_levels": [
+            "low",
+            "high",
+            "xhigh"
+          ],
+          "reasoning_effort_rejected": [
+            "minimal",
+            "medium",
+            "max"
+          ],
+          "supports_reasoning_effort": true
+        },
+        "settings": {
+          "off": {
+            "api_control": {
+              "reasoning_effort": "none",
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              }
+            },
+            "template_sha256": "68e81ba7be45c9d981ac39f7004120229675301920d9ee3ca1a8b927f08e9548",
+            "same_template_as": [
+              "off"
+            ]
+          },
+          "low": {
+            "api_control": {
+              "reasoning_effort": "low"
+            },
+            "template_sha256": "29f7af0c110844c4996ef39b258a90dc86794b0e82fb40420781955b4577c18e",
+            "same_template_as": [
+              "low"
+            ]
+          },
+          "medium": {
+            "api_control": {
+              "reasoning_effort": "medium"
+            },
+            "http_status": 400
+          },
+          "high": {
+            "api_control": {
+              "reasoning_effort": "high"
+            },
+            "template_sha256": "931dc877757605f3d083261b0fdf54b4669de7a1a6944dec661b4debf8c603b0",
+            "same_template_as": [
+              "high"
+            ]
+          }
+        },
+        "server_budget_tokens": 1024
+      },
+      "port_closed": true,
+      "snapshots": {
+        "before": {
+          "gpu": "NVIDIA GeForce RTX 3090",
+          "driver": "630.20",
+          "vram_total_mib": 24576,
+          "vram_free_mib": 23574,
+          "utilization_pct": 0,
+          "ram_free_mib": 42928,
+          "compute_processes": 0
+        },
+        "loaded": {
+          "gpu": "NVIDIA GeForce RTX 3090",
+          "driver": "630.20",
+          "vram_total_mib": 24576,
+          "vram_free_mib": 13441,
+          "utilization_pct": 0,
+          "ram_free_mib": 19681,
+          "compute_processes": 1
+        },
+        "after": {
+          "gpu": "NVIDIA GeForce RTX 3090",
+          "driver": "630.20",
+          "vram_total_mib": 24576,
+          "vram_free_mib": 23584,
+          "utilization_pct": 1,
+          "ram_free_mib": 43777,
+          "compute_processes": 0
+        }
+      }
+    },
+    "xhigh": {
+      "status": "complete",
+      "started_utc": "2026-12-15T08:53:10.472945+00:00",
+      "finished_utc": "2026-12-15T08:55:00.783761+00:00",
+      "context_tokens": 65536,
+      "fixture_files_sha256": {
+        "run-fleet.py": "31ae9d141f68c6f29e97756e1f7a1650e72bf913bf6dc414da2542625bbd29a0",
+        "cases.py": "1ffd08fcd8fce9e224fdd95c93abbf6e3adc284c2cf49d6e6fd4eb67a30f65ae",
+        "fixture_tools.py": "d8199775799d924a2e5ea2ff9c97527bafbcf71b6820abbe467f2729805aea2c",
+        "native_hermes.py": "b3a9e8178bde5d914cfbccc184aca0dddf013b2130c9730cd87151573c8632c4",
+        "serve-fixture.py": "6e7941f8197d35fe90ca75aea2035e15d6d4d5639cb0811e90982eb4692984a2"
+      },
+      "bench_script_sha256": "d98a77cf21083d41ef6b9c3a54803ac15ae1b3c271d325705e7353864c3f96b5",
+      "server_flags": [
+        "--ctx-size",
+        "65536",
+        "--parallel",
+        "1",
+        "--jinja",
+        "--flash-attn",
+        "on",
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+        "--device",
+        "CUDA0",
+        "-ngl",
+        "all",
+        "--fit",
+        "on",
+        "--fit-target",
+        "2048",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "-b",
+        "512",
+        "-ub",
+        "256",
+        "--no-webui",
+        "--n-cpu-moe",
+        "26",
+        "--load-mode",
+        "none",
+        "--lazy-mode",
+        "off",
+        "--offline",
+        "--reasoning-budget",
+        "1024"
+      ],
+      "controls": {
+        "template_capabilities": {
+          "reasoning_effort_levels": [
+            "low",
+            "high",
+            "xhigh"
+          ],
+          "reasoning_effort_rejected": [
+            "minimal",
+            "medium",
+            "max"
+          ],
+          "supports_reasoning_effort": true
+        },
+        "settings": {
+          "xhigh": {
+            "api_control": {
+              "reasoning_effort": "xhigh"
+            },
+            "template_sha256": "f869d3482f530c0a1da43e78b25cd79c30121169b7a41ec52aee3590b29e29d0",
+            "same_template_as": [
+              "xhigh"
+            ]
+          }
+        },
+        "server_budget_tokens": 1024
+      },
+      "port_closed": true,
+      "snapshots": {
+        "before": {
+          "gpu": "NVIDIA GeForce RTX 3090",
+          "driver": "630.20",
+          "vram_total_mib": 24576,
+          "vram_free_mib": 23574,
+          "utilization_pct": 0,
+          "ram_free_mib": 43478,
+          "compute_processes": 0
+        },
+        "loaded": {
+          "gpu": "NVIDIA GeForce RTX 3090",
+          "driver": "630.20",
+          "vram_total_mib": 24576,
+          "vram_free_mib": 13443,
+          "utilization_pct": 0,
+          "ram_free_mib": 20108,
+          "compute_processes": 1
+        },
+        "after": {
+          "gpu": "NVIDIA GeForce RTX 3090",
+          "driver": "630.20",
+          "vram_total_mib": 24576,
+          "vram_free_mib": 23574,
+          "utilization_pct": 3,
+          "ram_free_mib": 43397,
+          "compute_processes": 0
+        }
+      }
+    }
+  }
+}

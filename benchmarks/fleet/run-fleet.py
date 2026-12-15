@@ -18,6 +18,7 @@ from uuid import uuid4
 from cases import CASES
 from fixture_tools import Fixture, TrialBlocked
 from native_hermes import trial as native_trial
+from provider_metrics import ProviderMeasurement, effort, summarize
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -26,6 +27,8 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 CLIENT = build_opener(ProxyHandler({}), NoRedirect())
+DIRECT_TEMPERATURE = 0
+DIRECT_SEED = 321
 
 
 def local_endpoint(text):
@@ -52,6 +55,15 @@ def system_context(options):
     card = next((row for row in cards if row.get("id") == options.model), None)
     if card is None:
         raise TrialBlocked("model_not_advertised")
+    metadata = card.get("reasoning")
+    if isinstance(metadata, dict):
+        levels = metadata.get("efforts")
+        options.route_reasoning = {
+            "efforts": list(dict.fromkeys(level for value in levels if (level := effort(value))))
+            if isinstance(levels, list) else None,
+            "default": effort(metadata.get("default")),
+            "thinks": metadata.get("thinks") if type(metadata.get("thinks")) is bool else None,
+        }
     for field in ("context_length", "max_context_length", "max_model_len"):
         context = card.get(field)
         if type(context) is int and context > 0:
@@ -63,8 +75,8 @@ def system_context(options):
 
 def streaming_reply(options, messages, declarations, deadline):
     body = {"model": options.model, "messages": messages, "stream": True,
-            "stream_options": {"include_usage": True}, "temperature": 0,
-            "seed": 321, "max_tokens": options.max_output,
+            "stream_options": {"include_usage": True}, "temperature": DIRECT_TEMPERATURE,
+            "seed": DIRECT_SEED, "max_tokens": options.max_output,
             "tools": [{"type": "function", "function": {**{key: tool[key] for key in ("name", "description")},
                                                          "parameters": tool["inputSchema"]}}
                       for tool in declarations]}
@@ -72,14 +84,14 @@ def streaming_reply(options, messages, declarations, deadline):
         body["chat_template_kwargs"] = {"enable_thinking": False}
     if options.reasoning != "default":
         body["reasoning_effort"] = options.reasoning
+    if options.thinking_budget is not None:
+        body["thinking_token_budget"] = options.thinking_budget
     start = monotonic()
-    first = last = None
+    measurement = ProviderMeasurement(body, start)
     pieces = []
     calls = {}
-    usage = {}
     finished = False
     finish_reason = None
-    counters = {}
     remaining = deadline - start
     if remaining <= 0:
         raise TimeoutError("The fixture ran out of its total time budget.")
@@ -98,17 +110,13 @@ def streaming_reply(options, messages, declarations, deadline):
             event = json.loads(payload)
             if "error" in event:
                 raise TrialBlocked("server_stream_error")
-            if isinstance(event.get("usage"), dict):
-                usage.update(event["usage"])
-            if isinstance(event.get("timings"), dict):
-                counters.update(event["timings"])
+            measurement.record(event, now)
             for choice in event.get("choices", []):
                 finish_reason = choice.get("finish_reason") or finish_reason
                 delta = choice.get("delta") or {}
                 content = delta.get("content") or ""
                 if content:
                     pieces.append(content)
-                output = bool(content or delta.get("reasoning_content") or delta.get("reasoning"))
                 for item in delta.get("tool_calls") or []:
                     call = calls.setdefault(item.get("index", 0), {
                         "id": "", "type": "function", "function": {"name": "", "arguments": ""}})
@@ -116,50 +124,18 @@ def streaming_reply(options, messages, declarations, deadline):
                     function = item.get("function") or {}
                     for field in ("name", "arguments"):
                         call["function"][field] += function.get(field) or ""
-                    output |= bool(function.get("arguments") or function.get("name"))
-                if output:
-                    if first is None:
-                        first = now
-                    last = now
     if not finished:
         raise TrialBlocked("incomplete_stream")
-    input_count = usage.get("prompt_tokens")
-    output_count = usage.get("completion_tokens")
-    input_count = input_count if type(input_count) is int and input_count >= 0 else None
-    output_count = output_count if type(output_count) is int and output_count >= 0 else None
-    engine_ms = counters.get("predicted_ms")
-    engine_n = counters.get("predicted_n")
-    rate_window = last - first if first is not None and last > first else None
-    fallback = rate_window is not None and output_count is not None and output_count > 1
     return {
         "content": "".join(pieces), "calls": [call for _, call in sorted(calls.items())], "finish_reason": finish_reason,
-        "input_tokens": input_count, "output_tokens": output_count,
-        "first_token_s": first - start if first is not None else None,
-        "client_decode_window_s": rate_window if fallback else None,
-        "client_decode_tokens": output_count - 1 if fallback else None,
-        "engine_decode_s": engine_ms / 1000 if type(engine_ms) in (int, float) and engine_ms > 0 else None,
-        "engine_decode_tokens": engine_n if type(engine_n) is int and engine_n > 0 else None,
+        **measurement.result(),
     }
 
 
-def summarize(calls):
-    def total(key):
-        values = [row.get(key) for row in calls]
-        return sum(values) if values and all(value is not None for value in values) else None
-
-    duration = total("client_decode_window_s")
-    tokens = total("client_decode_tokens")
-    engine_seconds = total("engine_decode_s")
-    engine_tokens = total("engine_decode_tokens")
-    first = calls[0]["first_token_s"] if calls else None
-    return {
-        "first_token_s": round(first, 3) if first is not None else None,
-        "decode_tok_s": round(tokens / duration, 2) if duration and tokens is not None else None,
-        "engine_decode_tok_s": round(engine_tokens / engine_seconds, 2)
-        if engine_seconds and engine_tokens is not None else None,
-        "input_tokens": total("input_tokens"), "output_tokens": total("output_tokens"),
-        "model_requests": len(calls),
-    }
+def blocked(reason, traces):
+    error = TrialBlocked(reason)
+    error.measured = summarize(traces)
+    return error
 
 
 def direct_trial(options, fixture, identifier):
@@ -175,11 +151,11 @@ def direct_trial(options, fixture, identifier):
         traces.append(row)
         if not row["calls"]:
             if row["finish_reason"] == "length":
-                raise TrialBlocked("output_token_limit")
+                raise blocked("output_token_limit", traces)
             answer = row["content"]
             break
         if len(row["calls"]) > 8 or any(not call["id"] for call in row["calls"]):
-            raise TrialBlocked("invalid_tool_call_batch")
+            raise blocked("invalid_tool_call_batch", traces)
         messages.append({"role": "assistant", "content": row["content"] or None, "tool_calls": row["calls"]})
         for call in row["calls"]:
             function = call["function"]
@@ -190,12 +166,43 @@ def direct_trial(options, fixture, identifier):
             content = fixture.call(function["name"], args)
             messages.append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(content)})
     if not answer:
-        raise TrialBlocked("tool_turn_limit_or_empty_reply")
+        raise blocked("tool_turn_limit_or_empty_reply", traces)
     return {**fixture.score(answer), **summarize(traces), "tool_calls": len(fixture.attempts), "_reply": answer}
 
 
 def timestamp():
     return datetime.now(timezone.utc).isoformat()
+
+
+def finalize_reasoning(options, report):
+    if not any(row.get("model_requests") for row in report["results"]):
+        return
+    try:
+        with request(options.endpoint, "/status", timeout=min(options.timeout, 5)) as response:
+            status = json.load(response)
+    except (OSError, ValueError, TypeError):
+        return
+    if not isinstance(status, dict) or not isinstance(status.get("reasoning_effort_aliases"), dict):
+        return
+    aliases = {sent: actual for key, value in status["reasoning_effort_aliases"].items()
+               if (sent := effort(key)) and (actual := effort(value))}
+    override = effort(status.get("reasoning_effort"))
+    report["reasoning_route_status"] = {"aliases": aliases, "override": override}
+    for row in report["results"]:
+        if row.get("reasoning_effective") is not None or not row.get("model_requests"):
+            continue
+        requested = row.get("reasoning_effort_sent")
+        reported = row.get("reasoning_effective_reported_levels", [])
+        if override:
+            resolved = aliases.get(override, override)
+            evidence = "server_override"
+        elif requested in aliases:
+            resolved = aliases[requested]
+            evidence = "server_alias"
+        else:
+            continue
+        if not reported or reported == [resolved]:
+            row.update(reasoning_effective=resolved, reasoning_effective_evidence=evidence)
 
 
 def save(report, path):
@@ -223,11 +230,17 @@ def execute(options, replies=None):
         "runtime": options.runtime, "runtime_revision": options.runtime_revision,
         "mode": "native_hermes" if options.hermes else "fixture_http",
         "context_tokens": None, "started_utc": timestamp(), "reasoning": options.reasoning,
+        "reasoning_requested": options.reasoning, "thinking_budget_tokens": options.thinking_budget,
         "max_output_tokens": options.max_output, "repeats": options.repeats, "results": [],
-        "fixture_sha256": fixture_digest.hexdigest(),
+        "fixture_sha256": fixture_digest.hexdigest(), "max_turns": options.max_turns,
+        "timeout_s": options.timeout,
     }
+    if not options.hermes:
+        report.update(temperature=DIRECT_TEMPERATURE, seed=DIRECT_SEED)
     try:
         report["context_tokens"], report["context_source"] = system_context(options)
+        if caps := getattr(options, "route_reasoning", None):
+            report["reasoning_advertised"] = caps
         options.resolved_context = report["context_tokens"]
     except (OSError, URLError, KeyError, TypeError, ValueError) as error:
         blocker = str(error) if isinstance(error, TrialBlocked) else type(error).__name__
@@ -252,9 +265,9 @@ def execute(options, replies=None):
             except (OSError, URLError, KeyError, ValueError, TypeError, TimeoutExpired) as error:
                 blocker = str(error) if isinstance(error, TrialBlocked) else type(error).__name__
                 row.update({"status": "blocked", "passed": False, "blocker": blocker,
-                            "accuracy_score": None, "function_score": None, "decode_tok_s": None,
-                            "first_token_s": None, "input_tokens": None, "output_tokens": None,
+                            "accuracy_score": None, "function_score": None,
                             "tool_calls": len(fixture.attempts)})
+                row.update(getattr(error, "measured", summarize([])))
             row["wall_s"] = round(monotonic() - started, 3)
             output = row.get("output_tokens")
             row["end_to_end_tok_s"] = round(output / row["wall_s"], 2) if output is not None and row["wall_s"] else None
@@ -263,6 +276,7 @@ def execute(options, replies=None):
             print(f"{name} #{index}: {row['status']}", flush=True)
     report["finished_utc"] = timestamp()
     report["status"] = "complete" if all(row["status"] != "blocked" for row in report["results"]) else "partial"
+    finalize_reasoning(options, report)
     save(report, options.output)
     return int(report["status"] != "complete")
 
@@ -275,7 +289,9 @@ def cli():
     parser.add_argument("--runtime-revision")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--case", action="append", choices=CASES)
-    parser.add_argument("--reasoning", choices=("default", "off", "low", "medium", "high"), default="off")
+    parser.add_argument("--reasoning", choices=("default", "off", "low", "medium", "high", "xhigh"), default="off")
+    parser.add_argument("--thinking-budget", type=int,
+                        help="Optional provider thinking-token budget per request, separate from --max-output.")
     parser.add_argument("--context", type=int)
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--max-output", type=int, default=1024)
@@ -289,6 +305,8 @@ def cli():
     options = parser.parse_args()
     if min(options.repeats, options.max_output, options.timeout, options.max_turns, options.context or 1) <= 0:
         parser.error("Timing, token and repeat controls must be positive.")
+    if options.thinking_budget is not None and options.thinking_budget < 0:
+        parser.error("The thinking budget must be non-negative.")
     if options.output.exists():
         parser.error("Choose a new result path for this run.")
     if options.hermes and not options.hermes.is_file():

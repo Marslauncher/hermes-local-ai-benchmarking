@@ -29,7 +29,7 @@ This table gives the evidence-backed starting route on each system. The rates be
 | Mac B · M5 Pro · 48 GiB | Qwen4-35B-A3B Ora 3.5 bpw · Splash 1.8.0 · DFlash 2 | 258.04 / 245.21 | [Shared code at about 3K / 10K](inference-watch.md#ora-35-bpw-on-mac-b) | 12/12 code passes and 3/3 delegations |
 | Windows 3090 A · 64 GiB | Stock Qwen4-35B-A3B Q4_K_M · llama.cpp CUDA | 48.53 / 48.66 / 48.08 | [Repository coding at about 3K / 10K / 64K](inference-watch.md#rtx-3090-repository-prompts-at-64k) | 4/4 code passes and 1/1 delegation |
 | Windows 3090 B · 128 GiB | Qwen4-35B-A3B Compact v3 · Strata CUDA | 111.00 / 109.77 | [Shared code at about 3K / 10K, with a 16K slot](inference-watch.md#strata-compact-v3-on-rtx-3090) | [4/4 native code passes and 1/1 delegation at 64K](../results/fleet/baselines/windows-b-compact-v3-native.json) |
-| Mac C · M2 Pro · 32 GiB | Qwen4-35B-A3B UD-IQ3_XXS · llama.cpp b13304 Metal | — | [64K direct diagnostic baseline](../results/fleet/mac-c-b13304-mixed-64k-reasoning-off.json) | Native coding qualification pending |
+| Mac C · M2 Pro · 32 GiB | Qwen4-35B-A3B UD-IQ3_XXS · Splash 1.8.0-m1 + DFlash 2 | — | [64K diagnostics with Splash and llama.cpp](#splash-180-with-dflash-2-on-mac-c) | [Native diagnostics passed with six tool calls](../results/fleet/mac-c-splash-180m1-dflash2-64k-native-low.json). Coding qualification pending. |
 
 ### Initial fleet qualification
 
@@ -75,6 +75,21 @@ Mac C qualified the 28.74 GB Qwen4 UD-IQ3_XXS checkpoint on its 32 GiB M2 Pro at
 An authenticated receipt pull confirmed that the initial sweep stopped during Low and the private listener closed. The Low receipt records its start and contains zero scored results. High and XHigh have no receipts from that sweep. [Recovered lifecycle evidence](../results/fleet/evidence/mac-c-b13304-mixed-64k-reasoning-runtime.json)
 
 A separate SSH-launched retry finished Low, High and XHigh with the same fixture, model, 64K context, 2,048-token output cap, 1,024-token thinking cap and 200-second task deadline. Every trial passed all accuracy and tool checks. Low reached 12.44 tok/s in 74.240 s, High reached 10.94 tok/s in 109.714 s, and XHigh reached 10.19 tok/s in 170.591 s. The runtime streamed reasoning in those three trials without reporting reasoning token totals. Off came from the initial server start, so its timing is indicative. The retry closed its private listener. [Low trial](../results/fleet/mac-c-b13304-mixed-64k-reasoning-low.json) · [High trial](../results/fleet/mac-c-b13304-mixed-64k-reasoning-high.json) · [XHigh trial](../results/fleet/mac-c-b13304-mixed-64k-reasoning-xhigh.json) · [Retry settings and teardown](../results/fleet/evidence/mac-c-b13304-mixed-64k-reasoning-retry.json)
+
+### Splash 1.8.0 with DFlash 2 on Mac C
+
+Official Splash 1.8.0 returned exit 70 on the M2 Pro device check because the engine requires Apple GPU family 9. The community `1.8.0-m1` build at `353e4daf44f681482a5d77e111e95aaf53284230` admitted Apple8. The first port startup found a change-time mismatch in generated GGUF metadata on a secondary NTFS volume. A retry kept the large assets there and generated its private model metadata on APFS. The fixed route served the existing 28.74 GB Qwen4 UD-IQ3_XXS weights and the 790.33 MB Inco BF16 draft at a verified 65,536-token context. It used one slot, INT8 KV, an 8 GiB expert store, a 24 GiB Metal budget and SSD prefix caching disabled. [Official release](https://github.com/incoai/splash/releases/tag/1.8.0) · [M2 port and archive](https://github.com/paperniuk/splash/releases/tag/1.8.0-m1) · [Pinned draft](https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2/tree/c5a9152602aa9af9165e518f1df3aa09688217fe) · [Runtime evidence and artifact hashes](../results/fleet/evidence/mac-c-splash-180m1-dflash2-runtime.json)
+
+All four direct diagnostics trials passed accuracy and six tool checks at the same fixture digest and output, thinking and deadline caps used with llama.cpp. Medium rendered the same prompt as High. Separate server starts and expert placement differ between the runtimes. Each cell represents one trial. [Off trial](../results/fleet/mac-c-splash-180m1-dflash2-64k-off.json) · [Low trial](../results/fleet/mac-c-splash-180m1-dflash2-64k-low.json) · [High trial](../results/fleet/mac-c-splash-180m1-dflash2-64k-high.json) · [XHigh trial](../results/fleet/mac-c-splash-180m1-dflash2-64k-xhigh.json)
+
+| Reasoning | llama.cpp decode (tok/s) | Splash + DFlash 2 decode (tok/s) | llama.cpp wall (s) | Splash + DFlash 2 wall (s) | Draft tokens accepted / proposed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Off | 6.29 | 44.81 | 145.912 | 16.236 | 371 / 639 |
+| Low | 12.44 | 46.70 | 74.240 | 16.000 | 353 / 494 |
+| High | 10.94 | 46.14 | 109.714 | 22.833 | 542 / 765 |
+| XHigh | 10.19 | 48.27 | 170.591 | 31.384 | 869 / 1,215 |
+
+The separate native Hermes Low trial passed all checks, executed six fixture tools and measured 42.26 tok/s decode, 20.401 s to first visible text, and 48.648 s wall time. It accepted 761 of 1,122 proposed draft tokens. Run the [public Fleet fixture driver](../benchmarks/fleet/README.md) against the exact private backend to repeat both modes. [Native Hermes trial](../results/fleet/mac-c-splash-180m1-dflash2-64k-native-low.json)
 
 ## Update checks
 

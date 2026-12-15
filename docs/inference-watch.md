@@ -338,6 +338,10 @@ One fresh ledger request and one edited follow-up ran per arm with up to 192 out
 | Splash 1.8.0 | Cold | 62,252 | 0 | 24.772 | 103.73 | 3/3 |
 | Splash 1.8.0 | Warm | 62,251 | 62,240 | 0.071 | 131.85 | 3/3 |
 
+#### Qwegn 0.54.1 on Mac A
+
+The reviewed 0.54.1 build and its 0.53.0 control both loaded the same QWP4 target and five-token DFlash 2 configuration at a verified 65,536-token engine budget. Sustained system memory pressure stopped both arms before the first complete ledger request. Neither arm produced throughput or recall measurements. Both restored the 524,288-token production endpoint. The next admission check should use a smaller context as its own comparison after memory pressure clears. [Qwegn 0.54.1 release](https://github.com/qwegnai/qwegn/releases/tag/v0.54.1) · [Both admission receipts](../results/inference-watch/mac-a-qwegn-0541-64k-admission.json)
+
 ## LuceLoop 26B Fast on Mac B
 
 The standalone test used LuceLoop 26B Fast UD-Q8_K_XL with the Inco Inkling 2 Mini DFlash 2 draft on Splash 1.8.0, with INT8 KV and a 524,288-token serving limit. Actual benchmark inputs reached roughly 59,000 tokens. A fresh stock Qwen4 control warmed successfully but stayed in memory warning throughout its readiness gate. The test recorded zero fresh control samples, restored the stock 524,288-token endpoint, and deferred another attempt because the memory warning persisted. [LuceLoop pinned GGUF](https://huggingface.co/Lucebox/LuceLoop-26B-Fast-GGUF/tree/11260ec9d1f92c529c81e88814d5d96873b55a4a) · [Inkling draft](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2/tree/4f9088ea66c21f2b99ed657d1941c306b03e84d2) · [Hermes fixture driver](../benchmarks/swift/bench-swift-hermes.py) · [Sanitized evidence](../results/inference-watch/mac-b-luceloop-fast-ab.json)

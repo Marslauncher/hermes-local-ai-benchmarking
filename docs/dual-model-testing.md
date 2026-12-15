@@ -139,7 +139,15 @@ The exact seven-shard Atomic checkpoint passed a full-weight 4,096-token smoke t
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 4,096 | 16 | 7 | 13.328 | 1.87 | 16.537 |
 
-This single short completion establishes a working two-Mac inference route for that exact Atomic GGUF. Sustained throughput and the 65,536-token Hermes tool, delegation, and coding path require separate evidence.
+This single short completion establishes a working two-Mac inference route for that exact Atomic GGUF. Sustained throughput requires longer completions.
+
+### Verified 64K DeepSeek typed API call
+
+The same b13104 route admitted a verified 65,536-token slot. An initial typed-call attempt reached visible output at 111.200 s and timed out before the final stream event. The repeat completed the stream and returned the expected tool name and integer argument. Its logs recorded only Apple RDMA, with model tensors on both GPUs. Both standalone APIs recovered their 524,288-token limits after teardown. Native Hermes delegation and coding remain pending. [64K runtime, timeout, and typed-call receipts](../results/inference-watch/deepseek-1214-rdma-64k-typed-api.json)
+
+| Context (tokens) | Input (tokens) | Generated (tokens) | First visible output (s) | Engine decode (tok/s) | Total time (s) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 65,536 | 271 | 47 | 110.064 | 2.33 | 129.838 |
 
 ## Reproduce the paired suite
 

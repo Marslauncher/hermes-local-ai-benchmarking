@@ -131,6 +131,16 @@ The exact Atomic compact GGUF contains 123.00 GiB of routed experts, 78.68 GiB o
 
 The planner used a 4,096-token context. It read headers without allocating real weights or generating tokens. Its 206,957 MiB host model figure describes logical storage. Actual RAM, SSD reads and throughput require a full-weight smoke test. Exact checksum-verified downloads started on Mac A and Windows 3090 B. The Windows Abyss and standalone MacSeek lanes remain separate from paired inference. [Abyss 1214 release](https://github.com/zephel01/Abyss/releases/tag/v1.3.266) · [MacSeek source](https://github.com/arnavprabhu/MacSeek/tree/cde88d1a8973508be66320bd978d09b2518edcd0)
 
+### Verified paired DeepSeek completion
+
+The exact seven-shard Atomic checkpoint passed a full-weight 4,096-token smoke test on December 15. llama.cpp b13104 placed 2,819.93 MiB of model tensors on Mac A's GPU and 2,770.44 MiB on Mac B's GPU while CPU experts remained SSD-backed. The transport logs recorded 26 Apple RDMA handshakes and no TCP fallback. A 16-token arithmetic prompt produced the expected visible answer and stopped normally after seven generated tokens. [Full-weight configuration and sanitized receipts](../results/inference-watch/deepseek-1214-rdma-4k-smoke.json)
+
+| Context (tokens) | Input (tokens) | Generated (tokens) | First visible token (s) | Engine decode (tok/s) | Total time (s) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 4,096 | 16 | 7 | 13.328 | 1.87 | 16.537 |
+
+This single short completion establishes a working two-Mac inference route for that exact Atomic GGUF. Sustained throughput and the 65,536-token Hermes tool, delegation, and coding path require separate evidence.
+
 ## Reproduce the paired suite
 
 On Mac A, with the two checkpoints and the dedicated link active, run the existing launcher from the workspace. The suite starts and stops its own pair for each sharding mode. Stop any competing inference workload first so each rank has its normal memory budget.

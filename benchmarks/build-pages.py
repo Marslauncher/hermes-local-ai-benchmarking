@@ -28,6 +28,17 @@ SUITES = (
         "results": (("Raw results", "results"),),
     },
     {
+        "id": "fleet",
+        "title": "Fleet benchmarks",
+        "description": "Matched coding, diagnostics, fleet operations, storage, Hermes, and dashboard tasks.",
+        "documents": ("docs/fleet-benchmarks.md",),
+        "methodology": "docs/fleet-benchmarks.md#workloads-and-acceptance",
+        "scripts": (("Fleet fixture runner", "benchmarks/fleet/run-fleet.py"),
+                    ("Dashboard task and tests", "benchmarks/fleet-dashboard"),
+                    ("Source version checker", "benchmarks/source-watch/check-sources.py")),
+        "results": (("Fleet receipts", "results/fleet"),),
+    },
+    {
         "id": "standalone",
         "title": "Standalone inference",
         "description": "Single-Mac throughput, MTP draft depth, runtime validation, and model comparisons.",
@@ -378,6 +389,43 @@ def hermes_trials():
     yield table
 
 
+def fleet_tables():
+    files = sorted((ROOT / "results/fleet").glob("*.json"))
+    if not files:
+        return
+
+    def value(number, decimals=2):
+        return "—" if number is None else f"{number:.{decimals}f}"
+
+    rows = []
+    evidence = []
+    for path in files:
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        for item in receipt["results"]:
+            rows.append((
+                receipt["host"], receipt["model"], receipt["runtime"], receipt["mode"].replace("_", " "),
+                receipt.get("context_tokens") or "—", receipt.get("reasoning", "—"),
+                (receipt.get("fixture_sha256") or "Initial")[:12], item["category"], item["case"],
+                item["status"], item["repeat"], value(item["decode_tok_s"]),
+                value(item.get("first_token_s"), 3), value(item.get("wall_s"), 3),
+                item.get("input_tokens") if item.get("input_tokens") is not None else "—",
+                item.get("output_tokens") if item.get("output_tokens") is not None else "—",
+                value(item.get("accuracy_score")), value(item.get("function_score")),
+            ))
+            evidence.append(repo_url(path.relative_to(ROOT).as_posix()))
+    table = build_table(
+        "Measured fleet trials",
+        ("System", "Checkpoint", "Runtime", "Mode", "Context (tokens)", "Reasoning", "Fixture digest",
+         "Workload", "Case", "Status", "Repeat", "Decode (tok/s)", "First token (s)", "Wall time (s)",
+         "Input (tokens)", "Output (tokens)", "Accuracy (/1)", "Functionality (/1)"),
+        rows, "results/fleet",
+        "Match the fixture digest, case, mode, reasoning and cache state. A system link opens its trial receipt.",
+    )
+    for row, url in zip(table["rows"], evidence, strict=True):
+        row[0]["href"] = url
+    yield table
+
+
 def laya_tables():
     source = "results/laya/routing.json"
     report = json.loads((ROOT / source).read_text(encoding="utf-8"))
@@ -457,6 +505,7 @@ def artifacts():
 
 def build_data():
     additional = {
+        "fleet": fleet_tables,
         "hermes": hermes_trials,
         "exl3": exl3_tables,
         "runtime-checks": lambda: (*laya_tables(), *preflight_tables()),

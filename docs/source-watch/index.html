@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source version watch · Local AI benchmarks</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font: 100%/1.5 system-ui, sans-serif;
+    --bg: #131819;
+    --panel: #1a2122;
+    --line: #374546;
+    --text: #f4f6f6;
+    --muted: #afbfc0;
+    --link: #8cf2ed;
+    --update: #153a2b;
+    --update-line: #62d999;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  main { width: min(97%, 112rem); margin: 0 auto; padding: 2rem 0 3rem; }
+  a { color: var(--link); text-underline-offset: .2em; overflow-wrap: anywhere; }
+  h1 { margin: 1rem 0 .25rem; letter-spacing: -.035em; line-height: 1.1; font-size: clamp(2rem, 4.5vw, 3.4rem); }
+  header p { max-width: 80ch; color: var(--muted); margin: .65rem 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: .8rem 1rem; align-items: end; margin: 1.4rem 0 .65rem; }
+  label { display: grid; gap: .2rem; font-weight: 600; }
+  input, select {
+    box-sizing: border-box; padding: .48rem .7rem; color: var(--text); background: var(--panel);
+    border: 1px solid var(--line); border-radius: .35rem; min-height: 2.5rem; font: inherit;
+  }
+  input { width: min(27rem, 92vw); }
+  #summary { color: var(--muted); margin: .6rem 0; }
+  .table-region { overflow: auto; max-height: 76vh; border: 1px solid var(--line); border-radius: .45rem; }
+  table { width: 100%; min-width: 50rem; border-collapse: collapse; }
+  th { position: sticky; top: 0; background: #213334; z-index: 1; }
+  th, td { padding: .65rem .8rem; vertical-align: top; text-align: left; border-bottom: 1px solid var(--line); }
+  th button {
+    color: inherit; background: none; border: none; padding: 0; cursor: pointer; text-align: left;
+    font: inherit; font-weight: 700; white-space: nowrap;
+  }
+  th button::after { content: " ↕"; color: var(--muted); }
+  th[aria-sort=ascending] button::after { content: " ↑"; color: var(--link); }
+  th[aria-sort=descending] button::after { content: " ↓"; color: var(--link); }
+  tbody tr:nth-child(even) { background: var(--panel); }
+  tbody tr.updated { background: var(--update); }
+  tbody tr.updated td:first-child { box-shadow: inset .2rem 0 var(--update-line); }
+  .detail, .versions span { display: block; color: var(--muted); font-size: .87rem; }
+  .versions { min-width: 8.5rem; }
+  code, time { font-variant-numeric: tabular-nums; }
+  details { margin-top: .25rem; }
+  summary { cursor: pointer; color: var(--muted); font-size: .88rem; }
+  ul { padding-left: 1.1rem; margin-top: .4rem; }
+  ul a { font-size: .85rem; }
+  .date { white-space: nowrap; }
+  .problem { color: #ffce99; }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+  @media (max-width: 40rem) { main { width: 94%; padding-top: 1.25rem; } }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg: #f7faf9;
+      --panel: #eef6f4;
+      --line: #c5d4d1;
+      --text: #172a27;
+      --muted: #49665e;
+      --link: #085e58;
+      --update: #d8f2e2;
+      --update-line: #27854b;
+    }
+    th { background: #dbece7; }
+    .problem { color: #873e00; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="../">Local AI benchmarks</a>
+    <h1>Source version watch</h1>
+    <p>Repositories and model checkpoints referenced by the fleet benchmarks. Green rows identify changes since the previous check. Expand a source to see the original links and pinned revisions.</p>
+  </header>
+  <div class="controls">
+    <label for="search">Search sources
+      <input type="search" id="search" placeholder="Repository, checkpoint or revision" autocomplete="off">
+    </label>
+    <label for="filter">Show
+      <select id="filter">
+        <option value="all">All sources</option>
+        <option value="updates">Updates</option>
+        <option value="github">GitHub repositories</option>
+        <option value="hub">Hugging Face entries</option>
+        <option value="issues">Checks needing attention</option>
+      </select>
+    </label>
+  </div>
+  <p id="summary" role="status">Loading version checks…</p>
+  <div class="table-region" tabindex="0" role="region" aria-label="Source version checks">
+    <table aria-label="Source version checks">
+      <thead><tr>
+        <th scope="col" aria-sort="ascending"><button type="button" data-sort="name">Source</button></th>
+        <th scope="col"><button type="button" data-sort="checked_at">Last check</button></th>
+        <th scope="col">Previous version</th>
+        <th scope="col">Current version</th>
+        <th scope="col"><button type="button" data-sort="status">Status</button></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+<script>
+  const body = document.querySelector("#rows");
+  const summary = document.querySelector("#summary");
+  const search = document.querySelector("#search");
+  const filter = document.querySelector("#filter");
+  const formatter = new Intl.DateTimeFormat(undefined, {dateStyle: "medium", timeStyle: "short"});
+  const sources = new Set(["github.com", "api.github.com", "raw.githubusercontent.com", "www.github.com",
+                           "huggingface.co", "hf.co", "www.huggingface.co"]);
+  let report, order = "name", direction = 1;
+
+  function link(text, url) {
+    const node = document.createElement("a");
+    node.textContent = text;
+    const origin = new URL(url);
+    if (origin.protocol === "https:" && sources.has(origin.hostname) && !origin.username && !origin.password)
+      node.href = origin.href;
+    return node;
+  }
+
+  function line(cell, text, className = "detail") {
+    const node = document.createElement("span");
+    node.className = className;
+    node.textContent = text;
+    cell.append(node);
+  }
+
+  function time(cell, stamp, label = "") {
+    if (!stamp) return;
+    const date = document.createElement("time");
+    date.className = label ? "detail date" : "date";
+    date.dateTime = stamp;
+    date.title = stamp;
+    date.textContent = label + formatter.format(new Date(stamp));
+    cell.append(date);
+  }
+
+  function versions(cell, snapshot, source) {
+    cell.classList.add("versions");
+    if (!snapshot) {
+      cell.textContent = "—";
+      return;
+    }
+    const release = snapshot.latest_release;
+    const stable = snapshot.stable_release;
+    const tag = snapshot.latest_tag;
+    const suffix = record => record.revision ? " · " + record.revision.slice(0, 12) : "";
+    const base = snapshot.canonical_url || source.url;
+    const commitPath = source.kind === "github" ? "/commit/" : "/tree/";
+    function versionLink(text, path) {
+      const container = document.createElement("span");
+      container.append(link(text, base + path));
+      cell.append(container);
+    }
+    if (release) versionLink((release.prerelease ? "Prerelease " : "Release ") + release.version + suffix(release),
+                             "/releases/tag/" + encodeURIComponent(release.version));
+    if (stable && stable.version !== release?.version) versionLink("Stable " + stable.version + suffix(stable),
+                                                                  "/releases/tag/" + encodeURIComponent(stable.version));
+    if (tag && tag.version !== release?.version && tag.version !== stable?.version)
+      versionLink("Tag " + tag.version + suffix(tag), "/tree/" + encodeURIComponent(tag.version));
+    if (snapshot.head) versionLink((snapshot.head_branch || "Default revision") + " · " + snapshot.head.slice(0, 12),
+                                   commitPath + encodeURIComponent(snapshot.head));
+    for (const [ref, revision] of Object.entries(snapshot.tracked_refs || {}))
+      line(cell, ref.replace(/^refs\/pull\/(\d+)\/head$/, "PR #$1") + " · " + revision.slice(0, 12));
+  }
+
+  function references(row, cell) {
+    const details = document.createElement("details");
+    const title = document.createElement("summary");
+    title.textContent = row.references.length + (row.references.length === 1 ? " reference" : " references");
+    details.append(title);
+    const list = document.createElement("ul");
+    for (const url of row.references) {
+      const item = document.createElement("li");
+      item.append(link(url, url));
+      list.append(item);
+    }
+    details.append(list);
+    if (row.pins.length) line(details, "Pinned in source material · " + row.pins.join(", "));
+    if (row.history?.length) {
+      line(details, "Recent checks");
+      for (const entry of [...row.history].reverse()) {
+        const check = document.createElement("div");
+        time(check, entry.checked_at);
+        const version = entry.release || entry.tag || entry.head?.slice(0, 12) || "—";
+        check.append(" · " + version + " · " + entry.status);
+        details.append(check);
+      }
+    }
+    cell.append(details);
+  }
+
+  function visible(row) {
+    const mode = filter.value;
+    if (mode === "updates" && !row.highlight) return false;
+    if (mode === "github" && row.kind !== "github") return false;
+    if (mode === "hub" && row.kind === "github") return false;
+    if (mode === "issues" && !(row.errors?.length || row.current?.unresolved_refs?.length)) return false;
+    const query = search.value.trim().toLowerCase();
+    return !query || JSON.stringify([row.name, row.references, row.current, row.previous]).toLowerCase().includes(query);
+  }
+
+  function render() {
+    if (!report) return;
+    const entries = report.entries.filter(visible).sort((a, b) =>
+      direction * String(a[order] || "").localeCompare(String(b[order] || "")) || a.name.localeCompare(b.name));
+    const fragment = document.createDocumentFragment();
+    for (const source of entries) {
+      const row = fragment.appendChild(document.createElement("tr"));
+      if (source.highlight) row.classList.add("updated");
+      const name = row.insertCell();
+      name.append(link(source.name, source.current?.canonical_url || source.url));
+      line(name, source.kind === "github" ? "GitHub" : "Hugging Face " + source.kind);
+      references(source, name);
+      const checked = row.insertCell();
+      if (source.checked_at) time(checked, source.checked_at);
+      else checked.textContent = "Pending";
+      if (source.previous_checked_at) time(checked, source.previous_checked_at, "Previous verified check ");
+      versions(row.insertCell(), source.previous, source);
+      versions(row.insertCell(), source.current, source);
+      const status = row.insertCell();
+      status.textContent = source.status;
+      for (const change of source.changes || []) line(status, change);
+      for (const error of source.errors || []) line(status, error, "detail problem");
+      if (source.current?.unresolved_refs?.length)
+        line(status, "Unresolved references · " + source.current.unresolved_refs.join(", "), "detail problem");
+    }
+    body.replaceChildren(fragment);
+    summary.textContent = entries.length + " of " + report.entries.length + " sources · " +
+      report.entries.filter(row => row.highlight).length + " with updates · Snapshot " +
+      formatter.format(new Date(report.generated_at));
+  }
+
+  document.querySelectorAll("[data-sort]").forEach(button => button.addEventListener("click", () => {
+    direction = order === button.dataset.sort ? -direction : button.dataset.sort === "name" ? 1 : -1;
+    order = button.dataset.sort;
+    document.querySelectorAll("[aria-sort]").forEach(th => th.removeAttribute("aria-sort"));
+    button.parentElement.setAttribute("aria-sort", direction === 1 ? "ascending" : "descending");
+    render();
+  }));
+  search.addEventListener("input", render);
+  filter.addEventListener("change", render);
+  fetch("../assets/source-watch.json", {cache: "no-cache"})
+    .then(response => {
+      if (!response.ok) throw new Error("Source checks unavailable");
+      return response.json();
+    })
+    .then(data => { report = data; render(); })
+    .catch(() => { summary.textContent = "The source inventory could not be loaded."; });
+</script>
+</body>
+</html>

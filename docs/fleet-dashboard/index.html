@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Network operations · Fleet benchmark</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="fixture.js" defer></script>
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="identity"><span class="brand-mark" aria-hidden="true">⎔</span><strong>Network operations</strong></div>
+    <div class="header-meta"><span id="mode" class="tag">Synthetic lab</span><code>192.168.0.0/22</code></div>
+  </header>
+  <main>
+    <section id="overview" aria-label="Network overview">
+      <div class="page-title">
+        <div><h1>Network overview</h1><p id="snapshot-label">24 samples per device · One-hour intervals</p></div>
+        <button id="refresh" type="button" class="primary">Run discovery</button>
+      </div>
+      <div class="summary" aria-label="Network summary">
+        <div><span>Reachable</span><strong id="online-count">—</strong></div>
+        <div><span>Unresponsive</span><strong id="offline-count">—</strong></div>
+        <div><span>Latest median latency</span><strong id="median-rtt">—</strong></div>
+        <div><span>Latest mean packet loss</span><strong id="mean-loss">—</strong></div>
+      </div>
+      <nav id="subnets" class="subnets" aria-label="Subnet filters"></nav>
+      <section class="table-card" aria-labelledby="inventory-title">
+        <div class="inventory-heading">
+          <div><h2 id="inventory-title">Device inventory</h2><p id="device-count"></p></div>
+          <div class="filters">
+            <label><span class="sr-only">Filter devices by IP, name, MAC, or vendor</span><input id="search" type="search" placeholder="Search inventory"></label>
+            <label class="check-label"><input id="show-offline" type="checkbox"> Show unresponsive</label>
+          </div>
+        </div>
+        <div class="actions" aria-label="Selected device operations">
+          <span id="selection-count" aria-live="polite">0 selected</span>
+          <button id="probe" type="button" disabled>Ping selected</button>
+          <button id="scan" type="button" disabled>Inventory TCP ports</button>
+          <button id="capture" type="button" disabled>Capture headers</button>
+          <button id="vendor" type="button" disabled>Lookup vendors</button>
+        </div>
+        <div id="operation-status" role="status" class="operation-status" hidden></div>
+        <div id="inventory"></div>
+      </section>
+    </section>
+    <section id="detail" aria-label="Device details" hidden></section>
+  </main>
+  <dialog id="capture-dialog" aria-labelledby="capture-title">
+    <div class="dialog-heading"><h2 id="capture-title">Packet headers</h2><form method="dialog"><button type="submit" aria-label="Close packet headers">Close</button></form></div>
+    <p id="capture-meta"></p>
+    <pre id="capture-output" tabindex="0"></pre>
+  </dialog>
+</body>
+</html>

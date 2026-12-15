@@ -8,6 +8,8 @@ Benchmark results and reproducible setup for two M5 Pro MacBook Pros with 48 GiB
 
 [New inference upgrade benchmarks](docs/inference-watch.md)
 
+[Fleet benchmarks](https://marslauncher.github.io/mac-hermes-local-ai/#fleet) · [Source update table](https://marslauncher.github.io/mac-hermes-local-ai/source-watch/) · [Network dashboard lab](https://marslauncher.github.io/mac-hermes-local-ai/fleet-dashboard/)
+
 ## Benchmark comparisons
 
 ### Qwen4 reasoning modes in Hermes

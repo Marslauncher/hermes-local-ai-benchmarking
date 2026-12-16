@@ -1,0 +1,22 @@
+--- a/serve/frontend.py
++++ b/serve/frontend.py
+@@ -93,4 +93,5 @@
+         # sees the form it writes.  Only the template's own strings change, never a message's.
+         tree = env.parse(self.source)
++        self.deepseek_v41_pack = dsml41
+         self.dsml41 = dsml41 and respell_dsml41(tree)
+         self.template = env.from_string(tree)
+--- a/serve/server.py
++++ b/serve/server.py
+@@ -2666,4 +2666,11 @@
+             # Gemma 4: <|tool_call>call:NAME{ (a named tool), or the block's opening for "any"
+             prefill = "<|tool_call>call:" + (force + "{" if force else "")
++            prompt += prefill
++        elif force is not None and tools and getattr(self.template, "deepseek_v41_pack", False):
++            prefill = "<｜DSML｜ calls>\n"
++            if force:
++                if not re.fullmatch(r"[A-Za-z0-9_-]+", force):
++                    raise ValueError("Invalid function name in forced tool selection")
++                prefill += f'<｜DSML｜ invoke name="{force}">\n'
+             prompt += prefill
+         elif force is not None and tools:

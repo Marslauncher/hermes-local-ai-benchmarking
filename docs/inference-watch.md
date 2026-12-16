@@ -355,6 +355,19 @@ The evening comparison used the same pinned target and draft for Qwegn 0.54.1 an
 
 Across these single samples, 0.54.1 decoded 2.26% faster cold and 12.70% slower warm. The earlier 64K stop remains a separate context result. [Cold comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/qwegn-ledger-32k-cold) · [Warm comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/qwegn-ledger-32k-warm)
 
+### Qwegn 0.54.2 runtime comparison at 32K
+
+The official 0.54.2 CLI archive matched its published SHA-256, but its bundled executable failed strict code-signature verification. The separately published disk image also matched its digest. Its app and embedded command-line binary both verified on a read-only mount. The benchmark ran that verified binary. Both releases used the same QWP4 target, DFlash 2 draft, Q4 KV, one slot and 32,768-token engine budget. [Official release artifacts](https://github.com/qwegnai/qwegn/releases/tag/v0.54.2) · [Artifact checks and trial receipts](../results/inference-watch/mac-a-qwegn-0542-32k-ledger.json)
+
+| Version | Prefix source | Input (tokens) | Cached input (tokens) | First token (s) | Decode (tok/s) | Total time (s) | Exact recall (count) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.54.2 | Cold | 31,112 | 0 | 11.533 | 95.71 | 13.667 | 3/3 |
+| 0.54.1 | Cold | 31,112 | 0 | 11.484 | 101.52 | 13.453 | 3/3 |
+| 0.54.2 | Warm from SSD | 31,111 | 30,976 | 0.329 | 109.17 | 2.134 | 3/3 |
+| 0.54.1 | Warm from RAM | 31,111 | 30,976 | 0.338 | 104.80 | 2.430 | 3/3 |
+
+The candidate decoded 5.72% slower on the cold request and finished the warm request 12.18% sooner. Warm prefix placement differed. The memory guard stopped each arm during its second cold request, leaving one complete cold and warm pair per version. Both arms restored the 524,288-token production endpoint. The sample count precludes an alert or a deployment change.
+
 ## LuceLoop 26B Fast on Mac B
 
 The standalone test used LuceLoop 26B Fast UD-Q8_K_XL with the Inco Inkling 2 Mini DFlash 2 draft on Splash 1.8.0, with INT8 KV and a 524,288-token serving limit. Actual benchmark inputs reached roughly 59,000 tokens. A fresh stock Qwen4 control warmed successfully but stayed in memory warning throughout its readiness gate. The test recorded zero fresh control samples, restored the stock 524,288-token endpoint, and deferred another attempt because the memory warning persisted. [LuceLoop pinned GGUF](https://huggingface.co/Lucebox/LuceLoop-26B-Fast-GGUF/tree/11260ec9d1f92c529c81e88814d5d96873b55a4a) · [Inkling draft](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2/tree/4f9088ea66c21f2b99ed657d1941c306b03e84d2) · [Hermes fixture driver](../benchmarks/swift/bench-swift-hermes.py) · [Sanitized evidence](../results/inference-watch/mac-b-luceloop-fast-ab.json)
@@ -606,3 +619,16 @@ The isolated OpenAI-compatible adapter served the same pinned model and engine a
 | 3 | 65,536 | 287 | 14 | 41.193 | 19.417 | Debug trace localized argument loss to parser |
 
 A separate debug run reproduced the missing argument and captured the generated body. The model emitted valid JSON with integer `42` inside the server's forced Qwen-style `<function=record_value>` envelope. The API returned an empty arguments object. The pinned adapter uses the generic tool prefill for a named call on DeepSeek V4.1, and its function-tag parser expects tagged parameters in that envelope. Canonical DeepSeek DSML with the same schema parsed correctly in a model-free control. Verify the native DeepSeek tool formatting in a separate benchmark before using this route for native Hermes. [Debug run, parser controls and cleanup](../results/inference-watch/deepseek-1214-abyss-64k-http-tool-debug.json) · [Forced-tool prefill source](https://github.com/zephel01/Abyss/blob/b69a647e8642e1c2ffadac2d34029c190a7698a6/serve/server.py#L2656-L2673) · [Pinned tool-call parser](https://github.com/zephel01/Abyss/blob/b69a647e8642e1c2ffadac2d34029c190a7698a6/serve/frontend.py#L1159)
+
+### DeepSeek DSML tool-call recovery on RTX 3090
+
+An isolated patch to Abyss 1.3.266 uses the DeepSeek V4.1 tool-call syntax for named and required calls. Model-free controls verified the new prefix and confirmed that auto selection and the Qwen named-call prefix remained the same. The CUDA engine, Atomic weights and 65,536-token slot used the earlier pins. All four HTTP requests returned the exact function and integer argument. The private listener closed and GPU memory recovered. Production settings remained in place. [Tested patch for the pinned Abyss source](../benchmarks/inference-watch/abyss-deepseek-v41-forced-dsml.patch) · [Configuration, hashes and tool responses](../results/inference-watch/deepseek-1214-abyss-64k-dsml-candidate-http.json)
+
+| Tool selection | Response | Input (tokens) | Cached input (tokens) | Generated (tokens) | HTTP wall (s) | Typed argument |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| Named | JSON | 289 | 0 | 25 | 21.704 | Pass |
+| Named | SSE | 289 | 274 | 25 | 1.887 | Pass |
+| Auto | JSON | 277 | 274 | 38 | 1.841 | Pass |
+| Auto | SSE | 277 | 274 | 38 | 1.601 | Pass |
+
+Apply the patch to a disposable checkout at `b69a647e8642e1c2ffadac2d34029c190a7698a6`. Verify the final source SHA-256 values in the receipt, then use the isolated loopback setup and exact tool schema from the qualification above. The wall times represent different cache states and serve as qualification measurements.

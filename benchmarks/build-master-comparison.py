@@ -96,6 +96,12 @@ QWEGN_LEDGER_COHORTS = (
     ("qwegn-ledger-32k-cold", "Qwegn 32K ledger, cold", "One fresh ledger request per release on Mac A."),
     ("qwegn-ledger-32k-warm", "Qwegn 32K ledger, warm", "One edited follow-up per release on Mac A with matched cache reuse."),
 )
+QWEGN_0542_LEDGER_COHORTS = (
+    ("qwegn-0542-ledger-32k-cold", "Qwegn 0.54.2 and 0.54.1 at 32K, cold",
+     "One completed fresh request per release on Mac A. Memory pressure stopped the planned repeats."),
+    ("qwegn-0542-ledger-32k-warm", "Qwegn 0.54.2 and 0.54.1 at 32K, warm",
+     "One completed follow-up per release with the same reused token count. The candidate read the prefix from SSD and the control used RAM."),
+)
 LUCELOOP_COHORT = (
     "luceloop-qualification", "LuceLoop Fast and stock Qwen4 on Mac B",
     "LuceLoop completed three cold shared-code runs per tier. The stock arm stopped before measurement at the memory check. "
@@ -407,21 +413,22 @@ def watch_stack_rows(filename, host, cohort, anchor, configurations):
         )
 
 
-def qwegn_ledger_rows():
-    filename = "inference-watch/mac-a-qwegn-0541-32k-ledger.json"
+def qwegn_ledger_rows(filename, cohorts, anchor, id_prefix):
     if not (ROOT / "results" / filename).is_file():
         return
     report = result_file(filename)
     for version, arm in report["arms"].items():
-        for phase, (cohort, _, _) in zip(("cold", "warm"), QWEGN_LEDGER_COHORTS, strict=True):
+        for phase, (cohort, _, _) in zip(("cold", "warm"), cohorts, strict=True):
             sample = arm["ledger"][phase]
             recall = f"Exact recall {sample['retrieved']}/{sample['expected']}."
+            if sample.get("cache_source"):
+                recall += f" Prefix from {sample['cache_source']}."
             measurement = from_samples([sample], input_key="input_tokens", rate_key="decode_tok_s",
                                        engine_cache_key="cached_input_tokens", note=recall)
             yield comparison_row(
-                f"qwegn-{version.replace('.', '-')}-32k-{phase}", QWEN_QWP,
+                f"{id_prefix}-{version.replace('.', '-')}-32k-{phase}", QWEN_QWP,
                 f"Qwegn {version} · DFlash 2 · Q4 KV", report["host"], cohort, {"32k": measurement},
-                filename, "docs/inference-watch.md#qwegn-32k-ledger-admission-and-results",
+                filename, f"docs/inference-watch.md#{anchor}",
             )
 
 
@@ -855,7 +862,14 @@ def build():
             ("stock", QWEN, "Splash 1.8.0 · Inco DFlash 2 · INT8 KV"),
         ),
     ))
-    qwegn_ledger = list(qwegn_ledger_rows())
+    qwegn_ledger = list(qwegn_ledger_rows(
+        "inference-watch/mac-a-qwegn-0541-32k-ledger.json", QWEGN_LEDGER_COHORTS,
+        "qwegn-32k-ledger-admission-and-results", "qwegn",
+    ))
+    qwegn_0542_ledger = list(qwegn_ledger_rows(
+        "inference-watch/mac-a-qwegn-0542-32k-ledger.json", QWEGN_0542_LEDGER_COHORTS,
+        "qwegn-0542-runtime-comparison-at-32k", "qwegn-0542-ab",
+    ))
     luceloop = list(watch_stack_rows(
         "inference-watch/mac-b-luceloop-fast-ab.json", "Mac B", LUCELOOP_COHORT[0], "luceloop-26b-fast-on-mac-b", (
             ("luceloop", LUCELOOP, "Splash 1.8.0 · Inkling DFlash 2 · INT8 KV"),
@@ -876,7 +890,8 @@ def build():
     ))
     rows = [
         *repository, *ora_quant, *flint_qualification, *gmlx, *splash_release, *splash_release_worker, *splash_release_context,
-        *splash_release_long_context, *qwegn, *qwegn_ledger, *luceloop, *windows_exl3, *windows_gguf, *windows_repository,
+        *splash_release_long_context, *qwegn, *qwegn_ledger, *qwegn_0542_ledger, *luceloop,
+        *windows_exl3, *windows_gguf, *windows_repository,
         *windows_repository_128k, *windows_strata,
         *splash_rows(), *standard_api_rows(),
         *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
@@ -893,6 +908,7 @@ def build():
         *(SPLASH_RELEASE_LONG_CONTEXT_COHORTS if splash_release_long_context else ()),
         *((QWEGN_COHORT,) if qwegn else ()),
         *(QWEGN_LEDGER_COHORTS if qwegn_ledger else ()),
+        *(QWEGN_0542_LEDGER_COHORTS if qwegn_0542_ledger else ()),
         *((LUCELOOP_COHORT,) if luceloop else ()),
         *((WINDOWS_EXL3_COHORT,) if windows_exl3 else ()),
         *((WINDOWS_GGUF_COHORT,) if windows_gguf else ()),

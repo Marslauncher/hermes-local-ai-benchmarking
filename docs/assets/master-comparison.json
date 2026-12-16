@@ -169,6 +169,16 @@
       "description": "One edited follow-up per release on Mac A with matched cache reuse."
     },
     {
+      "id": "qwegn-0542-ledger-32k-cold",
+      "label": "Qwegn 0.54.2 and 0.54.1 at 32K, cold",
+      "description": "One completed fresh request per release on Mac A. Memory pressure stopped the planned repeats."
+    },
+    {
+      "id": "qwegn-0542-ledger-32k-warm",
+      "label": "Qwegn 0.54.2 and 0.54.1 at 32K, warm",
+      "description": "One completed follow-up per release with the same reused token count. The candidate read the prefix from SSD and the control used RAM."
+    },
+    {
       "id": "luceloop-qualification",
       "label": "LuceLoop Fast and stock Qwen4 on Mac B",
       "description": "LuceLoop completed three cold shared-code runs per tier. The stock arm stopped before measurement at the memory check. Both arms use Splash 1.8.0, INT8 KV, a 524,288-token cap, and their own model and Inco draft."
@@ -2404,6 +2414,106 @@
       "method": {
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-32k-ledger-admission-and-results"
+      }
+    },
+    {
+      "id": "qwegn-0542-ab-0-54-2-32k-cold",
+      "model": "Qwen4-35B-A3B QAT · QWP_4",
+      "modelId": "qwen4-qwegn-qwp4",
+      "run": "Qwegn 0.54.2 · DFlash 2 · Q4 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-0542-ledger-32k-cold",
+      "results": {
+        "32k": {
+          "decode": 95.71,
+          "input": "31,112",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-0542-32k-ledger.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-0542-runtime-comparison-at-32k"
+      }
+    },
+    {
+      "id": "qwegn-0542-ab-0-54-2-32k-warm",
+      "model": "Qwen4-35B-A3B QAT · QWP_4",
+      "modelId": "qwen4-qwegn-qwp4",
+      "run": "Qwegn 0.54.2 · DFlash 2 · Q4 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-0542-ledger-32k-warm",
+      "results": {
+        "32k": {
+          "decode": 109.17,
+          "input": "31,111",
+          "samples": 1,
+          "cache": "30,976 cached",
+          "note": "Exact recall 3/3. Prefix from SSD."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-0542-32k-ledger.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-0542-runtime-comparison-at-32k"
+      }
+    },
+    {
+      "id": "qwegn-0542-ab-0-54-1-32k-cold",
+      "model": "Qwen4-35B-A3B QAT · QWP_4",
+      "modelId": "qwen4-qwegn-qwp4",
+      "run": "Qwegn 0.54.1 · DFlash 2 · Q4 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-0542-ledger-32k-cold",
+      "results": {
+        "32k": {
+          "decode": 101.52,
+          "input": "31,112",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-0542-32k-ledger.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-0542-runtime-comparison-at-32k"
+      }
+    },
+    {
+      "id": "qwegn-0542-ab-0-54-1-32k-warm",
+      "model": "Qwen4-35B-A3B QAT · QWP_4",
+      "modelId": "qwen4-qwegn-qwp4",
+      "run": "Qwegn 0.54.1 · DFlash 2 · Q4 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-0542-ledger-32k-warm",
+      "results": {
+        "32k": {
+          "decode": 104.8,
+          "input": "31,111",
+          "samples": 1,
+          "cache": "30,976 cached",
+          "note": "Exact recall 3/3. Prefix from RAM."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-0542-32k-ledger.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-0542-runtime-comparison-at-32k"
       }
     },
     {

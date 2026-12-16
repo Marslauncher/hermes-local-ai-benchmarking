@@ -91,6 +91,10 @@ All four direct diagnostics trials passed accuracy and six tool checks at the sa
 
 The separate native Hermes Low trial passed all checks, executed six fixture tools and measured 42.26 tok/s decode, 20.401 s to first visible text, and 48.648 s wall time. It accepted 761 of 1,122 proposed draft tokens. Run the [public Fleet fixture driver](../benchmarks/fleet/README.md) against the exact private backend to repeat both modes. [Native Hermes trial](../results/fleet/mac-c-splash-180m1-dflash2-64k-native-low.json)
 
+### DeepSeek 1214 with Abyss on Windows 3090 B
+
+A separate 65,536-token native Hermes Low experiment tested the repaired DeepSeek tool formatting. The extended trial returned the expected delegate marker, edited the coding fixture and passed independent tests. Its final reply timed out after 375.010 s. The observed 5.331 end-to-end tok/s describes an incomplete fixture. The benchmark retains Qwen4 Compact v3 as the selected Windows 3090 B route. [Direct HTTP recovery and native test comparison](inference-watch.md#deepseek-native-coding-acceptance-at-extended-deadline)
+
 ## Update checks
 
 Before each scheduled benchmark, refresh the source inventory and resolve the latest relevant release, model revision, or linked development head. The source table records previous and current checked versions and the time of the check. Green indicates a detected update. Newly resolved artifacts are pinned and tested in isolation. Compatibility failures and blocked updates stay in the report, and earlier pins remain available for matched controls. [Source inventory and checker](../benchmarks/source-watch/) · [Live update table](https://marslauncher.github.io/mac-hermes-local-ai/source-watch/)

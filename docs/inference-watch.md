@@ -649,3 +649,14 @@ A separate 65,536-token server passed named and auto streamed typed-tool gates a
 | Parent at deadline | 7,218 | 0 | — | 27 | Prefill cut at shutdown |
 
 The timed-out workflow generated 675 observed tokens at 3.46 tok/s across the 195-second native attempt. This rate describes partial progress while the runner remained active. Native coding acceptance requires a separate complete result.
+
+### DeepSeek native coding acceptance at extended deadline
+
+The second native Low trial used the same pinned model, adapter, 65,536-token slot and fixture. It set seed 42 and allowed 360 seconds for the agent, 375 for the runner and 390 for the outer guard. Hermes delegated the probe, received its independent marker, read the fixture, and patched the code. The visible tests and the independently graded acceptance tests both passed on that edit. The CLI reached the runner deadline while generating toward its final response. Whole-workflow acceptance remained incomplete. [Extended native receipt and all request metrics](../results/inference-watch/deepseek-1214-abyss-64k-dsml-native-low-retry.json)
+
+| Native Low trial | Fixture wall (s) | Observed output (tokens) | Observed end-to-end (tok/s) | Independent delegate return | Code acceptance | Final answer |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| Initial | 195.019 | 675 | 3.461 | Pass | Unrun | Timed out |
+| Extended | 375.010 | 1,999 | 5.331 | Pass | Pass | Timed out |
+
+The extended trial completed four provider requests at 8.26–9.58 engine tok/s. The coding turn received 7,067 tokens and generated 1,196 in 166 seconds. The fifth request generated 121 tokens before shutdown. The private listener closed, the benchmark processes exited, and free VRAM recovered to 23,542 MiB at 1% utilization. Record separate bounded-thinking and Off trials when investigating final-turn latency.

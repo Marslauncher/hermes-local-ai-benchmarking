@@ -572,3 +572,20 @@ To reproduce, use the verified gmlx wheel with its headless dependencies in an i
 ## Splash 1.8.2 on Mac B
 
 The official 1.8.2 arm used stock Qwen4 UD-Q4_K_XL GGUF, the Inco DFlash 2 draft, INT8 KV, one slot, and the same 4 GiB disk-cache cap as the planned 1.8.0 control. The candidate advertised a 524,288-token window. Its isolated endpoint reported warning memory pressure with 18% system memory free and nominal thermals. The idle headroom guard ended the arm after four minutes without a return to normal. It issued zero benchmark requests and restored the production context. This admission record provides no throughput or quality measurements for 1.8.2. [Official release](https://github.com/incoai/splash/releases/tag/1.8.2) · [Admission receipt](../results/inference-watch/mac-b-splash-182-512k-guard.json)
+
+
+## DeepSeek 1214 Abyss preparation on Windows 3090 B
+
+All seven shards of the 207.57 GiB Atomic Chat compact IQ2_XXS and Q3_K Engram checkpoint passed SHA-256 verification. The pinned Abyss 1.3.266 reader verified the names and bounds of 1,043 tensors. Its compatibility packer built a 527,213,473-byte sidecar in 3.625 s and converted 88 dense projections to BF16. The tokenizer and Engram index were validated, and the routed experts remained in the original GGUF files. Sidecar preparation establishes a verified load path up to this stage. Generation is measured separately. [Pinned model](https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/tree/fa6c9f4c3e5963f9242eb331b457d9f6e44e0baa) · [Abyss release](https://github.com/zephel01/Abyss/releases/tag/v1.3.266) · [Preparation receipt](../results/inference-watch/deepseek-1214-abyss-sidecar.json)
+
+### First standalone DeepSeek 1214 completion on RTX 3090
+
+A single RTX 3090 generated the expected answer with the verified Atomic weights and Abyss 1.3.266. The private engine used one 4,096-token slot, a 48 GiB host expert tier and a 2,560 MiB VRAM reserve. Reasoning and speculation were off. The engine returned its normal stop event, and the wrapper captured exit status 1 during teardown. Free VRAM recovered to 23,527 MiB and GPU utilization returned to 1%. [Exact pins, timing and teardown receipt](../results/inference-watch/deepseek-1214-abyss-4k-smoke.json)
+
+| Context (tokens) | Input (tokens) | Generated incl. EOS (tokens) | Cold startup (s) | First generated token (s) | Engine decode (tok/s) | Generation wall (s) | Exact match |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 4,096 | 16 | 3 | 49.809 | 4.128 | 10.46 | 4.415 | Pass |
+
+To reproduce, use the pinned release's `iq_pack.py --gguf <first verified shard> --out <new pack directory> --compat-bf16`. Start Abyss with `--serve --glm-pack <pack directory> --max-context 4096 --prefill auto --vram-reserve-mib 2560` and set `STRATA_GLM_RAM_GB=48`. Wait for `READY 4096`, then send the tokenizer's 16-token rendering of the synthetic prompt through the stdio `GEN` request with a 12-token cap, temperature 0 and speculation disabled. The run required at least 72 GiB available RAM and 22,500 MiB free GPU memory at admission. It used a 110-second startup and generation deadline, with early termination below 14 GiB available RAM or above 80 °C GPU temperature. [Pinned packer and runtime source](https://github.com/zephel01/Abyss/tree/b69a647e8642e1c2ffadac2d34029c190a7698a6)
+
+The three-token sample qualifies standalone generation only. Sustained decode, tool calls, delegation, and coding need separate tests on a verified 65,536-token Hermes route.

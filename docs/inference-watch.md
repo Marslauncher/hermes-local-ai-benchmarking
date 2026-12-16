@@ -591,6 +591,47 @@ The official 1.8.2 arm used stock Qwen4 UD-Q4_K_XL GGUF, the Inco DFlash 2 draft
 
 The 1.8.2 candidate and 1.8.0 control both advertised 65,536 tokens with the same checkpoint, draft, INT8 KV and 4 GiB disk cache. Each reported warning memory pressure and nominal thermals. Both hit the four-minute preflight limit before any scored request. The regular 524,288-token service recovered after each arm. The final check showed 19% system memory free, so the 16 GiB expert-store retry was staged pending normal headroom. [Matched admission receipts](../results/inference-watch/mac-b-splash-182-vs-180-64k-admission.json)
 
+### Splash 1.8.2 versus 1.8.0 with 16 GiB experts on Mac B
+
+This standalone comparison served the same stock Qwen4 GGUF and Inco DFlash 2 draft at a 65,536-token limit, with one slot, INT8 KV and a 4 GiB disk cache. Both releases used the 16 GiB expert-store setting. Direct tests requested reasoning Off. Native Hermes tests requested Low. The first launcher used Python 3.11 and lacked the gateway's `aiohttp` dependency. The retry used the installed Hermes 1.0.4 checkout, its managed Python 3.14.9 environment and private per-test state. The valid Splash 1.8.2 API results came from the first run. The native results came from the retry. A missing runner import interrupted the control after its shared-code results were saved. After correcting the import and reloading the same runtime, the control resumed at the repository tests. [Raw timing, memory, and quality receipts](../results/inference-watch/mac-b-splash-182-vs-180-64k-expert16.json)
+
+#### Shared-code throughput with 16 GiB experts
+
+| Runtime | Workload | Samples (count) | Median input (tokens) | Median decode (tok/s) | Median first token (s) | Median wall (s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1.8.0 | Short | 3 | 430 | 91.31 | 0.699 | 1.965 |
+| 1.8.0 | Medium | 3 | 2,821 | 106.28 | 2.953 | 4.118 |
+| 1.8.0 | Long | 3 | 9,751 | 106.40 | 9.208 | 10.437 |
+| 1.8.2 | Short | 3 | 429 | 103.77 | 0.695 | 1.917 |
+| 1.8.2 | Medium | 3 | 2,826 | 114.63 | 2.529 | 3.638 |
+| 1.8.2 | Long | 3 | 9,754 | 112.32 | 9.060 | 10.191 |
+
+[Raw timing, memory, and quality receipts](../results/inference-watch/mac-b-splash-182-vs-180-64k-expert16.json)
+
+#### Repository coding and recall with 16 GiB experts
+
+| Runtime | Tier (tokens) | Median input (tokens) | Median decode (tok/s) | Median first token (s) | Median wall (s) | Full checks (count) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1.8.0 | 3,072 | 2,559 | 78.43 | 2.607 | 7.460 | 3/3 |
+| 1.8.0 | 10,240 | 9,169 | 90.10 | 8.720 | 13.093 | 3/3 |
+| 1.8.0 | 65,536 | 58,966 | 88.09 | 57.379 | 61.727 | 3/3 |
+| 1.8.2 | 3,072 | 2,559 | 85.40 | 2.533 | 7.112 | 3/3 |
+| 1.8.2 | 10,240 | 9,170 | 91.08 | 10.764 | 14.959 | 3/3 |
+| 1.8.2 | 65,536 | 58,964 | 96.89 | 57.643 | 61.596 | 3/3 |
+
+[Raw timing, memory, and quality receipts](../results/inference-watch/mac-b-splash-182-vs-180-64k-expert16.json)
+
+#### Native Hermes on the managed launcher
+
+| Runtime | Typed API tool | Native coding passed (count) | Delegation passed (count) | Total native wall time (s) | Production 512K restored |
+| --- | --- | ---: | ---: | ---: | --- |
+| 1.8.0 | Pass | 12/12 | 3/3 | 721.613 | Yes |
+| 1.8.2 | Pass | 12/12 | 3/3 | 676.990 | Yes |
+
+[Raw timing, memory, and quality receipts](../results/inference-watch/mac-b-splash-182-vs-180-64k-expert16.json)
+
+Splash 1.8.2 increased median shared-code decode by 13.6%, 7.9% and 5.6% at the three tested input sizes. Both arms reported zero cached tokens for all 18 shared-code samples. The largest repository inputs were about 59,000 tokens. Median decode there increased from 88.09 to 96.89 tok/s, with total wall time close to 62 seconds on both releases. Native Hermes finished the same 12 trials 6.2% sooner. These figures describe the 64K expert-offload configuration. [Managed Hermes launcher recipe](../benchmarks/hermes-capability/README.md) · [Native fixture runner](../benchmarks/swift/bench-swift-hermes.py)
+
 ## Windows 3090 A CUDA release admission
 
 The latest tested staging candidate was llama.cpp b13373 with CUDA 12.4. Both official ZIPs passed SHA-256 verification. The system had 6,927 MiB free VRAM and 28.02 GiB free host memory with a Hyper-V worker running. The matched 35B protocol requires 20 GiB free VRAM and 32 GiB free host memory. The worker remained active and the candidate stopped before model load. The earlier b13304 reasoning results remain the measured control. [Release](https://github.com/ggml-org/llama.cpp/releases/tag/b13373) · [Staging receipt](../results/inference-watch/windows-a-b13373-staging.json)

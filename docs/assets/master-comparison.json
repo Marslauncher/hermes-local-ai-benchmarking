@@ -154,6 +154,11 @@
       "description": "One edited follow-up per tier and release on Mac A, with a 1,048,576-token window and 24 GiB disk cache limit."
     },
     {
+      "id": "splash-182-expert16-64k",
+      "label": "Splash 1.8.2 versus 1.8.0 on Mac B at 64K",
+      "description": "Both arms use the same stock Qwen4 GGUF, Inco DFlash 2 draft, INT8 KV, one slot and 16 GiB expert budget. The shared-code fixture uses three fresh requests per input tier."
+    },
+    {
       "id": "qwegn-64k-cap",
       "label": "Qwegn and Splash on Mac A at 64K",
       "description": "Fresh shared-code prompts, three runs per tier. Qwegn versions share QWP_4, Q4 KV and a DFlash 2 draft. Splash uses stock GGUF, INT8 KV and the Inco draft. All three arms use a 65,536-token configured budget."
@@ -2204,6 +2209,80 @@
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-release-ledger-at-512k-and-1m"
       },
       "note": "Tested context cap 1,048,576 tokens."
+    },
+    {
+      "id": "splash-182-expert16-64k-1-8-0",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · DFlash 2 · 16 GiB experts",
+      "host": "Mac B",
+      "cohort": "splash-182-expert16-64k",
+      "results": {
+        "1k": {
+          "decode": 91.31,
+          "input": "427–431",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 106.28,
+          "input": "2,821–2,822",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 106.4,
+          "input": "9,751–9,754",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-splash-182-vs-180-64k-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-182-versus-180-with-16-gib-experts-on-mac-b"
+      },
+      "note": "Separate fixture recall passed."
+    },
+    {
+      "id": "splash-182-expert16-64k-1-8-2",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.2 · DFlash 2 · 16 GiB experts",
+      "host": "Mac B",
+      "cohort": "splash-182-expert16-64k",
+      "results": {
+        "1k": {
+          "decode": 103.77,
+          "input": "427–430",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 114.63,
+          "input": "2,821–2,827",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 112.32,
+          "input": "9,754",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-splash-182-vs-180-64k-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-182-versus-180-with-16-gib-experts-on-mac-b"
+      },
+      "note": "Separate fixture recall passed."
     },
     {
       "id": "qwegn-64k-cap-0-52-1",

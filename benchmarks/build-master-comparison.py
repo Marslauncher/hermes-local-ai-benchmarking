@@ -102,6 +102,11 @@ QWEGN_0542_LEDGER_COHORTS = (
     ("qwegn-0542-ledger-32k-warm", "Qwegn 0.54.2 and 0.54.1 at 32K, warm",
      "One completed follow-up per release with the same reused token count. The candidate read the prefix from SSD and the control used RAM."),
 )
+SPLASH_EXPERT16_COHORT = (
+    "splash-182-expert16-64k", "Splash 1.8.2 versus 1.8.0 on Mac B at 64K",
+    "Both arms use the same stock Qwen4 GGUF, Inco DFlash 2 draft, INT8 KV, one slot and 16 GiB expert budget. "
+    "The shared-code fixture uses three fresh requests per input tier.",
+)
 LUCELOOP_COHORT = (
     "luceloop-qualification", "LuceLoop Fast and stock Qwen4 on Mac B",
     "LuceLoop completed three cold shared-code runs per tier. The stock arm stopped before measurement at the memory check. "
@@ -870,6 +875,13 @@ def build():
         "inference-watch/mac-a-qwegn-0542-32k-ledger.json", QWEGN_0542_LEDGER_COHORTS,
         "qwegn-0542-runtime-comparison-at-32k", "qwegn-0542-ab",
     ))
+    splash_expert16 = list(watch_stack_rows(
+        "inference-watch/mac-b-splash-182-vs-180-64k-expert16.json", "Mac B", SPLASH_EXPERT16_COHORT[0],
+        "splash-182-versus-180-with-16-gib-experts-on-mac-b", (
+            ("1.8.0", QWEN, "Splash 1.8.0 · DFlash 2 · 16 GiB experts"),
+            ("1.8.2", QWEN, "Splash 1.8.2 · DFlash 2 · 16 GiB experts"),
+        ),
+    ))
     luceloop = list(watch_stack_rows(
         "inference-watch/mac-b-luceloop-fast-ab.json", "Mac B", LUCELOOP_COHORT[0], "luceloop-26b-fast-on-mac-b", (
             ("luceloop", LUCELOOP, "Splash 1.8.0 · Inkling DFlash 2 · INT8 KV"),
@@ -890,7 +902,7 @@ def build():
     ))
     rows = [
         *repository, *ora_quant, *flint_qualification, *gmlx, *splash_release, *splash_release_worker, *splash_release_context,
-        *splash_release_long_context, *qwegn, *qwegn_ledger, *qwegn_0542_ledger, *luceloop,
+        *splash_release_long_context, *splash_expert16, *qwegn, *qwegn_ledger, *qwegn_0542_ledger, *luceloop,
         *windows_exl3, *windows_gguf, *windows_repository,
         *windows_repository_128k, *windows_strata,
         *splash_rows(), *standard_api_rows(),
@@ -906,6 +918,7 @@ def build():
         *((SPLASH_RELEASE_WORKER_COHORT,) if splash_release_worker else ()),
         *(SPLASH_RELEASE_CONTEXT_COHORTS if splash_release_context else ()),
         *(SPLASH_RELEASE_LONG_CONTEXT_COHORTS if splash_release_long_context else ()),
+        *((SPLASH_EXPERT16_COHORT,) if splash_expert16 else ()),
         *((QWEGN_COHORT,) if qwegn else ()),
         *(QWEGN_LEDGER_COHORTS if qwegn_ledger else ()),
         *(QWEGN_0542_LEDGER_COHORTS if qwegn_0542_ledger else ()),

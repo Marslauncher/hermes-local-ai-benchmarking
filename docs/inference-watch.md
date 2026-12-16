@@ -591,6 +591,10 @@ The official 1.8.2 arm used stock Qwen4 UD-Q4_K_XL GGUF, the Inco DFlash 2 draft
 
 The 1.8.2 candidate and 1.8.0 control both advertised 65,536 tokens with the same checkpoint, draft, INT8 KV and 4 GiB disk cache. Each reported warning memory pressure and nominal thermals. Both hit the four-minute preflight limit before any scored request. The regular 524,288-token service recovered after each arm. The final check showed 19% system memory free, so the 16 GiB expert-store retry was staged pending normal headroom. [Matched admission receipts](../results/inference-watch/mac-b-splash-182-vs-180-64k-admission.json)
 
+## Windows 3090 A CUDA release admission
+
+The latest tested staging candidate was llama.cpp b13373 with CUDA 12.4. Both official ZIPs passed SHA-256 verification. The system had 6,927 MiB free VRAM and 28.02 GiB free host memory with a Hyper-V worker running. The matched 35B protocol requires 20 GiB free VRAM and 32 GiB free host memory. The worker remained active and the candidate stopped before model load. The earlier b13304 reasoning results remain the measured control. [Release](https://github.com/ggml-org/llama.cpp/releases/tag/b13373) · [Staging receipt](../results/inference-watch/windows-a-b13373-staging.json)
+
 ## DeepSeek 1214 Abyss preparation on Windows 3090 B
 
 All seven shards of the 207.57 GiB Atomic Chat compact IQ2_XXS and Q3_K Engram checkpoint passed SHA-256 verification. The pinned Abyss 1.3.266 reader verified the names and bounds of 1,043 tensors. Its compatibility packer built a 527,213,473-byte sidecar in 3.625 s and converted 88 dense projections to BF16. The tokenizer and Engram index were validated, and the routed experts remained in the original GGUF files. Sidecar preparation establishes a verified load path up to this stage. Generation is measured separately. [Pinned model](https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/tree/fa6c9f4c3e5963f9242eb331b457d9f6e44e0baa) · [Abyss release](https://github.com/zephel01/Abyss/releases/tag/v1.3.266) · [Preparation receipt](../results/inference-watch/deepseek-1214-abyss-sidecar.json)
@@ -632,3 +636,16 @@ An isolated patch to Abyss 1.3.266 uses the DeepSeek V4.1 tool-call syntax for n
 | Auto | SSE | 277 | 274 | 38 | 1.601 | Pass |
 
 Apply the patch to a disposable checkout at `b69a647e8642e1c2ffadac2d34029c190a7698a6`. Verify the final source SHA-256 values in the receipt, then use the isolated loopback setup and exact tool schema from the qualification above. The wall times represent different cache states and serve as qualification measurements.
+
+### DeepSeek native Hermes delegation and coding check
+
+A separate 65,536-token server passed named and auto streamed typed-tool gates again. The native Windows Hermes fixture ran at Low reasoning with the earlier pin. Its `delegate_task` call returned the expected independent marker, and `read_file` and `search_files` succeeded. The trial hit the 195-second deadline while the next request was prefilling. The fixture file was preserved, and the final answer and independent coding acceptance remained incomplete. The listener closed and the GPU recovered. [Native Hermes receipt](../results/inference-watch/deepseek-1214-abyss-64k-dsml-native-low.json) · [Windows native fixture runner](../benchmarks/windows/native-hermes.py)
+
+| Request | Input (tokens) | Observed output (tokens) | Engine decode (tok/s) | Provider wall (s, rounded) | Status |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Parent | 5,879 | 561 | 9.13 | 92 | Tool call completed |
+| Delegated child | 5,309 | 92 | 9.82 | 37 | Independent marker returned |
+| Parent follow-up | 5,468 | 22 | 9.64 | 6 | File tool completed |
+| Parent at deadline | 7,218 | 0 | — | 27 | Prefill cut at shutdown |
+
+The timed-out workflow generated 675 observed tokens at 3.46 tok/s across the 195-second native attempt. This rate describes partial progress while the runner remained active. Native coding acceptance requires a separate complete result.

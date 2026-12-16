@@ -1,0 +1,161 @@
+{
+  "utc": "2026-12-16T13:38:09.355693+00:00",
+  "status": "native_tools_and_delegated_result_verified_coding_timed_out",
+  "candidate": "DeepSeek V4.1 DSML forced prefix",
+  "candidate_source_sha256": {
+    "serve/frontend.py": "78fedb94764c165898e46d1f5cff1aecf40a8b42401b0a54df92a6bb22674ee6",
+    "serve/server.py": "402fd74aacefc3cb41503b0695df19ac6116ce35736e2e40adfcc7866b82a003"
+  },
+  "base_source_revision": "b69a647e8642e1c2ffadac2d34029c190a7698a6",
+  "model_revision": "fa6c9f4c3e5963f9242eb331b457d9f6e44e0baa",
+  "verified_context_tokens": 65536,
+  "route_startup_seconds": 38.683,
+  "typed_sse_gates": [
+    {
+      "selection": "named",
+      "stream": true,
+      "exact_match": true,
+      "finished": true,
+      "tool_calls": [
+        {
+          "name": "record_value",
+          "arguments_wire": "{\"value\": 42}",
+          "arguments": {
+            "value": 42
+          }
+        }
+      ],
+      "finish_reason": "tool_calls",
+      "usage": {
+        "prompt_tokens": 289,
+        "completion_tokens": 25,
+        "total_tokens": 314,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "seconds": 15.629
+    },
+    {
+      "selection": "auto",
+      "stream": true,
+      "exact_match": true,
+      "finished": true,
+      "tool_calls": [
+        {
+          "name": "record_value",
+          "arguments_wire": "{\"value\": 42}",
+          "arguments": {
+            "value": 42
+          }
+        }
+      ],
+      "finish_reason": "tool_calls",
+      "usage": {
+        "prompt_tokens": 277,
+        "completion_tokens": 38,
+        "total_tokens": 315,
+        "prompt_tokens_details": {
+          "cached_tokens": 274
+        }
+      },
+      "seconds": 2.525
+    }
+  ],
+  "native_fixture": {
+    "wall_s": 195.019,
+    "cli_exit_code": null,
+    "final_event_exit_code": null,
+    "tool_calls": {
+      "delegate_task": 1,
+      "read_file": 1,
+      "search_files": 1
+    },
+    "fixture_preserved": true,
+    "code_changed": false,
+    "delegation_verified": false,
+    "visible_tests": false,
+    "independent_acceptance": false,
+    "passed": false,
+    "status": "native_fixture_incomplete",
+    "hermes_version": "Hermes Agent v0.23.6+3019.g5ba2a34 (2026.9.24)",
+    "hermes_revision": "5ba2a34cf409732fc43af21b10ddf0ed2d3817f2",
+    "fixture": "dependency-stages",
+    "reasoning_effort": "low",
+    "runner_sha256": "7b1e0c660cf308b02f53096e7f23ec50e5b988e6558d4ad99c057e42567c1d72",
+    "fixture_sha256": "598615a9b45a400f4a5ad24cc5c403f73bcc78d123b840b34bf11bfd87568ddf",
+    "outer_wall_seconds": 197.65
+  },
+  "observed_native_tool_results": [
+    {
+      "name": "delegate_task",
+      "is_error": false,
+      "independent_marker_returned": true,
+      "marker_in_final_answer": null
+    },
+    {
+      "name": "read_file",
+      "is_error": false
+    },
+    {
+      "name": "search_files",
+      "is_error": false
+    }
+  ],
+  "native_provider_requests": [
+    {
+      "prompt_tokens": 5879,
+      "output_tokens": 561,
+      "model_decode_tok_s": 9.13,
+      "server_request_wall_seconds_rounded": 92,
+      "status": "completed"
+    },
+    {
+      "prompt_tokens": 5309,
+      "output_tokens": 92,
+      "model_decode_tok_s": 9.82,
+      "server_request_wall_seconds_rounded": 37,
+      "status": "completed"
+    },
+    {
+      "prompt_tokens": 5468,
+      "output_tokens": 22,
+      "model_decode_tok_s": 9.64,
+      "server_request_wall_seconds_rounded": 6,
+      "status": "completed"
+    },
+    {
+      "prompt_tokens": 7218,
+      "output_tokens": 0,
+      "server_request_wall_seconds_rounded": 27,
+      "status": "cut_at_harness_shutdown"
+    }
+  ],
+  "native_output_tokens_observed": 675,
+  "native_end_to_end_observed_tok_s": 3.461,
+  "fixture_state": {
+    "code_changed": false,
+    "protected_fixture_files_preserved": true,
+    "native_final_answer_received": false,
+    "visible_tests_run": false,
+    "independent_acceptance_run": false
+  },
+  "teardown": {
+    "listener_closed": true,
+    "owned_processes_remaining": 0,
+    "gpu_free_mib": 23629,
+    "gpu_utilization_percent": 1,
+    "available_host_gib": 73.434
+  },
+  "wall_seconds": 262.915,
+  "native_wrapper_sha256": "8963f45abf7b006538927d91fa6e27845887b3600ceeace2d9d383df0cc90423",
+  "next_matched_budget": {
+    "reasoning_effort": "low",
+    "agent_budget_seconds": 360,
+    "runner_timeout_seconds": 375,
+    "outer_timeout_seconds": 390,
+    "rationale": "The first three completed provider requests accounted for roughly 135 seconds. The fourth was still prefilling after another 27 seconds. Coding writes, terminal tests and the final reply remained. Preserve distinct Off results if trading reasoning time for completion."
+  },
+  "host": "Windows 3090 B",
+  "runtime": "Abyss 1.3.266 + isolated DSML adapter patch"
+}

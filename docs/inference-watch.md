@@ -594,3 +594,14 @@ A single RTX 3090 generated the expected answer with the verified Atomic weights
 To reproduce, use the pinned release's `iq_pack.py --gguf <first verified shard> --out <new pack directory> --compat-bf16`. Start Abyss with `--serve --glm-pack <pack directory> --max-context 4096 --prefill auto --vram-reserve-mib 2560` and set `STRATA_GLM_RAM_GB=48`. Wait for `READY 4096`, then send the tokenizer's 16-token rendering of the synthetic prompt through the stdio `GEN` request with a 12-token cap, temperature 0 and speculation disabled. The run required at least 72 GiB available RAM and 22,500 MiB free GPU memory at admission. It used a 110-second startup and generation deadline, with early termination below 14 GiB available RAM or above 80 °C GPU temperature. [Pinned packer and runtime source](https://github.com/zephel01/Abyss/tree/b69a647e8642e1c2ffadac2d34029c190a7698a6)
 
 Both smoke tests used 16 input tokens. The 65,536-token result verifies the available slot size and successful generation. Sustained decoding, long-prompt recall, and native Hermes tools, delegation and coding need separate tests.
+
+### Abyss HTTP tool qualification at 64K
+
+The isolated OpenAI-compatible adapter served the same pinned model and engine at an advertised 65,536 tokens in two independent starts. Each forced request asked the model to call a synthetic function with one required integer. Both returned a tool-call termination and failed the full acceptance check. The repeat captured the expected function name with an empty JSON arguments object. The first trial saved only the validation result. The raw model emission remains needed to locate the loss of the argument. Both private listeners closed and the GPU returned to 1% utilization. [Initial receipt](../results/inference-watch/deepseek-1214-abyss-64k-http-tool-r1.json) · [Controlled repeat](../results/inference-watch/deepseek-1214-abyss-64k-http-tool-r2.json) · [Pinned HTTP adapter and tool parser](https://github.com/zephel01/Abyss/tree/b69a647e8642e1c2ffadac2d34029c190a7698a6/serve)
+
+| Attempt | Context (tokens) | Input (tokens) | Generated (tokens) | Startup (s) | HTTP request wall (s) | Typed tool result |
+| ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 65,536 | 287 | 14 | 41.353 | 16.087 | Exact validation failed |
+| 2 | 65,536 | 287 | 18 | 41.348 | 17.081 | Correct name, required argument absent |
+
+Native Hermes qualification remains pending. Compare the pre-parser tool emission, the JSON returned by the adapter and the existing schema before repeating the native fixtures.

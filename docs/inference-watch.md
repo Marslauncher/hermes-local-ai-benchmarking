@@ -340,7 +340,20 @@ One fresh ledger request and one edited follow-up ran per arm with up to 192 out
 
 #### Qwegn 0.54.1 on Mac A
 
-The reviewed 0.54.1 build and its 0.53.0 control both loaded the same QWP4 target and five-token DFlash 2 configuration at a verified 65,536-token engine budget. Sustained system memory pressure stopped both arms before the first complete ledger request. Neither arm produced throughput or recall measurements. Both restored the 524,288-token production endpoint. The next admission check should use a smaller context as its own comparison after memory pressure clears. [Qwegn 0.54.1 release](https://github.com/qwegnai/qwegn/releases/tag/v0.54.1) · [Both admission receipts](../results/inference-watch/mac-a-qwegn-0541-64k-admission.json)
+The reviewed 0.54.1 build and its 0.53.0 control both loaded the same QWP4 target and five-token DFlash 2 configuration at a verified 65,536-token engine budget. Sustained system memory pressure stopped both arms before the first complete ledger request. Neither arm produced throughput or recall measurements. Both restored the 524,288-token production endpoint. [Qwegn 0.54.1 release](https://github.com/qwegnai/qwegn/releases/tag/v0.54.1) · [Both admission receipts](../results/inference-watch/mac-a-qwegn-0541-64k-admission.json)
+
+### Qwegn 32K ledger admission and results
+
+The evening comparison used the same pinned target and draft for Qwegn 0.54.1 and 0.53.0, with one slot, Q4 KV, five DFlash 2 proposals and a verified 32,768-token engine budget. Each release completed one cold and one warm request with identical input, output, and cached token counts. All four requests passed exact recall, and both arms restored the production endpoint. [Matched receipts](../results/inference-watch/mac-a-qwegn-0541-32k-ledger.json)
+
+| Runtime | Cache state | Actual input (tokens) | Cached input (tokens) | First token (s) | Decode (tok/s) | Total time (s) | Exact recall (count) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwegn 0.54.1 | Cold | 31,133 | 0 | 11.426 | 100.79 | 13.452 | 3/3 |
+| Qwegn 0.53.0 | Cold | 31,133 | 0 | 11.780 | 98.56 | 13.816 | 3/3 |
+| Qwegn 0.54.1 | Warm | 31,132 | 30,976 | 0.510 | 110.17 | 2.303 | 3/3 |
+| Qwegn 0.53.0 | Warm | 31,132 | 30,976 | 0.304 | 126.19 | 1.969 | 3/3 |
+
+Across these single samples, 0.54.1 decoded 2.26% faster cold and 12.70% slower warm. The earlier 64K stop remains a separate context result. [Cold comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/qwegn-ledger-32k-cold) · [Warm comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/qwegn-ledger-32k-warm)
 
 ## LuceLoop 26B Fast on Mac B
 

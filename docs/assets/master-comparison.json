@@ -159,6 +159,16 @@
       "description": "Fresh shared-code prompts, three runs per tier. Qwegn versions share QWP_4, Q4 KV and a DFlash 2 draft. Splash uses stock GGUF, INT8 KV and the Inco draft. All three arms use a 65,536-token configured budget."
     },
     {
+      "id": "qwegn-ledger-32k-cold",
+      "label": "Qwegn 32K ledger, cold",
+      "description": "One fresh ledger request per release on Mac A."
+    },
+    {
+      "id": "qwegn-ledger-32k-warm",
+      "label": "Qwegn 32K ledger, warm",
+      "description": "One edited follow-up per release on Mac A with matched cache reuse."
+    },
+    {
       "id": "luceloop-qualification",
       "label": "LuceLoop Fast and stock Qwen4 on Mac B",
       "description": "LuceLoop completed three cold shared-code runs per tier. The stock arm stopped before measurement at the memory check. Both arms use Splash 1.8.0, INT8 KV, a 524,288-token cap, and their own model and Inco draft."
@@ -2295,6 +2305,106 @@
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-qwp4-on-mac-a"
       },
       "note": "Separate fixture recall passed."
+    },
+    {
+      "id": "qwegn-0-54-1-32k-cold",
+      "model": "Qwen4-35B-A3B QAT · QWP_4",
+      "modelId": "qwen4-qwegn-qwp4",
+      "run": "Qwegn 0.54.1 · DFlash 2 · Q4 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-ledger-32k-cold",
+      "results": {
+        "32k": {
+          "decode": 100.79,
+          "input": "31,133",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-0541-32k-ledger.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-32k-ledger-admission-and-results"
+      }
+    },
+    {
+      "id": "qwegn-0-54-1-32k-warm",
+      "model": "Qwen4-35B-A3B QAT · QWP_4",
+      "modelId": "qwen4-qwegn-qwp4",
+      "run": "Qwegn 0.54.1 · DFlash 2 · Q4 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-ledger-32k-warm",
+      "results": {
+        "32k": {
+          "decode": 110.17,
+          "input": "31,132",
+          "samples": 1,
+          "cache": "30,976 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-0541-32k-ledger.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-32k-ledger-admission-and-results"
+      }
+    },
+    {
+      "id": "qwegn-0-53-0-32k-cold",
+      "model": "Qwen4-35B-A3B QAT · QWP_4",
+      "modelId": "qwen4-qwegn-qwp4",
+      "run": "Qwegn 0.53.0 · DFlash 2 · Q4 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-ledger-32k-cold",
+      "results": {
+        "32k": {
+          "decode": 98.56,
+          "input": "31,133",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-0541-32k-ledger.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-32k-ledger-admission-and-results"
+      }
+    },
+    {
+      "id": "qwegn-0-53-0-32k-warm",
+      "model": "Qwen4-35B-A3B QAT · QWP_4",
+      "modelId": "qwen4-qwegn-qwp4",
+      "run": "Qwegn 0.53.0 · DFlash 2 · Q4 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-ledger-32k-warm",
+      "results": {
+        "32k": {
+          "decode": 126.19,
+          "input": "31,132",
+          "samples": 1,
+          "cache": "30,976 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-0541-32k-ledger.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-32k-ledger-admission-and-results"
+      }
     },
     {
       "id": "luceloop-qualification-luceloop",

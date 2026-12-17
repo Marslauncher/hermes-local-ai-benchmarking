@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 B",
+  "hardware": {
+    "gpu": "RTX 3090",
+    "cpu": "Ryzen 9 5950X",
+    "system_memory_gib": 128,
+    "system_memory_type": "DDR4"
+  },
+  "mode": "standalone llama-bench synthetic microbenchmark",
+  "runtime": "llama.cpp b13265 CUDA 12.4",
+  "runtime_revision": "d6d4bb970bfc78caa05259f73641d686e9ab1afc",
+  "model": "Qwen4-35B-A3B Q4_K_M",
+  "model_revision": "3491e7cd686ae33d406931faf76db98fc6cb9c06",
+  "model_source": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/tree/3491e7cd686ae33d406931faf76db98fc6cb9c06",
+  "repeats": 3,
+  "prompt_tokens": 128,
+  "decode_only_tokens": 64,
+  "notes": [
+    "Independent synthetic prefill and decode calls. These are not native Hermes fixture timings.",
+    "The hybrid arm stages 26 routed-expert layers on the CPU and keeps the per-layer token embedding on CPU. The generic offloaded-layer log is not total tensor residency.",
+    "CUDA/CPU placements use identical stored weights, Q8_0 KV quantization, output/prompt token counts, batch/ubatch sizes and 16 host threads."
+  ],
+  "arms": {
+    "cpu": {
+      "admission": {
+        "utc": "2026-12-17T05:36:39.3407792Z",
+        "free_host_gib": 70.056,
+        "gpu_snapshot": "23522, 1, 43.84",
+        "executable_sha": "C45AC4AA771C4505B3DCD6A048E74A7EE5372D2FFAD6ED5B597D943FB675BEC8"
+      },
+      "samples": [
+        {
+          "build_commit": "d6d4bb970",
+          "build_number": 13265,
+          "model_type": "qwen4exp 35B.A3B Q4_K - Medium",
+          "model_size": 32886833664,
+          "model_n_params": 55518065792,
+          "n_batch": 512,
+          "n_ubatch": 256,
+          "n_threads": 16,
+          "n_gpu_layers": 0,
+          "n_cpu_moe": 0,
+          "no_kv_offload": true,
+          "no_op_offload": 1,
+          "type_k": "q8_0",
+          "type_v": "q8_0",
+          "devices": "none",
+          "n_prompt": 128,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 50.688621,
+          "stddev_ts": 1.57317,
+          "samples_ts": [
+            50.9341,
+            49.0071,
+            52.1246
+          ]
+        },
+        {
+          "build_commit": "d6d4bb970",
+          "build_number": 13265,
+          "model_type": "qwen4exp 35B.A3B Q4_K - Medium",
+          "model_size": 32886833664,
+          "model_n_params": 55518065792,
+          "n_batch": 512,
+          "n_ubatch": 256,
+          "n_threads": 16,
+          "n_gpu_layers": 0,
+          "n_cpu_moe": 0,
+          "no_kv_offload": true,
+          "no_op_offload": 1,
+          "type_k": "q8_0",
+          "type_v": "q8_0",
+          "devices": "none",
+          "n_prompt": 0,
+          "n_gen": 64,
+          "n_depth": 0,
+          "avg_ts": 4.604854,
+          "stddev_ts": 1.093515,
+          "samples_ts": [
+            5.28501,
+            5.18609,
+            3.34346
+          ]
+        }
+      ],
+      "buffer_evidence": [
+        "load_tensors: offloaded 0/41 layers to GPU",
+        "load_tensors:          CPU model buffer size = 14083.33 MiB",
+        "load_tensors:   CPU_REPACK model buffer size = 17280.00 MiB",
+        "llama_kv_cache:        CPU KV buffer size =     2.66 MiB",
+        "llama_kv_cache:        CPU KV buffer size =     0.66 MiB",
+        "llama_kv_cache:        CPU KV buffer size =     2.66 MiB",
+        "llama_kv_cache:        CPU KV buffer size =     0.66 MiB"
+      ],
+      "placement": "CPU with resident RAM",
+      "runtime_flags": [
+        "-ngl",
+        "0",
+        "-dev",
+        "none",
+        "-nkvo",
+        "1",
+        "-nopo",
+        "1",
+        "-lm",
+        "none",
+        "-lzm",
+        "off"
+      ]
+    },
+    "hybrid": {
+      "admission": {
+        "utc": "2026-12-17T05:39:13.5033556Z",
+        "free_host_gib": 69.364,
+        "gpu_snapshot": "23521, 1, 43.78"
+      },
+      "samples": [
+        {
+          "build_commit": "d6d4bb970",
+          "build_number": 13265,
+          "model_type": "qwen4exp 35B.A3B Q4_K - Medium",
+          "model_size": 32886833664,
+          "model_n_params": 55518065792,
+          "n_batch": 512,
+          "n_ubatch": 256,
+          "n_threads": 16,
+          "n_gpu_layers": 99,
+          "n_cpu_moe": 26,
+          "no_kv_offload": false,
+          "no_op_offload": 0,
+          "type_k": "q8_0",
+          "type_v": "q8_0",
+          "devices": "CUDA0",
+          "n_prompt": 128,
+          "n_gen": 0,
+          "n_depth": 0,
+          "avg_ts": 278.687696,
+          "stddev_ts": 35.6482,
+          "samples_ts": [
+            288.722,
+            308.243,
+            239.098
+          ]
+        },
+        {
+          "build_commit": "d6d4bb970",
+          "build_number": 13265,
+          "model_type": "qwen4exp 35B.A3B Q4_K - Medium",
+          "model_size": 32886833664,
+          "model_n_params": 55518065792,
+          "n_batch": 512,
+          "n_ubatch": 256,
+          "n_threads": 16,
+          "n_gpu_layers": 99,
+          "n_cpu_moe": 26,
+          "no_kv_offload": false,
+          "no_op_offload": 0,
+          "type_k": "q8_0",
+          "type_v": "q8_0",
+          "devices": "CUDA0",
+          "n_prompt": 0,
+          "n_gen": 64,
+          "n_depth": 0,
+          "avg_ts": 31.255354,
+          "stddev_ts": 2.519126,
+          "samples_ts": [
+            30.4315,
+            29.2513,
+            34.0833
+          ]
+        }
+      ],
+      "buffer_evidence": [
+        "load_tensors: offloaded 41/41 layers to GPU",
+        "load_tensors:          CPU model buffer size = 10986.57 MiB",
+        "load_tensors:        CUDA0 model buffer size =  8629.46 MiB",
+        "load_tensors:    CUDA_Host model buffer size = 11747.31 MiB",
+        "llama_kv_cache:      CUDA0 KV buffer size =     2.66 MiB",
+        "llama_kv_cache:      CUDA0 KV buffer size =     0.67 MiB",
+        "llama_kv_cache:      CUDA0 KV buffer size =     2.66 MiB",
+        "llama_kv_cache:      CUDA0 KV buffer size =     0.67 MiB"
+      ],
+      "placement": "CUDA and host RAM",
+      "runtime_flags": [
+        "-ngl",
+        "99",
+        "-dev",
+        "CUDA0",
+        "-ncmoe",
+        "26",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "-lm",
+        "none",
+        "-lzm",
+        "off"
+      ]
+    }
+  }
+}

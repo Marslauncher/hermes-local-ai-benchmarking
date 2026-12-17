@@ -45,7 +45,7 @@ SUITES = (
         "description": "Single-Mac throughput, MTP draft depth, runtime validation, and model comparisons.",
         "documents": ("docs/solo-model-testing.md", "docs/single-mac-optimization-research.md",
                       "docs/standalone-optimization-handoff.md", "docs/inference-watch.md",
-                      "docs/optimization-paths.md"),
+                      "docs/optimization-paths.md", "docs/windows-placement-and-mac-optimization.md"),
         "methodology": "docs/solo-model-testing.md#methodology-and-acceptance-criteria",
         "scripts": (("Qwen4 runtime benchmark", "benchmarks/bench-qwen.py"),
                     ("MTP4 validation", "benchmarks/validate-mtp4.sh"),
@@ -178,7 +178,8 @@ REFERENCE_HEADINGS = {
     "What the supplied posts tested", "Findings from the supplied posts",
     "What changed between arms", "Reports and evidence", "What can move off the GPU",
     "Context benchmark method", "Local Hermes setup", "Installed systems",
-    "Ranked optimization paths",
+    "Ranked optimization paths", "macOS optimization leads", "Windows and CUDA optimization leads",
+    "Windows RTX 3090 placement methodology",
 }
 TABLE_TITLES = {
     ("README.md", "Ornith shared-prefix follow-ups", 2): "Qwen4 MTP4 over Thunderbolt RDMA",

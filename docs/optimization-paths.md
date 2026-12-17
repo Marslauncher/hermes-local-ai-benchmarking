@@ -72,6 +72,19 @@ The existing Compact v3 route used engine 0.1.79, a 65,536-token slot, Q4_0 KV, 
 
 The checksum-verified 0.1.83 binary reported CUDA 13 and SM86 support, then rejected the legacy `--model` argument before inference. The maintainer's migration guide calls for extracting a dense GGUF trunk while reusing the existing routed expert pack. That changes the storage layout and serving path. Measure the migrated runtime as a deployment comparison with its own verified receipt. The blocked invocation produced zero tokens, and the private listener closed. [Maintainer migration instructions](https://github.com/Niko1221/Strata/blob/4f07a6b1821ddb9f367ed113d68341d7761b1ceb/docs/QWEN4_35B.md#0-one-engine-release-0232)
 
+### Migrated Strata deployment on Windows 3090 B
+
+The migrated launch verified the 65,536-token cap. Conversion produced a 3,586,473,984-byte dense GGUF, reused the original expert weights, and generated a v6 index for 10,240 expert entries. The new cache placed all 10,240 experts in 11.34 GiB of GPU memory, with 7,189 MiB VRAM free after loading. The conversion reported rounding for 323 dense tensors. The engine logged automatic suffix speculation and conversation-cache reuse with external drafting configured Off. Each row has two direct HTTP repeats at reasoning Off on the same fixtures. [Direct and native receipts, including artifact checksums](../results/inference-watch/2026-12-16-windows-b-strata-0183-migrated.json) · [Pinned source model](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/tree/7075570aadec5c33168c9295521d032bc2b83c48) · [Engine release](https://github.com/Niko1221/Strata/releases/tag/v0.2.33)
+
+| Fixture | Direct trials passed, control / migrated | Control decode (tok/s) | Migrated decode (tok/s) | Control first token (s) | Migrated first token (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| System diagnostics | 2/2 · 2/2 | 115.70 | 132.14 | 0.252 | 0.629 |
+| Agentic recovery | 0/2 · 0/2 | 118.83 | 113.28 | 0.221 | 0.503 |
+
+The migrated diagnostics results varied from 103.96 to 160.32 tok/s. Both migrated recovery replies again scored 3/4 on accuracy and passed all function checks. The newer deployment had a longer first-token wait on both fixtures. The changed model layout and residency make these deployment-level measurements.
+
+Native Hermes Low passed the dependency-stages fixture in 89.678 seconds with 4,609 generated tokens, including 2,305 reported reasoning tokens, across 10 provider calls. End-to-end throughput was 51.40 tok/s. The run returned the independent delegation marker, preserved protected files, made the expected code changes, and passed visible tests and independent acceptance. The agent recovered from a terminal tool error before finishing. After teardown, the private listener was closed and 23,524 MiB VRAM was free. This run qualifies that workflow on the migrated route. Promotion requires broader matched tests.
+
 ## Splash 1.8.2 KV precision on Mac B
 
 Both arms used the same stock Qwen4 UD-Q4_K_XL checkpoint, Inco DFlash 2 draft, one 262,144-token slot, 16 GiB expert budget, 4 GiB disk cache, 192 generated-token cap, and reasoning Off. The runtime page size was 353,280 bytes with INT8 and 204,800 bytes with NVFP4, a 42.0% reduction per KV page. Both arms passed the typed API tool round trip. The 128K rows use identical input and cached-token counts with one repeat per cell. The 256K rows show actual NVFP4 counts. [Per-request measurements](../results/inference-watch/2026-12-16-mac-b-splash-182-kv-precision.json) · [KV flags](https://github.com/incoai/splash/blob/dc47951c3e2b778f3acae00dfd598eaa1be59c1b/docs/server.md#kv-cache-precision) · [Ledger fixture](../benchmarks/long-context/splash-context-bench.py)

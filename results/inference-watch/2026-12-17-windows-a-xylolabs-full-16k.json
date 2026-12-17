@@ -1,0 +1,205 @@
+{
+  "host": "Windows 3090 A",
+  "start_utc": "2026-12-17T05:51:30.969450+00:00",
+  "runtime": "llama.cpp b13373 CUDA 12.4",
+  "model": "Qwen4-35B-A3B-24GB-VRAM-FULL.gguf",
+  "revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+  "model_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+  "context_tokens": 16384,
+  "settings": {
+    "reasoning": "off",
+    "kv": "q8_0",
+    "threads": 16,
+    "repeats": 1,
+    "output_tokens": 128
+  },
+  "arms": {
+    "gpu": {
+      "status": "complete",
+      "samples": {
+        "short": [
+          {
+            "prompt_tokens": 417,
+            "cached_prompt_tokens": 0,
+            "completion_tokens": 128,
+            "first_token_seconds": 0.686,
+            "request_seconds": 1.94,
+            "prefill_tokens_per_second": 614.48,
+            "decode_tokens_per_second": 101.43,
+            "server_timings": {
+              "cache_n": 0,
+              "prompt_n": 417,
+              "prompt_ms": 678.624,
+              "prompt_per_token_ms": 1.6273956834532375,
+              "prompt_per_second": 614.4787098599519,
+              "predicted_n": 128,
+              "predicted_ms": 1253.082,
+              "predicted_per_token_ms": 9.866787401574804,
+              "predicted_per_second": 101.35011116590933
+            },
+            "visible_output": true
+          }
+        ],
+        "medium": [
+          {
+            "prompt_tokens": 2811,
+            "cached_prompt_tokens": 13,
+            "completion_tokens": 128,
+            "first_token_seconds": 1.099,
+            "request_seconds": 2.363,
+            "prefill_tokens_per_second": 2560.36,
+            "decode_tokens_per_second": 100.5,
+            "server_timings": {
+              "cache_n": 13,
+              "prompt_n": 2798,
+              "prompt_ms": 1092.816,
+              "prompt_per_token_ms": 0.39057040743388133,
+              "prompt_per_second": 2560.357827850251,
+              "predicted_n": 128,
+              "predicted_ms": 1264.332,
+              "predicted_per_token_ms": 9.955370078740158,
+              "predicted_per_second": 100.44829997184283
+            },
+            "visible_output": true
+          }
+        ],
+        "long": [
+          {
+            "prompt_tokens": 9741,
+            "cached_prompt_tokens": 13,
+            "completion_tokens": 128,
+            "first_token_seconds": 3.373,
+            "request_seconds": 4.621,
+            "prefill_tokens_per_second": 2889.36,
+            "decode_tokens_per_second": 101.82,
+            "server_timings": {
+              "cache_n": 13,
+              "prompt_n": 9728,
+              "prompt_ms": 3366.833,
+              "prompt_per_token_ms": 0.34609714226973687,
+              "prompt_per_second": 2889.3621988378986,
+              "predicted_n": 128,
+              "predicted_ms": 1247.293,
+              "predicted_per_token_ms": 9.821204724409448,
+              "predicted_per_second": 101.82050248017107
+            },
+            "visible_output": true
+          }
+        ]
+      },
+      "medians": {
+        "short": {
+          "prompt_tokens": 417,
+          "request_seconds": 1.94,
+          "first_token_seconds": 0.686,
+          "decode_tokens_per_second": 101.43
+        },
+        "medium": {
+          "prompt_tokens": 2811,
+          "request_seconds": 2.363,
+          "first_token_seconds": 1.099,
+          "decode_tokens_per_second": 100.5
+        },
+        "long": {
+          "prompt_tokens": 9741,
+          "request_seconds": 4.621,
+          "first_token_seconds": 3.373,
+          "decode_tokens_per_second": 101.82
+        }
+      },
+      "before": {
+        "vram_free_mib": 23651,
+        "gpu_utilization_pct": 1,
+        "gpu_temperature_c": 23,
+        "driver": "630.20",
+        "ram_free_mib": 44763
+      },
+      "placement_flags": [
+        "--device",
+        "CUDA0",
+        "-ngl",
+        "99",
+        "-ot",
+        "^per_layer_token_embd\\.weight$=CUDA0,^token_embd\\.weight$=CUDA0"
+      ],
+      "observed_context": 16384,
+      "storage": {
+        "buffers": [
+          {
+            "device": "CUDA0",
+            "kind": "model",
+            "mib": 20421.21
+          },
+          {
+            "device": "output",
+            "kind": "unspecified",
+            "mib": 0.95
+          },
+          {
+            "device": "CUDA0",
+            "kind": "kv",
+            "mib": 170
+          },
+          {
+            "device": "rotation",
+            "kind": "unspecified",
+            "mib": 2.66
+          },
+          {
+            "device": "CUDA0",
+            "kind": "rs",
+            "mib": 63.09
+          },
+          {
+            "device": "CUDA0",
+            "kind": "kv",
+            "mib": 42.5
+          },
+          {
+            "device": "rotation",
+            "kind": "unspecified",
+            "mib": 2.5
+          },
+          {
+            "device": "compute",
+            "kind": "unspecified",
+            "mib": 85.87
+          },
+          {
+            "device": "compute",
+            "kind": "unspecified",
+            "mib": 6.3
+          }
+        ],
+        "offloaded_layers": [
+          [
+            41,
+            41
+          ]
+        ],
+        "memory_lines": [
+          "0.03.025.235 D tensor token_embd.weight (515 MiB q8_0) buffer type overridden to CUDA0",
+          "0.03.025.568 D tensor per_layer_token_embd.weight (5493 MiB q2_0) buffer type overridden to CUDA0",
+          "0.03.062.647 D done_getting_tensors: tensor 'token_embd.weight' (q8_0) (and 1 others) cannot be used with preferred buffer type CUDA_Host, using CUDA0 instead"
+        ]
+      },
+      "placement_verified": true,
+      "loaded": {
+        "vram_free_mib": 2581,
+        "gpu_utilization_pct": 0,
+        "gpu_temperature_c": 27,
+        "driver": "630.20",
+        "ram_free_mib": 44239
+      },
+      "port_closed": true,
+      "after": {
+        "vram_free_mib": 23651,
+        "gpu_utilization_pct": 0,
+        "gpu_temperature_c": 30,
+        "driver": "630.20",
+        "ram_free_mib": 44597
+      }
+    }
+  },
+  "complete_utc": "2026-12-17T05:52:09.330886+00:00"
+}

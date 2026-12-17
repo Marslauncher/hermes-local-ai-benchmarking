@@ -1,0 +1,303 @@
+{
+  "host": "Windows 3090 A",
+  "start_utc": "2026-12-17T05:50:12.956867+00:00",
+  "runtime": "llama.cpp b13373 CUDA 12.4",
+  "model": "Qwen4-35B-A3B-24GB-VRAM-FULL.gguf",
+  "revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+  "model_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+  "context_tokens": 4096,
+  "settings": {
+    "reasoning": "off",
+    "kv": "q8_0",
+    "threads": 16,
+    "repeats": 0,
+    "output_tokens": 128
+  },
+  "arms": {
+    "gpu": {
+      "status": "placement-verified",
+      "samples": {},
+      "medians": {},
+      "before": {
+        "vram_free_mib": 23651,
+        "gpu_utilization_pct": 1,
+        "gpu_temperature_c": 22,
+        "driver": "630.20",
+        "ram_free_mib": 44472
+      },
+      "placement_flags": [
+        "--device",
+        "CUDA0",
+        "-ngl",
+        "99",
+        "-ot",
+        "^per_layer_token_embd\\.weight$=CUDA0,^token_embd\\.weight$=CUDA0"
+      ],
+      "observed_context": 4096,
+      "storage": {
+        "buffers": [
+          {
+            "device": "CUDA0",
+            "kind": "model",
+            "mib": 20421.21
+          },
+          {
+            "device": "output",
+            "kind": "unspecified",
+            "mib": 0.95
+          },
+          {
+            "device": "CUDA0",
+            "kind": "kv",
+            "mib": 42.5
+          },
+          {
+            "device": "rotation",
+            "kind": "unspecified",
+            "mib": 2.66
+          },
+          {
+            "device": "CUDA0",
+            "kind": "rs",
+            "mib": 63.09
+          },
+          {
+            "device": "CUDA0",
+            "kind": "kv",
+            "mib": 10.63
+          },
+          {
+            "device": "rotation",
+            "kind": "unspecified",
+            "mib": 2.5
+          },
+          {
+            "device": "compute",
+            "kind": "unspecified",
+            "mib": 84.19
+          },
+          {
+            "device": "compute",
+            "kind": "unspecified",
+            "mib": 4.62
+          }
+        ],
+        "offloaded_layers": [
+          [
+            41,
+            41
+          ]
+        ],
+        "memory_lines": [
+          "0.02.056.330 D tensor token_embd.weight (515 MiB q8_0) buffer type overridden to CUDA0",
+          "0.02.056.651 D tensor per_layer_token_embd.weight (5493 MiB q2_0) buffer type overridden to CUDA0",
+          "0.02.085.799 D done_getting_tensors: tensor 'token_embd.weight' (q8_0) (and 1 others) cannot be used with preferred buffer type CUDA_Host, using CUDA0 instead"
+        ]
+      },
+      "placement_verified": true,
+      "loaded": {
+        "vram_free_mib": 2739,
+        "gpu_utilization_pct": 0,
+        "gpu_temperature_c": 25,
+        "driver": "630.20",
+        "ram_free_mib": 44040
+      },
+      "port_closed": true,
+      "after": {
+        "vram_free_mib": 23651,
+        "gpu_utilization_pct": 1,
+        "gpu_temperature_c": 23,
+        "driver": "630.20",
+        "ram_free_mib": 44767
+      }
+    },
+    "gpu-ram": {
+      "status": "placement-verified",
+      "samples": {},
+      "medians": {},
+      "before": {
+        "vram_free_mib": 23651,
+        "gpu_utilization_pct": 1,
+        "gpu_temperature_c": 23,
+        "driver": "630.20",
+        "ram_free_mib": 44745
+      },
+      "placement_flags": [
+        "--device",
+        "CUDA0",
+        "-ngl",
+        "99",
+        "--n-cpu-moe",
+        "24",
+        "-ot",
+        "^per_layer_token_embd\\.weight$=CPU"
+      ],
+      "observed_context": 4096,
+      "storage": {
+        "buffers": [
+          {
+            "device": "CUDA0",
+            "kind": "model",
+            "mib": 7412.61
+          },
+          {
+            "device": "CUDA_Host",
+            "kind": "model",
+            "mib": 13008.6
+          },
+          {
+            "device": "output",
+            "kind": "unspecified",
+            "mib": 0.95
+          },
+          {
+            "device": "CUDA0",
+            "kind": "kv",
+            "mib": 42.5
+          },
+          {
+            "device": "rotation",
+            "kind": "unspecified",
+            "mib": 2.66
+          },
+          {
+            "device": "CUDA0",
+            "kind": "rs",
+            "mib": 63.09
+          },
+          {
+            "device": "CUDA0",
+            "kind": "kv",
+            "mib": 10.63
+          },
+          {
+            "device": "rotation",
+            "kind": "unspecified",
+            "mib": 2.5
+          },
+          {
+            "device": "compute",
+            "kind": "unspecified",
+            "mib": 181.29
+          },
+          {
+            "device": "compute",
+            "kind": "unspecified",
+            "mib": 10.62
+          }
+        ],
+        "offloaded_layers": [
+          [
+            41,
+            41
+          ]
+        ],
+        "memory_lines": []
+      },
+      "placement_verified": true,
+      "loaded": {
+        "vram_free_mib": 15653,
+        "gpu_utilization_pct": 0,
+        "gpu_temperature_c": 27,
+        "driver": "630.20",
+        "ram_free_mib": 31256
+      },
+      "port_closed": true,
+      "after": {
+        "vram_free_mib": 23651,
+        "gpu_utilization_pct": 0,
+        "gpu_temperature_c": 23,
+        "driver": "630.20",
+        "ram_free_mib": 44779
+      }
+    },
+    "cpu": {
+      "status": "placement-verified",
+      "samples": {},
+      "medians": {},
+      "before": {
+        "vram_free_mib": 23651,
+        "gpu_utilization_pct": 0,
+        "gpu_temperature_c": 23,
+        "driver": "630.20",
+        "ram_free_mib": 44738
+      },
+      "placement_flags": [
+        "--device",
+        "none",
+        "-ngl",
+        "0",
+        "--no-kv-offload"
+      ],
+      "observed_context": 4096,
+      "storage": {
+        "buffers": [
+          {
+            "device": "CPU",
+            "kind": "model",
+            "mib": 20421.21
+          },
+          {
+            "device": "output",
+            "kind": "unspecified",
+            "mib": 0.95
+          },
+          {
+            "device": "CPU",
+            "kind": "kv",
+            "mib": 42.5
+          },
+          {
+            "device": "rotation",
+            "kind": "unspecified",
+            "mib": 2.66
+          },
+          {
+            "device": "CPU",
+            "kind": "rs",
+            "mib": 63.09
+          },
+          {
+            "device": "CPU",
+            "kind": "kv",
+            "mib": 10.62
+          },
+          {
+            "device": "rotation",
+            "kind": "unspecified",
+            "mib": 2.5
+          },
+          {
+            "device": "compute",
+            "kind": "unspecified",
+            "mib": 54.19
+          }
+        ],
+        "offloaded_layers": [
+          [
+            0,
+            41
+          ]
+        ],
+        "memory_lines": []
+      },
+      "placement_verified": true,
+      "loaded": {
+        "vram_free_mib": 23427,
+        "gpu_utilization_pct": 1,
+        "gpu_temperature_c": 23,
+        "driver": "630.20",
+        "ram_free_mib": 25133
+      },
+      "port_closed": true,
+      "after": {
+        "vram_free_mib": 23651,
+        "gpu_utilization_pct": 1,
+        "gpu_temperature_c": 23,
+        "driver": "630.20",
+        "ram_free_mib": 44934
+      }
+    }
+  },
+  "complete_utc": "2026-12-17T05:51:30.681808+00:00"
+}

@@ -1,0 +1,1062 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 B",
+  "gpu": "RTX 3090",
+  "driver": "621.01",
+  "checkpoint": "Xylolabs/Qwen4-35B-A3B-GGUF 24GB-VRAM-FULL (Q2_0 PLE)",
+  "model_source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/blob/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e/Qwen4-35B-A3B-24GB-VRAM-FULL.gguf",
+  "model_size_bytes": 21424199264,
+  "runtime_archive_sha256": "9b1f87504e92b2f95c9beb091bba1c72e614465a2c36bfcfbba1e46768495e62",
+  "runtime_cuda_dependencies_archive_sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+  "runtime_server_sha256": "28de050530acf95b9966c5d305d6414a173d7856a23076f4685aa60111159623",
+  "workload": "Direct shared-code fixtures, 4096-token singleton, reasoning Off, Q8_0 KV, without speculation, 3 repeats/tier. Both arms have the same 13 cached prefix tokens per fixture.",
+  "same_checkpoint_comparison": true,
+  "summary": {
+    "short": {
+      "full": {
+        "median_input_tokens": 414,
+        "median_first_token_s": 0.317,
+        "median_wall_s": 1.615,
+        "median_decode_tok_s": 99.07
+      },
+      "mixed": {
+        "median_input_tokens": 414,
+        "median_first_token_s": 0.685,
+        "median_wall_s": 3.139,
+        "median_decode_tok_s": 51.58
+      }
+    },
+    "medium": {
+      "full": {
+        "median_input_tokens": 2808,
+        "median_first_token_s": 1.176,
+        "median_wall_s": 2.512,
+        "median_decode_tok_s": 94.66
+      },
+      "mixed": {
+        "median_input_tokens": 2808,
+        "median_first_token_s": 2.76,
+        "median_wall_s": 5.21,
+        "median_decode_tok_s": 51.86
+      }
+    }
+  },
+  "workload_sample_gpu_ranges": {
+    "full": {
+      "memory.free": {
+        "min": 2549,
+        "max": 16576
+      },
+      "memory.used": {
+        "min": 7750,
+        "max": 21777
+      },
+      "utilization.gpu": {
+        "min": 1,
+        "max": 92
+      },
+      "power.draw": {
+        "min": 126.88,
+        "max": 348.65
+      },
+      "clocks.sm": {
+        "min": 1800,
+        "max": 1980
+      },
+      "clocks.mem": {
+        "min": 9701,
+        "max": 9701
+      },
+      "temperature.gpu": {
+        "min": 43.16,
+        "max": 56.97
+      }
+    },
+    "mixed": {
+      "memory.free": {
+        "min": 11586,
+        "max": 12016
+      },
+      "memory.used": {
+        "min": 12310,
+        "max": 12740
+      },
+      "utilization.gpu": {
+        "min": 1,
+        "max": 97
+      },
+      "power.draw": {
+        "min": 128.96,
+        "max": 269.24
+      },
+      "clocks.sm": {
+        "min": 1800,
+        "max": 1995
+      },
+      "clocks.mem": {
+        "min": 9701,
+        "max": 9701
+      },
+      "temperature.gpu": {
+        "min": 46.44,
+        "max": 56.62
+      }
+    }
+  },
+  "placement_evidence": "Identical flags were reloaded at `-lv 5` for separate no-request residency proofs. Full GPU weights and KV are in CUDA0 buffers. Mixed mode leaves the first twelve CPU expert layers and PLE in host storage. No claim of native Hermes execution.",
+  "arms": {
+    "full": {
+      "host": "Windows 3090 B",
+      "requested_arm": "full",
+      "context_tokens": 4096,
+      "model_revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "model_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "runtime": "llama.cpp b13373 CUDA 12.4",
+      "runtime_revision": "677fdb7db2d8805896a99f1227a249238c710da5",
+      "start_utc": "2026-12-17T05:48:02.169472+00:00",
+      "before": {
+        "memory.free": 23519,
+        "memory.used": 807,
+        "utilization.gpu": 1,
+        "power.draw": 126.97,
+        "clocks.sm": 1800,
+        "clocks.mem": 9951,
+        "temperature.gpu": 43.19
+      },
+      "status": "completed",
+      "gpu_samples": [
+        {
+          "memory.free": 16576,
+          "memory.used": 7750,
+          "utilization.gpu": 1,
+          "power.draw": 126.88,
+          "clocks.sm": 1800,
+          "clocks.mem": 9701,
+          "temperature.gpu": 43.16
+        },
+        {
+          "memory.free": 2874,
+          "memory.used": 21452,
+          "utilization.gpu": 28,
+          "power.draw": 148.54,
+          "clocks.sm": 1980,
+          "clocks.mem": 9701,
+          "temperature.gpu": 44.41
+        },
+        {
+          "memory.free": 2874,
+          "memory.used": 21452,
+          "utilization.gpu": 27,
+          "power.draw": 128.71,
+          "clocks.sm": 1800,
+          "clocks.mem": 9701,
+          "temperature.gpu": 43.47
+        },
+        {
+          "memory.free": 2746,
+          "memory.used": 21580,
+          "utilization.gpu": 32,
+          "power.draw": 129.22,
+          "clocks.sm": 1800,
+          "clocks.mem": 9701,
+          "temperature.gpu": 43.44
+        },
+        {
+          "memory.free": 2576,
+          "memory.used": 21750,
+          "utilization.gpu": 92,
+          "power.draw": 299.34,
+          "clocks.sm": 1965,
+          "clocks.mem": 9701,
+          "temperature.gpu": 52.22
+        },
+        {
+          "memory.free": 2576,
+          "memory.used": 21750,
+          "utilization.gpu": 70,
+          "power.draw": 313.68,
+          "clocks.sm": 1935,
+          "clocks.mem": 9701,
+          "temperature.gpu": 52.97
+        },
+        {
+          "memory.free": 2552,
+          "memory.used": 21774,
+          "utilization.gpu": 91,
+          "power.draw": 338.51,
+          "clocks.sm": 1905,
+          "clocks.mem": 9701,
+          "temperature.gpu": 56.72
+        },
+        {
+          "memory.free": 2552,
+          "memory.used": 21774,
+          "utilization.gpu": 38,
+          "power.draw": 320.88,
+          "clocks.sm": 1980,
+          "clocks.mem": 9701,
+          "temperature.gpu": 55.25
+        },
+        {
+          "memory.free": 2549,
+          "memory.used": 21777,
+          "utilization.gpu": 87,
+          "power.draw": 308.71,
+          "clocks.sm": 1980,
+          "clocks.mem": 9701,
+          "temperature.gpu": 56.03
+        },
+        {
+          "memory.free": 2552,
+          "memory.used": 21774,
+          "utilization.gpu": 91,
+          "power.draw": 327.21,
+          "clocks.sm": 1980,
+          "clocks.mem": 9701,
+          "temperature.gpu": 56.97
+        },
+        {
+          "memory.free": 2552,
+          "memory.used": 21774,
+          "utilization.gpu": 80,
+          "power.draw": 348.65,
+          "clocks.sm": 1965,
+          "clocks.mem": 9701,
+          "temperature.gpu": 54.72
+        }
+      ],
+      "workloads": {
+        "short": [
+          {
+            "prompt_tokens": 414,
+            "cached_prompt_tokens": 13,
+            "completion_tokens": 128,
+            "first_token_seconds": 0.317,
+            "request_seconds": 1.615,
+            "prefill_tokens_per_second": 1348.8,
+            "decode_tokens_per_second": 97.88,
+            "server_timings": {
+              "cache_n": 13,
+              "prompt_n": 401,
+              "prompt_ms": 297.301,
+              "prompt_per_token_ms": 0.7413990024937656,
+              "prompt_per_second": 1348.8013831100468,
+              "predicted_n": 128,
+              "predicted_ms": 1297.638,
+              "predicted_per_token_ms": 10.217622047244094,
+              "predicted_per_second": 97.87013019039208
+            },
+            "visible_output": true
+          },
+          {
+            "prompt_tokens": 414,
+            "cached_prompt_tokens": 13,
+            "completion_tokens": 128,
+            "first_token_seconds": 0.345,
+            "request_seconds": 1.626,
+            "prefill_tokens_per_second": 1254.57,
+            "decode_tokens_per_second": 99.14,
+            "server_timings": {
+              "cache_n": 13,
+              "prompt_n": 401,
+              "prompt_ms": 319.631,
+              "prompt_per_token_ms": 0.7970847880299251,
+              "prompt_per_second": 1254.571677966155,
+              "predicted_n": 128,
+              "predicted_ms": 1281.084,
+              "predicted_per_token_ms": 10.087275590551181,
+              "predicted_per_second": 99.13479522029782
+            },
+            "visible_output": true
+          },
+          {
+            "prompt_tokens": 414,
+            "cached_prompt_tokens": 13,
+            "completion_tokens": 128,
+            "first_token_seconds": 0.309,
+            "request_seconds": 1.591,
+            "prefill_tokens_per_second": 1407.24,
+            "decode_tokens_per_second": 99.07,
+            "server_timings": {
+              "cache_n": 13,
+              "prompt_n": 401,
+              "prompt_ms": 284.955,
+              "prompt_per_token_ms": 0.7106109725685785,
+              "prompt_per_second": 1407.2397396080082,
+              "predicted_n": 128,
+              "predicted_ms": 1282.045,
+              "predicted_per_token_ms": 10.09484251968504,
+              "predicted_per_second": 99.06048539637844
+            },
+            "visible_output": true
+          }
+        ],
+        "medium": [
+          {
+            "prompt_tokens": 2808,
+            "cached_prompt_tokens": 13,
+            "completion_tokens": 128,
+            "first_token_seconds": 1.152,
+            "request_seconds": 2.494,
+            "prefill_tokens_per_second": 2481.4,
+            "decode_tokens_per_second": 94.66,
+            "server_timings": {
+              "cache_n": 13,
+              "prompt_n": 2795,
+              "prompt_ms": 1126.382,
+              "prompt_per_token_ms": 0.40299892665474063,
+              "prompt_per_second": 2481.3961870839557,
+              "predicted_n": 128,
+              "predicted_ms": 1341.762,
+              "predicted_per_token_ms": 10.565055118110235,
+              "predicted_per_second": 94.65165953425421
+            },
+            "visible_output": true
+          },
+          {
+            "prompt_tokens": 2808,
+            "cached_prompt_tokens": 13,
+            "completion_tokens": 128,
+            "first_token_seconds": 1.191,
+            "request_seconds": 2.564,
+            "prefill_tokens_per_second": 2416.98,
+            "decode_tokens_per_second": 92.5,
+            "server_timings": {
+              "cache_n": 13,
+              "prompt_n": 2795,
+              "prompt_ms": 1156.402,
+              "prompt_per_token_ms": 0.41373953488372095,
+              "prompt_per_second": 2416.9795624704902,
+              "predicted_n": 128,
+              "predicted_ms": 1373.109,
+              "predicted_per_token_ms": 10.811881889763779,
+              "predicted_per_second": 92.49083648858176
+            },
+            "visible_output": true
+          },
+          {
+            "prompt_tokens": 2808,
+            "cached_prompt_tokens": 13,
+            "completion_tokens": 128,
+            "first_token_seconds": 1.176,
+            "request_seconds": 2.512,
+            "prefill_tokens_per_second": 2484.6,
+            "decode_tokens_per_second": 95.07,
+            "server_timings": {
+              "cache_n": 13,
+              "prompt_n": 2795,
+              "prompt_ms": 1124.929,
+              "prompt_per_token_ms": 0.4024790697674419,
+              "prompt_per_second": 2484.6012503900247,
+              "predicted_n": 128,
+              "predicted_ms": 1335.852,
+              "predicted_per_token_ms": 10.51851968503937,
+              "predicted_per_second": 95.07041199174759
+            },
+            "visible_output": true
+          }
+        ]
+      },
+      "placement_flags": [
+        "-ngl",
+        "99",
+        "-ot",
+        "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0",
+        "--jinja",
+        "--flash-attn",
+        "on",
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+        "--device",
+        "CUDA0",
+        "--fit",
+        "off",
+        "-b",
+        "512",
+        "-ub",
+        "256",
+        "-t",
+        "16",
+        "--no-webui",
+        "--load-mode",
+        "none",
+        "--lazy-mode",
+        "off"
+      ],
+      "actual_buffers": [],
+      "loaded": {
+        "memory.free": 2608,
+        "memory.used": 21718,
+        "utilization.gpu": 10,
+        "power.draw": 129.18,
+        "clocks.sm": 1800,
+        "clocks.mem": 9701,
+        "temperature.gpu": 43.41
+      },
+      "recall": {
+        "passed": true,
+        "prompt_tokens": 2145
+      },
+      "coding_signature": true,
+      "decode_medians": {
+        "short": 99.07,
+        "medium": 94.66
+      },
+      "tool_round_trip": {
+        "name_and_arguments_valid": true,
+        "correct_final": true
+      },
+      "after": {
+        "memory.free": 23519,
+        "memory.used": 807,
+        "utilization.gpu": 1,
+        "power.draw": 244.54,
+        "clocks.sm": 1995,
+        "clocks.mem": 9951,
+        "temperature.gpu": 51.38
+      },
+      "end_utc": "2026-12-17T05:48:27.662547+00:00"
+    },
+    "mixed": {
+      "host": "Windows 3090 B",
+      "requested_arm": "mixed",
+      "context_tokens": 4096,
+      "model_revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "model_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "runtime": "llama.cpp b13373 CUDA 12.4",
+      "runtime_revision": "677fdb7db2d8805896a99f1227a249238c710da5",
+      "start_utc": "2026-12-17T05:48:28.872182+00:00",
+      "before": {
+        "memory.free": 23519,
+        "memory.used": 807,
+        "utilization.gpu": 1,
+        "power.draw": 177.5,
+        "clocks.sm": 1995,
+        "clocks.mem": 9951,
+        "temperature.gpu": 50.53
+      },
+      "status": "completed",
+      "gpu_samples": [
+        {
+          "memory.free": 12016,
+          "memory.used": 12310,
+          "utilization.gpu": 5,
+          "power.draw": 145.77,
+          "clocks.sm": 1995,
+          "clocks.mem": 9701,
+          "temperature.gpu": 49.25
+        },
+        {
+          "memory.free": 12016,
+          "memory.used": 12310,
+          "utilization.gpu": 26,
+          "power.draw": 138.83,
+          "clocks.sm": 1800,
+          "clocks.mem": 9701,
+          "temperature.gpu": 48.06
+        },
+        {
+          "memory.free": 12016,
+          "memory.used": 12310,
+          "utilization.gpu": 1,
+          "power.draw": 130.96,
+          "clocks.sm": 1800,
+          "clocks.mem": 9701,
+          "temperature.gpu": 47.41
+        },
+        {
+          "memory.free": 12016,
+          "memory.used": 12310,
+          "utilization.gpu": 1,
+          "power.draw": 129.16,
+          "clocks.sm": 1800,
+          "clocks.mem": 9701,
+          "temperature.gpu": 47
+        },
+        {
+          "memory.free": 12016,
+          "memory.used": 12310,
+          "utilization.gpu": 1,
+          "power.draw": 128.97,
+          "clocks.sm": 1800,
+          "clocks.mem": 9701,
+          "temperature.gpu": 46.78
+        },
+        {
+          "memory.free": 11700,
+          "memory.used": 12626,
+          "utilization.gpu": 1,
+          "power.draw": 128.96,
+          "clocks.sm": 1800,
+          "clocks.mem": 9701,
+          "temperature.gpu": 46.44
+        },
+        {
+          "memory.free": 11624,
+          "memory.used": 12702,
+          "utilization.gpu": 12,
+          "power.draw": 134.46,
+          "clocks.sm": 1800,
+          "clocks.mem": 9701,
+          "temperature.gpu": 46.81
+        },
+        {
+          "memory.free": 11620,
+          "memory.used": 12706,
+          "utilization.gpu": 39,
+          "power.draw": 232.11,
+          "clocks.sm": 1995,
+          "clocks.mem": 9701,
+          "temperature.gpu": 51.16
+        },
+        {
+          "memory.free": 11620,
+          "memory.used": 12706,
+          "utilization.gpu": 49,
+          "power.draw": 228.78,
+          "clocks.sm": 1995,
+          "clocks.mem": 9701,
+          "temperature.gpu": 51.62
+        },
+        {
+          "memory.free": 11620,
+          "memory.used": 12706,
+          "utilization.gpu": 25,
+          "power.draw": 234.18,
+          "clocks.sm": 1995,
+          "clocks.mem": 9701,
+          "temperature.gpu": 52.28
+        },
+        {
+          "memory.free": 11608,
+          "memory.used": 12718,
+          "utilization.gpu": 51,
+          "power.draw": 250.8,
+          "clocks.sm": 1995,
+          "clocks.mem": 9701,
+          "temperature.gpu": 52.66
+        },
+        {
+          "memory.free": 11586,
+          "memory.used": 12740,
+          "utilization.gpu": 97,
+          "power.draw": 250.56,
+          "clocks.sm": 1980,
+          "clocks.mem": 9701,
+          "temperature.gpu": 53.56
+        },
+        {
+          "memory.free": 11594,
+          "memory.used": 12732,
+          "utilization.gpu": 49,
+          "power.draw": 231.68,
+          "clocks.sm": 1995,
+          "clocks.mem": 9701,
+          "temperature.gpu": 53.25
+        },
+        {
+          "memory.free": 11598,
+          "memory.used": 12728,
+          "utilization.gpu": 97,
+          "power.draw": 232.03,
+          "clocks.sm": 1995,
+          "clocks.mem": 9701,
+          "temperature.gpu": 51.78
+        },
+        {
+          "memory.free": 11598,
+          "memory.used": 12728,
+          "utilization.gpu": 96,
+          "power.draw": 269.24,
+          "clocks.sm": 1935,
+          "clocks.mem": 9701,
+          "temperature.gpu": 53.88
+        },
+        {
+          "memory.free": 11598,
+          "memory.used": 12728,
+          "utilization.gpu": 49,
+          "power.draw": 248.31,
+          "clocks.sm": 1995,
+          "clocks.mem": 9701,
+          "temperature.gpu": 54.03
+        },
+        {
+          "memory.free": 11598,
+          "memory.used": 12728,
+          "utilization.gpu": 91,
+          "power.draw": 267.02,
+          "clocks.sm": 1980,
+          "clocks.mem": 9701,
+          "temperature.gpu": 56.62
+        },
+        {
+          "memory.free": 11598,
+          "memory.used": 12728,
+          "utilization.gpu": 40,
+          "power.draw": 233.01,
+          "clocks.sm": 1995,
+          "clocks.mem": 9701,
+          "temperature.gpu": 53.75
+        },
+        {
+          "memory.free": 11598,
+          "memory.used": 12728,
+          "utilization.gpu": 16,
+          "power.draw": 229.18,
+          "clocks.sm": 1995,
+          "clocks.mem": 9701,
+          "temperature.gpu": 52
+        },
+        {
+          "memory.free": 11598,
+          "memory.used": 12728,
+          "utilization.gpu": 96,
+          "power.draw": 258.29,
+          "clocks.sm": 1935,
+          "clocks.mem": 9701,
+          "temperature.gpu": 56.59
+        },
+        {
+          "memory.free": 11598,
+          "memory.used": 12728,
+          "utilization.gpu": 48,
+          "power.draw": 222.73,
+          "clocks.sm": 1995,
+          "clocks.mem": 9701,
+          "temperature.gpu": 54.16
+        }
+      ],
+      "workloads": {
+        "short": [
+          {
+            "prompt_tokens": 414,
+            "cached_prompt_tokens": 13,
+            "completion_tokens": 128,
+            "first_token_seconds": 0.685,
+            "request_seconds": 3.225,
+            "prefill_tokens_per_second": 606.26,
+            "decode_tokens_per_second": 50.01,
+            "server_timings": {
+              "cache_n": 13,
+              "prompt_n": 401,
+              "prompt_ms": 661.435,
+              "prompt_per_token_ms": 1.6494638403990023,
+              "prompt_per_second": 606.2576065675388,
+              "predicted_n": 128,
+              "predicted_ms": 2539.683,
+              "predicted_per_token_ms": 19.997503937007874,
+              "predicted_per_second": 50.006240936368826
+            },
+            "visible_output": true
+          },
+          {
+            "prompt_tokens": 414,
+            "cached_prompt_tokens": 13,
+            "completion_tokens": 128,
+            "first_token_seconds": 0.676,
+            "request_seconds": 3.139,
+            "prefill_tokens_per_second": 616.95,
+            "decode_tokens_per_second": 51.58,
+            "server_timings": {
+              "cache_n": 13,
+              "prompt_n": 401,
+              "prompt_ms": 649.969,
+              "prompt_per_token_ms": 1.6208703241895264,
+              "prompt_per_second": 616.9525008115771,
+              "predicted_n": 128,
+              "predicted_ms": 2462.254,
+              "predicted_per_token_ms": 19.387826771653543,
+              "predicted_per_second": 51.578756700161726
+            },
+            "visible_output": true
+          },
+          {
+            "prompt_tokens": 414,
+            "cached_prompt_tokens": 13,
+            "completion_tokens": 128,
+            "first_token_seconds": 0.715,
+            "request_seconds": 2.904,
+            "prefill_tokens_per_second": 592.98,
+            "decode_tokens_per_second": 58.02,
+            "server_timings": {
+              "cache_n": 13,
+              "prompt_n": 401,
+              "prompt_ms": 676.242,
+              "prompt_per_token_ms": 1.6863890274314213,
+              "prompt_per_second": 592.9829853809731,
+              "predicted_n": 128,
+              "predicted_ms": 2189.077,
+              "predicted_per_token_ms": 17.236826771653543,
+              "predicted_per_second": 58.01531878504045
+            },
+            "visible_output": true
+          }
+        ],
+        "medium": [
+          {
+            "prompt_tokens": 2808,
+            "cached_prompt_tokens": 13,
+            "completion_tokens": 128,
+            "first_token_seconds": 2.704,
+            "request_seconds": 5.083,
+            "prefill_tokens_per_second": 1048.68,
+            "decode_tokens_per_second": 53.38,
+            "server_timings": {
+              "cache_n": 13,
+              "prompt_n": 2795,
+              "prompt_ms": 2665.243,
+              "prompt_per_token_ms": 0.953575313059034,
+              "prompt_per_second": 1048.6848666331737,
+              "predicted_n": 128,
+              "predicted_ms": 2379.376,
+              "predicted_per_token_ms": 18.73524409448819,
+              "predicted_per_second": 53.37533874427581
+            },
+            "visible_output": true
+          },
+          {
+            "prompt_tokens": 2808,
+            "cached_prompt_tokens": 13,
+            "completion_tokens": 128,
+            "first_token_seconds": 2.76,
+            "request_seconds": 5.21,
+            "prefill_tokens_per_second": 1027.64,
+            "decode_tokens_per_second": 51.86,
+            "server_timings": {
+              "cache_n": 13,
+              "prompt_n": 2795,
+              "prompt_ms": 2719.815,
+              "prompt_per_token_ms": 0.9731001788908766,
+              "prompt_per_second": 1027.6434242770188,
+              "predicted_n": 128,
+              "predicted_ms": 2448.777,
+              "predicted_per_token_ms": 19.281708661417323,
+              "predicted_per_second": 51.86262366887634
+            },
+            "visible_output": true
+          },
+          {
+            "prompt_tokens": 2808,
+            "cached_prompt_tokens": 13,
+            "completion_tokens": 128,
+            "first_token_seconds": 2.772,
+            "request_seconds": 5.472,
+            "prefill_tokens_per_second": 1027.64,
+            "decode_tokens_per_second": 47.05,
+            "server_timings": {
+              "cache_n": 13,
+              "prompt_n": 2795,
+              "prompt_ms": 2719.814,
+              "prompt_per_token_ms": 0.9730998211091234,
+              "prompt_per_second": 1027.6438021129386,
+              "predicted_n": 128,
+              "predicted_ms": 2699.451,
+              "predicted_per_token_ms": 21.25551968503937,
+              "predicted_per_second": 47.04660317968357
+            },
+            "visible_output": true
+          }
+        ]
+      },
+      "placement_flags": [
+        "-ngl",
+        "99",
+        "-ncmoe",
+        "12",
+        "-ot",
+        "per_layer_token_embd\\.weight=CPU,token_embd\\.weight=CUDA0",
+        "--jinja",
+        "--flash-attn",
+        "on",
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+        "--device",
+        "CUDA0",
+        "--fit",
+        "off",
+        "-b",
+        "512",
+        "-ub",
+        "256",
+        "-t",
+        "16",
+        "--no-webui",
+        "--load-mode",
+        "none",
+        "--lazy-mode",
+        "off"
+      ],
+      "actual_buffers": [],
+      "loaded": {
+        "memory.free": 11652,
+        "memory.used": 12674,
+        "utilization.gpu": 1,
+        "power.draw": 132.02,
+        "clocks.sm": 1800,
+        "clocks.mem": 9701,
+        "temperature.gpu": 46.34
+      },
+      "recall": {
+        "passed": true,
+        "prompt_tokens": 2144
+      },
+      "coding_signature": true,
+      "decode_medians": {
+        "short": 51.58,
+        "medium": 51.86
+      },
+      "tool_round_trip": {
+        "name_and_arguments_valid": true,
+        "correct_final": true
+      },
+      "after": {
+        "memory.free": 23519,
+        "memory.used": 807,
+        "utilization.gpu": 1,
+        "power.draw": 136.98,
+        "clocks.sm": 1800,
+        "clocks.mem": 9951,
+        "temperature.gpu": 49.53
+      },
+      "end_utc": "2026-12-17T05:49:15.340348+00:00"
+    }
+  },
+  "placement_proof": {
+    "full": {
+      "host": "Windows 3090 B",
+      "requested_arm": "full",
+      "context_tokens": 4096,
+      "model_revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "model_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "runtime": "llama.cpp b13373 CUDA 12.4",
+      "runtime_revision": "677fdb7db2d8805896a99f1227a249238c710da5",
+      "start_utc": "2026-12-17T05:49:18.267324+00:00",
+      "before": {
+        "memory.free": 23519,
+        "memory.used": 807,
+        "utilization.gpu": 1,
+        "power.draw": 131.05,
+        "clocks.sm": 1800,
+        "clocks.mem": 9951,
+        "temperature.gpu": 48.84
+      },
+      "status": "placement_verified",
+      "gpu_samples": [
+        {
+          "memory.free": 2874,
+          "memory.used": 21452,
+          "utilization.gpu": 35,
+          "power.draw": 146.45,
+          "clocks.sm": 1995,
+          "clocks.mem": 9701,
+          "temperature.gpu": 49.31
+        },
+        {
+          "memory.free": 2874,
+          "memory.used": 21452,
+          "utilization.gpu": 29,
+          "power.draw": 144.99,
+          "clocks.sm": 1800,
+          "clocks.mem": 9701,
+          "temperature.gpu": 48.28
+        },
+        {
+          "memory.free": 2874,
+          "memory.used": 21452,
+          "utilization.gpu": 30,
+          "power.draw": 132.74,
+          "clocks.sm": 1800,
+          "clocks.mem": 9701,
+          "temperature.gpu": 47.97
+        }
+      ],
+      "workloads": {},
+      "placement_flags": [
+        "-ngl",
+        "99",
+        "-ot",
+        "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0",
+        "--jinja",
+        "--flash-attn",
+        "on",
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+        "--device",
+        "CUDA0",
+        "--fit",
+        "off",
+        "-b",
+        "512",
+        "-ub",
+        "256",
+        "-t",
+        "16",
+        "--no-webui",
+        "--load-mode",
+        "none",
+        "--lazy-mode",
+        "off",
+        "-lv",
+        "5"
+      ],
+      "actual_buffers": [
+        "0.01.509.924 I load_tensors: offloaded 41/41 layers to GPU",
+        "0.01.509.930 I load_tensors:        CUDA0 model buffer size = 20421.21 MiB",
+        "0.07.126.864 I llama_kv_cache:      CUDA0 KV buffer size =    42.50 MiB",
+        "0.07.133.654 I llama_kv_cache:      CUDA0 KV buffer size =    10.63 MiB"
+      ],
+      "loaded": {
+        "memory.free": 2608,
+        "memory.used": 21718,
+        "utilization.gpu": 23,
+        "power.draw": 134.6,
+        "clocks.sm": 1800,
+        "clocks.mem": 9701,
+        "temperature.gpu": 48.47
+      },
+      "after": {
+        "memory.free": 23519,
+        "memory.used": 807,
+        "utilization.gpu": 2,
+        "power.draw": 134.68,
+        "clocks.sm": 1800,
+        "clocks.mem": 9951,
+        "temperature.gpu": 47.75
+      },
+      "end_utc": "2026-12-17T05:49:26.280779+00:00"
+    },
+    "mixed": {
+      "host": "Windows 3090 B",
+      "requested_arm": "mixed",
+      "context_tokens": 4096,
+      "model_revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "model_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "runtime": "llama.cpp b13373 CUDA 12.4",
+      "runtime_revision": "677fdb7db2d8805896a99f1227a249238c710da5",
+      "start_utc": "2026-12-17T05:49:27.522670+00:00",
+      "before": {
+        "memory.free": 23519,
+        "memory.used": 807,
+        "utilization.gpu": 1,
+        "power.draw": 134.39,
+        "clocks.sm": 1800,
+        "clocks.mem": 9951,
+        "temperature.gpu": 47.53
+      },
+      "status": "placement_verified",
+      "gpu_samples": [
+        {
+          "memory.free": 12016,
+          "memory.used": 12310,
+          "utilization.gpu": 31,
+          "power.draw": 146.14,
+          "clocks.sm": 1965,
+          "clocks.mem": 9701,
+          "temperature.gpu": 48.28
+        },
+        {
+          "memory.free": 12016,
+          "memory.used": 12310,
+          "utilization.gpu": 28,
+          "power.draw": 139.35,
+          "clocks.sm": 1800,
+          "clocks.mem": 9701,
+          "temperature.gpu": 47.38
+        },
+        {
+          "memory.free": 12016,
+          "memory.used": 12310,
+          "utilization.gpu": 1,
+          "power.draw": 129.69,
+          "clocks.sm": 1800,
+          "clocks.mem": 9701,
+          "temperature.gpu": 46.97
+        },
+        {
+          "memory.free": 12016,
+          "memory.used": 12310,
+          "utilization.gpu": 1,
+          "power.draw": 129.87,
+          "clocks.sm": 1800,
+          "clocks.mem": 9701,
+          "temperature.gpu": 46.84
+        },
+        {
+          "memory.free": 12016,
+          "memory.used": 12310,
+          "utilization.gpu": 1,
+          "power.draw": 129.72,
+          "clocks.sm": 1800,
+          "clocks.mem": 9701,
+          "temperature.gpu": 46.62
+        }
+      ],
+      "workloads": {},
+      "placement_flags": [
+        "-ngl",
+        "99",
+        "-ncmoe",
+        "12",
+        "-ot",
+        "per_layer_token_embd\\.weight=CPU,token_embd\\.weight=CUDA0",
+        "--jinja",
+        "--flash-attn",
+        "on",
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+        "--device",
+        "CUDA0",
+        "--fit",
+        "off",
+        "-b",
+        "512",
+        "-ub",
+        "256",
+        "-t",
+        "16",
+        "--no-webui",
+        "--load-mode",
+        "none",
+        "--lazy-mode",
+        "off",
+        "-lv",
+        "5"
+      ],
+      "actual_buffers": [
+        "0.01.543.563 I load_tensors: offloaded 41/41 layers to GPU",
+        "0.01.543.568 I load_tensors:        CUDA0 model buffer size = 11279.93 MiB",
+        "0.01.543.571 I load_tensors:    CUDA_Host model buffer size =  9141.29 MiB",
+        "0.10.758.322 I llama_kv_cache:      CUDA0 KV buffer size =    42.50 MiB",
+        "0.10.764.616 I llama_kv_cache:      CUDA0 KV buffer size =    10.63 MiB"
+      ],
+      "loaded": {
+        "memory.free": 11652,
+        "memory.used": 12674,
+        "utilization.gpu": 1,
+        "power.draw": 132.83,
+        "clocks.sm": 1800,
+        "clocks.mem": 9701,
+        "temperature.gpu": 46.53
+      },
+      "after": {
+        "memory.free": 23519,
+        "memory.used": 807,
+        "utilization.gpu": 1,
+        "power.draw": 130.74,
+        "clocks.sm": 1800,
+        "clocks.mem": 9951,
+        "temperature.gpu": 46.41
+      },
+      "end_utc": "2026-12-17T05:49:40.717960+00:00"
+    }
+  }
+}

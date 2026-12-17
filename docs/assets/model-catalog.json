@@ -1592,7 +1592,7 @@
       "type": "Multimodal MoE",
       "format": "EXL3 v2 / Safetensors",
       "quantization": "2.5 bpw EXL3 v2",
-      "description": "Native CUDA tests on RTX 3090 used the Engram table in host RAM, Q8 KV, and the embedded two-token MTP draft.",
+      "description": "Native CUDA tests on RTX 3090 compared the Engram table in host RAM and on SSD. Both placement arms use Q8 KV and the embedded two-token MTP draft.",
       "sizeBasis": "Ten verified model, Engram, index and tokenizer files.",
       "revision": "6866645ee44b889c9a417d84dd586057f53d7ca3",
       "diskBytes": 25289269370,
@@ -1660,6 +1660,10 @@
         {
           "label": "RTX 3090 native EXL3 v2 comparison",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwen4-exl3-v2-native-16k-comparison"
+        },
+        {
+          "label": "RTX 3090 EXL3 SSD versus RAM embeddings",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#windows-3090-b-exl3-ram-versus-ssd-embeddings"
         }
       ]
     },
@@ -1703,6 +1707,79 @@
         {
           "label": "RTX 3090 GGUF comparison",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwen4-and-selfforge-gguf-at-16k"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-xylolabs-24gb-vram",
+      "name": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "role": "Inference target",
+      "type": "MoE",
+      "format": "GGUF",
+      "quantization": "Mixed sub-4.5 bpw preset · Q2_0 Engram",
+      "description": "Single-file RTX 3090 preset designed to fit the model and its per-layer embedding table in one GPU. Placement and context are qualified separately.",
+      "sizeBasis": "Exact bytes of the verified inference target.",
+      "revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "diskBytes": 21424199264,
+      "files": [
+        {
+          "label": "Qwen4-35B-A3B-24GB-VRAM-FULL.gguf",
+          "url": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/blob/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e/Qwen4-35B-A3B-24GB-VRAM-FULL.gguf",
+          "bytes": 21424199264
+        }
+      ],
+      "parameters": "35B backbone, 3B active, with compressed per-layer embeddings.",
+      "context": "4,096-token matched tests on both PCs. 65,536 configured and 59,013 actual input tokens verified on Windows 3090 A.",
+      "sources": [
+        {
+          "label": "Pinned Hugging Face model",
+          "url": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e"
+        },
+        {
+          "label": "Publisher quant accuracy and MTP tests",
+          "url": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/blob/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e/BENCHMARKS.md"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Single-RTX 3090 placement tests",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#24-gib-qwen4-placement-on-both-rtx-3090s"
+        },
+        {
+          "label": "64K full CUDA with exact recall",
+          "url": "https://marslauncher.github.io/mac-hermes-local-ai/#standalone/windows-3090-a-full-vram-64k-retrieval"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-xylolabs-mtp-q4-k-m",
+      "name": "Qwen4-35B-A3B · Xylolabs Q4_K_M MTP",
+      "role": "Speculative draft",
+      "type": "MTP head",
+      "format": "GGUF",
+      "quantization": "Q4_K_M",
+      "description": "Matching MTP sidecar. The direct 4K Windows 3090 B test used three proposals with both target and draft on CUDA.",
+      "sizeBasis": "Bytes of the verified standalone draft GGUF.",
+      "revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "diskBytes": 1303576544,
+      "files": [
+        {
+          "label": "mtp-Qwen4-35B-A3B-Q4_K_M.gguf",
+          "url": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/blob/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e/mtp-Qwen4-35B-A3B-Q4_K_M.gguf",
+          "bytes": 1303576544
+        }
+      ],
+      "context": "4,096-token slot in the matched MTP3 timing.",
+      "sources": [
+        {
+          "label": "Pinned drafter and target family",
+          "url": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "RTX 3090 MTP3 comparison",
+          "url": "https://marslauncher.github.io/mac-hermes-local-ai/#standalone/windows-3090-b-full-vram-mtp3"
         }
       ]
     },

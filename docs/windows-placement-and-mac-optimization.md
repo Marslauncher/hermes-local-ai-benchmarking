@@ -95,3 +95,52 @@ Both arms used the same Qwen4 35B EXL3 v2 checkpoint, ExLlamaV3 1.7.1, MTP2, one
 The RAM arm recorded zero benchmark process read bytes after the first token. The matching system-wide drive counter recorded 0.013–0.033 MB in its request windows. Physical-drive counts include all processes on the PLE drive, and model loading happened before the sampled windows. This comparison measures SSD-backed embeddings. A separate Abyss run is needed to quantify routed-expert streaming under the same physical-I/O validation.
 
 To reproduce, set `HERMES_PLE_FIXTURE` to the path of `bench-exl3-v2.py` and `HERMES_PLE_DISK_INSTANCE` to the Windows PhysicalDisk counter instance containing the PLE file. Use the same warm Triton cache and Python environment for both arms. The shared flags were `--cache_size 16384 --cache_quant 8 --chunk_size 2048 --mtp --num_draft_tokens 2`. Pass `--ngram_ram` for the resident arm and omit it for SSD. All 18 scored samples generated 128 tokens and reused zero cached input tokens.
+
+## 24 GiB Qwen4 placement on both RTX 3090s
+
+The two hosts used the SHA-256 verified Xylolabs 24GB-VRAM-FULL checkpoint at 21,424,199,264 bytes (19.95 GiB). It has a compressed Q2_0 Engram. The matched timing trials used official llama.cpp b13373 CUDA 12.4, a 4,096-token slot, Q8 KV, reasoning Off and no draft model. Each row reports medians of three 128-token requests per input tier. The host placement arms use different numbers of CPU expert layers, so each GPU comparison is against its own host's control. [Pinned checkpoint](https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e) · [Runtime release](https://github.com/ggml-org/llama.cpp/releases/tag/b13373) · [Windows 3090 A timings](../results/inference-watch/2026-12-17-windows-a-xylolabs-4k.json) · [Windows 3090 A device proof](../results/inference-watch/2026-12-17-windows-a-xylolabs-4k-placement-proof.json) · [Windows 3090 B timings and device proof](../results/inference-watch/2026-12-17-windows-b-xylolabs-4k.json)
+
+| Host | Effective placement | Short decode (tok/s) | Medium decode (tok/s) | Short first token (s) | Medium first token (s) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Windows 3090 A | Full CUDA | 103.01 | 100.01 | 0.267 | 1.073 |
+| Windows 3090 A | CUDA + RAM, 24 CPU expert layers | 55.01 | 54.18 | 1.058 | 4.355 |
+| Windows 3090 A | CPU + RAM | 13.01 | 11.63 | 5.962 | 41.458 |
+| Windows 3090 B | Full CUDA | 99.07 | 94.66 | 0.317 | 1.176 |
+| Windows 3090 B | CUDA + RAM, 12 CPU expert layers | 51.58 | 51.86 | 0.685 | 2.760 |
+
+Separate verbose launches replayed the same placement settings. The full routes placed all 41 layers, 20,421.21 MiB model buffers including the embeddings, and Q8 KV on CUDA. Windows 3090 A's CPU arm placed the model, recurrent state, and KV in system RAM. Windows 3090 B's mixed route reported 11,279.93 MiB on CUDA and 9,141.29 MiB in CUDA-pinned host RAM with CUDA KV. The full Windows 3090 B run peaked at 21,777 MiB in use, 348.65 W, and 56.97 °C in GPU sampling. Both Windows 3090 B arms passed typed tools, exact recall, and the Python signature check. Windows 3090 B reused the same 13 shared-prefix tokens across both arms. These direct API runs establish placement throughput. Full native Hermes workflow timing remains a separate acceptance gate.
+
+The 24 GB quant is a speed and fit candidate. On its own held-out test against BF16, the publisher measured 83.26% next-token agreement for this quant and 91.85% for its Q4_K_M checkpoint. Both figures use the publisher's comparison and do not measure fleet task accuracy. [Publisher's raw accuracy table and test notes](https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/blob/main/BENCHMARKS.md#full-vram-presets)
+
+The b13409 Windows CUDA 12.4 archives passed SHA-256 and ZIP integrity verification and are staged for a later same-checkpoint runtime control. This build includes the corrected DFlash 2 attention feature tap and recent CUDA MoE changes. The results above use b13373. [Verified b13409 package and isolated commands](../benchmarks/windows/llama-b13409.md)
+
+## Windows 3090 B full-VRAM MTP3
+
+The 4K follow-up used the same 24GB-VRAM-FULL model, b13373, prompts, one slot, Q8 KV, and reasoning Off. The only serving change was the exact Xylolabs Q4_K_M MTP sidecar and a three-token proposal budget. Both shared-code tiers generated 128 tokens per request and reused 13 prefix tokens. The hand-checked device proof showed a 20,421.21 MiB CUDA target, 1,232.75 MiB CUDA draft, and CUDA target and draft KV. The new arm peaked at 23,060 MiB used, with 1,266 MiB free. [Raw run and actual placement](../results/inference-watch/2026-12-17-windows-b-xylolabs-4k-mtp3.json) · [Pinned draft file](https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/blob/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e/mtp-Qwen4-35B-A3B-Q4_K_M.gguf)
+
+| Shared-code tier | Draft Off decode (tok/s) | MTP3 decode (tok/s) | Decode gain (%) | Draft Off first token (s) | MTP3 first token (s) | Draft Off wall (s) | MTP3 wall (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Short | 99.07 | 172.62 | +74.2% | 0.317 | 0.338 | 1.615 | 1.118 |
+| Medium | 94.66 | 150.75 | +59.3% | 1.176 | 1.322 | 2.512 | 2.166 |
+
+The drafter accepted 551 of 627 proposals across the six shared-code samples. MTP3 passed the typed API round trip, exact recall, and Python signature checks. It increased first-token latency and shortened complete requests in this comparison. These are direct API workloads with equal sampling and caps. Native Hermes timing and broader accuracy determine promotion.
+
+## Windows 3090 A full-VRAM 16K admission
+
+The 16K configuration remained fully resident with 2,581 MiB free dedicated VRAM after admission. This follow-up has one request per input tier, no draft, and the same checkpoint, runtime and Q8 KV architecture. [16K timings and device proof](../results/inference-watch/2026-12-17-windows-a-xylolabs-full-16k.json)
+
+| Actual input (tokens) | Decode (tok/s) | First token (s) |
+| ---: | ---: | ---: |
+| 417 | 101.43 | 0.686 |
+| 2,811 | 100.50 | 1.099 |
+| 9,741 | 101.82 | 3.373 |
+
+## Windows 3090 A full-VRAM 64K retrieval
+
+The 65,536-token slot retained 1,827 MiB free dedicated VRAM after admission. All 20,421.21 MiB of model buffers, including PLE, plus 850.00 MiB Q8 KV and 63.09 MiB recurrent state were on CUDA. At actual 417, 2,811, and 9,741 input tokens, separate short requests decoded at 100.57, 100.49, and 102.86 tok/s. The long ledger used 59,013 actual input tokens and retrieved all three records. [Long-context receipt and device placement](../results/inference-watch/2026-12-17-windows-a-xylolabs-full-64k.json)
+
+| Actual input (tokens) | Cached input (tokens) | Output (tokens) | Prefill (tok/s) | Decode (tok/s) | First token (s) | Total wall (s) | Exact recall |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 59,013 | 13 | 192 | 2,697.13 | 98.07 | 21.899 | 23.848 | 3/3 |
+
+The benchmark listener closed. Docker Desktop restarted and all 17 previously running containers returned. The independent check recorded zero unhealthy containers and one still running its startup health check.

@@ -234,6 +234,21 @@
       "description": "Three uncached code samples per tier on Windows 3090 B. Both arms use the same EXL3 target, MTP2, Q8 KV and a 16,384-token cap. The PLE table is resident in RAM or read directly from an SSD."
     },
     {
+      "id": "windows-a-xylolabs-4k",
+      "label": "Qwen4 fit preset placement on Windows 3090 A",
+      "description": "Three shared-code samples per tier, 4,096-token cap, reasoning Off, and Q8 KV on the same target."
+    },
+    {
+      "id": "windows-b-xylolabs-4k",
+      "label": "Qwen4 fit preset and MTP3 on Windows 3090 B",
+      "description": "Three shared-code samples per tier, same 4K slot, checkpoint, output cap, reasoning Off and Q8 KV. The MTP3 row keeps the target and draft on CUDA."
+    },
+    {
+      "id": "windows-a-xylolabs-64k-ledger",
+      "label": "Qwen4 fit preset at 64K on Windows 3090 A",
+      "description": "One long ledger at a 65,536-token slot with the model and Q8 KV on CUDA."
+    },
+    {
       "id": "windows-gguf-16k",
       "label": "Qwen4 and SelfForge GGUF on RTX 3090 at 16K",
       "description": "Three code samples per tier on Windows 3090 A. Both use llama.cpp CUDA, Q8 KV, and 26 CPU-expert layers with the remaining layers on CUDA."
@@ -3266,6 +3281,211 @@
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#windows-3090-b-exl3-ram-versus-ssd-embeddings"
       },
       "note": "Native CUDA generation. Exact recall and Python signature checks passed."
+    },
+    {
+      "id": "windows-a-xylolabs-4k-gpu",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "b13373 · Full CUDA",
+      "host": "Windows 3090 A",
+      "cohort": "windows-a-xylolabs-4k",
+      "results": {
+        "1k": {
+          "decode": 103.01,
+          "input": "417",
+          "samples": 3,
+          "cache": "0–13 cached"
+        },
+        "3k": {
+          "decode": 100.01,
+          "input": "2,811",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-17-windows-a-xylolabs-4k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#24-gib-qwen4-placement-on-both-rtx-3090s"
+      }
+    },
+    {
+      "id": "windows-a-xylolabs-4k-gpu-ram",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "b13373 · CUDA + RAM · 24 CPU expert layers",
+      "host": "Windows 3090 A",
+      "cohort": "windows-a-xylolabs-4k",
+      "results": {
+        "1k": {
+          "decode": 55.01,
+          "input": "417",
+          "samples": 3,
+          "cache": "0–13 cached"
+        },
+        "3k": {
+          "decode": 54.18,
+          "input": "2,811",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-17-windows-a-xylolabs-4k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#24-gib-qwen4-placement-on-both-rtx-3090s"
+      }
+    },
+    {
+      "id": "windows-a-xylolabs-4k-cpu",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "b13373 · CPU + RAM",
+      "host": "Windows 3090 A",
+      "cohort": "windows-a-xylolabs-4k",
+      "results": {
+        "1k": {
+          "decode": 13.01,
+          "input": "417",
+          "samples": 3,
+          "cache": "0–13 cached"
+        },
+        "3k": {
+          "decode": 11.63,
+          "input": "2,811",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-17-windows-a-xylolabs-4k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#24-gib-qwen4-placement-on-both-rtx-3090s"
+      }
+    },
+    {
+      "id": "windows-b-xylolabs-4k-full",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "b13373 · Full CUDA · draft Off",
+      "host": "Windows 3090 B",
+      "cohort": "windows-b-xylolabs-4k",
+      "results": {
+        "1k": {
+          "decode": 99.07,
+          "input": "414",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 94.66,
+          "input": "2,808",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-17-windows-b-xylolabs-4k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#24-gib-qwen4-placement-on-both-rtx-3090s"
+      }
+    },
+    {
+      "id": "windows-b-xylolabs-4k-mixed",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "b13373 · CUDA + RAM · 12 CPU expert layers",
+      "host": "Windows 3090 B",
+      "cohort": "windows-b-xylolabs-4k",
+      "results": {
+        "1k": {
+          "decode": 51.58,
+          "input": "414",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 51.86,
+          "input": "2,808",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-17-windows-b-xylolabs-4k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#24-gib-qwen4-placement-on-both-rtx-3090s"
+      }
+    },
+    {
+      "id": "windows-b-xylolabs-4k-mtp3",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "b13373 · Full CUDA · MTP3",
+      "host": "Windows 3090 B",
+      "cohort": "windows-b-xylolabs-4k",
+      "results": {
+        "1k": {
+          "decode": 172.62,
+          "input": "414",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 150.75,
+          "input": "2,808",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-17-windows-b-xylolabs-4k-mtp3.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#windows-3090-b-full-vram-mtp3"
+      }
+    },
+    {
+      "id": "windows-a-xylolabs-64k-ledger",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "b13373 · Full CUDA · Q8 KV",
+      "host": "Windows 3090 A",
+      "cohort": "windows-a-xylolabs-64k-ledger",
+      "results": {
+        "64k": {
+          "decode": 98.07,
+          "input": "59,013",
+          "samples": 1,
+          "cache": "13 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-17-windows-a-xylolabs-full-64k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#windows-3090-a-full-vram-64k-retrieval"
+      }
     },
     {
       "id": "windows-gguf-16k-qwen",

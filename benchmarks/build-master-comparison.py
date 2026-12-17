@@ -148,6 +148,15 @@ WINDOWS_EXL3_PLACEMENT_COHORT = (
     "Three uncached code samples per tier on Windows 3090 B. Both arms use the same EXL3 target, MTP2, "
     "Q8 KV and a 16,384-token cap. The PLE table is resident in RAM or read directly from an SSD.",
 )
+WINDOWS_XYLOLABS_COHORTS = (
+    ("windows-a-xylolabs-4k", "Qwen4 fit preset placement on Windows 3090 A",
+     "Three shared-code samples per tier, 4,096-token cap, reasoning Off, and Q8 KV on the same target."),
+    ("windows-b-xylolabs-4k", "Qwen4 fit preset and MTP3 on Windows 3090 B",
+     "Three shared-code samples per tier, same 4K slot, checkpoint, output cap, reasoning Off and Q8 KV. "
+     "The MTP3 row keeps the target and draft on CUDA."),
+    ("windows-a-xylolabs-64k-ledger", "Qwen4 fit preset at 64K on Windows 3090 A",
+     "One long ledger at a 65,536-token slot with the model and Q8 KV on CUDA."),
+)
 WINDOWS_GGUF_COHORT = (
     "windows-gguf-16k", "Qwen4 and SelfForge GGUF on RTX 3090 at 16K",
     "Three code samples per tier on Windows 3090 A. Both use llama.cpp CUDA, Q8 KV, "
@@ -174,6 +183,7 @@ QWEN_ORA = ("Qwen4-35B-A3B · Ora GGUF", "qwen4-ora-gguf")
 QWEN_MLX = ("Qwen4-35B-A3B · oQ4e MLX", "qwen4-oq4e-mlx")
 QWEN_EXL3 = ("Qwen4-35B-A3B · EXL3", "qwen4-exl3")
 QWEN_WINDOWS_EXL3 = ("Qwen4-35B-A3B · EXL3 v2", "qwen4-exl3-v2-rtx3090")
+QWEN_XYLOLABS = ("Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL", "qwen4-xylolabs-24gb-vram")
 QWEN_GGML_GGUF = ("Qwen4-35B-A3B · GGML GGUF", "qwen4-ggml-gguf")
 SELFFORGE = ("SelfForge 35B Gen 3.2 · GGUF", "selfforge-35b-gen32-gguf")
 STRATA_QWEN = ("Qwen4-35B-A3B · Liqdmetal Strata", "qwen4-liqdmetal-strata")
@@ -490,6 +500,43 @@ def windows_exl3_rows(filename, cohort, method, configurations, id_prefix):
             cohort, results, filename, method,
             note="Native CUDA generation. Exact recall and Python signature checks passed.",
         )
+
+
+def windows_xylolabs_rows():
+    method = "docs/windows-placement-and-mac-optimization.md#24-gib-qwen4-placement-on-both-rtx-3090s"
+    a_file = "inference-watch/2026-12-17-windows-a-xylolabs-4k.json"
+    if (ROOT / "results" / a_file).is_file():
+        arms = result_file(a_file)["arms"]
+        for mode, label in (("gpu", "Full CUDA"), ("gpu-ram", "CUDA + RAM · 24 CPU expert layers"),
+                            ("cpu", "CPU + RAM")):
+            results = {CODE_TIERS[tier]: api_cell(samples) for tier, samples in arms[mode]["samples"].items()}
+            yield comparison_row(f"windows-a-xylolabs-4k-{mode}", QWEN_XYLOLABS, f"b13373 · {label}",
+                                 "Windows 3090 A", WINDOWS_XYLOLABS_COHORTS[0][0], results, a_file, method)
+
+    b_file = "inference-watch/2026-12-17-windows-b-xylolabs-4k.json"
+    if (ROOT / "results" / b_file).is_file():
+        arms = result_file(b_file)["arms"]
+        for mode, label in (("full", "Full CUDA · draft Off"), ("mixed", "CUDA + RAM · 12 CPU expert layers")):
+            results = {CODE_TIERS[tier]: api_cell(samples) for tier, samples in arms[mode]["workloads"].items()}
+            yield comparison_row(f"windows-b-xylolabs-4k-{mode}", QWEN_XYLOLABS, f"b13373 · {label}",
+                                 "Windows 3090 B", WINDOWS_XYLOLABS_COHORTS[1][0], results, b_file, method)
+
+    mtp_file = "inference-watch/2026-12-17-windows-b-xylolabs-4k-mtp3.json"
+    if (ROOT / "results" / mtp_file).is_file():
+        arm = result_file(mtp_file)["mtp3"]
+        results = {CODE_TIERS[tier]: api_cell(samples) for tier, samples in arm["workloads"].items()}
+        yield comparison_row("windows-b-xylolabs-4k-mtp3", QWEN_XYLOLABS, "b13373 · Full CUDA · MTP3",
+                             "Windows 3090 B", WINDOWS_XYLOLABS_COHORTS[1][0], results, mtp_file,
+                             "docs/windows-placement-and-mac-optimization.md#windows-3090-b-full-vram-mtp3")
+
+    ledger_file = "inference-watch/2026-12-17-windows-a-xylolabs-full-64k.json"
+    if (ROOT / "results" / ledger_file).is_file():
+        ledger = result_file(ledger_file)["benchmark"]["arms"]["gpu"]["cold_ledger"]
+        results = {"64k": from_samples([ledger], input_key="input_tokens", rate_key="decode_tok_s",
+                                       engine_cache_key="cached_input_tokens", note="Exact recall 3/3.")}
+        yield comparison_row("windows-a-xylolabs-64k-ledger", QWEN_XYLOLABS, "b13373 · Full CUDA · Q8 KV",
+                             "Windows 3090 A", WINDOWS_XYLOLABS_COHORTS[2][0], results, ledger_file,
+                             "docs/windows-placement-and-mac-optimization.md#windows-3090-a-full-vram-64k-retrieval")
 
 
 def windows_strata_rows():
@@ -952,6 +999,8 @@ def build():
         (("ram", "ExLlamaV3 1.7.1 · MTP2 · RAM PLE"), ("ssd", "ExLlamaV3 1.7.1 · MTP2 · SSD PLE")),
         "windows-exl3-ple-16k",
     ))
+    windows_xylolabs = list(windows_xylolabs_rows())
+    xylolabs_cohorts = {row["cohort"] for row in windows_xylolabs}
     windows_repository = list(windows_repository_rows("64k", WINDOWS_REPOSITORY_COHORT))
     windows_repository_128k = list(windows_repository_rows("128k", WINDOWS_REPOSITORY_128K_COHORT))
     windows_strata = list(windows_strata_rows())
@@ -967,7 +1016,7 @@ def build():
         *repository, *ora_quant, *flint_qualification, *gmlx, *splash_release, *splash_release_worker, *splash_release_context,
         *splash_release_long_context, *splash_expert16, *splash_expert16_128k, *splash_expert16_256k,
         *qwegn, *qwegn_ledger, *qwegn_0542_ledger, *qwegn_draft_coding, *qwegn_draft_ledger, *luceloop,
-        *windows_exl3, *windows_exl3_placement, *windows_gguf, *windows_repository,
+        *windows_exl3, *windows_exl3_placement, *windows_xylolabs, *windows_gguf, *windows_repository,
         *windows_repository_128k, *windows_strata,
         *splash_rows(), *standard_api_rows(),
         *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
@@ -993,6 +1042,7 @@ def build():
         *((LUCELOOP_COHORT,) if luceloop else ()),
         *((WINDOWS_EXL3_COHORT,) if windows_exl3 else ()),
         *((WINDOWS_EXL3_PLACEMENT_COHORT,) if windows_exl3_placement else ()),
+        *(cohort for cohort in WINDOWS_XYLOLABS_COHORTS if cohort[0] in xylolabs_cohorts),
         *((WINDOWS_GGUF_COHORT,) if windows_gguf else ()),
         *((WINDOWS_REPOSITORY_COHORT,) if windows_repository else ()),
         *((WINDOWS_REPOSITORY_128K_COHORT,) if windows_repository_128k else ()),

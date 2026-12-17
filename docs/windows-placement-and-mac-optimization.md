@@ -114,6 +114,43 @@ The 24 GB quant is a speed and fit candidate. On its own held-out test against B
 
 The b13409 Windows CUDA 12.4 archives passed SHA-256 and ZIP integrity verification and are staged for a later same-checkpoint runtime control. This build includes the corrected DFlash 2 attention feature tap and recent CUDA MoE changes. The results above use b13373. [Verified b13409 package and isolated commands](../benchmarks/windows/llama-b13409.md)
 
+## qwen4_fast and Strata on both RTX 3090s
+
+The published 1,042.1 tok/s claim used a 1,536-token output from an unpublished 2,015-token edit prompt. The December 7 Wave 4.7 source compiled natively on both Windows systems with 64-bit file-offset aliases. Its pinned-host expert allocation failed at both 384 and 768 MiB of GPU reserve, before generation. The official qwen4_fast v0.4.1 Windows build loaded the same IQ3_XXS target and DFlash2 draft. Its engine reported all 10,240 experts in GPU memory and 10.73 GiB of PLE mapped through host memory. The matched substitute edit used 2,196 input tokens, a 16,384-token slot and BF16 KV. Its measured 1,536-token output passed parity against speculation off on all three repeats on each host. The official 65,536-token short prompts also ran with reasoning both on and off. [Original X benchmark](https://x.com/ChenWainuo/status/2130020823109148778) · [Original settings and raw evidence](https://github.com/chenwainuo/qwen4_fast/blob/09e4962c8b2b/benchmarks/rtx3090/w47_rtx3090_full.json) · [Pinned Windows v0.4.1](https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.1) · [Matched measured output](../results/inference-watch/2026-12-17-windows-3090-qwen4-fast-replay.json)
+
+| Workload | Measurement | Windows 3090 A (DDR5) | Windows 3090 B (DDR4) |
+| --- | --- | ---: | ---: |
+| Substitute edit, hybrid | Decode (tok/s) | 1,094.10 | 1,055.20 |
+| Substitute edit, speculation off | Decode (tok/s) | 164.70 | 161.10 |
+| Published short coding, DFlash2, reasoning on | Decode (tok/s) | 439.60 | 418.60 |
+| 60,026 input, BF16 KV and DFlash2 | Decode (tok/s) | 280.50 | 267.30 |
+| 60,026 input, BF16 KV and DFlash2 | First token (s) | 11.169 | 11.624 |
+| 239,976 input, INT8 KV and DFlash2 | Decode (tok/s) | 298.80 | 283.10 |
+| 239,976 input, INT8 KV and DFlash2 | First token (s) | 50.853 | 53.745 |
+
+Both hosts went 3/3 on exact recall at both context depths. Across 51 speculative parity checks per host, each compared output matched the no-speculation control. On the public accuracy fixtures both systems generated the same 364 token sequences and passed 148/164 HumanEval and 196/200 GSM8K cases. Mean decode was 698.69 and 599.73 tok/s on Windows 3090 A and 664.84 and 567.84 tok/s on Windows 3090 B. CPU, OS driver and thermal differences accompany the system memory differences. The sampled median GPU clocks under load were 1,935 MHz SM and 9,701 MHz memory on both hosts. [Pinned benchmark inputs and upstream grader](https://github.com/chenwainuo/qwen4_fast/blob/09e4962c8b2b/tools/eval_accuracy.py)
+
+### Historical 16-prompt coding and refactor control
+
+Native qwen4_fast v0.3.1 replayed the published UD-IQ4_XS, hybrid draft, INT8 KV, 65,536-token slot and sampled manifest. The Strata control used official CUDA engine 0.1.77, Control 0.1.78, the historical raw UD-IQ4_XS weights, DFlash2 with six proposals and a 14,080 MiB conversation cache on both PCs. The 16-prompt sets match every prompt ID and input length, at 65,934 input tokens total. Decode divides generated tokens by summed decode time. End-to-end throughput includes prefill and client overhead. [Published X comparison](https://x.com/ChenWainuo/status/2130767108753825873) · [16-prompt benchmark](https://github.com/chenwainuo/qwen4_fast/blob/719172b8bff4/tools/bench_a2a_strata.py) · [Historical Strata archive](https://github.com/Niko1221/Strata/releases/tag/v0.2.29) · [Historical raw weights](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/00b08184c5b2e4e98cb4c306ac95f86375950aa4/UD-IQ4_XS)
+
+| Workload | Measurement | Windows 3090 A (DDR5) | Windows 3090 B (DDR4) |
+| --- | --- | ---: | ---: |
+| qwen4_fast, 16 sampled prompts | Decode (tok/s) | 427.74 | 415.94 |
+| Strata, 16 sampled prompts | Decode (tok/s) | 312.35 | 296.92 |
+| qwen4_fast, 16 sampled prompts | End-to-end (tok/s) | 263.90 | 255.45 |
+| Strata, 16 sampled prompts | End-to-end (tok/s) | 202.41 | 182.51 |
+| qwen4_fast, 21,698-token refactor | Decode (tok/s) | 502.84 | 486.26 |
+| Strata, 21,698-token refactor, fresh process | Decode (tok/s) | 377.19 | 303.60 |
+| qwen4_fast, 21,698-token refactor | End-to-end (s) | 23.718 | 24.527 |
+| Strata, 21,698-token refactor, fresh process | End-to-end (s) | 31.203 | 37.327 |
+
+The qwen4_fast refactor output matched across the hosts and matched the published answer with line endings normalized. Both passed 21 generated regression tests and five independent hidden tests. The Strata refactor generated different code on the two hosts and passed 18/19 and 19/20 of its generated tests, with all five independent hidden checks passing in both cases. A second Strata run on Windows 3090 A reproduced the decode rate within 0.1 tok/s at zero prefix reuse, after switching from a running server to a fresh server process. [Pinned refactor workload and grader](https://github.com/chenwainuo/qwen4_fast/blob/c5e9a34ebbd0/tools/bench_long_tasks_a2a.py) · [Local sanitized timings and scores](../results/inference-watch/2026-12-17-windows-3090-qwen4-fast-replay.json)
+
+### Seppia direct runtime control
+
+Both hosts also ran Seppia v0.7.0 with Unsloth UD-IQ4_XS, RadixArk DFlash2, a 140,000-token slot and host PLE. The engine logged FP8 KV with the requested INT8 flag. The matched short TrueTok run scored 11/12 structured tool-call cases on each. The four-regime decode medians were 430.02 and 399.81 tok/s for greedy and 393.01 and 405.78 tok/s for sampled on Windows 3090 A and B, respectively. The six-turn coding replay generated 1,088 tokens in 3.016 and 3.265 seconds. These API controls do not change the native Hermes ranking. [Seppia release](https://github.com/sfumato-ai/seppia/releases/tag/v0.7.0) · [Pinned TrueTok fixtures](https://github.com/chenwainuo/truetok/commit/6001726ba6abf4d72ef6755bf861f3742e5527ba) · [Measured replay evidence](../results/inference-watch/2026-12-17-windows-3090-qwen4-fast-replay.json)
+
 ## Windows 3090 B full-VRAM MTP3
 
 The 4K follow-up used the same 24GB-VRAM-FULL model, b13373, prompts, one slot, Q8 KV, and reasoning Off. The only serving change was the exact Xylolabs Q4_K_M MTP sidecar and a three-token proposal budget. Both shared-code tiers generated 128 tokens per request and reused 13 prefix tokens. The hand-checked device proof showed a 20,421.21 MiB CUDA target, 1,232.75 MiB CUDA draft, and CUDA target and draft KV. The new arm peaked at 23,060 MiB used, with 1,266 MiB free. [Raw run and actual placement](../results/inference-watch/2026-12-17-windows-b-xylolabs-4k-mtp3.json) · [Pinned draft file](https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/blob/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e/mtp-Qwen4-35B-A3B-Q4_K_M.gguf)

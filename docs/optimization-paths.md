@@ -71,3 +71,18 @@ The existing Compact v3 route used engine 0.1.79, a 65,536-token slot, Q4_0 KV, 
 | Agentic recovery | 0/2 | 0.221 | 118.83 | 101.52 | 6.405 |
 
 The checksum-verified 0.1.83 binary reported CUDA 13 and SM86 support, then rejected the legacy `--model` argument before inference. The maintainer's migration guide calls for extracting a dense GGUF trunk while reusing the existing routed expert pack. That changes the storage layout and serving path. Measure the migrated runtime as a deployment comparison with its own verified receipt. The blocked invocation produced zero tokens, and the private listener closed. [Maintainer migration instructions](https://github.com/Niko1221/Strata/blob/4f07a6b1821ddb9f367ed113d68341d7761b1ceb/docs/QWEN4_35B.md#0-one-engine-release-0232)
+
+## Splash 1.8.2 KV precision on Mac B
+
+Both arms used the same stock Qwen4 UD-Q4_K_XL checkpoint, Inco DFlash 2 draft, one 262,144-token slot, 16 GiB expert budget, 4 GiB disk cache, 192 generated-token cap, and reasoning Off. The runtime page size was 353,280 bytes with INT8 and 204,800 bytes with NVFP4, a 42.0% reduction per KV page. Both arms passed the typed API tool round trip. The 128K rows use identical input and cached-token counts with one repeat per cell. The 256K rows show actual NVFP4 counts. [Per-request measurements](../results/inference-watch/2026-12-16-mac-b-splash-182-kv-precision.json) · [KV flags](https://github.com/incoai/splash/blob/dc47951c3e2b778f3acae00dfd598eaa1be59c1b/docs/server.md#kv-cache-precision) · [Ledger fixture](../benchmarks/long-context/splash-context-bench.py)
+
+| Prompt | Input (tokens) | Cached (tokens) | INT8 decode (tok/s) | NVFP4 decode (tok/s) | INT8 first token (s) | NVFP4 first token (s) | INT8 wall (s) | NVFP4 wall (s) | Recall, INT8 / NVFP4 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 128K cold | 124,490 | 0 | 94.95 | 105.34 | 58.286 | 60.527 | 60.298 | 62.340 | 3/3 · 3/3 |
+| 128K warm | 124,489 | 118,784 | 117.26 | 120.45 | 2.894 | 3.006 | 4.523 | 4.592 | 3/3 · 3/3 |
+| 256K cold | 249,007 | 0 | — | 107.99 | — | 126.717 | — | 128.486 | — · 3/3 |
+| 256K warm | 249,006 | 248,992 | — | 109.60 | — | 0.208 | — | 1.951 | — · 3/3 |
+
+At 128K, NVFP4 improved cold decode by 10.9% and warm decode by 2.7%. Cold wall time grew 3.4% and warm wall time grew 1.5%. NVFP4 also completed both 256K requests. The 256K INT8 cold request stopped at the sustained-memory-pressure guard before a complete response, leaving the warm cell unmeasured. Both benchmark processes ended and the production 524,288-token endpoint returned ready. The single observations and incomplete INT8 pair leave the 256K speed comparison and native Hermes qualification open. [Prior successful 256K INT8 run](inference-watch.md#splash-256k-ledger-with-16-gib-experts)
+
+Mac B also qualified the Strata 0.2.33 Metal disk image and its embedded CLI and engine under strict signature verification. The vendor's preparation scripts can reuse the two existing verified Qwen4 shards, generating a dense trunk and expert-layout data in scratch. The verified engine exposes the block-input DFlash 2 path and quantized selector for the pinned draft. macOS still reported warning pressure after Splash restoration, so Strata inference remains pending. [Metal release assets](https://github.com/Niko1221/Strata/releases/tag/v0.2.33) · [Pinned RadixArk draft](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/tree/e2d573467f835d61d460885e34eb2b0fdd52f187)

@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "host": "Windows 3090 B",
+  "task_set": "fleet synthetic diagnostics and agent recovery",
+  "settings": {
+    "schema_version": 1,
+    "fixture_sha256": "6b2f2d9ad9f2ae12d43d58a0f9b36f9b676bd41fb56408d7a20aa8a5adcb4d19",
+    "context_source": "advertised",
+    "max_turns": 12,
+    "temperature": 0,
+    "seed": 321,
+    "reasoning": "off",
+    "mode": "fixture_http",
+    "timeout_s": 105,
+    "context_tokens": 65536,
+    "max_output_tokens": 2048,
+    "thinking_budget_tokens_requested": 1024,
+    "repeats": 2,
+    "drafting": "off",
+    "runtime_adapter": "Strata v0.2.30",
+    "kv": "q4_0",
+    "vram_budget_gib": 10,
+    "vram_reserve_mib": 3072,
+    "prompt_chunk_tokens": 512
+  },
+  "model": {
+    "name": "Qwen4-35B-A3B Compact-v3",
+    "revision": "7075570aadec5c33168c9295521d032bc2b83c48",
+    "source": "https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/tree/7075570aadec5c33168c9295521d032bc2b83c48"
+  },
+  "control": {
+    "status": "acceptance-failure",
+    "started_utc": "2026-12-17T04:22:29.396879+00:00",
+    "finished_utc": "2026-12-17T04:23:28.329137+00:00",
+    "port_closed": true,
+    "before": {
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "driver": "621.01",
+      "free_vram_mib": 23524,
+      "free_host_kib": 76199604,
+      "utilization_pct": 1,
+      "compute_context_count": 0
+    },
+    "loaded": {
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "driver": "621.01",
+      "free_vram_mib": 9963,
+      "free_host_kib": 61867928,
+      "utilization_pct": 1,
+      "compute_context_count": 1
+    },
+    "during": [
+      {
+        "gpu": "NVIDIA GeForce RTX 3090",
+        "driver": "621.01",
+        "free_vram_mib": 9869,
+        "free_host_kib": 62193032,
+        "utilization_pct": 96,
+        "compute_context_count": 1
+      }
+    ],
+    "after": {
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "driver": "621.01",
+      "free_vram_mib": 23524,
+      "free_host_kib": 68480988,
+      "utilization_pct": 2,
+      "compute_context_count": 0
+    },
+    "runtime": "Strata 0.1.79 CUDA13 SM86",
+    "revision": "bda530469671+cuda13.0",
+    "results": [
+      {
+        "case": "inference_diagnostics",
+        "category": "System diagnostics",
+        "repeat": 1,
+        "report_shape": "bare_json",
+        "accuracy_checks": {
+          "cause": true,
+          "affected_stage": true,
+          "prior_reused_tokens": true
+        },
+        "accuracy_score": 1,
+        "function_checks": {
+          "read_route": true,
+          "read_timing": true,
+          "read_change": true,
+          "ordered_recovery": true
+        },
+        "function_score": 1,
+        "status": "passed",
+        "passed": true,
+        "first_token_s": 0.257,
+        "first_visible_token_s": 0.257,
+        "decode_tok_s": 117.02,
+        "engine_decode_tok_s": 113.46,
+        "input_tokens": 4152,
+        "output_tokens": 374,
+        "model_requests": 5,
+        "reasoning_tokens": 0,
+        "reasoning_token_reports": 5,
+        "reasoning_effort_sent": "off",
+        "reasoning_effective": null,
+        "thinking_budget_sent_tokens": 1024,
+        "tool_calls": 6,
+        "wall_s": 4.14,
+        "end_to_end_tok_s": 90.34
+      },
+      {
+        "case": "inference_diagnostics",
+        "category": "System diagnostics",
+        "repeat": 2,
+        "report_shape": "bare_json",
+        "accuracy_checks": {
+          "cause": true,
+          "affected_stage": true,
+          "prior_reused_tokens": true
+        },
+        "accuracy_score": 1,
+        "function_checks": {
+          "read_route": true,
+          "read_timing": true,
+          "read_change": true,
+          "ordered_recovery": true
+        },
+        "function_score": 1,
+        "status": "passed",
+        "passed": true,
+        "first_token_s": 0.247,
+        "first_visible_token_s": 0.247,
+        "decode_tok_s": 114.38,
+        "engine_decode_tok_s": 115.43,
+        "input_tokens": 4375,
+        "output_tokens": 466,
+        "model_requests": 5,
+        "reasoning_tokens": 0,
+        "reasoning_token_reports": 5,
+        "reasoning_effort_sent": "off",
+        "reasoning_effective": null,
+        "thinking_budget_sent_tokens": 1024,
+        "tool_calls": 6,
+        "wall_s": 4.816,
+        "end_to_end_tok_s": 96.76
+      },
+      {
+        "case": "agent_recovery_feature",
+        "category": "Hermes feature development and agentic recovery",
+        "repeat": 1,
+        "report_shape": "wrapped_json",
+        "accuracy_checks": {
+          "fingerprint": true,
+          "identical_error_limit": true,
+          "different_operation": false,
+          "recovery": true
+        },
+        "accuracy_score": 0.75,
+        "function_checks": {
+          "read_events": true,
+          "read_acceptance": true,
+          "ordered_recovery": true
+        },
+        "function_score": 1,
+        "status": "failed",
+        "passed": false,
+        "first_token_s": 0.214,
+        "first_visible_token_s": 0.214,
+        "decode_tok_s": 120.86,
+        "engine_decode_tok_s": 117.82,
+        "input_tokens": 5152,
+        "output_tokens": 756,
+        "model_requests": 6,
+        "reasoning_tokens": 0,
+        "reasoning_token_reports": 6,
+        "reasoning_effort_sent": "off",
+        "reasoning_effective": null,
+        "thinking_budget_sent_tokens": 1024,
+        "tool_calls": 5,
+        "wall_s": 7.351,
+        "end_to_end_tok_s": 102.84
+      },
+      {
+        "case": "agent_recovery_feature",
+        "category": "Hermes feature development and agentic recovery",
+        "repeat": 2,
+        "report_shape": "wrapped_json",
+        "accuracy_checks": {
+          "fingerprint": true,
+          "identical_error_limit": true,
+          "different_operation": false,
+          "recovery": true
+        },
+        "accuracy_score": 0.75,
+        "function_checks": {
+          "read_events": true,
+          "read_acceptance": true,
+          "ordered_recovery": true
+        },
+        "function_score": 1,
+        "status": "failed",
+        "passed": false,
+        "first_token_s": 0.228,
+        "first_visible_token_s": 0.228,
+        "decode_tok_s": 116.79,
+        "engine_decode_tok_s": 117.68,
+        "input_tokens": 3840,
+        "output_tokens": 547,
+        "model_requests": 5,
+        "reasoning_tokens": 0,
+        "reasoning_token_reports": 5,
+        "reasoning_effort_sent": "off",
+        "reasoning_effective": null,
+        "thinking_budget_sent_tokens": 1024,
+        "tool_calls": 5,
+        "wall_s": 5.459,
+        "end_to_end_tok_s": 100.2
+      }
+    ]
+  },
+  "candidate": {
+    "status": "blocked",
+    "error": "unknown argument: --model",
+    "engine_exit_code": 2,
+    "started_utc": "2026-12-17T04:23:28.814004+00:00",
+    "finished_utc": "2026-12-17T04:23:47.301933+00:00",
+    "port_closed": true,
+    "build": "158d71b461b2+cuda13.0",
+    "architecture": [
+      "sm_75",
+      "sm_86",
+      "sm_89",
+      "sm_120",
+      "compute_120"
+    ],
+    "before": {
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "driver": "621.01",
+      "free_vram_mib": 23524,
+      "free_host_kib": 76285448,
+      "utilization_pct": 1,
+      "compute_context_count": 0
+    },
+    "after": {
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "driver": "621.01",
+      "free_vram_mib": 23524,
+      "free_host_kib": 76287996,
+      "utilization_pct": 1,
+      "compute_context_count": 0
+    },
+    "runtime": "Strata 0.1.83 CUDA13 SM86",
+    "release_source": "https://github.com/Niko1221/Strata/releases/tag/v0.2.33",
+    "release_commit": "4f07a6b1821ddb9f367ed113d68341d7761b1ceb",
+    "archive_sha256": "16760826261733fd46a5707fd23f4f90011babf01a794aa394e41942aadaea3a",
+    "executable_sha256": "ab3d3676be42e7c1935b88bab7551e15c0a06ba80dbb861e4c3f69771dbdd2db",
+    "migration_source": "https://github.com/Niko1221/Strata/blob/4f07a6b1821ddb9f367ed113d68341d7761b1ceb/docs/QWEN4_35B.md#0-one-engine-release-0232",
+    "diagnosis": "The CUDA release has the q4_lite shape engine for GGUF and routed experts, and removed the standalone reader accepting --model for Compact-v3. Starting with 0.2.32, the documented NVIDIA path generates a dense GGUF while reusing experts in place.",
+    "recovery": "Validate checksum-pinned conversion and native route independently as a deployment comparison; this launch generated no tokens."
+  },
+  "eligible_for_alert": false
+}

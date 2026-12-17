@@ -44,7 +44,8 @@ SUITES = (
         "title": "Standalone inference",
         "description": "Single-Mac throughput, MTP draft depth, runtime validation, and model comparisons.",
         "documents": ("docs/solo-model-testing.md", "docs/single-mac-optimization-research.md",
-                      "docs/standalone-optimization-handoff.md", "docs/inference-watch.md"),
+                      "docs/standalone-optimization-handoff.md", "docs/inference-watch.md",
+                      "docs/optimization-paths.md"),
         "methodology": "docs/solo-model-testing.md#methodology-and-acceptance-criteria",
         "scripts": (("Qwen4 runtime benchmark", "benchmarks/bench-qwen.py"),
                     ("MTP4 validation", "benchmarks/validate-mtp4.sh"),
@@ -52,6 +53,7 @@ SUITES = (
                     ("Matched Ora coding and throughput", "benchmarks/inference-watch/bench-ora.py"),
                     ("Matched mometal coding and throughput", "benchmarks/inference-watch/bench-mometal.py"),
                     ("gmlx DFlash 2 qualification", "benchmarks/inference-watch/bench-gmlx.py"),
+                    ("DSpine depth fixture", "benchmarks/inference-watch/bench-dspine-depth.py"),
                     ("Standalone benchmark commands", "benchmarks/README.md")),
         "results": (("Qwen4 runtime samples", "results/qwen-stack"),
                     ("MTP depth samples", "results/mtp-depth"),
@@ -176,6 +178,7 @@ REFERENCE_HEADINGS = {
     "What the supplied posts tested", "Findings from the supplied posts",
     "What changed between arms", "Reports and evidence", "What can move off the GPU",
     "Context benchmark method", "Local Hermes setup", "Installed systems",
+    "Ranked optimization paths",
 }
 TABLE_TITLES = {
     ("README.md", "Ornith shared-prefix follow-ups", 2): "Qwen4 MTP4 over Thunderbolt RDMA",

@@ -143,4 +143,18 @@ The 65,536-token slot retained 1,827 MiB free dedicated VRAM after admission. Al
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 59,013 | 13 | 192 | 2,697.13 | 98.07 | 21.899 | 23.848 | 3/3 |
 
-The benchmark listener closed. Docker Desktop restarted and all 17 previously running containers returned. The independent check recorded zero unhealthy containers and one still running its startup health check.
+The benchmark listener closed. Docker Desktop restarted and all 17 previously running containers returned. The later independent check found all six configured health checks passing, with zero starting or unhealthy containers.
+
+## Windows 3090 B native Hermes context admission
+
+The installed Hermes Agent v0.23.6+3019 at `5ba2a34` enforces a minimum 64,000-token context for this route. Both the 16,384- and 32,768-token Q8 KV slots loaded the target, draft and cache in VRAM, then Hermes rejected the fresh session before issuing any provider request. The direct API trials use separate context limits. [Installed Hermes context check](https://github.com/NousResearch/hermes-agent/blob/5ba2a34cf409732fc43af21b10ddf0ed2d3817f2/agent/agent_init.py#L1868) · [16K admission receipt](../results/inference-watch/2026-12-17-windows-b-xylolabs-16k-native-admission.json) · [32K admission receipt](../results/inference-watch/2026-12-17-windows-b-xylolabs-32k-native-admission.json)
+
+The recovery configuration used a verified 64,000-token slot, MTP3, and Q4_0 K and V for the target and draft. It admitted with 824 MiB dedicated VRAM free. The CUDA buffers reported 20,421.21 MiB for the target and 1,232.75 MiB for the draft, plus target KV at 351.56 and 87.89 MiB and draft KV at 35.16 and 8.79 MiB. This test uses a different context and KV precision from the direct Q8 throughput comparison. [64K native Hermes receipt](../results/inference-watch/2026-12-17-windows-b-xylolabs-64k-native.json)
+
+| Configured context (tokens) | KV format | Hermes calls (count) | Native wall time (s) | Generated tokens (count) | End-to-end rate (tok/s) | Outcome |
+| ---: | --- | ---: | ---: | ---: | ---: | --- |
+| 16,384 | Q8_0 | 0 | 27.878 | 0 | — | Blocked at the Hermes minimum context check |
+| 32,768 | Q8_0 | 0 | 23.687 | 0 | — | Blocked at the same check |
+| 64,000 | Q4_0 | 12 | 78.864 | 4,316 | 54.73 | Coding, delegation and independent acceptance passed |
+
+The successful Low trial protected fixture files, returned the delegation marker, recovered from two terminal errors, passed visible unit tests and independent acceptance, and produced a final answer. Hermes and engine accounting agreed on 14,204 new input tokens and 4,316 generated tokens across 12 requests. Within generation, the engine averaged 143.37 tok/s and accepted 2,894 of 4,236 proposals. Hermes reported zero separate reasoning tokens. Peak sampled memory was 23,576 MiB used with 750 MiB free. The isolated listener closed and free VRAM returned to 23,519 MiB. This is one completed native trial. A repeated native same-workload baseline is still needed for a speed or accuracy promotion.

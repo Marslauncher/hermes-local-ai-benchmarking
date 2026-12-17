@@ -229,6 +229,11 @@
       "description": "Two native ExLlamaV3 arms share the checkpoint and Q8 KV. Three cold code samples per tier, with MTP disabled or two proposed tokens."
     },
     {
+      "id": "windows-exl3-ple-16k",
+      "label": "Qwen4 EXL3 RAM versus SSD PLE on RTX 3090",
+      "description": "Three uncached code samples per tier on Windows 3090 B. Both arms use the same EXL3 target, MTP2, Q8 KV and a 16,384-token cap. The PLE table is resident in RAM or read directly from an SSD."
+    },
+    {
       "id": "windows-gguf-16k",
       "label": "Qwen4 and SelfForge GGUF on RTX 3090 at 16K",
       "description": "Three code samples per tier on Windows 3090 A. Both use llama.cpp CUDA, Q8 KV, and 26 CPU-expert layers with the remaining layers on CUDA."
@@ -3185,6 +3190,80 @@
       "method": {
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwen4-exl3-v2-native-16k-comparison"
+      },
+      "note": "Native CUDA generation. Exact recall and Python signature checks passed."
+    },
+    {
+      "id": "windows-exl3-ple-16k-ram",
+      "model": "Qwen4-35B-A3B · EXL3 v2",
+      "modelId": "qwen4-exl3-v2-rtx3090",
+      "run": "ExLlamaV3 1.7.1 · MTP2 · RAM PLE",
+      "host": "Windows 3090 B",
+      "cohort": "windows-exl3-ple-16k",
+      "results": {
+        "1k": {
+          "decode": 100.167268,
+          "input": "426–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 100.410085,
+          "input": "2,822–2,827",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 98.656148,
+          "input": "9,754–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-17-windows-b-exl3-ram-vs-ssd.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#windows-3090-b-exl3-ram-versus-ssd-embeddings"
+      },
+      "note": "Native CUDA generation. Exact recall and Python signature checks passed."
+    },
+    {
+      "id": "windows-exl3-ple-16k-ssd",
+      "model": "Qwen4-35B-A3B · EXL3 v2",
+      "modelId": "qwen4-exl3-v2-rtx3090",
+      "run": "ExLlamaV3 1.7.1 · MTP2 · SSD PLE",
+      "host": "Windows 3090 B",
+      "cohort": "windows-exl3-ple-16k",
+      "results": {
+        "1k": {
+          "decode": 93.324706,
+          "input": "426–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 88.424146,
+          "input": "2,822–2,827",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 95.669333,
+          "input": "9,754–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-17-windows-b-exl3-ram-vs-ssd.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#windows-3090-b-exl3-ram-versus-ssd-embeddings"
       },
       "note": "Native CUDA generation. Exact recall and Python signature checks passed."
     },

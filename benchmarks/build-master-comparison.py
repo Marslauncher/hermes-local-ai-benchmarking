@@ -143,6 +143,11 @@ WINDOWS_EXL3_COHORT = (
     "Two native ExLlamaV3 arms share the checkpoint and Q8 KV. Three cold code samples per tier, "
     "with MTP disabled or two proposed tokens.",
 )
+WINDOWS_EXL3_PLACEMENT_COHORT = (
+    "windows-exl3-ple-16k", "Qwen4 EXL3 RAM versus SSD PLE on RTX 3090",
+    "Three uncached code samples per tier on Windows 3090 B. Both arms use the same EXL3 target, MTP2, "
+    "Q8 KV and a 16,384-token cap. The PLE table is resident in RAM or read directly from an SSD.",
+)
 WINDOWS_GGUF_COHORT = (
     "windows-gguf-16k", "Qwen4 and SelfForge GGUF on RTX 3090 at 16K",
     "Three code samples per tier on Windows 3090 A. Both use llama.cpp CUDA, Q8 KV, "
@@ -469,12 +474,11 @@ def qwegn_ledger_rows(filename, cohorts, anchor, id_prefix, configurations=None)
             )
 
 
-def windows_exl3_rows():
-    filename = "inference-watch/windows-b-exl3-v2-16384-ab.json"
+def windows_exl3_rows(filename, cohort, method, configurations, id_prefix):
     if not (ROOT / "results" / filename).is_file():
         return
     arms = result_file(filename)["arms"]
-    for mode, configuration in (("plain", "ExLlamaV3 1.7.1 · Plain"), ("mtp2", "ExLlamaV3 1.7.1 · MTP2")):
+    for mode, configuration in configurations:
         results = {}
         for workload, tier in CODE_TIERS.items():
             requests = [sample for sample in arms[mode]["shared_code"] if sample["tier"] == workload]
@@ -482,8 +486,8 @@ def windows_exl3_rows():
                 requests, input_key="prompt_tokens", rate_key="decode_tok_s", engine_cache_key="cached_input_tokens",
             )
         yield comparison_row(
-            f"windows-exl3-v2-{mode}", QWEN_WINDOWS_EXL3, configuration, "Windows 3090 B",
-            WINDOWS_EXL3_COHORT[0], results, filename, "docs/inference-watch.md#qwen4-exl3-v2-native-16k-comparison",
+            f"{id_prefix}-{mode}", QWEN_WINDOWS_EXL3, configuration, "Windows 3090 B",
+            cohort, results, filename, method,
             note="Native CUDA generation. Exact recall and Python signature checks passed.",
         )
 
@@ -937,7 +941,17 @@ def build():
             ("stock", QWEN, "Splash 1.8.0 · Inco DFlash 2 · INT8 KV"),
         ),
     ))
-    windows_exl3 = list(windows_exl3_rows())
+    windows_exl3 = list(windows_exl3_rows(
+        "inference-watch/windows-b-exl3-v2-16384-ab.json", WINDOWS_EXL3_COHORT[0],
+        "docs/inference-watch.md#qwen4-exl3-v2-native-16k-comparison",
+        (("plain", "ExLlamaV3 1.7.1 · Plain"), ("mtp2", "ExLlamaV3 1.7.1 · MTP2")), "windows-exl3-v2",
+    ))
+    windows_exl3_placement = list(windows_exl3_rows(
+        "inference-watch/2026-12-17-windows-b-exl3-ram-vs-ssd.json", WINDOWS_EXL3_PLACEMENT_COHORT[0],
+        "docs/windows-placement-and-mac-optimization.md#windows-3090-b-exl3-ram-versus-ssd-embeddings",
+        (("ram", "ExLlamaV3 1.7.1 · MTP2 · RAM PLE"), ("ssd", "ExLlamaV3 1.7.1 · MTP2 · SSD PLE")),
+        "windows-exl3-ple-16k",
+    ))
     windows_repository = list(windows_repository_rows("64k", WINDOWS_REPOSITORY_COHORT))
     windows_repository_128k = list(windows_repository_rows("128k", WINDOWS_REPOSITORY_128K_COHORT))
     windows_strata = list(windows_strata_rows())
@@ -953,7 +967,7 @@ def build():
         *repository, *ora_quant, *flint_qualification, *gmlx, *splash_release, *splash_release_worker, *splash_release_context,
         *splash_release_long_context, *splash_expert16, *splash_expert16_128k, *splash_expert16_256k,
         *qwegn, *qwegn_ledger, *qwegn_0542_ledger, *qwegn_draft_coding, *qwegn_draft_ledger, *luceloop,
-        *windows_exl3, *windows_gguf, *windows_repository,
+        *windows_exl3, *windows_exl3_placement, *windows_gguf, *windows_repository,
         *windows_repository_128k, *windows_strata,
         *splash_rows(), *standard_api_rows(),
         *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
@@ -978,6 +992,7 @@ def build():
         *(QWEGN_DRAFT_LEDGER_COHORTS if qwegn_draft_ledger else ()),
         *((LUCELOOP_COHORT,) if luceloop else ()),
         *((WINDOWS_EXL3_COHORT,) if windows_exl3 else ()),
+        *((WINDOWS_EXL3_PLACEMENT_COHORT,) if windows_exl3_placement else ()),
         *((WINDOWS_GGUF_COHORT,) if windows_gguf else ()),
         *((WINDOWS_REPOSITORY_COHORT,) if windows_repository else ()),
         *((WINDOWS_REPOSITORY_128K_COHORT,) if windows_repository_128k else ()),

@@ -50,6 +50,8 @@ The Windows search verified excerpts from 20 public X posts. The current engine 
 | 16 | NInfer per-model SM86 CUDA kernels and speculation tuning | The December 15 source documents a single stock-speed 3090 and separate short and long DFlash 2 results across quant formats. Its published deployment package is Linux. This extends the stock CUDA routing and drafting work into a separately implemented kernel test. [Related Qwen4 drafting X setup](https://x.com/_pretyflaco/status/2129563669151261056) · [Pinned CUDA geometry and measured results](https://github.com/iosub/qwen4-ninfer-all/blob/3e211e9992cf4f0b89dd4369f68bbdabdd18bf9d/docs/qwen4-35b-a3b.md) | Check authorized WSL readiness and benchmark only if the exact SM86 binary and local model support can be confirmed. Match target format and tested context. Retain an engine-local greedy control before checking four-proposal acceptance and request latency. |
 | 17 | Xylolabs full-VRAM Qwen4 pack | The pinned 21,424,199,264-byte checkpoint targets one 24 GB GPU. Total fit still depends on VRAM already in use, scratch allocations, and KV format and context. [Pinned checkpoint](https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e) | Confirm actual model, embedding and KV placement at 4K and 16K. Establish a fully resident direct baseline before adding draft, length or benchmark concurrency. |
 
+The native Windows Seppia v0.7.0 CUDA 13.4 ZIP passed its published digest and archive integrity checks. The pinned build targets SM86. The stock target runbook keeps PLE in host RAM and changes only the speculation flags between its plain and DFlash 2 arms. Package verification is complete and inference remains pending. [Verified package, checkpoint and draft hashes with commands](../benchmarks/windows/seppia-v070.md)
+
 ## Windows RTX 3090 placement methodology
 
 Verify effective placement separately for model tensors, PLE or Engram, draft weights, and KV buffers. Keep checkpoint, runtime, context, sampling, and workload matched within a comparison whenever the mode is supported. Use same-host measurements with equal output caps. Record mid-request dedicated GPU memory, host memory, CUDA backend and per-tier I/O. Startup downloads and reads are separate measurements. The initial runs use one active request or one microbenchmark at a time. Native Hermes tests additionally verify tools, delegation, and independently scored coding. [Existing CUDA benchmark runner](../benchmarks/windows/bench-cuda.py) · [Fleet workloads and scoring](fleet-benchmarks.md#workloads-and-acceptance)
@@ -79,3 +81,17 @@ Both arms used identical Q4_K_M weights, llama.cpp b13265, 16 host threads, Q8_0
 | --- | ---: | ---: | ---: |
 | CPU + RAM | 50.69 | 4.60 | 1.00 |
 | CUDA + RAM, 26 CPU expert layers | 278.69 | 31.26 | 6.79 |
+
+## Windows 3090 B EXL3 RAM versus SSD embeddings
+
+Both arms used the same Qwen4 35B EXL3 v2 checkpoint, ExLlamaV3 1.7.1, MTP2, one slot, 16,384 context tokens and Q8 KV. Only the 160-million-row PLE table's backing changed. The SSD arm used Windows unbuffered reads. The GPU held the active model weights and host buffers staged both arms. Both arms passed exact recall and the Python signature check, with nine identical paired output hashes. Results are medians of three requests. [Master context comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/windows-exl3-ple-16k) · [Raw results and verified disk backend](../results/inference-watch/2026-12-17-windows-b-exl3-ram-vs-ssd.json) · [Windows I/O instrumentation](../benchmarks/windows/bench-exl3-placement.py) · [Base fixture](../benchmarks/windows/bench-exl3-v2.py)
+
+| Input (tokens) | RAM decode (tok/s) | SSD decode (tok/s) | SSD decode change (%) | RAM first token (s) | SSD first token (s) | SSD process reads after first token (MB) | SSD physical-drive reads after first token (MB) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 431 | 100.17 | 93.32 | −6.8% | 0.462 | 0.474 | 8.53 | 8.75 |
+| 2,822 | 100.41 | 88.42 | −11.9% | 0.768 | 0.801 | 8.66 | 9.58 |
+| 9,755 | 98.66 | 95.67 | −3.0% | 2.129 | 2.166 | 8.64 | 8.68 |
+
+The RAM arm recorded zero benchmark process read bytes after the first token. The matching system-wide drive counter recorded 0.013–0.033 MB in its request windows. Physical-drive counts include all processes on the PLE drive, and model loading happened before the sampled windows. This comparison measures SSD-backed embeddings. A separate Abyss run is needed to quantify routed-expert streaming under the same physical-I/O validation.
+
+To reproduce, set `HERMES_PLE_FIXTURE` to the path of `bench-exl3-v2.py` and `HERMES_PLE_DISK_INSTANCE` to the Windows PhysicalDisk counter instance containing the PLE file. Use the same warm Triton cache and Python environment for both arms. The shared flags were `--cache_size 16384 --cache_quant 8 --chunk_size 2048 --mtp --num_draft_tokens 2`. Pass `--ngram_ram` for the resident arm and omit it for SSD. All 18 scored samples generated 128 tokens and reused zero cached input tokens.

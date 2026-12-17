@@ -4,6 +4,19 @@ The December 17 UTC sweep searched public X posts and cross-checked the technica
 
 An RTX 3090 has 24 GB of GDDR6X with 936 GB/s peak bandwidth. The M5 Pro has 307 GB/s of unified-memory bandwidth. A 3090 can apply its local memory bandwidth when the active checkpoint, embedding tables, KV cache, and draft fit in dedicated VRAM. In partially resident runs, PCIe transfers, CPU expert computation or physical SSD reads can dominate. Published clock and bandwidth figures are hardware specifications. [NVIDIA Ampere white paper](https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf#page=44) · [Apple M5 Pro specifications](https://support.apple.com/en-us/126318)
 
+## December 17 follow-up release leads
+
+These original X posts and public release records guide controlled standalone tests. The speed and memory figures in this table come from the stated authors' hardware. [Version inventory](https://marslauncher.github.io/mac-hermes-local-ai/source-watch/)
+
+| Runtime | Published result or change | Proposed matched test | Evidence |
+| --- | --- | --- | --- |
+| OXiL 0.1.8 | One 64 GiB M4 Pro reported 137.7 tok/s on a 1,000-token Swift Qwen4 coding case. A warm 22K turn went from 8.32 to 2.24 seconds, a 3.71× gain from the posted timings. A separate 64 GiB M5 Pro run with 0.1.7 reported 18.8 GiB peak at 65.8K using the oQ3h MTP pack. | Establish 48 GiB admission on the same checkpoint with v0.1.7 and v0.1.8. Measure cold and warm first token, sampled coding, native tool and delegation quality, and physical SSD cache reads. | [Maintainer announcement](https://x.com/zach0028_/status/2133515706494849035) · [M4 Pro measurements](https://x.com/WczPaul/status/2133539703324316010) · [M5 Pro measurements](https://x.com/zekeatra/status/2133190728860029142) · [Release](https://github.com/zach0028/oxil/releases/tag/v0.1.8) · [Pinned oQ3h checkpoint](https://huggingface.co/Jundot/Qwen4-35B-A3B-oQ3h-mtp/tree/b49f164c381951e82854b686da6a29563378a23d) |
+| Rapid-MLX 1.2.0 | The release turns off Qwen4 MTP by default after an M3 Ultra greedy test measured 124 tok/s plain versus 88 tok/s with MTP. It also changes the memory behavior of quantized-KV prefill. | Test explicit MTP on and off with the same fitting checkpoint, prompt and sampling controls on one M5 Pro. | [Engine release](https://github.com/raullenchai/Rapid-MLX/releases/tag/v1.2.0) |
+| tqLLM 3.3.0 | The author reported 243 tok/s at temperature 1 versus 181 before on one RTX 3090. The separate 638 tok/s figure came from HumanEval+ code. | Run the same sampled Windows workload on one card, with explicit draft and verified weight and KV placement. Windows requires manual draft staging for the source build. | [Maintainer's X results](https://x.com/coffeecup2020/status/2133557339483414573) · [Release](https://github.com/turbo-tan/tqllm/releases/tag/v3.3.0) |
+| Seppia v0.7.0 and later source | The maintainer measured 280.9 tok/s with DFlash2 at a deliberate 12 GiB VRAM cap on one RTX 3090. A merged source change adds a confidence-gated second draft pass. | Compare a released build against the reviewed source commit at the same constrained VRAM cap and quant, preserving an independent code and tool check. | [Original X measurement](https://x.com/lurensssss/status/2133505648100786358) · [Release](https://github.com/sfumato-ai/seppia/releases/tag/v0.7.0) · [Merged draft change](https://github.com/sfumato-ai/seppia/pull/307) |
+| llama.cpp v1.2.0 and b13417 | The stable announcement includes direct-I/O MoE caching and shared draft buffers. Build b13417 changes CUDA noncontiguous argmax and cross-entropy input handling. | Replay the existing faulting stock checkpoint and the same comparison model with the pinned Windows archive. | [Official X announcement](https://x.com/ggml_org/status/2133258358731747640) · [Stable release](https://github.com/ggml-org/llama.cpp/releases/tag/v1.2.0) · [b13417 release](https://github.com/ggml-org/llama.cpp/releases/tag/b13417) |
+| HauhauCS Balanced Qwen4-35B-A3B | The pinned IQ3_M and Q3_K_P files use 35.30 and 36.93 GiB on disk. Both include about 20.27 GiB of Q8_0 PLE and the native MTP head. The Q4_K_P file uses 41.14 GiB. | Compare IQ3_M with stock on a 48 GiB Mac after staging space is available. For a single 3090, verify host PLE placement and remaining CUDA headroom before testing. Matched Hermes coding scores remain unverified. | [Pinned model card and GGUF files](https://huggingface.co/HauhauCS/Qwen4-35B-A3B-Uncensored-HauhauCS-Balanced/tree/0750406588815b19857082c9c05c7ba4ba05ce21) |
+
 ## macOS optimization leads
 
 The Mac discovery pass recovered all 16 selected original posts through X's public embed endpoint. The list includes directly posted benchmarks and implementation leads found while verifying those posts. A larger Mac or a four-stream aggregate provides a rationale for a controlled test on a 48 GiB M5 Pro. [Current standalone reference measurements](optimization-paths.md)
@@ -95,6 +108,30 @@ Both arms used the same Qwen4 35B EXL3 v2 checkpoint, ExLlamaV3 1.7.1, MTP2, one
 The RAM arm recorded zero benchmark process read bytes after the first token. The matching system-wide drive counter recorded 0.013–0.033 MB in its request windows. Physical-drive counts include all processes on the PLE drive, and model loading happened before the sampled windows. This comparison measures SSD-backed embeddings. A separate Abyss run is needed to quantify routed-expert streaming under the same physical-I/O validation.
 
 To reproduce, set `HERMES_PLE_FIXTURE` to the path of `bench-exl3-v2.py` and `HERMES_PLE_DISK_INSTANCE` to the Windows PhysicalDisk counter instance containing the PLE file. Use the same warm Triton cache and Python environment for both arms. The shared flags were `--cache_size 16384 --cache_quant 8 --chunk_size 2048 --mtp --num_draft_tokens 2`. Pass `--ngram_ram` for the resident arm and omit it for SSD. All 18 scored samples generated 128 tokens and reused zero cached input tokens.
+
+## Windows 3090 A Seppia RAM versus physical NVMe embeddings
+
+Both arms used Seppia v0.7.0 CUDA 13.4, the same two Unsloth UD-IQ4_XS shards, a 16,384-token slot, no draft or PLE row cache, reasoning Off, and effective FP8 KV without host or disk KV parking. The only fixture change was `--ple-io ram` versus `--ple-io direct`. The runtime reported the 10.73 GiB PLE table as pinned host UVA or unbuffered SSD with zero PLE bytes in system RAM. All three matched pairs had identical output hashes and generated 192 tokens after 2,704–2,707 uncached input tokens. [Raw timings, runtime evidence and I/O counters](../results/inference-watch/2026-12-17-windows-a-seppia-ple-ram-vs-nvme.json) · [Benchmark runner](../benchmarks/windows/bench-seppia-ple-pair.py) · [Seppia release](https://github.com/sfumato-ai/seppia/releases/tag/v0.7.0) · [Pinned checkpoint](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/00b08184c5b2e4e98cb4c306ac95f86375950aa4/UD-IQ4_XS)
+
+| PLE placement | Median decode (tok/s) | Median first visible token (s) | Median wall (s) | Process reads after first token (MB) | Physical NVMe reads after first token (MB) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pinned host RAM | 208.92 | 0.310 | 1.230 | 0 | 0–0.225 |
+| Unbuffered physical NVMe | 146.45 | 1.344 | 2.628 | 12.640–12.694 | 12.636–12.689 |
+
+Unbuffered NVMe reduced median decode by 29.9%. The SSD arm recorded 48.300–48.366 MB of process reads to the first token and 48.341–48.435 MB on the physical device during the same interval. The physical counter covers the whole drive. The process counter covers reads charged to Seppia. Both were sampled at request start, first visible token, and stream completion. Both arms reported up to 20.17 GiB of VRAM. The 17 original Docker containers and six health checks recovered after both private listeners closed. This experiment changes the embedding table tier while holding expert placement and the KV cache fixed.
+
+## Windows 3090 B CUDA graph recovery
+
+The December 14 stock Qwen4 and SelfForge Q4_K_M comparisons resumed with the pinned b13417 CUDA 12.4 release. Both models used a 16,384-token slot, Q8 KV, CPU PLE, 26 CPU expert layers, zero prompt-cache reuse and reasoning Off. Each complete tier has three 128-output-token requests. Stock Qwen4 failed on the third 9,741-input request with an illegal CUDA memory access under default graph capture. SelfForge completed with graphs enabled. Both models completed after disabling graph capture for the isolated process. [Runtime release](https://github.com/ggml-org/llama.cpp/releases/tag/b13417) · [Checkpoint pins, all samples and teardown](../results/inference-watch/2026-12-17-windows-b-b13417-cuda-graphs.json)
+
+| Checkpoint | CUDA graphs | 417 input decode (tok/s) | 2,811 input decode (tok/s) | 9,741 input decode (tok/s) | 9,741 input first token (s) | Exact recall and typed tools |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| Stock Qwen4 | Default | 30.18 | 27.16 | — | — | Blocked after two of three long requests |
+| SelfForge | Default | 31.74 | 30.55 | 31.46 | 20.955 | Pass |
+| Stock Qwen4 | Disabled | 17.04 | 16.09 | 17.02 | 18.622 | Pass |
+| SelfForge | Disabled | 16.24 | 15.83 | 16.06 | 20.885 | Pass |
+
+Disabling graph capture recovered the stock route's long trial and reduced its short and medium decode by 43.5% and 40.8%. It reduced SelfForge's long decode by 49.0%. Both recovery arms passed the separate 9,720-input recall and typed round trip. The two private listeners and benchmark processes closed, leaving 23,575 MiB of free VRAM and all four unrelated VM workers running. The graph setting was local to the benchmark process.
 
 ## 24 GiB Qwen4 placement on both RTX 3090s
 

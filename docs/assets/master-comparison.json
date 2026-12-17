@@ -234,6 +234,11 @@
       "description": "Three uncached code samples per tier on Windows 3090 B. Both arms use the same EXL3 target, MTP2, Q8 KV and a 16,384-token cap. The PLE table is resident in RAM or read directly from an SSD."
     },
     {
+      "id": "windows-seppia-ple-16k",
+      "label": "Qwen4 Seppia RAM versus NVMe PLE on RTX 3090",
+      "description": "Three uncached synthetic ledger requests on Windows 3090 A, with identical output hashes across placement arms. Seppia v0.7.0 uses FP8 KV, a 16,384-token cap, and no draft."
+    },
+    {
       "id": "windows-a-xylolabs-4k",
       "label": "Qwen4 fit preset placement on Windows 3090 A",
       "description": "Three shared-code samples per tier, 4,096-token cap, reasoning Off, and Q8 KV on the same target."
@@ -252,6 +257,11 @@
       "id": "windows-gguf-16k",
       "label": "Qwen4 and SelfForge GGUF on RTX 3090 at 16K",
       "description": "Three code samples per tier on Windows 3090 A. Both use llama.cpp CUDA, Q8 KV, and 26 CPU-expert layers with the remaining layers on CUDA."
+    },
+    {
+      "id": "windows-gguf-cuda-graphs-16k",
+      "label": "Qwen4 and SelfForge CUDA graph recovery on RTX 3090",
+      "description": "Three uncached code requests per complete tier on Windows 3090 B, with llama.cpp b13417, Q8 KV, 26 CPU-expert layers and a 16,384-token cap. Stock Qwen4 with default graphs failed on its third long request."
     },
     {
       "id": "windows-gguf-repo-64k",
@@ -3283,6 +3293,56 @@
       "note": "Native CUDA generation. Exact recall and Python signature checks passed."
     },
     {
+      "id": "windows-seppia-ple-16k-ram",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Seppia v0.7.0 · FP8 KV · Pinned RAM PLE",
+      "host": "Windows 3090 A",
+      "cohort": "windows-seppia-ple-16k",
+      "results": {
+        "3k": {
+          "decode": 208.9227,
+          "input": "2,704–2,707",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "First visible token 0.310 s."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-17-windows-a-seppia-ple-ram-vs-nvme.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#windows-3090-a-seppia-ram-versus-physical-nvme-embeddings"
+      }
+    },
+    {
+      "id": "windows-seppia-ple-16k-direct",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Seppia v0.7.0 · FP8 KV · Unbuffered NVMe PLE",
+      "host": "Windows 3090 A",
+      "cohort": "windows-seppia-ple-16k",
+      "results": {
+        "3k": {
+          "decode": 146.4531,
+          "input": "2,704–2,707",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "First visible token 1.344 s."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-17-windows-a-seppia-ple-ram-vs-nvme.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#windows-3090-a-seppia-ram-versus-physical-nvme-embeddings"
+      }
+    },
+    {
       "id": "windows-a-xylolabs-4k-gpu",
       "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
       "modelId": "qwen4-xylolabs-24gb-vram",
@@ -3804,6 +3864,150 @@
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#strata-compact-v3-on-rtx-3090"
       },
       "note": "Exact cold identifier recall and the typed tool round trip passed."
+    },
+    {
+      "id": "windows-b-b13417-qwen-default",
+      "model": "Qwen4-35B-A3B · GGML GGUF",
+      "modelId": "qwen4-ggml-gguf",
+      "run": "b13417 · Q8 KV · Default CUDA graphs",
+      "host": "Windows 3090 B",
+      "cohort": "windows-gguf-cuda-graphs-16k",
+      "results": {
+        "1k": {
+          "decode": 30.18,
+          "input": "417",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 27.16,
+          "input": "2,811",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": null,
+          "input": "9,741",
+          "samples": 2,
+          "note": "Incomplete after a CUDA memory error."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-17-windows-b-b13417-cuda-graphs.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#windows-3090-b-cuda-graph-recovery"
+      }
+    },
+    {
+      "id": "windows-b-b13417-selfforge-default",
+      "model": "SelfForge 35B Gen 3.2 · GGUF",
+      "modelId": "selfforge-35b-gen32-gguf",
+      "run": "b13417 · Q8 KV · Default CUDA graphs",
+      "host": "Windows 3090 B",
+      "cohort": "windows-gguf-cuda-graphs-16k",
+      "results": {
+        "1k": {
+          "decode": 31.74,
+          "input": "417",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 30.55,
+          "input": "2,811",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 31.46,
+          "input": "9,741",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-17-windows-b-b13417-cuda-graphs.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#windows-3090-b-cuda-graph-recovery"
+      }
+    },
+    {
+      "id": "windows-b-b13417-qwen-off",
+      "model": "Qwen4-35B-A3B · GGML GGUF",
+      "modelId": "qwen4-ggml-gguf",
+      "run": "b13417 · Q8 KV · CUDA graphs Off",
+      "host": "Windows 3090 B",
+      "cohort": "windows-gguf-cuda-graphs-16k",
+      "results": {
+        "1k": {
+          "decode": 17.04,
+          "input": "417",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 16.09,
+          "input": "2,811",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 17.02,
+          "input": "9,741",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-17-windows-b-b13417-cuda-graphs.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#windows-3090-b-cuda-graph-recovery"
+      }
+    },
+    {
+      "id": "windows-b-b13417-selfforge-off",
+      "model": "SelfForge 35B Gen 3.2 · GGUF",
+      "modelId": "selfforge-35b-gen32-gguf",
+      "run": "b13417 · Q8 KV · CUDA graphs Off",
+      "host": "Windows 3090 B",
+      "cohort": "windows-gguf-cuda-graphs-16k",
+      "results": {
+        "1k": {
+          "decode": 16.24,
+          "input": "417",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 15.83,
+          "input": "2,811",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 16.06,
+          "input": "9,741",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-17-windows-b-b13417-cuda-graphs.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#windows-3090-b-cuda-graph-recovery"
+      }
     },
     {
       "id": "splash-primary-int8",

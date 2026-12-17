@@ -749,3 +749,21 @@ The pinned DeepSeek 1214 checkpoint, repaired Abyss 1.3.266 adapter, Hermes chec
 | Low, 256-token thinking budget | 364.262 | 2,054 | 635 | 5.639 | Pass | Pass |
 
 All seven native provider requests completed. Engine decode ranged from 6.52 to 12.32 tok/s. The receipt separates sampled phase transitions from measured wall time and records provider cache counts per request. The isolated listener closed and no benchmark process remained. With one completed bounded trial and an incomplete control, this result qualifies the workflow.
+
+### Standalone MacSeek DeepSeek 1214 on Mac A
+
+The pinned MacSeek source and all seven verified DeepSeek V4.1 Flash 1214 AtomicChat shards ran on a single 48 GiB M5 Pro. The engine reported 5.46 GiB of resident weights and a bounded expert arena, with routed experts available from the local SSD. The tested arena size was 7.64–9.03 GiB for the two typed-call launches. All private processes exited with the regular inference endpoint ready and idle. Mac memory pressure remained normal and swap use stayed at its starting level. [MacSeek source](https://github.com/arnavprabhu/MacSeek/tree/cde88d1a8973508be66320bd978d09b2518edcd0) · [Pinned seven-shard model](https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/tree/fa6c9f4c3e5963f9242eb331b457d9f6e44e0baa) · [Measured receipt](../results/inference-watch/2026-12-17-mac-a-macseek-deepseek-1214.json)
+
+| Private probe | Configured slot (tokens) | Actual input (tokens) | Engine output including EOS (tokens) | Engine decode (tok/s) | Request wall (s) | Result |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Default reasoning, exact two-word answer | 8,192 | 45 | 32 | 8.55 | 9.369 | Reached the output budget before completing the answer |
+| Reasoning Off, exact two-word answer | 8,192 | 19 | 4 | 11.35 | 2.432 | Pass |
+| Reasoning Off, exact two-word answer | 65,536 | 19 | 4 | 10.99 | 2.251 | Pass |
+| Reasoning Off, named typed SSE call | 65,536 | 292 | 38 | 10.56 | 9.821 | Correct JSON integer |
+| Reasoning Off, automatic typed SSE call | 65,536 | 292 | 38 | 11.03 | 9.357 | Correct JSON integer |
+
+The first visible text arrived in 1.887 seconds on the cold 65,536-token slot. The two typed-tool runs both returned one correct structured call and finished the stream. These short requests qualify the advertised slot and parsing route. Exact long-input recall is a separate test.
+
+The first native Hermes v1.0.6 Off fixture used the same slot and returned the independent delegation marker through a successful child tool result. The 312.906-second trial completed four provider requests at 7.97–8.27 engine tok/s. The parent invoked a local terminal tool, then its final CLI event contained malformed tool syntax and paths in visible text. It did not change the fixture, so coding acceptance remained unrun. The private process exited cleanly and the regular endpoint remained ready. [Native fixture and acceptance criteria](../benchmarks/swift/swift_coding_fixtures.py) · [Pinned Hermes source](https://github.com/NousResearch/hermes-agent/tree/bfc3c81caa2837c53baa6930c3c9a458b1c0acc0) · [Sanitized measured stages](../results/inference-watch/2026-12-17-mac-a-macseek-deepseek-1214.json)
+
+A retry used a shorter working directory and asked Hermes to pass relative paths. Six requests completed at 8.78–10.58 engine tok/s, generating 907 tokens in a 312.328-second native run. Delegation, file search and two reads succeeded. The last request returned a malformed `write_file` call as text and the fixture remained unchanged. A model-free replay against the pinned parser reproduced both native failures. A well-formed synthetic `write_file` control produced one structured call. The Mac route passes basic typed tools and delegation. Full coding and final-answer acceptance remain open. [Parser replay harness](../benchmarks/macseek/replay-dsml.cpp) · [Pinned reply parser](https://github.com/arnavprabhu/MacSeek/blob/cde88d1a8973508be66320bd978d09b2518edcd0/src/tok/chat.cpp#L528) · [Replay outcomes and timing](../results/inference-watch/2026-12-17-mac-a-macseek-deepseek-1214.json)

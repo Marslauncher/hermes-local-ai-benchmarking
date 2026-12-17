@@ -148,6 +148,11 @@ WINDOWS_EXL3_PLACEMENT_COHORT = (
     "Three uncached code samples per tier on Windows 3090 B. Both arms use the same EXL3 target, MTP2, "
     "Q8 KV and a 16,384-token cap. The PLE table is resident in RAM or read directly from an SSD.",
 )
+WINDOWS_SEPPIA_PLACEMENT_COHORT = (
+    "windows-seppia-ple-16k", "Qwen4 Seppia RAM versus NVMe PLE on RTX 3090",
+    "Three uncached synthetic ledger requests on Windows 3090 A, with identical output hashes across placement arms. "
+    "Seppia v0.7.0 uses FP8 KV, a 16,384-token cap, and no draft.",
+)
 WINDOWS_XYLOLABS_COHORTS = (
     ("windows-a-xylolabs-4k", "Qwen4 fit preset placement on Windows 3090 A",
      "Three shared-code samples per tier, 4,096-token cap, reasoning Off, and Q8 KV on the same target."),
@@ -161,6 +166,11 @@ WINDOWS_GGUF_COHORT = (
     "windows-gguf-16k", "Qwen4 and SelfForge GGUF on RTX 3090 at 16K",
     "Three code samples per tier on Windows 3090 A. Both use llama.cpp CUDA, Q8 KV, "
     "and 26 CPU-expert layers with the remaining layers on CUDA.",
+)
+WINDOWS_CUDA_GRAPHS_COHORT = (
+    "windows-gguf-cuda-graphs-16k", "Qwen4 and SelfForge CUDA graph recovery on RTX 3090",
+    "Three uncached code requests per complete tier on Windows 3090 B, with llama.cpp b13417, Q8 KV, "
+    "26 CPU-expert layers and a 16,384-token cap. Stock Qwen4 with default graphs failed on its third long request.",
 )
 WINDOWS_REPOSITORY_COHORT = (
     "windows-gguf-repo-64k", "Qwen4 and SelfForge repository prompts on RTX 3090 at 64K",
@@ -500,6 +510,49 @@ def windows_exl3_rows(filename, cohort, method, configurations, id_prefix):
             cohort, results, filename, method,
             note="Native CUDA generation. Exact recall and Python signature checks passed.",
         )
+
+
+def windows_seppia_placement_rows():
+    filename = "inference-watch/2026-12-17-windows-a-seppia-ple-ram-vs-nvme.json"
+    if not (ROOT / "results" / filename).is_file():
+        return
+    method = "docs/windows-placement-and-mac-optimization.md#windows-3090-a-seppia-ram-versus-physical-nvme-embeddings"
+    labels = {"ram": "Pinned RAM PLE", "direct": "Unbuffered NVMe PLE"}
+    for arm in result_file(filename)["arms"]:
+        mode = arm["requested_ple_io"]
+        samples = arm["samples"]
+        results = {"3k": cell(
+            median(sample["engine_timing"]["decode_tok_s"] for sample in samples),
+            [sample["usage"]["prompt_tokens"] for sample in samples], len(samples),
+            cache=[sample["engine_timing"]["reused"] for sample in samples],
+            note=f"First visible token {median(sample['ttft_s'] for sample in samples):.3f} s.",
+        )}
+        yield comparison_row(f"windows-seppia-ple-16k-{mode}", QWEN, f"Seppia v0.7.0 · FP8 KV · {labels[mode]}",
+                             "Windows 3090 A", WINDOWS_SEPPIA_PLACEMENT_COHORT[0], results, filename, method)
+
+
+def windows_cuda_graphs_rows():
+    filename = "inference-watch/2026-12-17-windows-b-b13417-cuda-graphs.json"
+    if not (ROOT / "results" / filename).is_file():
+        return
+    report = result_file(filename)
+    method = "docs/windows-placement-and-mac-optimization.md#windows-3090-b-cuda-graph-recovery"
+    for mode, label, arms in (
+        ("default", "Default CUDA graphs", report["b13417_default_graphs"]),
+        ("off", "CUDA graphs Off", report["b13417_graphs_disabled"]["models"]),
+    ):
+        for key, model in (("qwen", QWEN_GGML_GGUF), ("selfforge", SELFFORGE)):
+            results = {}
+            for workload, tier in CODE_TIERS.items():
+                data = arms[key]["workloads"][workload]
+                samples = data["samples"]
+                if data["completed_samples"] == data["expected_samples"]:
+                    results[tier] = api_cell(samples)
+                else:
+                    inputs = [sample["prompt_tokens"] for sample in samples] or "Unrecorded"
+                    results[tier] = cell(None, inputs, len(samples), note="Incomplete after a CUDA memory error.")
+            yield comparison_row(f"windows-b-b13417-{key}-{mode}", model, f"b13417 · Q8 KV · {label}",
+                                 "Windows 3090 B", WINDOWS_CUDA_GRAPHS_COHORT[0], results, filename, method)
 
 
 def windows_xylolabs_rows():
@@ -999,11 +1052,13 @@ def build():
         (("ram", "ExLlamaV3 1.7.1 · MTP2 · RAM PLE"), ("ssd", "ExLlamaV3 1.7.1 · MTP2 · SSD PLE")),
         "windows-exl3-ple-16k",
     ))
+    windows_seppia_placement = list(windows_seppia_placement_rows())
     windows_xylolabs = list(windows_xylolabs_rows())
     xylolabs_cohorts = {row["cohort"] for row in windows_xylolabs}
     windows_repository = list(windows_repository_rows("64k", WINDOWS_REPOSITORY_COHORT))
     windows_repository_128k = list(windows_repository_rows("128k", WINDOWS_REPOSITORY_128K_COHORT))
     windows_strata = list(windows_strata_rows())
+    windows_cuda_graphs = list(windows_cuda_graphs_rows())
     windows_gguf = list(watch_stack_rows(
         "inference-watch/windows-a-gguf-16k-resident-experts.json", "Windows 3090 A", WINDOWS_GGUF_COHORT[0],
         "qwen4-and-selfforge-gguf-at-16k",
@@ -1016,8 +1071,8 @@ def build():
         *repository, *ora_quant, *flint_qualification, *gmlx, *splash_release, *splash_release_worker, *splash_release_context,
         *splash_release_long_context, *splash_expert16, *splash_expert16_128k, *splash_expert16_256k,
         *qwegn, *qwegn_ledger, *qwegn_0542_ledger, *qwegn_draft_coding, *qwegn_draft_ledger, *luceloop,
-        *windows_exl3, *windows_exl3_placement, *windows_xylolabs, *windows_gguf, *windows_repository,
-        *windows_repository_128k, *windows_strata,
+        *windows_exl3, *windows_exl3_placement, *windows_seppia_placement, *windows_xylolabs, *windows_gguf, *windows_repository,
+        *windows_repository_128k, *windows_strata, *windows_cuda_graphs,
         *splash_rows(), *standard_api_rows(),
         *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
         *ornith_prefix_rows(), *special_runtime_rows(),
@@ -1042,8 +1097,10 @@ def build():
         *((LUCELOOP_COHORT,) if luceloop else ()),
         *((WINDOWS_EXL3_COHORT,) if windows_exl3 else ()),
         *((WINDOWS_EXL3_PLACEMENT_COHORT,) if windows_exl3_placement else ()),
+        *((WINDOWS_SEPPIA_PLACEMENT_COHORT,) if windows_seppia_placement else ()),
         *(cohort for cohort in WINDOWS_XYLOLABS_COHORTS if cohort[0] in xylolabs_cohorts),
         *((WINDOWS_GGUF_COHORT,) if windows_gguf else ()),
+        *((WINDOWS_CUDA_GRAPHS_COHORT,) if windows_cuda_graphs else ()),
         *((WINDOWS_REPOSITORY_COHORT,) if windows_repository else ()),
         *((WINDOWS_REPOSITORY_128K_COHORT,) if windows_repository_128k else ()),
         *((WINDOWS_STRATA_COHORT,) if windows_strata else ()),

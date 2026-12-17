@@ -159,6 +159,26 @@
       "description": "Both arms use the same stock Qwen4 GGUF, Inco DFlash 2 draft, INT8 KV, one slot and 16 GiB expert budget. The shared-code fixture uses three fresh requests per input tier."
     },
     {
+      "id": "splash-expert16-128k-cold",
+      "label": "Splash release ledger on Mac B at 128K, cold",
+      "description": "One request per tier per release at a 131,072-token cap, with streamed experts and zero cache reuse."
+    },
+    {
+      "id": "splash-expert16-128k-warm",
+      "label": "Splash release ledger on Mac B at 128K, warm",
+      "description": "One edited follow-up per tier per release with the same cached input counts from memory."
+    },
+    {
+      "id": "splash-expert16-256k-cold",
+      "label": "Splash release ledger on Mac B at 256K, cold",
+      "description": "One planned fresh 256K-tier request per release at a 262,144-token cap with 16 GiB experts."
+    },
+    {
+      "id": "splash-expert16-256k-warm",
+      "label": "Splash release ledger on Mac B at 256K, warm",
+      "description": "One planned edited follow-up per release after the 256K-tier cold request."
+    },
+    {
       "id": "qwegn-64k-cap",
       "label": "Qwegn and Splash on Mac A at 64K",
       "description": "Fresh shared-code prompts, three runs per tier. Qwegn versions share QWP_4, Q4 KV and a DFlash 2 draft. Splash uses stock GGUF, INT8 KV and the Inco draft. All three arms use a 65,536-token configured budget."
@@ -182,6 +202,21 @@
       "id": "qwegn-0542-ledger-32k-warm",
       "label": "Qwegn 0.54.2 and 0.54.1 at 32K, warm",
       "description": "One completed follow-up per release with the same reused token count. The candidate read the prefix from SSD and the control used RAM."
+    },
+    {
+      "id": "qwegn-draft-coding-32k",
+      "label": "DSpine versus DFlash 2 on Mac A at 32K",
+      "description": "Three shared-code requests at each input tier on Qwegn 0.54.2 with the same target, Q4 KV and five proposals."
+    },
+    {
+      "id": "qwegn-draft-ledger-32k-cold",
+      "label": "DSpine versus DFlash 2 at 32K, cold",
+      "description": "One fresh project-ledger request per draft on Mac A."
+    },
+    {
+      "id": "qwegn-draft-ledger-32k-warm",
+      "label": "DSpine versus DFlash 2 at 32K, warm",
+      "description": "One edited follow-up per draft. DSpine reused the prefix from SSD and DFlash 2 from RAM."
     },
     {
       "id": "luceloop-qualification",
@@ -2285,6 +2320,242 @@
       "note": "Separate fixture recall passed."
     },
     {
+      "id": "watch-mac-b-splash-1-8-2-splash-expert16-128k-cold",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.2 · Inco DFlash 2 · INT8 KV · 16 GiB experts",
+      "host": "Mac B",
+      "cohort": "splash-expert16-128k-cold",
+      "results": {
+        "64k": {
+          "decode": 90.94,
+          "input": "62,252",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        },
+        "128k": {
+          "decode": 113.0,
+          "input": "124,490",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-splash-182-vs-180-128k-ledger-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-128k-ledger-with-16-gib-experts"
+      },
+      "note": "Tested context cap 131,072 tokens."
+    },
+    {
+      "id": "watch-mac-b-splash-1-8-2-splash-expert16-128k-warm",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.2 · Inco DFlash 2 · INT8 KV · 16 GiB experts",
+      "host": "Mac B",
+      "cohort": "splash-expert16-128k-warm",
+      "results": {
+        "64k": {
+          "decode": 107.8,
+          "input": "62,251",
+          "samples": 1,
+          "cache": "62,240 cached",
+          "note": "Exact recall 3/3."
+        },
+        "128k": {
+          "decode": 125.72,
+          "input": "124,489",
+          "samples": 1,
+          "cache": "118,784 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-splash-182-vs-180-128k-ledger-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-128k-ledger-with-16-gib-experts"
+      },
+      "note": "Tested context cap 131,072 tokens."
+    },
+    {
+      "id": "watch-mac-b-splash-1-8-0-splash-expert16-128k-cold",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · Inco DFlash 2 · INT8 KV · 16 GiB experts",
+      "host": "Mac B",
+      "cohort": "splash-expert16-128k-cold",
+      "results": {
+        "64k": {
+          "decode": 105.36,
+          "input": "62,252",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        },
+        "128k": {
+          "decode": 118.78,
+          "input": "124,490",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-splash-182-vs-180-128k-ledger-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-128k-ledger-with-16-gib-experts"
+      },
+      "note": "Tested context cap 131,072 tokens."
+    },
+    {
+      "id": "watch-mac-b-splash-1-8-0-splash-expert16-128k-warm",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · Inco DFlash 2 · INT8 KV · 16 GiB experts",
+      "host": "Mac B",
+      "cohort": "splash-expert16-128k-warm",
+      "results": {
+        "64k": {
+          "decode": 112.15,
+          "input": "62,251",
+          "samples": 1,
+          "cache": "62,240 cached",
+          "note": "Exact recall 3/3."
+        },
+        "128k": {
+          "decode": 118.45,
+          "input": "124,489",
+          "samples": 1,
+          "cache": "118,784 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-splash-182-vs-180-128k-ledger-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-128k-ledger-with-16-gib-experts"
+      },
+      "note": "Tested context cap 131,072 tokens."
+    },
+    {
+      "id": "watch-mac-b-splash-1-8-2-splash-expert16-256k-cold",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.2 · Inco DFlash 2 · INT8 KV · 16 GiB experts",
+      "host": "Mac B",
+      "cohort": "splash-expert16-256k-cold",
+      "results": {
+        "256k": {
+          "decode": 98.66,
+          "input": "249,007",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-splash-182-vs-180-256k-ledger-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-256k-ledger-with-16-gib-experts"
+      },
+      "note": "Tested context cap 262,144 tokens."
+    },
+    {
+      "id": "watch-mac-b-splash-1-8-2-splash-expert16-256k-warm",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.2 · Inco DFlash 2 · INT8 KV · 16 GiB experts",
+      "host": "Mac B",
+      "cohort": "splash-expert16-256k-warm",
+      "results": {
+        "256k": {
+          "decode": 98.91,
+          "input": "249,006",
+          "samples": 1,
+          "cache": "248,992 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-splash-182-vs-180-256k-ledger-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-256k-ledger-with-16-gib-experts"
+      },
+      "note": "Tested context cap 262,144 tokens."
+    },
+    {
+      "id": "watch-mac-b-splash-1-8-0-splash-expert16-256k-cold",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · Inco DFlash 2 · INT8 KV · 16 GiB experts",
+      "host": "Mac B",
+      "cohort": "splash-expert16-256k-cold",
+      "results": {
+        "256k": {
+          "decode": 90.43,
+          "input": "249,007",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-splash-182-vs-180-256k-ledger-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-256k-ledger-with-16-gib-experts"
+      },
+      "note": "Tested context cap 262,144 tokens."
+    },
+    {
+      "id": "watch-mac-b-splash-1-8-0-splash-expert16-256k-warm",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.0 · Inco DFlash 2 · INT8 KV · 16 GiB experts",
+      "host": "Mac B",
+      "cohort": "splash-expert16-256k-warm",
+      "results": {
+        "256k": {
+          "decode": 91.0,
+          "input": "249,006",
+          "samples": 1,
+          "cache": "248,992 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-b-splash-182-vs-180-256k-ledger-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-256k-ledger-with-16-gib-experts"
+      },
+      "note": "Tested context cap 262,144 tokens."
+    },
+    {
       "id": "qwegn-64k-cap-0-52-1",
       "model": "Qwen4-35B-A3B QAT · QWP_4",
       "modelId": "qwen4-qwegn-qwp4",
@@ -2593,6 +2864,180 @@
       "method": {
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-0542-runtime-comparison-at-32k"
+      }
+    },
+    {
+      "id": "qwegn-draft-coding-32k-dflash2",
+      "model": "Qwen4-35B-A3B QAT · QWP_4",
+      "modelId": "qwen4-qwegn-qwp4",
+      "run": "Qwegn 0.54.2 · DFlash 2 · Q4 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-draft-coding-32k",
+      "results": {
+        "1k": {
+          "decode": 169.3,
+          "input": "427–430",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 165.39,
+          "input": "2,824–2,827",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 158.81,
+          "input": "9,754–9,755",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-dspine-vs-dflash2-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-dspine-versus-dflash-2-at-32k"
+      },
+      "note": "Separate fixture recall unmeasured."
+    },
+    {
+      "id": "qwegn-draft-coding-32k-dspine",
+      "model": "Qwen4-35B-A3B QAT · QWP_4",
+      "modelId": "qwen4-qwegn-qwp4",
+      "run": "Qwegn 0.54.2 · DSpine · Q4 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-draft-coding-32k",
+      "results": {
+        "1k": {
+          "decode": 173.77,
+          "input": "428–431",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 169.8,
+          "input": "2,822–2,826",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 176.09,
+          "input": "9,753–9,757",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-dspine-vs-dflash2-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-dspine-versus-dflash-2-at-32k"
+      },
+      "note": "Separate fixture recall unmeasured."
+    },
+    {
+      "id": "qwegn-draft-dspine-32k-cold",
+      "model": "Qwen4-35B-A3B QAT · QWP_4",
+      "modelId": "qwen4-qwegn-qwp4",
+      "run": "Qwegn 0.54.2 · DSpine · Q4 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-draft-ledger-32k-cold",
+      "results": {
+        "32k": {
+          "decode": 109.84,
+          "input": "31,110",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-dspine-vs-dflash2-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-dspine-versus-dflash-2-at-32k"
+      }
+    },
+    {
+      "id": "qwegn-draft-dspine-32k-warm",
+      "model": "Qwen4-35B-A3B QAT · QWP_4",
+      "modelId": "qwen4-qwegn-qwp4",
+      "run": "Qwegn 0.54.2 · DSpine · Q4 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-draft-ledger-32k-warm",
+      "results": {
+        "32k": {
+          "decode": 98.83,
+          "input": "31,109",
+          "samples": 1,
+          "cache": "30,976 cached",
+          "note": "Exact recall 3/3. Prefix from SSD."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-dspine-vs-dflash2-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-dspine-versus-dflash-2-at-32k"
+      }
+    },
+    {
+      "id": "qwegn-draft-dflash2-32k-cold",
+      "model": "Qwen4-35B-A3B QAT · QWP_4",
+      "modelId": "qwen4-qwegn-qwp4",
+      "run": "Qwegn 0.54.2 · DFlash 2 · Q4 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-draft-ledger-32k-cold",
+      "results": {
+        "32k": {
+          "decode": 103.54,
+          "input": "31,110",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-dspine-vs-dflash2-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-dspine-versus-dflash-2-at-32k"
+      }
+    },
+    {
+      "id": "qwegn-draft-dflash2-32k-warm",
+      "model": "Qwen4-35B-A3B QAT · QWP_4",
+      "modelId": "qwen4-qwegn-qwp4",
+      "run": "Qwegn 0.54.2 · DFlash 2 · Q4 KV",
+      "host": "Mac A",
+      "cohort": "qwegn-draft-ledger-32k-warm",
+      "results": {
+        "32k": {
+          "decode": 98.54,
+          "input": "31,109",
+          "samples": 1,
+          "cache": "30,976 cached",
+          "note": "Exact recall 3/3. Prefix from RAM."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-qwegn-dspine-vs-dflash2-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#qwegn-dspine-versus-dflash-2-at-32k"
       }
     },
     {

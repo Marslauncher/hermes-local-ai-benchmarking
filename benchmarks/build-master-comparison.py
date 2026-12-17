@@ -107,6 +107,32 @@ SPLASH_EXPERT16_COHORT = (
     "Both arms use the same stock Qwen4 GGUF, Inco DFlash 2 draft, INT8 KV, one slot and 16 GiB expert budget. "
     "The shared-code fixture uses three fresh requests per input tier.",
 )
+SPLASH_EXPERT16_LEDGER_128K = (
+    ("splash-expert16-128k-cold", "Splash release ledger on Mac B at 128K, cold",
+     "One request per tier per release at a 131,072-token cap, with streamed experts and zero cache reuse."),
+    ("splash-expert16-128k-warm", "Splash release ledger on Mac B at 128K, warm",
+     "One edited follow-up per tier per release with the same cached input counts from memory."),
+)
+SPLASH_EXPERT16_LEDGER_256K = (
+    ("splash-expert16-256k-cold", "Splash release ledger on Mac B at 256K, cold",
+     "One planned fresh 256K-tier request per release at a 262,144-token cap with 16 GiB experts."),
+    ("splash-expert16-256k-warm", "Splash release ledger on Mac B at 256K, warm",
+     "One planned edited follow-up per release after the 256K-tier cold request."),
+)
+QWEGN_DRAFT_COHORT = (
+    "qwegn-draft-coding-32k", "DSpine versus DFlash 2 on Mac A at 32K",
+    "Three shared-code requests at each input tier on Qwegn 0.54.2 with the same target, Q4 KV and five proposals.",
+)
+QWEGN_DRAFT_LEDGER_COHORTS = (
+    ("qwegn-draft-ledger-32k-cold", "DSpine versus DFlash 2 at 32K, cold",
+     "One fresh project-ledger request per draft on Mac A."),
+    ("qwegn-draft-ledger-32k-warm", "DSpine versus DFlash 2 at 32K, warm",
+     "One edited follow-up per draft. DSpine reused the prefix from SSD and DFlash 2 from RAM."),
+)
+QWEGN_DRAFT_CONFIGURATIONS = {
+    "dflash2": "Qwegn 0.54.2 · DFlash 2 · Q4 KV",
+    "dspine": "Qwegn 0.54.2 · DSpine · Q4 KV",
+}
 LUCELOOP_COHORT = (
     "luceloop-qualification", "LuceLoop Fast and stock Qwen4 on Mac B",
     "LuceLoop completed three cold shared-code runs per tier. The stock arm stopped before measurement at the memory check. "
@@ -366,7 +392,10 @@ def splash_release_context_rows(filename, method, cohorts):
     if not (ROOT / "results" / filename).is_file():
         return
     report = result_file(filename)
-    requested_windows = report.get("requested_windows", ())
+    requested_windows = report.get("requested_windows", report.get("ledger_windows", ()))
+    host = report.get("host", "Mac A")
+    slug = host.lower().replace(" ", "-")
+    expert_budget = report.get("expert_memory_gib")
     for version, arm in report["arms"].items():
         for phase, (cohort, _, _) in zip(("cold", "warm"), cohorts):
             results = {}
@@ -376,7 +405,7 @@ def splash_release_context_rows(filename, method, cohorts):
                 if sample is None:
                     if window in requested_windows:
                         count = entry.get("counted_input_tokens")
-                        status = entry.get("status")
+                        status = entry.get(f"{phase}_status", entry.get("status"))
                         note = {
                             "stopped_for_memory_pressure": "Cold prefill stopped after sustained memory warnings. No warm request followed.",
                             "deferred_after_candidate_stop": "Deferred after the candidate stopped for memory pressure.",
@@ -394,9 +423,11 @@ def splash_release_context_rows(filename, method, cohorts):
                 results[tier] = cell(rate, [sample["input_tokens"]], int(rate is not None),
                                      cache=[cached], note=recall)
             suffix = cohort.removeprefix("splash-181-")
+            config = f"Splash {version} · Inco DFlash 2 · INT8 KV"
+            if expert_budget:
+                config += f" · {expert_budget} GiB experts"
             yield comparison_row(
-                f"watch-mac-a-splash-{version.replace('.', '-')}-{suffix}", QWEN,
-                f"Splash {version} · Inco DFlash 2 · INT8 KV", "Mac A", cohort, results,
+                f"watch-{slug}-splash-{version.replace('.', '-')}-{suffix}", QWEN, config, host, cohort, results,
                 filename, method, note=f"Tested context cap {report['context_tokens']:,} tokens.",
             )
 
@@ -418,7 +449,7 @@ def watch_stack_rows(filename, host, cohort, anchor, configurations):
         )
 
 
-def qwegn_ledger_rows(filename, cohorts, anchor, id_prefix):
+def qwegn_ledger_rows(filename, cohorts, anchor, id_prefix, configurations=None):
     if not (ROOT / "results" / filename).is_file():
         return
     report = result_file(filename)
@@ -430,9 +461,10 @@ def qwegn_ledger_rows(filename, cohorts, anchor, id_prefix):
                 recall += f" Prefix from {sample['cache_source']}."
             measurement = from_samples([sample], input_key="input_tokens", rate_key="decode_tok_s",
                                        engine_cache_key="cached_input_tokens", note=recall)
+            config = configurations[version] if configurations else f"Qwegn {version} · DFlash 2 · Q4 KV"
             yield comparison_row(
                 f"{id_prefix}-{version.replace('.', '-')}-32k-{phase}", QWEN_QWP,
-                f"Qwegn {version} · DFlash 2 · Q4 KV", report["host"], cohort, {"32k": measurement},
+                config, report["host"], cohort, {"32k": measurement},
                 filename, f"docs/inference-watch.md#{anchor}",
             )
 
@@ -882,6 +914,23 @@ def build():
             ("1.8.2", QWEN, "Splash 1.8.2 · DFlash 2 · 16 GiB experts"),
         ),
     ))
+    splash_expert16_128k = list(splash_release_context_rows(
+        "inference-watch/mac-b-splash-182-vs-180-128k-ledger-expert16.json",
+        "docs/inference-watch.md#splash-128k-ledger-with-16-gib-experts", SPLASH_EXPERT16_LEDGER_128K,
+    ))
+    splash_expert16_256k = list(splash_release_context_rows(
+        "inference-watch/mac-b-splash-182-vs-180-256k-ledger-expert16.json",
+        "docs/inference-watch.md#splash-256k-ledger-with-16-gib-experts", SPLASH_EXPERT16_LEDGER_256K,
+    ))
+    qwegn_draft_file = "inference-watch/mac-a-qwegn-dspine-vs-dflash2-32k.json"
+    qwegn_draft_coding = list(watch_stack_rows(
+        qwegn_draft_file, "Mac A", QWEGN_DRAFT_COHORT[0], "qwegn-dspine-versus-dflash-2-at-32k",
+        [(arm, QWEN_QWP, config) for arm, config in QWEGN_DRAFT_CONFIGURATIONS.items()],
+    ))
+    qwegn_draft_ledger = list(qwegn_ledger_rows(
+        qwegn_draft_file, QWEGN_DRAFT_LEDGER_COHORTS, "qwegn-dspine-versus-dflash-2-at-32k",
+        "qwegn-draft", QWEGN_DRAFT_CONFIGURATIONS,
+    ))
     luceloop = list(watch_stack_rows(
         "inference-watch/mac-b-luceloop-fast-ab.json", "Mac B", LUCELOOP_COHORT[0], "luceloop-26b-fast-on-mac-b", (
             ("luceloop", LUCELOOP, "Splash 1.8.0 · Inkling DFlash 2 · INT8 KV"),
@@ -902,7 +951,8 @@ def build():
     ))
     rows = [
         *repository, *ora_quant, *flint_qualification, *gmlx, *splash_release, *splash_release_worker, *splash_release_context,
-        *splash_release_long_context, *splash_expert16, *qwegn, *qwegn_ledger, *qwegn_0542_ledger, *luceloop,
+        *splash_release_long_context, *splash_expert16, *splash_expert16_128k, *splash_expert16_256k,
+        *qwegn, *qwegn_ledger, *qwegn_0542_ledger, *qwegn_draft_coding, *qwegn_draft_ledger, *luceloop,
         *windows_exl3, *windows_gguf, *windows_repository,
         *windows_repository_128k, *windows_strata,
         *splash_rows(), *standard_api_rows(),
@@ -919,9 +969,13 @@ def build():
         *(SPLASH_RELEASE_CONTEXT_COHORTS if splash_release_context else ()),
         *(SPLASH_RELEASE_LONG_CONTEXT_COHORTS if splash_release_long_context else ()),
         *((SPLASH_EXPERT16_COHORT,) if splash_expert16 else ()),
+        *(SPLASH_EXPERT16_LEDGER_128K if splash_expert16_128k else ()),
+        *(SPLASH_EXPERT16_LEDGER_256K if splash_expert16_256k else ()),
         *((QWEGN_COHORT,) if qwegn else ()),
         *(QWEGN_LEDGER_COHORTS if qwegn_ledger else ()),
         *(QWEGN_0542_LEDGER_COHORTS if qwegn_0542_ledger else ()),
+        *((QWEGN_DRAFT_COHORT,) if qwegn_draft_coding else ()),
+        *(QWEGN_DRAFT_LEDGER_COHORTS if qwegn_draft_ledger else ()),
         *((LUCELOOP_COHORT,) if luceloop else ()),
         *((WINDOWS_EXL3_COHORT,) if windows_exl3 else ()),
         *((WINDOWS_GGUF_COHORT,) if windows_gguf else ()),

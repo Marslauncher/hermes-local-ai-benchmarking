@@ -368,6 +368,19 @@ The official 0.54.2 CLI archive matched its published SHA-256, but its bundled e
 
 The candidate decoded 5.72% slower on the cold request and finished the warm request 12.18% sooner. Warm prefix placement differed. The memory guard stopped each arm during its second cold request, leaving one complete cold and warm pair per version. Both arms restored the 524,288-token production endpoint. The sample count precludes an alert or a deployment change.
 
+### Qwegn DSpine versus DFlash 2 at 32K
+
+Both drafts ran on the same Qwegn 0.54.2 binary and QAT QWP4 checkpoint with streamed n-grams, Q4 KV, one session, a 32,768-token engine budget and five verified proposals. The first DSpine startup required 26.49 GiB with 18.19 GiB free or reclaimable. A retry after the idle model released memory admitted both routes. Both passed the structured tool round trip. [Pinned DSpine](https://huggingface.co/qwegnai/Qwen4-35B-A3B-QAT-DSpine-QWP_4/tree/7fa75ba4818a321f6ddc11723b48233c8d71c257) · [Measured timings and resource receipts](../results/inference-watch/mac-a-qwegn-dspine-vs-dflash2-32k.json)
+
+| Draft | Ledger prefix | Input (tokens) | Cached (tokens) | Decode (tok/s) | First token (s) | Wall (s) | Recall |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| DFlash 2 | Cold | 31,110 | 0 | 103.54 | 11.205 | 13.170 | 3/3 |
+| DSpine | Cold | 31,110 | 0 | 109.84 | 11.281 | 13.366 | 3/3 |
+| DFlash 2 | Warm from RAM | 31,109 | 30,976 | 98.54 | 0.284 | 2.372 | 3/3 |
+| DSpine | Warm from SSD | 31,109 | 30,976 | 98.83 | 0.577 | 2.579 | 3/3 |
+
+Each arm also completed nine cold shared-code requests. In approximate 430, 2,825 and 9,755-token tiers, median decode was 169.30, 165.39 and 158.81 tok/s with DFlash 2 and 173.77, 169.80 and 176.09 tok/s with DSpine. The benchmark resource guard stopped the separate identifier check before it could score or start repository tasks in both coding arms. Native Hermes was deferred at this configured budget. Both arms restored the 512K service. [Raw shared-code and admission results](../results/inference-watch/mac-a-qwegn-dspine-vs-dflash2-32k.json)
+
 ## LuceLoop 26B Fast on Mac B
 
 The standalone test used LuceLoop 26B Fast UD-Q8_K_XL with the Inco Inkling 2 Mini DFlash 2 draft on Splash 1.8.0, with INT8 KV and a 524,288-token serving limit. Actual benchmark inputs reached roughly 59,000 tokens. A fresh stock Qwen4 control warmed successfully but stayed in memory warning throughout its readiness gate. The test recorded zero fresh control samples, restored the stock 524,288-token endpoint, and deferred another attempt because the memory warning persisted. [LuceLoop pinned GGUF](https://huggingface.co/Lucebox/LuceLoop-26B-Fast-GGUF/tree/11260ec9d1f92c529c81e88814d5d96873b55a4a) · [Inkling draft](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2/tree/4f9088ea66c21f2b99ed657d1941c306b03e84d2) · [Hermes fixture driver](../benchmarks/swift/bench-swift-hermes.py) · [Sanitized evidence](../results/inference-watch/mac-b-luceloop-fast-ab.json)
@@ -632,6 +645,30 @@ This standalone comparison served the same stock Qwen4 GGUF and Inco DFlash 2 dr
 
 Splash 1.8.2 increased median shared-code decode by 13.6%, 7.9% and 5.6% at the three tested input sizes. Both arms reported zero cached tokens for all 18 shared-code samples. The largest repository inputs were about 59,000 tokens. Median decode there increased from 88.09 to 96.89 tok/s, with total wall time close to 62 seconds on both releases. Native Hermes finished the same 12 trials 6.2% sooner. These figures describe the 64K expert-offload configuration. [Managed Hermes launcher recipe](../benchmarks/hermes-capability/README.md) · [Native fixture runner](../benchmarks/swift/bench-swift-hermes.py)
 
+### Splash 128K ledger with 16 GiB experts
+
+Mac B ran Splash 1.8.0 and 1.8.2 with the same stock Qwen4 checkpoint, Inco DFlash 2 draft, one 131,072-token slot, INT8 KV and a 16 GiB expert budget. Both used reasoning Off and completed one fresh and one edited follow-up per tier. All samples recalled 3/3 records. The fresh requests confirmed zero cache reuse and the warm requests reused the same counts from memory. [Complete samples and restoration receipt](../results/inference-watch/mac-b-splash-182-vs-180-128k-ledger-expert16.json)
+
+| Ledger input (tokens) | Cache state | 1.8.0 decode (tok/s) | 1.8.2 decode (tok/s) | 1.8.0 first token (s) | 1.8.2 first token (s) |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 62,252 | Cold | 105.36 | 90.94 | 28.895 | 27.900 |
+| 62,251 | Warm | 112.15 | 107.80 | 0.081 | 0.109 |
+| 124,490 | Cold | 118.78 | 113.00 | 57.618 | 61.593 |
+| 124,489 | Warm | 118.45 | 125.72 | 2.890 | 2.912 |
+
+The 128K warm pair reused 118,784 tokens and finished in 4.503 s on 1.8.0 and 4.432 s on 1.8.2. These single samples qualify the context and recall fixture. Both tests restored the 524,288-token production endpoint.
+
+### Splash 256K ledger with 16 GiB experts
+
+The separate 256K-cap startup retained the same stock Qwen4 checkpoint, Inco DFlash 2 draft, INT8 KV, one slot, 16 GiB experts and 4 GiB disk cache. Both releases completed the fresh request and its edited follow-up under reasoning Off, and all four answers recalled 3/3 records. The warm requests reused 248,992 tokens from memory. [Actual inputs, timings, system pressure and teardown](../results/inference-watch/mac-b-splash-182-vs-180-256k-ledger-expert16.json)
+
+| Ledger cache state | Input (tokens) | 1.8.0 decode (tok/s) | 1.8.2 decode (tok/s) | 1.8.0 first token (s) | 1.8.2 first token (s) | 1.8.0 wall (s) | 1.8.2 wall (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cold | 249,007 | 90.43 | 98.66 | 124.565 | 123.872 | 126.678 | 125.808 |
+| Warm | 249,006 | 91.00 | 98.91 | 0.227 | 0.242 | 2.326 | 2.173 |
+
+Both long cold requests stayed at normal system pressure. The regular 524,288-token endpoint returned and accepted the readiness check after teardown. The immediate production check reported memory warning. Each cell represents one sample.
+
 ## Windows 3090 A CUDA release admission
 
 The latest tested staging candidate was llama.cpp b13373 with CUDA 12.4. Both official ZIPs passed SHA-256 verification. The system had 6,927 MiB free VRAM and 28.02 GiB free host memory with a Hyper-V worker running. The matched 35B protocol requires 20 GiB free VRAM and 32 GiB free host memory. The worker remained active and the candidate stopped before model load. The earlier b13304 reasoning results remain the measured control. [Release](https://github.com/ggml-org/llama.cpp/releases/tag/b13373) · [Staging receipt](../results/inference-watch/windows-a-b13373-staging.json)
@@ -701,3 +738,14 @@ The second native Low trial used the same pinned model, adapter, 65,536-token sl
 | Extended | 375.010 | 1,999 | 5.331 | Pass | Pass | Timed out |
 
 The extended trial completed four provider requests at 8.26–9.58 engine tok/s. The coding turn received 7,067 tokens and generated 1,196 in 166 seconds. The fifth request generated 121 tokens before shutdown. The private listener closed, the benchmark processes exited, and free VRAM recovered to 23,542 MiB at 1% utilization. Record separate bounded-thinking and Off trials when investigating final-turn latency.
+
+### DeepSeek native Hermes completion with bounded Low reasoning
+
+The pinned DeepSeek 1214 checkpoint, repaired Abyss 1.3.266 adapter, Hermes checkout, fixture, seed and 65,536-token slot were retained from the extended Low trial. The isolated runtime applied a 256-token thinking budget per request. Its trace confirmed the budget closed reasoning during the coding turn. The named and automatic typed SSE checks both returned the expected integer. The native fixture delegated, edited the code, received a final answer with the delegate marker and passed independently run tests. One agent terminal call returned an error. The visible and independent checks still passed. [Tool evidence, per-request metrics and cleanup](../results/inference-watch/deepseek-1214-abyss-64k-dsml-native-bounded-low.json)
+
+| Native setting | Fixture wall (s) | Generated (tokens) | Reported reasoning (tokens) | End-to-end (tok/s) | Independent coding | Final answer |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| Low, extended unbounded control | 375.010 | 1,999 observed | — | 5.331 observed | Pass | Timed out |
+| Low, 256-token thinking budget | 364.262 | 2,054 | 635 | 5.639 | Pass | Pass |
+
+All seven native provider requests completed. Engine decode ranged from 6.52 to 12.32 tok/s. The receipt separates sampled phase transitions from measured wall time and records provider cache counts per request. The isolated listener closed and no benchmark process remained. With one completed bounded trial and an incomplete control, this result qualifies the workflow.

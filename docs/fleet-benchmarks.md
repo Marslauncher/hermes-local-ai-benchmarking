@@ -95,6 +95,10 @@ The separate native Hermes Low trial passed all checks, executed six fixture too
 
 A separate 65,536-token native Hermes Low experiment tested the repaired DeepSeek tool formatting. The extended trial returned the expected delegate marker, edited the coding fixture and passed independent tests. Its final reply timed out after 375.010 s. The observed 5.331 end-to-end tok/s describes an incomplete fixture. The benchmark retains Qwen4 Compact v3 as the selected Windows 3090 B route. [Direct HTTP recovery and native test comparison](inference-watch.md#deepseek-native-coding-acceptance-at-extended-deadline)
 
+#### DeepSeek bounded Low reasoning trial
+
+Using an engine-verified 256-token thinking budget, the DeepSeek 1214 native Low trial passed its typed API checks, native delegation, coding acceptance and final answer. The 364.262-second run generated 2,054 tokens, including 635 reported reasoning tokens, at 5.639 end-to-end tok/s. Keep it distinct from the unbounded Low control and from the selected Compact v3 Qwen4 route. [Reasoning and tool evidence](inference-watch.md#deepseek-native-hermes-completion-with-bounded-low-reasoning)
+
 ## Update checks
 
 Before each scheduled benchmark, refresh the source inventory and resolve the latest relevant release, model revision, or linked development head. The source table records previous and current checked versions and the time of the check. Green indicates a detected update. Newly resolved artifacts are pinned and tested in isolation. Compatibility failures and blocked updates stay in the report, and earlier pins remain available for matched controls. [Source inventory and checker](../benchmarks/source-watch/) · [Live update table](https://marslauncher.github.io/mac-hermes-local-ai/source-watch/)

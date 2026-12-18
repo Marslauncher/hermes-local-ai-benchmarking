@@ -1,0 +1,11 @@
+Wrote and validated `report.json` in the case directory; `search-events.jsonl` is retained with 8 audit events (4 searches, 4 live fetches, all HTTP 200 — no fallback).
+
+Answers recorded:
+- Retry-After syntaxes: HTTP-date or delay-seconds (RFC9110 §10.2.3).
+- 429 Too Many Requests = rate limiting; response MUST NOT be stored by a cache (RFC6585 §4) → `http_429_cacheable: false`.
+- 503 MAY include Retry-After (RFC9110 §15.6.4) → `true`.
+- `stale-if-error=120` permits serving stale for up to 120 seconds of staleness (RFC5861 §4) → `120`.
+- Next retry: 2025-01-01T12:00:00Z + 90 s = `2025-01-01T12:01:30Z`.
+- Recommendation: honor Retry-After, bounded exponential backoff with jitter and attempt/deadline caps, shared retry budget to prevent storms.
+
+Citations cover RFC9110 §10.2.3 and §15.6.4, RFC6585 §4, RFC5861 §4, and RFC9111 §4.2, all with official RFC Editor URLs. `retrieval_scope` states live retrieval for all four RFCs.

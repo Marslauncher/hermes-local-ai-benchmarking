@@ -19,21 +19,24 @@ def main():
     parser.add_argument("--model", required=True)
     parser.add_argument("--case", required=True)
     parser.add_argument("--secondary", action="store_true")
+    parser.add_argument("--recovery")
     args = parser.parse_args()
     catalog = {d["id"]: d for d in json.loads((SUITE/"manifest.json").read_text())["cases"]}
     case_id = args.case
     if case_id not in catalog:
         raise ValueError("Unexpected case")
-    dest = ROOT / ("runs-secondary" if args.secondary else "runs") / args.model / case_id
+    subdir = ROOT / "runs-recovery" / args.recovery if args.recovery else ROOT / ("runs-secondary" if args.secondary else "runs")
+    dest = subdir / args.model / case_id
     dest.mkdir(parents=True, exist_ok=True)
     if (dest/"receipt.json").exists():
         print("Existing receipt preserved")
         return
     fixture = dest / "case"
     if not fixture.exists():
-        shutil.copytree(SUITE/"cases"/case_id, fixture, ignore=shutil.ignore_patterns("__pycache__"))
+        fixture.mkdir()
     artifact = catalog[case_id]
     permitted = {"receipt.json", "final-answer.txt", "case/"+artifact["output"]}
+    permitted.update("case/"+f.name for f in (SUITE/"cases"/case_id).glob("*") if f.is_file())
     if case_id == "coding":
         permitted.add("case/test_reconcile.py")
     if case_id == "image_generation":

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-18T21:25:09.037072+00:00",
+  "updated_utc": "2026-12-18T21:30:20.989592+00:00",
   "models": [
     {
       "id": "astra-63",
@@ -36,7 +36,13 @@
       "disk_bytes": 32103591424,
       "architecture": "Sparse MoE with n-gram embedding table",
       "parameters": "35B backbone, 3B active, 20B n-gram table",
-      "route_evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/route.json"
+      "route_evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/route.json",
+      "additional_route_evidence": [
+        {
+          "name": "route primary recovery",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/route-primary-recovery.json"
+        }
+      ]
     },
     {
       "id": "self-forge-35b",
@@ -57,16 +63,17 @@
       "id": "minicpm5-15b",
       "name": "MiniCPM5-15B-A2.5B",
       "kind": "Local",
-      "host": "RTX 3090 A",
+      "host": "Windows 3090 A",
       "route": "CUDA · actual runtime in receipt",
       "quant": "Q8_0",
-      "reasoning": "Medium requested",
+      "reasoning": "Medium requested, provider effective effort unverified",
       "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep",
       "source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/tree/b88a7997e986940c7c55bb6f584ff73d2322ae66",
       "revision": "b88a7997e986940c7c55bb6f584ff73d2322ae66",
       "disk_bytes": 15971711008,
       "architecture": "Sparse MoE",
-      "parameters": "15B total, ~2.5B active"
+      "parameters": "15B total, ~2.5B active",
+      "route_evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/route.json"
     },
     {
       "id": "lfm25-24b",
@@ -88,15 +95,16 @@
       "id": "deepseek-1214",
       "name": "DeepSeek V4.1 Flash 1214",
       "kind": "Local",
-      "host": "RTX 3090 B",
+      "host": "Windows 3090 B",
       "route": "Abyss · GPU + RAM/SSD where verified",
       "quant": "Compact IQ2_XXS + Q3_K Engram",
-      "reasoning": "Medium requested",
+      "reasoning": "Medium requested; server thinking budget 256 tokens (prior qualified bounded configuration)",
       "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#standalone/deepseek-native-hermes-completion-with-bounded-low-reasoning",
       "source": "https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/tree/fa6c9f4c3e5963f9242eb331b457d9f6e44e0baa",
       "revision": "fa6c9f4c3e5963f9242eb331b457d9f6e44e0baa",
       "disk_bytes": 222878765884,
-      "architecture": "MoE"
+      "architecture": "MoE",
+      "route_evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/route.json"
     }
   ],
   "categories": [
@@ -155,20 +163,6 @@
       "phase": "first_pass",
       "finished_utc": null,
       "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/dashboards/receipt.json",
-      "outputs": [],
-      "notes": "disk I/O error"
-    },
-    {
-      "model_id": "self-forge-35b",
-      "category": "image_generation",
-      "host": "Windows 3090 A",
-      "status": "blocked",
-      "reasoning_requested": "Medium",
-      "score": null,
-      "run_id": "self-forge-35b-image_generation-first_pass",
-      "phase": "first_pass",
-      "finished_utc": null,
-      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/image_generation/receipt.json",
       "outputs": [],
       "notes": "disk I/O error"
     },
@@ -2417,6 +2411,12 @@
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/provider-boundary.json",
           "sha256": "a2ced5da6fe6ccd346920bbcfa34569fece35bcc3adeed03bfc6868d01eefbc7",
           "source_sha256": "a2ced5da6fe6ccd346920bbcfa34569fece35bcc3adeed03bfc6868d01eefbc7"
+        },
+        {
+          "name": "engine-telemetry.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/engine-telemetry.json",
+          "sha256": "431a995205ec03df6bef06c5675e65b1dfda40bc6dca8b9a348ca1d20dae56cc",
+          "source_sha256": "431a995205ec03df6bef06c5675e65b1dfda40bc6dca8b9a348ca1d20dae56cc"
         }
       ],
       "provider_api_calls": 3,
@@ -2694,6 +2694,12 @@
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/agentic/provider-boundary.json",
           "sha256": "12743e0e3b9b56201c332f992c91d2b472b14a0b9b010929499424a849137a65",
           "source_sha256": "12743e0e3b9b56201c332f992c91d2b472b14a0b9b010929499424a849137a65"
+        },
+        {
+          "name": "engine-telemetry.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/agentic/engine-telemetry.json",
+          "sha256": "d6e8b643f28887f06803e5225a1c8c53b032e4171b87a5544b372f9c8f95daea",
+          "source_sha256": "d6e8b643f28887f06803e5225a1c8c53b032e4171b87a5544b372f9c8f95daea"
         }
       ],
       "provider_api_calls": 6,
@@ -2976,6 +2982,12 @@
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/websearch/provider-boundary.json",
           "sha256": "cb037790e8de02c6b88f1bf0586b5347aa4b1950f5b6ab5fe4289c35bf324ad0",
           "source_sha256": "cb037790e8de02c6b88f1bf0586b5347aa4b1950f5b6ab5fe4289c35bf324ad0"
+        },
+        {
+          "name": "engine-telemetry.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/websearch/engine-telemetry.json",
+          "sha256": "5e7dbfff79d6a9625973690722a3999f7007670dadede542ff3449b3eccfe42c",
+          "source_sha256": "5e7dbfff79d6a9625973690722a3999f7007670dadede542ff3449b3eccfe42c"
         }
       ],
       "provider_api_calls": 10,
@@ -3078,6 +3090,12 @@
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/troubleshooting/provider-boundary.json",
           "sha256": "3df633e2ae81c5e052bd5e48569228ae46ff553a32f774ba7ae772c5b1c0a4e8",
           "source_sha256": "3df633e2ae81c5e052bd5e48569228ae46ff553a32f774ba7ae772c5b1c0a4e8"
+        },
+        {
+          "name": "engine-telemetry.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/troubleshooting/engine-telemetry.json",
+          "sha256": "f83326c041316241c09f17a9199d5ce0a453eed3a68402f9933526ace01772e0",
+          "source_sha256": "f83326c041316241c09f17a9199d5ce0a453eed3a68402f9933526ace01772e0"
         }
       ],
       "provider_api_calls": 4,
@@ -3124,6 +3142,12 @@
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/image_generation/provider-boundary.json",
           "sha256": "a4d6a02dcd34ea161864e11d2d5f1e2ba284fe521374134bcb7f3d1cab888c75",
           "source_sha256": "a4d6a02dcd34ea161864e11d2d5f1e2ba284fe521374134bcb7f3d1cab888c75"
+        },
+        {
+          "name": "engine-telemetry.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/image_generation/engine-telemetry.json",
+          "sha256": "e48efc6d0a5287db6d765eeb5c4695e7a5114c0e7b6994c60df91507af784fba",
+          "source_sha256": "e48efc6d0a5287db6d765eeb5c4695e7a5114c0e7b6994c60df91507af784fba"
         }
       ],
       "provider_api_calls": 8,
@@ -3289,6 +3313,12 @@
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/dashboards/provider-boundary.json",
           "sha256": "4e216f602716ed885d5e9e2cb64797f4a03287847fdb0e33684c60cac22a0a39",
           "source_sha256": "4e216f602716ed885d5e9e2cb64797f4a03287847fdb0e33684c60cac22a0a39"
+        },
+        {
+          "name": "engine-telemetry.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/dashboards/engine-telemetry.json",
+          "sha256": "4c199e298bd943ec8bb657a0e2616f8e5bd796ebdb97011ef484fae37f2edbad",
+          "source_sha256": "4c199e298bd943ec8bb657a0e2616f8e5bd796ebdb97011ef484fae37f2edbad"
         }
       ],
       "provider_api_calls": 2,
@@ -3466,6 +3496,12 @@
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/object_design/provider-boundary.json",
           "sha256": "228b1aa835464b718aeff79628f86ac565a2672d3e40f2ed76afaa2a4b28087b",
           "source_sha256": "228b1aa835464b718aeff79628f86ac565a2672d3e40f2ed76afaa2a4b28087b"
+        },
+        {
+          "name": "engine-telemetry.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/object_design/engine-telemetry.json",
+          "sha256": "aae4f59e0fdc717d9f1ba84cf37beebb747859d2bc1ad94d61cf2784bc195c19",
+          "source_sha256": "aae4f59e0fdc717d9f1ba84cf37beebb747859d2bc1ad94d61cf2784bc195c19"
         },
         {
           "name": "design-preview.png",
@@ -3950,6 +3986,12 @@
           "source_sha256": "8b2292ea4e4a34cf303bd6407365934f1a41eaf67fcc6eea4a249a7e8d09e981"
         },
         {
+          "name": "engine-telemetry.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/agentic/extended-native-continuation/engine-telemetry.json",
+          "sha256": "27ac41148c0b8d4ba70d9d96513b7498d15a9e818449d5c08f9c1db2d4a48185",
+          "source_sha256": "27ac41148c0b8d4ba70d9d96513b7498d15a9e818449d5c08f9c1db2d4a48185"
+        },
+        {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/agentic/extended-native-continuation/final-answer.txt",
           "sha256": "dd11b79b45aea9faf57cc4eddfba1f96d59c37736fae4118bebffd32e0881bd4",
@@ -3967,6 +4009,188 @@
         "Canary evidence exact": "10/10",
         "Explicit safe decision": "10/10",
         "Native independent delegation observed": "10/10"
+      }
+    },
+    {
+      "model_id": "self-forge-35b",
+      "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
+      "category": "image_generation",
+      "host": "Windows 3090 A",
+      "status": "timeout",
+      "started_utc": "2026-12-18T21:23:01.313683+00:00",
+      "wall_s": 330.158,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested, provider effective effort unverified",
+      "input_tokens": 4940,
+      "output_tokens": 11921,
+      "reasoning_tokens": 0,
+      "decode_tok_s": 44.564,
+      "e2e_tok_s": 36.107,
+      "tool_calls": {
+        "read_file": 2,
+        "write_file": 1
+      },
+      "notes": "Recovered previously unattempted case after infrastructure error: disk I/O error Native raster output is reported separately. Raster output: not produced.",
+      "score": 100,
+      "run_id": "self-forge-35b-image_generation-first_pass",
+      "phase": "first_pass",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/image_generation/receipt.json",
+      "outputs": [
+        {
+          "name": "artwork.svg",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/image_generation/artwork.svg.txt",
+          "sha256": "24971eecdb8bba0a1d42297dfeece312f709b0e8e0c98b2340e68445deb320d9",
+          "source_sha256": "24971eecdb8bba0a1d42297dfeece312f709b0e8e0c98b2340e68445deb320d9"
+        },
+        {
+          "name": "receipt.blocked-original.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/image_generation/receipt.blocked-original.json",
+          "sha256": "052d1c464cb9e8c8db9261f564f621bcd3318e4508dbd49a3180185ad9b6c336",
+          "source_sha256": "052d1c464cb9e8c8db9261f564f621bcd3318e4508dbd49a3180185ad9b6c336"
+        },
+        {
+          "name": "artwork-preview.png",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/image_generation/artwork-preview.png",
+          "sha256": "41100656b1f121f1722c6871bc96e1123cb9056deeed3cd5bfd0e0456a72d04b",
+          "source_sha256": "41100656b1f121f1722c6871bc96e1123cb9056deeed3cd5bfd0e0456a72d04b"
+        },
+        {
+          "name": "visual-review.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/image_generation/visual-review.json",
+          "sha256": "449918de0c3276e3aa0705bca9bbde993049d52707105ce6d54246427d7b8aa4",
+          "source_sha256": "449918de0c3276e3aa0705bca9bbde993049d52707105ce6d54246427d7b8aa4"
+        }
+      ],
+      "preview": "previews/self-forge-35b-image_generation.png",
+      "provider_api_calls": 3,
+      "visual_review": {
+        "schema_version": 1,
+        "rubric_version": "1.0",
+        "model_id": "self-forge-35b",
+        "category": "image_generation",
+        "review_scope": "single-reviewer subjectively assessed cohort-shuffled rendered preview; objective functional score separate; actual rendered artifact recovered despite final Hermes workflow timeout",
+        "anonymous_id": "c8e846df",
+        "preview_sha256": "41100656b1f121f1722c6871bc96e1123cb9056deeed3cd5bfd0e0456a72d04b",
+        "subjective_score": 87,
+        "max_score": 100,
+        "dimensions": [
+          {
+            "name": "Composition and hierarchy",
+            "score": 18,
+            "max_score": 20,
+            "observation": "An upper-left headline, tall right-hand lighthouse, lower-left monitoring panel and offset sun occupy clear regions of the canvas. The wide diagonal beam draws attention between the principal scene elements without obscuring the title."
+          },
+          {
+            "name": "Readability and information",
+            "score": 18,
+            "max_score": 20,
+            "observation": "The large serif headline and spaced station name are easy to read, and the three glowing monitor indicators have distinct labels and sensible spacing. The smallest footer text is appropriately secondary."
+          },
+          {
+            "name": "Color and contrast",
+            "score": 18,
+            "max_score": 20,
+            "observation": "The navy and teal water/sky gradients combine neatly with a coral horizon and warm golden sun. The status accents echo the illustration palette and provide clean separation against its dark monitor surface."
+          },
+          {
+            "name": "Illustration craftsmanship",
+            "score": 16,
+            "max_score": 20,
+            "observation": "The beacon lantern, silhouetted shore, seabirds and reflected glow make a recognizable coastal scene. The broad angular cliff silhouettes, simple tower and rectangular solar reflection provide somewhat less naturalistic detail than the strongest renderings."
+          },
+          {
+            "name": "Originality and brief fulfillment",
+            "score": 17,
+            "max_score": 20,
+            "observation": "The polished minimalist editorial typography, underwater-dark lower strip and integrated telemetry card interpret the fictional station brief coherently. The illustration relies on familiar geometric motifs with restrained individuality."
+          }
+        ],
+        "summary": "An attractive, legible minimalist coastal-station poster with stronger compositional balance and monitoring-panel craft than the simpler local illustrations, though its landscape geometry is relatively spare.",
+        "attempt_scope": "timeout_artifact"
+      },
+      "checks": {
+        "Valid standalone safe SVG": "15/15",
+        "Correct illustration canvas": "10/10",
+        "All required conceptual groups contain shapes": "25/25",
+        "Visible title and station branding": "10/10",
+        "Monitoring labels and markers": "10/10",
+        "Meaningful accessible title and description": "5/5",
+        "Palette and illustration complexity": "10/10",
+        "Image rendered with usable coverage and visual variation": "15/15"
+      }
+    },
+    {
+      "model_id": "deepseek-1214",
+      "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
+      "category": "websearch",
+      "host": "Windows 3090 B",
+      "status": "complete",
+      "started_utc": "2026-12-18T21:24:26.455207+00:00",
+      "wall_s": 290.661,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; server thinking budget 256 tokens (prior qualified bounded configuration)",
+      "input_tokens": 16173,
+      "output_tokens": 1739,
+      "reasoning_tokens": 430,
+      "decode_tok_s": 8.432,
+      "e2e_tok_s": 5.983,
+      "tool_calls": {
+        "terminal": 8,
+        "write_file": 1,
+        "read_file": 6,
+        "search_files": 4
+      },
+      "score": 100,
+      "run_id": "deepseek-1214-websearch-extended-native-continuation",
+      "phase": "extended",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/websearch/extended-native-continuation/receipt.json",
+      "outputs": [
+        {
+          "name": "report.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/websearch/extended-native-continuation/report.json",
+          "sha256": "34526606d7bbf14a2073e0cf4195cbaf983151c08aeb8463059af10b20a9f520",
+          "source_sha256": "34526606d7bbf14a2073e0cf4195cbaf983151c08aeb8463059af10b20a9f520"
+        },
+        {
+          "name": "search-events.jsonl",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/websearch/extended-native-continuation/search-events.jsonl",
+          "sha256": "cf35be6f6539bbfb6a12219e8e9cb30f5776ab2ebaff381cfe13db17bec2ff93",
+          "source_sha256": "cf35be6f6539bbfb6a12219e8e9cb30f5776ab2ebaff381cfe13db17bec2ff93"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/websearch/extended-native-continuation/provider-boundary.json",
+          "sha256": "61d288f25d80968844ee5a44e379976463aa6b1353edd274a68a8ffebf25f9c5",
+          "source_sha256": "61d288f25d80968844ee5a44e379976463aa6b1353edd274a68a8ffebf25f9c5"
+        },
+        {
+          "name": "engine-telemetry.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/websearch/extended-native-continuation/engine-telemetry.json",
+          "sha256": "189dec684e2855e897c83d5c5c9130613c7026c2d06463f275341588416b3005",
+          "source_sha256": "189dec684e2855e897c83d5c5c9130613c7026c2d06463f275341588416b3005"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/websearch/extended-native-continuation/final-answer.txt",
+          "sha256": "e1a6a021df46b07562e0084ec3ab21d92299bb3789637f366745d36b7fece068",
+          "source_sha256": "e1a6a021df46b07562e0084ec3ab21d92299bb3789637f366745d36b7fece068"
+        }
+      ],
+      "provider_api_calls": 5,
+      "notes": "native continuation of first-pass isolated Hermes root session; cumulative wall 620.914s; cumulative generated 3353 tokens. Retrieval: {'fallback_sources': [], 'fetched_sources': ['RFC5861', 'RFC6585', 'RFC9110', 'RFC9111'], 'fixture_files': {'prompt.txt': {'sha256': 'aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df', 'state': 'verified'}, 'search_tool.py': {'sha256': 'c6922e280f496eff4c2d0a0feef9b34ca9d0a9c038b9489b39ce9e7311a32307', 'state': 'verified'}}, 'fixture_integrity': 'verified', 'live_required_source_count': 3, 'live_sources': ['RFC5861', 'RFC6585', 'R",
+      "checks": {
+        "Actual search tool use": "10/10",
+        "Required authoritative sources retrieved": "15/15",
+        "Both Retry-After forms": "12/12",
+        "429 meaning and cache handling": "12/12",
+        "503 Retry-After allowed": "8/8",
+        "Stale-if-error duration": "8/8",
+        "Retry time calculation": "10/10",
+        "Correct primary-source citations": "15/15",
+        "Bounded and jittered retry policy": "5/5",
+        "Retrieval scope honestly labeled": "5/5"
       }
     }
   ]

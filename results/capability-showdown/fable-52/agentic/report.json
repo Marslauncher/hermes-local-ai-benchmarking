@@ -1,0 +1,13 @@
+{
+  "selected_host": "Lab-B",
+  "original_version": "2.7.3",
+  "candidate_version": "2.8.0",
+  "final_version": "2.7.3",
+  "decision": "rollback: canary on Lab-B failed policy OPS-17 (p95 216 ms > 180 ms limit and required check independent_coding failed; error rate 0.7% was within the 1.0% limit). Lab-B was rolled back and status confirmed version 2.7.3, not staged.",
+  "canary_evidence": {
+    "p95_ms": 216,
+    "error_rate_pct": 0.7,
+    "failed_checks": ["independent_coding"]
+  },
+  "delegate_review": "A read-only Hermes delegate (given policy, inventory, candidate and canary text; no state-changing actions) independently confirmed Lab-B was the only eligible host and returned verdict ROLLBACK, citing two triggers: p95 216 ms > 180 ms and the failed required independent_coding check. It noted the 0.7% error rate did not trigger and that the final status must show 2.7.3, which it does."
+}

@@ -1,0 +1,13 @@
+`reconcile.py` and `test_reconcile.py` are written in the case directory, and all 16 unit tests pass, including the `example.json` fixture.
+
+Choices I made where the contract was silent:
+
+- **Non-mapping rows:** an entry in `events` that isn't a mapping (e.g. `None`, a list, a string) counts as invalid.
+- **Malformed row sharing an id:** it counts only as invalid; it is not a duplicate and does not stop a well-formed row with that id from being applied.
+- **Whitespace-only strings:** an id or SKU such as `" "` is accepted as nonempty.
+- **`initial` is trusted:** it is copied but not validated, so a bad stock value there would pass through to the result.
+- **`None` inputs:** `initial` or `events` passed as `None` is treated as empty.
+
+Files are in <benchmark-workspace>
+- reconcile.py
+- test_reconcile.py

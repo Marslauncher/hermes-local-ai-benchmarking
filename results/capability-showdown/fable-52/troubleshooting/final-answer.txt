@@ -1,0 +1,10 @@
+The report is written to `report.json`; the write tool's JSON syntax check passed, but my own field-check script was blocked by the sandbox, so the field list was not separately validated.
+
+- **Diagnosis:** `cause_code` is `admission_memory`, `stage` is `preflight`. The new checkpoint needs 22418 MiB plus a 768 MiB reserve (23186 MiB free), but only 6950 MiB was free because the nightly VM worker started at 08:00:00. Admission was denied at 08:01:02–08:01:03 (ADM-17/ADM-18) before any decoder request started.
+- **Red herring:** the client's "network timeout" at 08:01:08 (CLIENT-9) is a generic gateway mapping of the admission denial. DNS and TLS succeeded at 08:00:13 and 08:00:14; GPU health (THERM-5) and tool calls (TOOL-7, zero) are also clean.
+- **Safe alternative:** stay on the previous route (ALT-2). It needs 5120 MiB (5888 with reserve), fits in the current free memory with 1062 MiB to spare, and requires no VM, network or firewall change. Its limit is a 16K context.
+- **Path to the candidate:** gracefully save the VM state under an acknowledged maintenance window, confirm at least 23186 MiB free, run an isolated test, then restore the VM.
+- **Tight margin:** the save is estimated to recover 16500 MiB, giving about 23450 MiB free — only 264 MiB above the requirement. The report treats anything below 23186 MiB as a no-go.
+- **Cannot coexist:** the candidate and the VM do not fit on the 24576 MiB card together. Production therefore stays on the previous route after the test until the rollout is rescheduled outside the VM window or given separate capacity.
+
+Nothing was repaired or contacted, and the input files are untouched.

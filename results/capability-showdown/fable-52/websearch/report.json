@@ -1,0 +1,45 @@
+{
+  "retry_after_formats": [
+    "HTTP-date (an absolute date/time, e.g. 'Retry-After: Fri, 31 Dec 1999 23:59:59 GMT')",
+    "delay-seconds (a non-negative decimal integer number of seconds to wait after receiving the response, e.g. 'Retry-After: 120')"
+  ],
+  "http_429_meaning": "429 Too Many Requests: the user has sent too many requests in a given amount of time (\"rate limiting\"). The response SHOULD include details explaining the condition and MAY include a Retry-After header indicating how long to wait before making a new request (RFC 6585, Section 4).",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30Z",
+  "recommendation": "Treat Retry-After as a minimum wait: do not retry a 429 or 503 before the indicated time (delay-seconds counted from when the response was received, or the given HTTP-date); here, no earlier than 2025-01-01T12:01:30Z. When the header is absent, use capped exponential backoff (for example base 1 s, doubling, capped at 60 s). In both cases add random jitter on top of the wait (never subtracting from a Retry-After value) so that clients throttled at the same moment do not all retry at the same instant. Bound the retries: at most about 3 to 5 attempts and a total retry time budget per request, after which the error is surfaced to the caller; clamp unreasonably large Retry-After values to a maximum (for example 1 hour) by failing fast rather than retrying early. Retry automatically only idempotent requests, share the backoff state per host so one 429 pauses all concurrent requests to that origin instead of each one retrying independently, and use a circuit breaker or client-side rate limiter when failures persist. Never store a 429 response in a cache. During 500/502/503/504 errors a cache may serve a stored response for up to 120 seconds past its freshness lifetime when stale-if-error=120 applies and no directive such as no-cache or must-revalidate prohibits it.",
+  "citations": [
+    {
+      "rfc": "RFC9110",
+      "section": "10.2.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "supports": "Retry-After = HTTP-date / delay-seconds; delay-seconds is a non-negative decimal integer of seconds to delay after receiving the response."
+    },
+    {
+      "rfc": "RFC6585",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.txt",
+      "supports": "429 means too many requests in a given amount of time (rate limiting); MAY include Retry-After; responses with the 429 status code MUST NOT be stored by a cache."
+    },
+    {
+      "rfc": "RFC9110",
+      "section": "15.6.4",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "supports": "503 Service Unavailable: the server MAY send a Retry-After header field to suggest how long the client should wait before retrying."
+    },
+    {
+      "rfc": "RFC5861",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861.txt",
+      "supports": "stale-if-error = delta-seconds; the value is the upper limit to staleness when an error (500, 502, 503 or 504) is encountered, so stale-if-error=120 allows use for up to 120 seconds after the response becomes stale."
+    },
+    {
+      "rfc": "RFC9111",
+      "section": "4.2.4",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.txt",
+      "supports": "A cache must not serve a stale response if prohibited by a directive such as no-cache or must-revalidate, and may do so only when disconnected or explicitly permitted, e.g. by RFC 5861 extension directives."
+    }
+  ],
+  "retrieval_scope": "All four sources (RFC9110, RFC6585, RFC5861, RFC9111) were retrieved live through search_tool.py from the official RFC Editor HTTPS URLs; each fetch is recorded in search-events.jsonl with state 'live' and HTTP status 200. No fallback summary was used. The cited statements were checked against the fetched texts (fetched-RFC*.txt). Three searches were run against the tool's fixed local index, which is not a live web search. No other network requests were made."
+}

@@ -1,0 +1,18 @@
+report.json is written and parses as valid JSON. All four RFCs were fetched live from the RFC Editor (HTTP 200, no fallback used), and I checked each answer against the fetched text.
+
+- **Retry-After syntaxes:** either an HTTP-date or delay-seconds, a non-negative integer number of seconds counted from receipt of the response (RFC 9110, section 10.2.3).
+- **429:** the user has sent too many requests in a given amount of time ("rate limiting"). It may carry Retry-After, and the response must not be stored by a cache (RFC 6585, section 4).
+- **503 with Retry-After:** allowed; the server MAY send it (RFC 9110, section 15.6.4).
+- **stale-if-error=120:** the cache may serve the response for up to 120 seconds after it becomes stale, when a 500, 502, 503 or 504 error is encountered (RFC 5861, section 4). RFC 9111, section 4.2.4 is cited for the condition that no directive such as no-cache or must-revalidate prohibits it.
+- **Next retry:** 2025-01-01T12:01:30Z (12:00:00 UTC plus 90 seconds).
+- **Recommendation:** treat Retry-After as a minimum wait and add jitter on top of it. Without the header, use capped exponential backoff. Limit retries to about 3 to 5 attempts within a total time budget, retry only idempotent requests, and share backoff state per host.
+
+A scripted check of the report was blocked by the command approval policy, so I validated the JSON with `python3 -m json.tool` instead; the 90-second addition was done by hand.
+
+The citations in report.json each carry an extra `supports` field beyond the requested `rfc`, `section` and `url`.
+
+search-events.jsonl is retained with 3 searches and 4 live fetches. The tool also left the fetched RFC texts (fetched-RFC*.txt) in the case directory. Input fixtures and the tool are unmodified.
+
+Files are in <benchmark-workspace>
+- report.json
+- search-events.jsonl

@@ -1,0 +1,82 @@
+"""Reconcile out-of-order, possibly duplicated inventory events."""
+
+from collections.abc import Mapping
+
+__all__ = ["reconcile"]
+
+
+def _is_int(value):
+    """True for real integers only; booleans are not integers here."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _parse(event):
+    """Return (ts, id, sku, delta) for a well-formed event, else None."""
+    if not isinstance(event, Mapping):
+        return None
+    try:
+        event_id = event["id"]
+        ts = event["ts"]
+        sku = event["sku"]
+        delta = event["delta"]
+    except Exception:  # missing key, or a misbehaving mapping
+        return None
+    if not isinstance(event_id, str) or not event_id:
+        return None
+    if not isinstance(sku, str) or not sku:
+        return None
+    if not _is_int(ts) or ts < 0:
+        return None
+    if not _is_int(delta) or delta == 0:
+        return None
+    # Normalise subclasses to plain builtins so the result is JSON-serializable.
+    return int(ts), str(event_id), str(sku), int(delta)
+
+
+def reconcile(initial, events):
+    """Apply `events` to `initial` stock and report the outcome.
+
+    Returns a dict with exactly the keys `stock`, `applied`, `rejected`,
+    `duplicate_count` and `invalid_count`. Neither input is mutated.
+    """
+    stock = {}
+    if initial is not None:
+        for sku, quantity in initial.items():
+            stock[sku] = quantity
+
+    valid = []
+    invalid_count = 0
+    for event in (events if events is not None else ()):
+        parsed = _parse(event)
+        if parsed is None:
+            invalid_count += 1
+        else:
+            valid.append(parsed)
+
+    # sorted() is stable, so identical (ts, id) pairs keep input order.
+    valid.sort(key=lambda item: (item[0], item[1]))
+
+    applied = []
+    rejected = []
+    seen = set()
+    duplicate_count = 0
+    for _ts, event_id, sku, delta in valid:
+        if event_id in seen:
+            duplicate_count += 1
+            continue
+        # An id is consumed by its first occurrence even if that one is rejected.
+        seen.add(event_id)
+        new_quantity = stock.get(sku, 0) + delta
+        if new_quantity < 0:
+            rejected.append(event_id)
+            continue
+        stock[sku] = new_quantity
+        applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

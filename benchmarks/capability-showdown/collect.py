@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Stage only declared synthetic test outputs and audited receipts for the public comparison."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+
+ROOT=Path(__file__).resolve().parent
+BASE_URL='https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/'
+FILES={
+ 'coding':('reconcile.py','test_reconcile.py'),
+ 'agentic':('report.json','state.json','actions.jsonl'),
+ 'websearch':('report.json','search-events.jsonl'),
+ 'troubleshooting':('report.json',),
+ 'image_generation':('artwork.svg','native-image.png','image-backend.json'),
+ 'dashboards':('dashboard.html',),
+ 'object_design':('design.json',),
+}
+METRICS=('model_id','model','provider','reported_model','hermes_revision','harness','category','host','status','started_utc','ended_utc','exit_code','wall_s','reasoning_requested','reasoning_effective','input_tokens','output_tokens','cache_read_tokens','cache_write_tokens','reasoning_tokens','decode_tok_s','e2e_tok_s','first_visible_s','tokens_source','tool_calls','tool_errors','prompt_sha256','final_answer_present','output','output_present','runtime','runtime_revision','model_revision','quant','context_tokens','placement','notes')
+PRIVATE_PATTERNS=[re.compile(p,re.I) for p in [r'(?m)-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----',r'(?<![a-z0-9])(?:sk-proj-|sk-ant-|ghp_|gho_|github_pat_)[a-z0-9_-]{20,}',r'(?i)["\']?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|authorization)["\']?\s*[:=]\s*["\']?[A-Za-z0-9_./+-]{25,}']]
+
+def safe_text(source):
+    value=source.read_text(errors='strict')
+    if any(p.search(value) for p in PRIVATE_PATTERNS):raise ValueError(f'Secret-like text in {source.name}; review before publishing')
+    value=re.sub(r'/Users/[^/\s"\']+/Documents/Codex/[^\s"\']+', '<benchmark-workspace>', value)
+    value=re.sub(r'(?i)[A-Z]:\\Users\\[^\\\s"\']+\\[^\s"\']+', '<benchmark-workspace>',value)
+    return value
+
+def write_json(path,value):path.write_text(json.dumps(value,indent=2,ensure_ascii=False)+'\n')
+
+def stage_artifact(source,out_dir,public_rel):
+    if not source.is_file() or source.is_symlink():return None
+    if source.stat().st_size>5_000_000:raise ValueError(f'Artifact too large: {source.name}')
+    name=source.name+('.txt' if source.suffix in ('.py','.html','.svg') else '')
+    dest=out_dir/name
+    if source.suffix=='.png':
+        if source.read_bytes()[:8]!=b'\x89PNG\r\n\x1a\n':raise ValueError('Invalid PNG artifact')
+        shutil.copyfile(source,dest)
+    elif source.suffix=='.stl':shutil.copyfile(source,dest)
+    else:dest.write_text(safe_text(source))
+    rel=f'{public_rel}/{name}'
+    return {'name':source.name,'url':BASE_URL+rel,'sha256':hashlib.sha256(dest.read_bytes()).hexdigest()}
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--runs',type=Path,default=ROOT/'runs');parser.add_argument('--model');parser.add_argument('--require-grade',action='store_true');args=parser.parse_args()
+    model_set={r['id'] for r in json.loads((ROOT/'models.json').read_text())}
+    public=ROOT/'public-results';public.mkdir(exist_ok=True)
+    recs=ROOT/'receipts';recs.mkdir(exist_ok=True)
+    previews=ROOT/'site'/'previews';previews.mkdir(exist_ok=True)
+    for source in sorted(args.runs.glob('*/*/receipt.json')):
+        rec=json.loads(source.read_text()); mid=rec.get('model_id'); cid=rec.get('category')
+        if mid not in model_set or cid not in FILES or (args.model and mid!=args.model):continue
+        run=source.parent; grade=rec.get('grade')
+        if not grade and (run/'grade.json').exists():grade=json.loads((run/'grade.json').read_text())
+        if args.require_grade and not grade:continue
+        if grade is not None and not isinstance(grade,dict):raise ValueError('Grade must be a dict')
+        out=public/mid/cid;out.mkdir(parents=True,exist_ok=True);public_rel=f'{mid}/{cid}'
+        artifacts=[]
+        for name in FILES[cid]:
+            item=stage_artifact(run/'case'/name,out,public_rel)
+            if item:artifacts.append(item)
+        if (run/'final-answer.txt').exists():
+            item=stage_artifact(run/'final-answer.txt',out,public_rel)
+            if item:artifacts.append(item)
+        preview=None
+        # Publish only independently rendered PNGs and derived STL. Raw generated executable files are plain text.
+        for candidate in (run/'graded',run/'grading',run/'artifacts',run/'case'):
+            if not candidate.is_dir():continue
+            for name in ('preview.png','artwork.png','artwork-preview.png','dashboard.png','dashboard-preview.png','design.png','design-preview.png','design.stl','design-preview.stl','object.stl','model.stl'):
+                a=candidate/name
+                item=stage_artifact(a,out,public_rel)
+                if item and item['url'] not in [x['url'] for x in artifacts]:artifacts.append(item)
+                if item and a.suffix=='.png' and preview is None:
+                    filename=f'{mid}-{cid}.png';shutil.copyfile(out/a.name,previews/filename);preview=f'previews/{filename}'
+        sanitized={k:rec[k] for k in METRICS if k in rec}
+        if rec.get('grade') is None and not grade and rec.get('status')=='complete':sanitized['status']='awaiting_grade'
+        if grade:
+            sanitized['grade']=grade
+            sanitized['score']=grade.get('score') if grade.get('assessed_score',100)==100 else None
+            if grade.get('assessed_score',100)<100:
+                sanitized['notes']=f'Provisional grade {grade.get("score")}/{grade.get("assessed_score")} assessed points; full grade awaits checker recovery.'
+                sanitized['status']='partial_grade'
+        elif rec.get('score') is not None:sanitized['score']=rec['score']
+        else:sanitized['score']=None
+        sanitized['artifacts']=artifacts
+        # Audit the receipt text before writing public files. Private absolute paths are replaced.
+        raw=json.dumps(sanitized,indent=2,ensure_ascii=False)
+        if any(p.search(raw) for p in PRIVATE_PATTERNS):raise ValueError(f'Secret-like text in {mid}/{cid} receipt')
+        raw=re.sub(r'/Users/[^/\s"\']+/Documents/Codex/[^\s"\']+', '<benchmark-workspace>', raw)
+        receipt_path=out/'receipt.json';receipt_path.write_text(raw+'\n')
+        cell=dict((k,v) for k,v in sanitized.items() if k!='grade' and k in ('model_id','category','status','score','host','wall_s','input_tokens','output_tokens','decode_tok_s','e2e_tok_s','reasoning_requested','reasoning_effective','notes','started_utc'))
+        cell['run_id']=f'{mid}-{cid}-1';cell['finished_utc']=rec.get('ended_utc');cell['evidence']=BASE_URL+public_rel+'/receipt.json';cell['outputs']=artifacts
+        if preview:cell['preview']=preview
+        if grade:
+            summary={}
+            for check in grade.get('checks',[]):
+                label=check.get('name','check'); points=check.get('points'); maximum=check.get('max_points'); summary[label]=f'{points}/{maximum}' if maximum is not None else check.get('detail','Recorded')
+            cell['checks']=summary
+            cell['notes']=(cell.get('notes','')+' '+('Native raster output is reported separately. ' if cid=='image_generation' else '')).strip()
+            if cid=='image_generation':
+                cell['notes'] += ' Raster output: '+('present' if (run/'case'/'native-image.png').exists() else 'not produced')+'.'
+            if cid=='websearch' and grade.get('metrics'):
+                cell['notes']+=' Retrieval: '+str(grade['metrics'])[:450]
+        write_json(recs/f'{mid}-{cid}.json',cell)
+        print(mid,cid,cell.get('status'),cell.get('score'))
+
+if __name__=='__main__':main()

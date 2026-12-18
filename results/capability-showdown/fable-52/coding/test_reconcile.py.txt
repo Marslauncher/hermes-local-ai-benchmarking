@@ -1,0 +1,148 @@
+import copy
+import json
+import os
+import unittest
+
+from reconcile import reconcile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def ev(event_id, ts, sku, delta, **extra):
+    event = {"id": event_id, "ts": ts, "sku": sku, "delta": delta}
+    event.update(extra)
+    return event
+
+
+class ReconcileTests(unittest.TestCase):
+    def test_example_fixture(self):
+        with open(os.path.join(HERE, "example.json")) as handle:
+            case = json.load(handle)
+        self.assertEqual(reconcile(case["initial"], case["events"]), case["expected"])
+
+    def test_empty_inputs(self):
+        self.assertEqual(
+            reconcile({}, []),
+            {"stock": {}, "applied": [], "rejected": [],
+             "duplicate_count": 0, "invalid_count": 0},
+        )
+
+    def test_exact_keys_and_json_serializable(self):
+        result = reconcile({"A": 1}, [ev("a", 0, "A", 1)])
+        self.assertEqual(
+            set(result),
+            {"stock", "applied", "rejected", "duplicate_count", "invalid_count"},
+        )
+        json.dumps(result)
+
+    def test_inputs_not_mutated(self):
+        initial = {"A": 4}
+        events = [ev("b", 2, "A", -1), ev("a", 1, "B", 5), {"id": "bad"}]
+        initial_before = copy.deepcopy(initial)
+        events_before = copy.deepcopy(events)
+        result = reconcile(initial, events)
+        self.assertEqual(initial, initial_before)
+        self.assertEqual(events, events_before)
+        self.assertIsNot(result["stock"], initial)
+        result["stock"]["A"] = 999
+        self.assertEqual(initial, initial_before)
+
+    def test_orders_by_timestamp_then_id(self):
+        events = [ev("b", 5, "A", 1), ev("c", 1, "A", 1), ev("a", 5, "A", 1),
+                  ev("B", 5, "A", 1), ev("10", 5, "A", 1), ev("9", 5, "A", 1)]
+        result = reconcile({}, events)
+        # Lexicographic, not numeric: "10" < "9" < "B" < "a" < "b".
+        self.assertEqual(result["applied"], ["c", "10", "9", "B", "a", "b"])
+        self.assertEqual(result["stock"], {"A": 6})
+
+    def test_ordering_decides_rejection(self):
+        # The withdrawal arrives first but is timestamped after the deposit.
+        result = reconcile({}, [ev("out", 2, "A", -3), ev("in", 1, "A", 3)])
+        self.assertEqual(result["applied"], ["in", "out"])
+        self.assertEqual(result["rejected"], [])
+        self.assertEqual(result["stock"], {"A": 0})
+
+    def test_invalid_events(self):
+        bad = [
+            None, 7, "event", [], ["id", "ts", "sku", "delta"], {},
+            {"id": "m", "ts": 1, "sku": "A"},            # missing delta
+            {"id": "m", "ts": 1, "delta": 1},            # missing sku
+            {"id": "m", "sku": "A", "delta": 1},         # missing ts
+            {"ts": 1, "sku": "A", "delta": 1},           # missing id
+            ev("", 1, "A", 1), ev(None, 1, "A", 1), ev(5, 1, "A", 1),
+            ev(b"m", 1, "A", 1),
+            ev("m", 1, "", 1), ev("m", 1, None, 1), ev("m", 1, 3, 1),
+            ev("m", -1, "A", 1), ev("m", 1.0, "A", 1), ev("m", "1", "A", 1),
+            ev("m", True, "A", 1), ev("m", False, "A", 1), ev("m", None, "A", 1),
+            ev("m", 1, "A", 0), ev("m", 1, "A", 1.5), ev("m", 1, "A", 2.0),
+            ev("m", 1, "A", "1"), ev("m", 1, "A", True), ev("m", 1, "A", False),
+            ev("m", 1, "A", None), ev("m", float("nan"), "A", 1),
+        ]
+        result = reconcile({"A": 2}, bad)
+        self.assertEqual(result["invalid_count"], len(bad))
+        self.assertEqual(result["duplicate_count"], 0)
+        self.assertEqual(result["applied"], [])
+        self.assertEqual(result["rejected"], [])
+        self.assertEqual(result["stock"], {"A": 2})
+
+    def test_invalid_rows_do_not_claim_an_id(self):
+        # A malformed row sharing an id is invalid, not a duplicate, and does
+        # not stop the well-formed row from being applied.
+        events = [ev("x", 0, "A", 0), ev("x", 5, "A", 2), ev("x", True, "A", 2)]
+        result = reconcile({}, events)
+        self.assertEqual(result["invalid_count"], 2)
+        self.assertEqual(result["duplicate_count"], 0)
+        self.assertEqual(result["applied"], ["x"])
+        self.assertEqual(result["stock"], {"A": 2})
+
+    def test_extra_fields_and_ts_zero_are_fine(self):
+        result = reconcile({}, [ev("a", 0, "A", 2, note=None, nested={"k": [1]})])
+        self.assertEqual(result["applied"], ["a"])
+        self.assertEqual(result["invalid_count"], 0)
+
+    def test_duplicate_keeps_earliest_timestamp(self):
+        events = [ev("x", 9, "A", 100), ev("x", 2, "B", 7), ev("x", 5, "C", 1)]
+        result = reconcile({}, events)
+        self.assertEqual(result["applied"], ["x"])
+        self.assertEqual(result["stock"], {"B": 7})
+        self.assertEqual(result["duplicate_count"], 2)
+
+    def test_identical_ts_and_id_keeps_first_in_input_order(self):
+        events = [ev("x", 3, "A", 1), ev("x", 3, "B", 50), ev("x", 3, "A", 9)]
+        result = reconcile({}, events)
+        self.assertEqual(result["stock"], {"A": 1})
+        self.assertEqual(result["duplicate_count"], 2)
+
+    def test_duplicate_of_rejected_event_is_not_retried(self):
+        events = [ev("x", 1, "A", -5), ev("in", 2, "A", 10), ev("x", 3, "A", -5)]
+        result = reconcile({}, events)
+        self.assertEqual(result["rejected"], ["x"])
+        self.assertEqual(result["applied"], ["in"])
+        self.assertEqual(result["duplicate_count"], 1)
+        self.assertEqual(result["stock"], {"A": 10})
+
+    def test_rejection_does_not_create_unseen_sku(self):
+        result = reconcile({"A": 1}, [ev("n", 1, "NEW", -1), ev("a", 2, "A", -2)])
+        self.assertEqual(result["rejected"], ["n", "a"])
+        self.assertEqual(result["stock"], {"A": 1})
+
+    def test_zero_quantities_preserved(self):
+        result = reconcile({"Z": 0, "A": 3},
+                           [ev("a", 1, "A", -3), ev("b", 2, "B", 4), ev("c", 3, "B", -4)])
+        self.assertEqual(result["stock"], {"Z": 0, "A": 0, "B": 0})
+        self.assertEqual(result["applied"], ["a", "b", "c"])
+
+    def test_large_integers(self):
+        big = 10 ** 30
+        result = reconcile({}, [ev("a", big, "A", big), ev("b", big + 1, "A", -big)])
+        self.assertEqual(result["stock"], {"A": 0})
+        self.assertEqual(result["applied"], ["a", "b"])
+
+    def test_accepts_tuple_and_generator_events(self):
+        events = (ev("b", 2, "A", 1), ev("a", 1, "A", 1))
+        self.assertEqual(reconcile({}, events)["applied"], ["a", "b"])
+        self.assertEqual(reconcile({}, (e for e in events))["applied"], ["a", "b"])
+
+
+if __name__ == "__main__":
+    unittest.main()

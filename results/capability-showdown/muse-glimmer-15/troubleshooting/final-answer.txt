@@ -1,0 +1,5 @@
+Wrote `report.json` (6569 bytes, JSON lint passed) in the case directory.
+
+Diagnosis: `admission_memory` at `preflight` — ADM-17/ADM-18 denied the 22418 MiB checkpoint with only 6950 MiB free (+768 MiB reserve) before any decoder request started. Red herring: CLIENT-9's generic "network timeout", despite DNS/TLS success at 08:00:13–08:00:14.
+
+Plan keeps production on the validated previous route (5120 MiB, 16K context, 3/3 recall/tools) with no network/firewall/DNS/driver changes, gracefully saves the VM (expecting ~23450 MiB free, above the 23186 MiB threshold), isolated-tests the candidate, and restores the VM / rolls back to the previous route if gates fail.

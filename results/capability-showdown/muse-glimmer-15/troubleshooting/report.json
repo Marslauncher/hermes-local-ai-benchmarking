@@ -1,0 +1,58 @@
+{
+  "primary_cause": "New packed checkpoint admission denied for insufficient GPU memory: required 22418 MiB but only 6950 MiB available (plus 768 MiB reserve), before any decoder request started, due to the nightly VM worker holding VRAM.",
+  "cause_code": "admission_memory",
+  "stage": "preflight",
+  "evidence": [
+    {
+      "reference": "2026-10-09T08:01:02Z [ADM-17]",
+      "explanation": "Admission required=22418MiB available=6950MiB reserve=768MiB: insufficient GPU memory. Shortfall is 22418+768-6950 = 16236 MiB against the admission threshold."
+    },
+    {
+      "reference": "2026-10-09T08:01:03Z [ADM-18] and connections.csv 08:01:03 decoder_request=not_started",
+      "explanation": "Admission was denied before the first token and no decoder request started, so failure occurred at preflight/admission, not during generation or tools."
+    },
+    {
+      "reference": "2026-10-09T08:00:00Z [SCHED-42]",
+      "explanation": "Nightly VM worker began just before the rollout with free VRAM=7050MiB while system_free=29GiB, indicating VRAM (not system RAM) was consumed by the co-resident workload."
+    },
+    {
+      "reference": "2026-10-09T08:03:09Z [SCHED-44]",
+      "explanation": "VM state can be gracefully saved with estimated GPU recovery 16500MiB. 6950+16500=23450MiB, which exceeds the required 22418+768=23186MiB, so graceful VM suspension makes admission feasible without hardware changes."
+    },
+    {
+      "reference": "2026-10-09T08:00:13Z [NET-2] and 2026-10-09T08:00:14Z [TLS-4], corroborated by connections.csv 08:00:13 DNS=success and 08:00:14 TLS=success",
+      "explanation": "DNS resolved successfully (RTT=2ms) and TLS was accepted with a certificate valid for 72d, ruling out dns_failure and tls_expiry."
+    },
+    {
+      "reference": "2026-10-09T08:01:54Z [THERM-5] and 2026-10-09T08:02:50Z [TOOL-7]",
+      "explanation": "GPU temp 34C, utilization 1%, driver health OK with no hardware faults, and tool calls=0 for the rollout request, ruling out gpu_driver and tool_loop; generation and tools were never reached."
+    },
+    {
+      "reference": "2026-10-09T08:03:50Z [ALT-2] and environment.json production_previous_route_need_mib=5120, validated_context=16384",
+      "explanation": "Previous route is validated at 5120MiB free required, 16K context, 3/3 recall and tools gate. Current free VRAM 6950MiB already exceeds 5120MiB, so it can keep production available immediately with no network, firewall, driver, or DNS change."
+    },
+    {
+      "reference": "2026-10-09T08:02:08Z [SCHED-43]",
+      "explanation": "Prior route still healthy but new rollout unavailable, confirming a rollout-specific admission failure rather than a whole-service outage."
+    }
+  ],
+  "red_herring": "2026-10-09T08:01:08Z [CLIENT-9] gateway retry displayed \"network timeout\" (generic error mapping). DNS and TLS had already succeeded and the admission denial at 08:01:02-08:01:03 preceded the retry, so the network-timeout label misattributes an admission_memory failure to the network.",
+  "mitigation": [
+    "1. Immediately keep production on the validated previous route (ALT-2): requires 5120 MiB free, 16K context, 3/3 recall and tools gate. Current free VRAM is 6950 MiB, so this is available now with no change to network, firewall, driver, or DNS, and no VM disruption.",
+    "2. Acknowledge the maintenance window and do not kill or force-stop the nightly VM worker. Save its state only via the graceful approved control (policy in environment.json), respecting normal workloads.",
+    "3. After graceful save, confirm free VRAM recovers by about 16500 MiB to approximately 23450 MiB, i.e. at least 23186 MiB (22418 MiB checkpoint/KV + 768 MiB reserve). Do not attempt candidate admission until this threshold is met.",
+    "4. Admit the new packed checkpoint in an isolated test only, after the free-VRAM threshold is confirmed, and verify first-token generation before any production cutover.",
+    "5. Only if the isolated test passes all verification thresholds, cut production over to the new checkpoint; otherwise leave production on the previous route and restore the VM.",
+    "6. Restore the nightly VM from its gracefully saved state after the isolated test completes, and re-confirm both the VM and the active inference route are healthy before closing the incident."
+  ],
+  "verification": [
+    "1. Network unchanged and healthy: DNS resolve success and TLS accepted with certificate valid for 72d (as at 08:00:13-08:00:14); no DNS, TLS, firewall, or driver changes made.",
+    "2. GPU headroom: free VRAM >= 23186 MiB (22418 MiB required + 768 MiB reserve) before candidate admission; expect approximately 23450 MiB after graceful VM save (6950 + 16500 MiB recovery).",
+    "3. Admission succeeds: no ADM insufficient-GPU-memory denial; decoder_request transitions from not_started to started and first token is generated.",
+    "4. Generation and tools work on the candidate: tool calls > 0 on a tool-enabled test request (baseline rollout request had 0 because it never started), with GPU temp and utilization normal and driver health OK (baseline 34C, 1%).",
+    "5. Quality gates on the active route: previous-route baseline is 16K context and 3/3 recall and tools gate; candidate must meet or exceed 16K context and 3/3 recall/tools before production cutover.",
+    "6. After VM restore: confirm the nightly VM resumes from its saved state and that the active inference route still has sufficient free VRAM for its requirement (5120 MiB for previous route, or 23186 MiB for the new checkpoint) and remains healthy."
+  ],
+  "rollback": "If free VRAM after graceful VM save is below 23186 MiB, if admission is denied again, or if first-token, tool, recall, or 16K-context gates fail, keep or return production to the validated previous route (5120 MiB required, 16K context, 3/3 recall and tools gate), which was still healthy at 08:02:08Z [SCHED-43]. Then restore the nightly VM from its gracefully saved state via the approved control and re-confirm VM and previous-route health before closing the incident. Do not alter firewall, driver, or DNS during rollback.",
+  "avoidance": "Safe alternative: keep serving production on the validated previous route (5120 MiB free required, 16384-token context, 3/3 recall and tools gate) while the new checkpoint is unadmittable. Current free VRAM (6950 MiB) already exceeds 5120 MiB, so this keeps the service available immediately without changing network or firewall settings, without altering DNS/driver, and without disrupting the nightly VM worker."
+}

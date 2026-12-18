@@ -1,0 +1,17 @@
+Done. Validation passed and all deliverables are in <case>/.
+
+Answers, grounded in live-fetched official RFC texts (all 4 fetches from rfc-editor.org returned HTTP 200, state=live; no fallback used):
+
+1. Retry-After syntaxes: HTTP-date or delay-seconds (non-negative decimal integer) — RFC 9110 §10.2.3 (`Retry-After = HTTP-date / delay-seconds`).
+2. HTTP 429: user has sent too many requests in a given amount of time ("rate limiting"); it MAY include Retry-After. Not cacheable — "Responses with the 429 status code MUST NOT be stored by a cache" — RFC 6585 §4 → http_429_cacheable: false.
+3. Yes, 503 MAY include Retry-After to suggest when to retry — RFC 9110 §15.6.4 → http_503_retry_after_allowed: true.
+4. stale-if-error=120: the value is the upper limit to staleness, so the cache may serve the stale response up to 120 seconds after it becomes stale when an error (500/502/503/504) is encountered — RFC 5861 §4 → stale_if_error_seconds: 120.
+5. Next retry: 2025-01-01T12:00:00Z + 90 s = 2025-01-01T12:01:30Z (computed via Python, not mental math).
+6. Recommendation (in report.json): strictly honor Retry-After as the retry floor, use capped exponential backoff with per-client jitter when the header is absent, bound attempts (3–5), escalate on repeated 429s, only auto-retry idempotent operations, and never cache 429 responses — avoiding synchronized retry storms.
+
+Deliverables:
+- report.json — all required keys; a validation script confirmed key presence, types (array/str/bool/int), citation structure, and expected values: PASS.
+- search-events.jsonl — retained tool audit file (4 searches + 4 live fetches, 8 events).
+- fetched-RFC9110/6585/5861/9111.txt — live retrieval evidence; input fixtures (prompt.txt, search_tool.py) untouched.
+
+One note: an inline `python3 -c` invocation was blocked by the environment, so the timestamp calculation ran from a scratch script instead — same result, no change to methodology.

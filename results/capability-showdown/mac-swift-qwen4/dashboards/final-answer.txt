@@ -1,0 +1,14 @@
+Done. All 32 behavioral assertions pass in headless Chrome against the real file.
+
+Deliverable: <case>/dashboard.html (single self-contained file, inline CSS/JS, fixture embedded verbatim — verified semantically identical to devices.json; no fetch/XHR/remote src or href anywhere).
+
+What it includes:
+- Dark ops-style layout, responsive grid; devices grouped into four color-accented subnet cards (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 198.18.0.0/24) with per-subnet online tallies.
+- Per row: selection checkbox, IP/name, manufacturer, packet loss, port chips, ONLINE/OFFLINE status badge (offline rows dimmed with a red badge), inline SVG sparkline of the 6-sample latency history (null gaps drawn as dashed hollow markers, `role="img"` + aria-label with the values), and a Details button.
+- `#total-count`/`#online-count`/`#offline-count` computed once from the fixture (6/4/2), unaffected by filters.
+- `#hide-offline` (unchecked on load) hides offline devices; `#subnet-filter` with the exact five option values filters and collapses empty subnet sections.
+- `#scan-selected` renders simulated results in `#scan-results` from fixture ports for selected *visible* devices only (verified: a selection hidden by the filter is excluded; offline hosts report "unreachable — no open ports").
+- `.details-button` toggles a per-IP panel in `#device-detail` (manufacturer, subnet, loss, ports, full latency history with per-sample readings), with `aria-expanded`/`aria-controls` and focus management.
+- Keyboard/accessibility: labeled controls (`label for=…`), aria-labels on all checkboxes/buttons, aria-live regions, visible focus outlines.
+
+Validation performed: Python static checks (fixture equality, selectors, option values, no external references), `node --check` on the extracted script, and a headless-Chrome iframe harness exercising initial state, both filters, scan selection/visibility rules, details toggle, and count invariance — 32/32 PASS. Input fixtures untouched; test scaffolding kept in the designated scratch directory.

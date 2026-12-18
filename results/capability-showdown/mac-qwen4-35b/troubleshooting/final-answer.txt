@@ -1,0 +1,17 @@
+Done. The deliverable is written and validated:
+
+File: <case>/report.json
+- Valid JSON, all required fields present; cause_code=admission_memory, stage=preflight; 7 evidence items (each only reference+explanation), 6 mitigation steps, 6 verification steps.
+- Input fixtures and tools untouched; no external calls made.
+
+Diagnosis summary:
+
+Primary cause: The new rollout checkpoint was denied at admission/preflight. At 08:01:02Z [ADM-17] it required 22418 MiB (weights+KV) plus a 768 MiB reserve = 23186 MiB, but only 6950 MiB of the 24576 MiB GPU was free — a 16236 MiB shortfall (arithmetic verified). [ADM-18] at 08:01:03Z confirms admission was denied before any decoder request started, matching connections.csv (decoder_request=not_started).
+
+Misleading symptoms (red herring): The client-visible "network timeout" at 08:01:08Z [CLIENT-9] is a generic error mapping, not a real network fault — DNS resolved at 08:00:13Z and TLS was valid for 72d at 08:00:14Z. Zero tool calls at 08:02:50Z are downstream of the preflight denial, and healthy driver/temp readings (34C, 1% util at 08:01:54Z) rule out GPU hardware causes.
+
+Plan highlights:
+- Safe alternative keeping service up with zero network/firewall changes: route production to the previously validated route (ALT-2: 5120 MiB needed, fits current 6950 MiB free, 16K context, 3/3 recall+tools gates).
+- Gracefully save the nightly VM worker via the approved control (policy-compliant; no firewall/driver/DNS changes), freeing an estimated ~16500 MiB → 23450 MiB free, clearing the 23186 MiB threshold with ~264 MiB headroom.
+- Verification: re-run preflight against the ≥23186 MiB gate, canary admission to first token, gateway probe with no retries, recall/tools gate suite, capacity watch through one full workload cycle, post-restore fallback check.
+- Rollback: revert to the previous route and un-save the VM worker; avoid: capacity preflight gate in the rollout pipeline plus fixing the gateway's error mapping so memory denials aren't disguised as network timeouts.

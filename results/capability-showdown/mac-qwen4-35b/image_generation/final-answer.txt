@@ -1,0 +1,26 @@
+All checks pass. Final state of the case directory:
+
+- **artwork.svg** (13 KB) — the mandatory standalone vector poster, 1024×768
+- **image-backend.json** — backend declaration
+- **prompt.txt** — input fixture, untouched
+
+Summary of what was done and verified:
+
+**Deliverable — artwork.svg**
+- Original hand-built inline SVG: dawn sky gradient (deep navy → teal → warm coral horizon), stars, hazy distant headlands, a half-risen coral sun with radial glow and a broken reflection column on the ocean, layered wave strokes and a dark foreground swell for atmospheric depth.
+- Right side: a coral/ivory striped lighthouse on dark rocks (clipPath stripes, glowing lantern room, coral dome) firing two translucent gradient beams across the sky toward the sun, plus lantern glow and drifting light motes.
+- Inset "STATION TELEMETRY" panel bottom-left with three ringed indicator circles labeled LINK (teal), LATENCY (coral), UPTIME (amber), plus status values.
+- Visible text: "Signal at Dawn" (serif, with soft shadow) and "COASTAL NETWORK LAB" (letterspaced teal), footer station line.
+- Required group ids present: `sky`, `sun`, `ocean`, `lighthouse`, `beam`, `monitor`. Meaningful `<title>`/`<desc>` with aria-labelledby. Poster frame + vignette for polish.
+- Palette is navy/teal/warm coral throughout; local font stacks only (Georgia/serif, Helvetica/Arial).
+
+**Compliance verification (real tool output)**
+- `xmllint --noout` → XML well-formed.
+- `rsvg-convert` (librsvg) rendered the file to PNG in the scratch dir without errors → offline-renderable; that preview was validation-only and is not shipped.
+- Grep audit: zero occurrences of `<script`, `foreignObject`, `<image`, `xlink`/`href`, `@import`, `@font-face`, remote `url(...)`, or base64 rasters; the only `http` string is the required SVG namespace.
+- All required strings and ids confirmed present via exact-match grep.
+
+**Optional raster — intentionally omitted**
+- This session's model has no native raster image generation backend (confirmed by a tool-catalog search), and per the rules I did not delegate to any external image generator. `image-backend.json` records this explicitly (`native_raster_backend: null`, `native_raster_output: null`).
+
+Files: <case>/artwork.svg and <case>/image-backend.json

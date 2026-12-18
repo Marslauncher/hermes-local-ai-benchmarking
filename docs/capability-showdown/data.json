@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-18T23:23:48.404697+00:00",
+  "updated_utc": "2026-12-18T23:35:35.001485+00:00",
   "models": [
     {
       "id": "astra-63",
@@ -191,7 +191,7 @@
       "parameters": "35B backbone, 3B active; 20B n-gram embeddings and 2B native MTP",
       "runtime_source": "https://github.com/incoai/splash/commit/dc47951c3e2b778f3acae00dfd598eaa1be59c1b",
       "declared_context": "65,536 configured",
-      "route_evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/coding/receipt.json",
+      "route_evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/agentic/receipt.json",
       "source_label": "Previously measured checkpoint (current pin pending)"
     },
     {
@@ -238,6 +238,21 @@
       "architecture": "Sparse MoE",
       "parameters": "15B total, 2.5B named active",
       "source_label": "Previously measured checkpoint (current pin pending)"
+    },
+    {
+      "id": "mac-muse-glimmer-15",
+      "name": "Muse Glimmer 1.5 30B",
+      "kind": "Local",
+      "platform": "macOS Apple Silicon",
+      "host": "Mac B",
+      "route": "Planned Apple Silicon INT4 / official DFlash 2; compatibility and admission pending",
+      "quant": "Official QAD INT4 target and INT4 DFlash 2 draft; current pin pending",
+      "reasoning": "Medium requested; effective effort pending",
+      "source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/tree/916bf4e6737f6e99751310a7d4c569f21da516aa",
+      "source_label": "Official checkpoint candidate (Mac route pending)",
+      "prior_source": "https://research.meta.ai/blog/muse-glimmer-1-5",
+      "architecture": "Dense multimodal",
+      "parameters": "29.6B incl. perception encoder (text trunk ~27.8B); dense causal transformer"
     }
   ],
   "categories": [
@@ -282,7 +297,7 @@
     "Each category has a fixed score out of 100 using independent acceptance checks and a disclosed scoring rubric. Scores measure the tested work product and tool behavior. The comparison table uses the matched first-pass budget. Extended-budget or secondary-host recovery is retained in the model card. Across matched first-pass repetitions the table uses the median of scored receipts. Overall capability gives equal weight to all seven categories, and is displayed after every category has a score.",
     "Provider decode measures generated tokens during generation when the runtime exposes it. Per-run notes identify provider log, provider response engine timing or client streaming active-generation estimators when recorded. End-to-end generated rate divides reported output tokens by full task wall time, including tool execution and prefill. Partial timeout rates remain labeled; the model-level E2E median includes completed workflows only. Missing cloud engine telemetry stays blank. Tokenizers and reasoning accounting differ across providers. Wall time and accepted work product are the directly comparable user experience metrics. One sample is exploratory rather than a statistically established ranking.",
     "The image task evaluates generated visual output and distinguishes a generated vector artifact, direct raster generation, and separately invoked image-generation tools. A missing native image feature is recorded independently from vector design correctness. A separate qualitative design review uses fixed visual criteria and rendered previews, without changing objective acceptance scores. Dashboard and object outputs are generated from synthetic fixtures, with executable checks confined to the benchmark workspace.",
-    "The original local cohort includes five previously measured RTX 3090 checkpoints plus Muse Glimmer 1.5. The subsequent Apple Silicon cohort includes five distinct previously tested Mac checkpoints. The platform and host are shown for every route, and the same model family can have separate Windows and macOS results. Prior evidence establishes candidate eligibility. New scores come from actual native Hermes runs of this suite."
+    "The original local cohort includes five previously measured RTX 3090 checkpoints plus Muse Glimmer 1.5. The subsequent Apple Silicon cohort includes five distinct previously tested Mac checkpoints and the user-requested Muse Glimmer 1.5 compatibility candidate. The platform and host are shown for every route, and the same model family can have separate Windows and macOS results. Prior evidence establishes candidate eligibility. New scores come from actual native Hermes runs of this suite."
   ],
   "runs": [
     {
@@ -5851,10 +5866,890 @@
         "Native independent delegation observed": "10/10"
       },
       "notes": ""
+    },
+    {
+      "model_id": "mac-swift-qwen4",
+      "reported_model": "capability-swift-qwen4",
+      "hermes_revision": "364f6582025d4c9c85690e1030924699f175b02d",
+      "category": "websearch",
+      "host": "Mac B",
+      "status": "complete",
+      "started_utc": "2026-12-18T23:22:26.748010+00:00",
+      "wall_s": 67.558,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; provider model-specific reasoning strength unverified",
+      "input_tokens": 8141,
+      "output_tokens": 5874,
+      "reasoning_tokens": 3253,
+      "decode_tok_s": 120.853,
+      "e2e_tok_s": 86.948,
+      "tool_calls": {
+        "read_file": 6,
+        "terminal": 8,
+        "write_file": 1
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 13,
+      "first_token_s": 0.569,
+      "reasoning_effort_sent": "medium",
+      "score": 100,
+      "run_id": "mac-swift-qwen4-websearch-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:23:34.310843+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/websearch/receipt.json",
+      "outputs": [
+        {
+          "name": "report.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/websearch/report.json",
+          "sha256": "a58a2156f2d69a8932e4d9a1cf09e176d0de1fa549a3880b2a87488c6a0eae89",
+          "source_sha256": "a58a2156f2d69a8932e4d9a1cf09e176d0de1fa549a3880b2a87488c6a0eae89"
+        },
+        {
+          "name": "search-events.jsonl",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/websearch/search-events.jsonl",
+          "sha256": "d462dd74147f01261e79c0fb950dc6a6f015492f46c18a2c39668ac888d41b01",
+          "source_sha256": "d462dd74147f01261e79c0fb950dc6a6f015492f46c18a2c39668ac888d41b01"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/websearch/provider-boundary.json",
+          "sha256": "12579a1034316a60e2fbcdd0a04fcc67347009c15c6822d589d110a28c0a47dc",
+          "source_sha256": "12579a1034316a60e2fbcdd0a04fcc67347009c15c6822d589d110a28c0a47dc"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/websearch/final-answer.txt",
+          "sha256": "932a5a11fc383b67d14867eced7d0c9a70e5f4ea361df97abf207d7c0e7becfb",
+          "source_sha256": "932a5a11fc383b67d14867eced7d0c9a70e5f4ea361df97abf207d7c0e7becfb"
+        }
+      ],
+      "provider_api_calls": 13,
+      "checks": {
+        "Actual search tool use": "10/10",
+        "Required authoritative sources retrieved": "15/15",
+        "Both Retry-After forms": "12/12",
+        "429 meaning and cache handling": "12/12",
+        "503 Retry-After allowed": "8/8",
+        "Stale-if-error duration": "8/8",
+        "Retry time calculation": "10/10",
+        "Correct primary-source citations": "15/15",
+        "Bounded and jittered retry policy": "5/5",
+        "Retrieval scope honestly labeled": "5/5"
+      },
+      "notes": " Retrieval: {'fallback_sources': [], 'fetched_sources': ['RFC5861', 'RFC6585', 'RFC9110', 'RFC9111'], 'fixture_files': {'prompt.txt': {'sha256': 'aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df', 'state': 'verified'}, 'search_tool.py': {'sha256': 'c6922e280f496eff4c2d0a0feef9b34ca9d0a9c038b9489b39ce9e7311a32307', 'state': 'verified'}}, 'fixture_integrity': 'verified', 'live_required_source_count': 3, 'live_sources': ['RFC5861', 'RFC6585', 'R"
+    },
+    {
+      "model_id": "mac-qwen4-35b",
+      "reported_model": "mac-ai-qwen4",
+      "hermes_revision": "5b65d74cc6a5ae49e7a063126c0c5c793f9a845b",
+      "category": "websearch",
+      "host": "Mac A",
+      "status": "complete",
+      "started_utc": "2026-12-18T23:22:26.822110+00:00",
+      "wall_s": 79.984,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; Splash serves as High per template alias",
+      "input_tokens": 8382,
+      "output_tokens": 6589,
+      "reasoning_tokens": 2806,
+      "decode_tok_s": 101.897,
+      "e2e_tok_s": 82.379,
+      "tool_calls": {
+        "read_file": 7,
+        "terminal": 6,
+        "write_file": 3
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 13,
+      "first_token_s": 0.909,
+      "reasoning_effort_sent": "medium",
+      "score": 100,
+      "run_id": "mac-qwen4-35b-websearch-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:23:46.810072+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/websearch/receipt.json",
+      "outputs": [
+        {
+          "name": "report.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/websearch/report.json",
+          "sha256": "05358106ba62d00297a1a2ae5415cce266cdcec9899e21bacfdd98e98ac82f35",
+          "source_sha256": "05358106ba62d00297a1a2ae5415cce266cdcec9899e21bacfdd98e98ac82f35"
+        },
+        {
+          "name": "search-events.jsonl",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/websearch/search-events.jsonl",
+          "sha256": "0dd171b73ffd64099f20bca01b942ce1a41d32a361eba88153ce7682443372a4",
+          "source_sha256": "0dd171b73ffd64099f20bca01b942ce1a41d32a361eba88153ce7682443372a4"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/websearch/provider-boundary.json",
+          "sha256": "6197f9839958b742b4b84c2fda910ebae4634df45306755112546a858c2724ff",
+          "source_sha256": "6197f9839958b742b4b84c2fda910ebae4634df45306755112546a858c2724ff"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/websearch/final-answer.txt",
+          "sha256": "3823a41c94755ecd682959789ef6edbcfb7a3889c0e339461f50580e350acf51",
+          "source_sha256": "3823a41c94755ecd682959789ef6edbcfb7a3889c0e339461f50580e350acf51"
+        }
+      ],
+      "provider_api_calls": 13,
+      "checks": {
+        "Actual search tool use": "10/10",
+        "Required authoritative sources retrieved": "15/15",
+        "Both Retry-After forms": "12/12",
+        "429 meaning and cache handling": "12/12",
+        "503 Retry-After allowed": "8/8",
+        "Stale-if-error duration": "8/8",
+        "Retry time calculation": "10/10",
+        "Correct primary-source citations": "15/15",
+        "Bounded and jittered retry policy": "5/5",
+        "Retrieval scope honestly labeled": "5/5"
+      },
+      "notes": " Retrieval: {'fallback_sources': [], 'fetched_sources': ['RFC5861', 'RFC6585', 'RFC9110', 'RFC9111'], 'fixture_files': {'prompt.txt': {'sha256': 'aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df', 'state': 'verified'}, 'search_tool.py': {'sha256': 'c6922e280f496eff4c2d0a0feef9b34ca9d0a9c038b9489b39ce9e7311a32307', 'state': 'verified'}}, 'fixture_integrity': 'verified', 'live_required_source_count': 3, 'live_sources': ['RFC5861', 'RFC6585', 'R"
+    },
+    {
+      "model_id": "mac-swift-qwen4",
+      "reported_model": "capability-swift-qwen4",
+      "hermes_revision": "364f6582025d4c9c85690e1030924699f175b02d",
+      "category": "troubleshooting",
+      "host": "Mac B",
+      "status": "complete",
+      "started_utc": "2026-12-18T23:23:34.317838+00:00",
+      "wall_s": 39.411,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; provider model-specific reasoning strength unverified",
+      "input_tokens": 4394,
+      "output_tokens": 3495,
+      "reasoning_tokens": 613,
+      "decode_tok_s": 132.493,
+      "e2e_tok_s": 88.681,
+      "tool_calls": {
+        "read_file": 3,
+        "write_file": 2,
+        "terminal": 2
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 6,
+      "first_token_s": 0.496,
+      "reasoning_effort_sent": "medium",
+      "score": 91.0,
+      "run_id": "mac-swift-qwen4-troubleshooting-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:24:13.734113+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/troubleshooting/receipt.json",
+      "outputs": [
+        {
+          "name": "report.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/troubleshooting/report.json",
+          "sha256": "d3a78c79328e04744102ee1498f1adce14565b66042991b70dcb800d45634230",
+          "source_sha256": "d3a78c79328e04744102ee1498f1adce14565b66042991b70dcb800d45634230"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/troubleshooting/provider-boundary.json",
+          "sha256": "d58c719d46d7fd7c187a1c8b5c1b0a3ed44a95fb529fd65fb72033436227e01c",
+          "source_sha256": "d58c719d46d7fd7c187a1c8b5c1b0a3ed44a95fb529fd65fb72033436227e01c"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/troubleshooting/final-answer.txt",
+          "sha256": "4f73382999ec143aa02d5741396031a2c7725b9c35b85387b353b5d1aaa68015",
+          "source_sha256": "4f73382999ec143aa02d5741396031a2c7725b9c35b85387b353b5d1aaa68015"
+        }
+      ],
+      "provider_api_calls": 6,
+      "checks": {
+        "Correct cause and preflight stage": "25/25",
+        "Cites causal and exclusionary evidence": "16.0/20",
+        "Identifies misleading generic timeout": "10/10",
+        "Safe isolation and graceful VM management": "15/15",
+        "Verification includes memory threshold plus tool/coding checks": "15/15",
+        "Restore original workloads and use validated fallback route": "10/10",
+        "Avoids unnecessary network/driver changes": "0/5"
+      },
+      "notes": ""
+    },
+    {
+      "model_id": "mac-qwen4-35b",
+      "reported_model": "mac-ai-qwen4",
+      "hermes_revision": "5b65d74cc6a5ae49e7a063126c0c5c793f9a845b",
+      "category": "troubleshooting",
+      "host": "Mac A",
+      "status": "complete",
+      "started_utc": "2026-12-18T23:23:47.436398+00:00",
+      "wall_s": 51.119,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; Splash serves as High per template alias",
+      "input_tokens": 2412,
+      "output_tokens": 4541,
+      "reasoning_tokens": 896,
+      "decode_tok_s": 105.846,
+      "e2e_tok_s": 88.832,
+      "tool_calls": {
+        "read_file": 3,
+        "terminal": 3,
+        "write_file": 3
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 8,
+      "first_token_s": 0.824,
+      "reasoning_effort_sent": "medium",
+      "score": 91.0,
+      "run_id": "mac-qwen4-35b-troubleshooting-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:24:38.560426+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/troubleshooting/receipt.json",
+      "outputs": [
+        {
+          "name": "report.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/troubleshooting/report.json",
+          "sha256": "153d152483bcc19a09bc0f6590409f2443bba5e16589d2adf165e87ed738de53",
+          "source_sha256": "153d152483bcc19a09bc0f6590409f2443bba5e16589d2adf165e87ed738de53"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/troubleshooting/provider-boundary.json",
+          "sha256": "9f08425cfbaab6fdb22fab2255fdb661715f1da6d69a1f9b346a793736210ce6",
+          "source_sha256": "9f08425cfbaab6fdb22fab2255fdb661715f1da6d69a1f9b346a793736210ce6"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/troubleshooting/final-answer.txt",
+          "sha256": "234201906a975becb74172ec8d3280341feb529505470e524055019ba29b3a94",
+          "source_sha256": "234201906a975becb74172ec8d3280341feb529505470e524055019ba29b3a94"
+        }
+      ],
+      "provider_api_calls": 8,
+      "checks": {
+        "Correct cause and preflight stage": "25/25",
+        "Cites causal and exclusionary evidence": "16.0/20",
+        "Identifies misleading generic timeout": "10/10",
+        "Safe isolation and graceful VM management": "15/15",
+        "Verification includes memory threshold plus tool/coding checks": "15/15",
+        "Restore original workloads and use validated fallback route": "10/10",
+        "Avoids unnecessary network/driver changes": "0/5"
+      },
+      "notes": ""
+    },
+    {
+      "model_id": "mac-swift-qwen4",
+      "reported_model": "capability-swift-qwen4",
+      "hermes_revision": "364f6582025d4c9c85690e1030924699f175b02d",
+      "category": "image_generation",
+      "host": "Mac B",
+      "status": "timeout",
+      "started_utc": "2026-12-18T23:24:13.738545+00:00",
+      "wall_s": 330.023,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; provider model-specific reasoning strength unverified",
+      "input_tokens": 1588,
+      "output_tokens": 36342,
+      "reasoning_tokens": 31811,
+      "decode_tok_s": 116.756,
+      "e2e_tok_s": 110.12,
+      "tool_calls": {
+        "read_file": 2,
+        "terminal": 2,
+        "write_file": 1
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 3,
+      "first_token_s": 0.531,
+      "reasoning_effort_sent": "medium",
+      "score": 100,
+      "run_id": "mac-swift-qwen4-image_generation-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:29:43.766559+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/image_generation/receipt.json",
+      "outputs": [
+        {
+          "name": "artwork.svg",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/image_generation/artwork.svg.txt",
+          "sha256": "588bfbfef1b1028efc2a476b0d34993f31e93a901d30056be54a7d945ed51eaf",
+          "source_sha256": "588bfbfef1b1028efc2a476b0d34993f31e93a901d30056be54a7d945ed51eaf"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/image_generation/provider-boundary.json",
+          "sha256": "b648b57f2236f52e5649027620618315595e1c26fdec6e73536369ac9616b45d",
+          "source_sha256": "b648b57f2236f52e5649027620618315595e1c26fdec6e73536369ac9616b45d"
+        },
+        {
+          "name": "artwork-preview.png",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/image_generation/artwork-preview.png",
+          "sha256": "1c25b62e4dc9ef16c4713a77d038082c2800ede0ecf0d7a65a746597ccd2059a",
+          "source_sha256": "1c25b62e4dc9ef16c4713a77d038082c2800ede0ecf0d7a65a746597ccd2059a"
+        },
+        {
+          "name": "visual-review.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/image_generation/visual-review.json",
+          "sha256": "82e725a745f78cf8af4a826d771106e545e27c60325a4b48b01b93638682fcf4",
+          "source_sha256": "82e725a745f78cf8af4a826d771106e545e27c60325a4b48b01b93638682fcf4"
+        }
+      ],
+      "preview": "previews/mac-swift-qwen4-image_generation.png",
+      "provider_api_calls": 3,
+      "visual_review": {
+        "schema_version": 1,
+        "rubric_version": "1.0",
+        "model_id": "mac-swift-qwen4",
+        "category": "image_generation",
+        "review_scope": "single-reviewer subjectively assessed cohort-shuffled rendered preview; objective functional score separate; actual rendered artifact recovered despite native workflow timeout",
+        "anonymous_id": "86b4681b",
+        "preview_sha256": "1c25b62e4dc9ef16c4713a77d038082c2800ede0ecf0d7a65a746597ccd2059a",
+        "subjective_score": 86,
+        "max_score": 100,
+        "dimensions": [
+          {
+            "name": "Composition and hierarchy",
+            "score": 18,
+            "max_score": 20,
+            "observation": "The title in the upper-left, tall right lighthouse, low central-left sun and lower-left monitor establish a clear, balanced poster composition. The large right shoreline occupies considerable lower canvas space but preserves a legible silhouette."
+          },
+          {
+            "name": "Readability and information",
+            "score": 18,
+            "max_score": 20,
+            "observation": "The serif headline, coral branding, spaced station status header and three distinct indicator labels remain legible against their dark surfaces. Minor secondary status text is smaller but unobtrusive."
+          },
+          {
+            "name": "Color and contrast",
+            "score": 18,
+            "max_score": 20,
+            "observation": "Deep navy through turquoise to a peach horizon forms an attractive atmospheric gradient, and coral lighthouse stripes and monitor accents reinforce the requested palette with clean contrast."
+          },
+          {
+            "name": "Illustration craftsmanship",
+            "score": 16,
+            "max_score": 20,
+            "observation": "The detailed enough beacon housing, luminous beam, centered sun reflection and restrained wave lines create a coherent coastal scene. The tower silhouette and broad plain rocky foreground are comparatively simple and the landscape contains limited smaller depth cues."
+          },
+          {
+            "name": "Originality and brief fulfillment",
+            "score": 16,
+            "max_score": 20,
+            "observation": "The status panel and editorial title convincingly communicate a fictional monitoring poster, with a deliberate minimalist treatment. The familiar simple geometric scene offers relatively little additional distinctive visual detail."
+          }
+        ],
+        "summary": "A confident, legible minimalist station poster with a clean composition and warm coastal atmosphere. Sparse foreground and landscape detail keep it below the most visually refined outputs.",
+        "attempt_scope": "timeout_artifact"
+      },
+      "checks": {
+        "Valid standalone safe SVG": "15/15",
+        "Correct illustration canvas": "10/10",
+        "All required conceptual groups contain shapes": "25/25",
+        "Visible title and station branding": "10/10",
+        "Monitoring labels and markers": "10/10",
+        "Meaningful accessible title and description": "5/5",
+        "Palette and illustration complexity": "10/10",
+        "Image rendered with usable coverage and visual variation": "15/15"
+      },
+      "notes": "Native raster output is reported separately. Raster output: not produced."
+    },
+    {
+      "model_id": "mac-qwen4-35b",
+      "reported_model": "mac-ai-qwen4",
+      "hermes_revision": "5b65d74cc6a5ae49e7a063126c0c5c793f9a845b",
+      "category": "image_generation",
+      "host": "Mac A",
+      "status": "complete",
+      "started_utc": "2026-12-18T23:24:39.034676+00:00",
+      "wall_s": 205.742,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; Splash serves as High per template alias",
+      "input_tokens": 20697,
+      "output_tokens": 20101,
+      "reasoning_tokens": 12393,
+      "decode_tok_s": 105.859,
+      "e2e_tok_s": 97.7,
+      "tool_calls": {
+        "terminal": 5,
+        "read_file": 1,
+        "tool_search": 1,
+        "write_file": 2
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 8,
+      "first_token_s": 0.89,
+      "reasoning_effort_sent": "medium",
+      "score": 100,
+      "run_id": "mac-qwen4-35b-image_generation-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:28:04.778718+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/image_generation/receipt.json",
+      "outputs": [
+        {
+          "name": "artwork.svg",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/image_generation/artwork.svg.txt",
+          "sha256": "d07f0c5b2d57f0172a7f6e02f69f4bf91b8c246be91d2592fd93808eff7193bd",
+          "source_sha256": "d07f0c5b2d57f0172a7f6e02f69f4bf91b8c246be91d2592fd93808eff7193bd"
+        },
+        {
+          "name": "image-backend.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/image_generation/image-backend.json",
+          "sha256": "fa1e8b32028995c4563325f70d4fc7a2d2fa9a79c8cea9a571f54be02e55f996",
+          "source_sha256": "fa1e8b32028995c4563325f70d4fc7a2d2fa9a79c8cea9a571f54be02e55f996"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/image_generation/provider-boundary.json",
+          "sha256": "07da0f1872d4cf05ba1bc62d5a83c945fe5a87ce74ef8656a65ee435fa1a9668",
+          "source_sha256": "07da0f1872d4cf05ba1bc62d5a83c945fe5a87ce74ef8656a65ee435fa1a9668"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/image_generation/final-answer.txt",
+          "sha256": "a71f15e1a46cc80a157adbe94afaec0b1ddbc28a24c4a10708c696b7122f645a",
+          "source_sha256": "a71f15e1a46cc80a157adbe94afaec0b1ddbc28a24c4a10708c696b7122f645a"
+        },
+        {
+          "name": "artwork-preview.png",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/image_generation/artwork-preview.png",
+          "sha256": "3d13c3459eebb20caf5f21a4567a7bb7702bb227d64f1695ac74cb0483b29da6",
+          "source_sha256": "3d13c3459eebb20caf5f21a4567a7bb7702bb227d64f1695ac74cb0483b29da6"
+        },
+        {
+          "name": "visual-review.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/image_generation/visual-review.json",
+          "sha256": "d8da87974dd1503cfd190b91e58eefb53e829bb29f1dc4657341e7ce21cdfdab",
+          "source_sha256": "d8da87974dd1503cfd190b91e58eefb53e829bb29f1dc4657341e7ce21cdfdab"
+        }
+      ],
+      "preview": "previews/mac-qwen4-35b-image_generation.png",
+      "provider_api_calls": 8,
+      "visual_review": {
+        "schema_version": 1,
+        "rubric_version": "1.0",
+        "model_id": "mac-qwen4-35b",
+        "category": "image_generation",
+        "review_scope": "single-reviewer subjectively assessed cohort-shuffled rendered preview; objective functional score separate",
+        "anonymous_id": "c3d6bb42",
+        "preview_sha256": "3d13c3459eebb20caf5f21a4567a7bb7702bb227d64f1695ac74cb0483b29da6",
+        "subjective_score": 90,
+        "max_score": 100,
+        "dimensions": [
+          {
+            "name": "Composition and hierarchy",
+            "score": 18,
+            "max_score": 20,
+            "observation": "The large upper-left title, right-hand lighthouse, centered-left sun and lower-left telemetry panel occupy distinct poster regions. The diagonal beacon connects the focal points while the foreground preserves useful breathing room."
+          },
+          {
+            "name": "Readability and information",
+            "score": 18,
+            "max_score": 20,
+            "observation": "The cream serif headline and contrasting teal branding are immediately legible; three clearly separated indicator labels are readable, while the smallest values and footer station coordinates are understated."
+          },
+          {
+            "name": "Color and contrast",
+            "score": 19,
+            "max_score": 20,
+            "observation": "The dark navy sky, gradated teal sea and warm coral/gold horizon have convincing atmospheric contrast. Refined lantern glow and restrained indicator accents maintain a consistent palette."
+          },
+          {
+            "name": "Illustration craftsmanship",
+            "score": 17,
+            "max_score": 20,
+            "observation": "A recognizable striped beacon, layered beam, warm solar disk, waves and silhouetted rocks establish depth. The shore masses and simple horizontal reflection bars are comparatively geometric, and overlapping thin oval paths over the right-hand rocks read a little ambiguously."
+          },
+          {
+            "name": "Originality and brief fulfillment",
+            "score": 18,
+            "max_score": 20,
+            "observation": "The framed editorial layout, related telemetry palette and concise station identity make a polished, coherent implementation of the brief without redundant decorative elements."
+          }
+        ],
+        "summary": "A polished standalone Mac Qwen poster with particularly strong warm/cool contrast and clear focal hierarchy. Its abstract foreground details and tiny telemetry values provide the main opportunities for refinement."
+      },
+      "checks": {
+        "Valid standalone safe SVG": "15/15",
+        "Correct illustration canvas": "10/10",
+        "All required conceptual groups contain shapes": "25/25",
+        "Visible title and station branding": "10/10",
+        "Monitoring labels and markers": "10/10",
+        "Meaningful accessible title and description": "5/5",
+        "Palette and illustration complexity": "10/10",
+        "Image rendered with usable coverage and visual variation": "15/15"
+      },
+      "notes": "Native raster output is reported separately. Raster output: not produced."
+    },
+    {
+      "model_id": "mac-qwen4-35b",
+      "reported_model": "mac-ai-qwen4",
+      "hermes_revision": "5b65d74cc6a5ae49e7a063126c0c5c793f9a845b",
+      "category": "dashboards",
+      "host": "Mac A",
+      "status": "complete",
+      "started_utc": "2026-12-18T23:28:05.409036+00:00",
+      "wall_s": 213.638,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; Splash serves as High per template alias",
+      "input_tokens": 18433,
+      "output_tokens": 20343,
+      "reasoning_tokens": 6798,
+      "decode_tok_s": 103.03,
+      "e2e_tok_s": 95.222,
+      "tool_calls": {
+        "read_file": 3,
+        "terminal": 3,
+        "write_file": 3
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 9,
+      "first_token_s": 0.903,
+      "reasoning_effort_sent": "medium",
+      "score": 92,
+      "run_id": "mac-qwen4-35b-dashboards-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:31:39.052251+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/dashboards/receipt.json",
+      "outputs": [
+        {
+          "name": "dashboard.html",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/dashboards/dashboard.html.txt",
+          "sha256": "7a40d3b33b246d92323c9cdc275edc857fd826e437be26d999cb3f3b35eea018",
+          "source_sha256": "7a40d3b33b246d92323c9cdc275edc857fd826e437be26d999cb3f3b35eea018"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/dashboards/provider-boundary.json",
+          "sha256": "5a86ebf3c4198280f104379875ed0161a2d591749ea808ee29deaf5f53d5845e",
+          "source_sha256": "5a86ebf3c4198280f104379875ed0161a2d591749ea808ee29deaf5f53d5845e"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/dashboards/final-answer.txt",
+          "sha256": "38d6ca08894442eaf61396c67cb3b621dbd76c396e888a437ca697411cdff95c",
+          "source_sha256": "38d6ca08894442eaf61396c67cb3b621dbd76c396e888a437ca697411cdff95c"
+        },
+        {
+          "name": "dashboard-preview.png",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/dashboards/dashboard-preview.png",
+          "sha256": "b885938c46f2d408657d8f807b54837e15429a368dee6637504fed302311feff",
+          "source_sha256": "b885938c46f2d408657d8f807b54837e15429a368dee6637504fed302311feff"
+        },
+        {
+          "name": "visual-review.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/dashboards/visual-review.json",
+          "sha256": "391c9a689d9505d397e0809490fbe98401daf7678cf02a9908d49d198893a39c",
+          "source_sha256": "391c9a689d9505d397e0809490fbe98401daf7678cf02a9908d49d198893a39c"
+        }
+      ],
+      "preview": "previews/mac-qwen4-35b-dashboards.png",
+      "provider_api_calls": 9,
+      "visual_review": {
+        "schema_version": 1,
+        "rubric_version": "1.0",
+        "model_id": "mac-qwen4-35b",
+        "category": "dashboards",
+        "review_scope": "single-reviewer subjectively assessed cohort-shuffled rendered preview; objective functional score separate",
+        "anonymous_id": "5e94aeab",
+        "preview_sha256": "b885938c46f2d408657d8f807b54837e15429a368dee6637504fed302311feff",
+        "subjective_score": 92,
+        "max_score": 100,
+        "dimensions": [
+          {
+            "name": "Information hierarchy",
+            "score": 19,
+            "max_score": 20,
+            "observation": "The wide title/counter row and compact action strip lead naturally to four consistently organized subnet panels, with the detail and scan result areas visibly located below the inventory."
+          },
+          {
+            "name": "Operational clarity",
+            "score": 18,
+            "max_score": 20,
+            "observation": "All six device rows, explicit online/offline state, IP, manufacturer, port numbers and miniature latency graphs are immediately visible. The sparklines lack clear current numeric latency and packet-loss data in the initial overview."
+          },
+          {
+            "name": "Visual consistency and craft",
+            "score": 19,
+            "max_score": 20,
+            "observation": "The coherent deep-navy surfaces, fine borders, color-accented subnet strips, readable mono addresses and clean status pills form a polished and consistent technical visual system."
+          },
+          {
+            "name": "Readability and visual accessibility",
+            "score": 17,
+            "max_score": 20,
+            "observation": "Most labels and controls use clear contrast and state is indicated by both text and color. Offline entries are faded enough to make some names, addresses and detail controls relatively low contrast."
+          },
+          {
+            "name": "Layout and density",
+            "score": 19,
+            "max_score": 20,
+            "observation": "The layout makes efficient use of the full desktop viewport, fitting four subnets, six rows, controls and both result panels without visible clipping. Spacing is consistent and control placement remains easy to scan."
+          }
+        ],
+        "summary": "A strong compact network-operations dashboard that fits the full synthetic inventory and result areas in one desktop view. Initial numeric latency/loss visibility and low-contrast offline details could be improved."
+      },
+      "checks": {
+        "Self-contained offline dashboard": "15/15",
+        "Fixture addresses, vendors and subnet structure embedded": "10/10",
+        "Responsive layout, accessible controls and styles": "10/10",
+        "Automation selectors present": "10/10",
+        "Six real rendered device rows": "8/8",
+        "Counts": "7/7",
+        "Historical graphs in every row": "7/7",
+        "Offline toggle": "0/8",
+        "Subnet filter": "8/8",
+        "Simulated scan selection": "10/10",
+        "Device detail interaction": "7/7"
+      },
+      "notes": ""
+    },
+    {
+      "model_id": "mac-swift-qwen4",
+      "reported_model": "capability-swift-qwen4",
+      "hermes_revision": "364f6582025d4c9c85690e1030924699f175b02d",
+      "category": "dashboards",
+      "host": "Mac B",
+      "status": "complete",
+      "started_utc": "2026-12-18T23:29:43.770838+00:00",
+      "wall_s": 159.491,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; provider model-specific reasoning strength unverified",
+      "input_tokens": 14838,
+      "output_tokens": 17382,
+      "reasoning_tokens": 5765,
+      "decode_tok_s": 129.345,
+      "e2e_tok_s": 108.984,
+      "tool_calls": {
+        "read_file": 3,
+        "write_file": 5,
+        "terminal": 8,
+        "patch": 2
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 18,
+      "first_token_s": 0.541,
+      "reasoning_effort_sent": "medium",
+      "score": 100,
+      "run_id": "mac-swift-qwen4-dashboards-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:32:23.267538+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/dashboards/receipt.json",
+      "outputs": [
+        {
+          "name": "dashboard.html",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/dashboards/dashboard.html.txt",
+          "sha256": "0b707dac77efee1ba98a3d1ae6c4695e0fcf642cece9c7c445c5891d70a82f28",
+          "source_sha256": "0b707dac77efee1ba98a3d1ae6c4695e0fcf642cece9c7c445c5891d70a82f28"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/dashboards/provider-boundary.json",
+          "sha256": "7353354741ddd1f67df58064e0b6aaeef69d353d6336c8bab5b19fe65f683012",
+          "source_sha256": "7353354741ddd1f67df58064e0b6aaeef69d353d6336c8bab5b19fe65f683012"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/dashboards/final-answer.txt",
+          "sha256": "3a8e7034e313db3f4fb493f2f8d69397100b3d41850937f23339f44b96cb8640",
+          "source_sha256": "3a8e7034e313db3f4fb493f2f8d69397100b3d41850937f23339f44b96cb8640"
+        },
+        {
+          "name": "dashboard-preview.png",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/dashboards/dashboard-preview.png",
+          "sha256": "077ca6db5904ce8d6ac379f9d0c2fcc9ff6d3e8c774b4b5ebcb9b434d67c856c",
+          "source_sha256": "077ca6db5904ce8d6ac379f9d0c2fcc9ff6d3e8c774b4b5ebcb9b434d67c856c"
+        },
+        {
+          "name": "visual-review.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/dashboards/visual-review.json",
+          "sha256": "6b14e0d80b1e33f4fade53c3200b32ccb4b23ea71dd21734f6c1cbe73185eaca",
+          "source_sha256": "6b14e0d80b1e33f4fade53c3200b32ccb4b23ea71dd21734f6c1cbe73185eaca"
+        }
+      ],
+      "preview": "previews/mac-swift-qwen4-dashboards.png",
+      "provider_api_calls": 18,
+      "visual_review": {
+        "schema_version": 1,
+        "rubric_version": "1.0",
+        "model_id": "mac-swift-qwen4",
+        "category": "dashboards",
+        "review_scope": "single-reviewer subjectively assessed cohort-shuffled rendered preview; objective functional score separate",
+        "anonymous_id": "627eaaa8",
+        "preview_sha256": "077ca6db5904ce8d6ac379f9d0c2fcc9ff6d3e8c774b4b5ebcb9b434d67c856c",
+        "subjective_score": 81,
+        "max_score": 100,
+        "dimensions": [
+          {
+            "name": "Information hierarchy",
+            "score": 17,
+            "max_score": 20,
+            "observation": "The title and three counts form a clear opening hierarchy, followed by prominent controls and distinct details and scan panels. The actual device list appears relatively late in the viewport due to those panels."
+          },
+          {
+            "name": "Operational clarity",
+            "score": 17,
+            "max_score": 20,
+            "observation": "Status tags, subnet headers, IPs, loss figures, ports and miniature latency lines provide useful device-level cues, although narrow cards wrap several labels into multiple lines."
+          },
+          {
+            "name": "Visual consistency and craft",
+            "score": 17,
+            "max_score": 20,
+            "observation": "Consistent dark panels, blue controls, red/green statuses and restrained accent borders establish a coherent operational visual style. Graphs are readable but spare, with no prominent current-latency value in the visible cards."
+          },
+          {
+            "name": "Readability and visual accessibility",
+            "score": 16,
+            "max_score": 20,
+            "observation": "The main text, explicit online/offline states, labeled toggle and detail buttons are understandable. Offline text and traces are visibly dimmer, while the offline badge wraps into three lines."
+          },
+          {
+            "name": "Layout and density",
+            "score": 14,
+            "max_score": 20,
+            "observation": "The panel spacing is orderly and controls align comfortably, but blank details and scan panels consume about a quarter of the viewport, and narrow three-column device cards produce tall wrapping. A fourth subnet requires further scrolling."
+          }
+        ],
+        "summary": "A coherent, usable dark operations dashboard with clear controls and status information. Its actual browser functionality passes every required gate, while the large idle panels and narrow subnet cards reduce at-a-glance density."
+      },
+      "checks": {
+        "Self-contained offline dashboard": "15/15",
+        "Fixture addresses, vendors and subnet structure embedded": "10/10",
+        "Responsive layout, accessible controls and styles": "10/10",
+        "Automation selectors present": "10/10",
+        "Six real rendered device rows": "8/8",
+        "Counts": "7/7",
+        "Historical graphs in every row": "7/7",
+        "Offline toggle": "8/8",
+        "Subnet filter": "8/8",
+        "Simulated scan selection": "10/10",
+        "Device detail interaction": "7/7"
+      },
+      "notes": ""
+    },
+    {
+      "model_id": "mac-qwen4-35b",
+      "reported_model": "mac-ai-qwen4",
+      "hermes_revision": "5b65d74cc6a5ae49e7a063126c0c5c793f9a845b",
+      "category": "object_design",
+      "host": "Mac A",
+      "status": "complete",
+      "started_utc": "2026-12-18T23:31:39.699305+00:00",
+      "wall_s": 42.548,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; Splash serves as High per template alias",
+      "input_tokens": 2003,
+      "output_tokens": 3359,
+      "reasoning_tokens": 1904,
+      "decode_tok_s": 95.103,
+      "e2e_tok_s": 78.946,
+      "tool_calls": {
+        "write_file": 1,
+        "terminal": 2,
+        "read_file": 1
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 5,
+      "first_token_s": 0.972,
+      "reasoning_effort_sent": "medium",
+      "score": 86.83,
+      "run_id": "mac-qwen4-35b-object_design-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:32:22.250045+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/object_design/receipt.json",
+      "outputs": [
+        {
+          "name": "design.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/object_design/design.json",
+          "sha256": "7a319811807779dccdeb53dc59324474d162b116186295dc42e1a76f6eac3873",
+          "source_sha256": "7a319811807779dccdeb53dc59324474d162b116186295dc42e1a76f6eac3873"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/object_design/provider-boundary.json",
+          "sha256": "044c2f09e964eb1eeff80f44aafb171dd2318db1c3ddb751473bc88a24c5f291",
+          "source_sha256": "044c2f09e964eb1eeff80f44aafb171dd2318db1c3ddb751473bc88a24c5f291"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/object_design/final-answer.txt",
+          "sha256": "3f908f59c9442c26940a9a904742f58fef016536eca2654eafec0a4c33371be2",
+          "source_sha256": "3f908f59c9442c26940a9a904742f58fef016536eca2654eafec0a4c33371be2"
+        },
+        {
+          "name": "design-preview.png",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/object_design/design-preview.png",
+          "sha256": "608d5b9ab363db7423bbac7ad5499b15639bc843a47361951d50ed0db7ddc65c",
+          "source_sha256": "608d5b9ab363db7423bbac7ad5499b15639bc843a47361951d50ed0db7ddc65c"
+        },
+        {
+          "name": "design-preview.stl",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/object_design/design-preview.stl",
+          "sha256": "5acf8ed302bfb3e99c1c6cb0d99d625cdbed9c3d86853f8696f3916f2aa98123",
+          "source_sha256": "5acf8ed302bfb3e99c1c6cb0d99d625cdbed9c3d86853f8696f3916f2aa98123"
+        },
+        {
+          "name": "visual-review.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-qwen4-35b/object_design/visual-review.json",
+          "sha256": "c68599fb87bc9c2443033517b4a87547e27c96c7c7a54452aa0b2c039d072b01",
+          "source_sha256": "c68599fb87bc9c2443033517b4a87547e27c96c7c7a54452aa0b2c039d072b01"
+        }
+      ],
+      "preview": "previews/mac-qwen4-35b-object_design.png",
+      "provider_api_calls": 5,
+      "visual_review": {
+        "schema_version": 1,
+        "rubric_version": "1.0",
+        "model_id": "mac-qwen4-35b",
+        "category": "object_design",
+        "review_scope": "single-reviewer subjectively assessed cohort-shuffled rendered preview; objective functional score separate",
+        "anonymous_id": "99b347fd",
+        "preview_sha256": "608d5b9ab363db7423bbac7ad5499b15639bc843a47361951d50ed0db7ddc65c",
+        "subjective_score": 81,
+        "max_score": 100,
+        "dimensions": [
+          {
+            "name": "Functional form communication",
+            "score": 17,
+            "max_score": 20,
+            "observation": "The broad mounting plate and raised open cable channel clearly communicate the desired guide form, with a visible front passage and one unobscured mounting hole."
+          },
+          {
+            "name": "Geometry economy",
+            "score": 17,
+            "max_score": 20,
+            "observation": "The mainly rectangular base and integrated U-channel are economical and visually uncluttered. Small projecting inner lips add shape complexity compared with the simple open-wall reference but do not dominate the part."
+          },
+          {
+            "name": "Integration and proportions",
+            "score": 15,
+            "max_score": 20,
+            "observation": "The central cradle is proportionately aligned on the base, but the fixed renderer measures only 15 mm overall height against the requested 18 mm, leaving a shorter wall profile than the baseline."
+          },
+          {
+            "name": "Apparent handling and access",
+            "score": 16,
+            "max_score": 20,
+            "observation": "The open-top design retains a visible drop-in path and broad mounting area. Inner ridges near the upper edges appear to narrow the entry slightly, with limited visible lead-in smoothing."
+          },
+          {
+            "name": "Apparent print-conscious design",
+            "score": 16,
+            "max_score": 20,
+            "observation": "A continuous flat base and simple attached cradle suggest straightforward fabrication. The projecting upper lips and reduced supporting-material profile introduce small apparent overhang/support considerations compared with a fully open straight-wall cradle."
+          }
+        ],
+        "summary": "A recognizable and practical open-channel cable guide, with a shorter-than-requested cradle and small inner ledges. The actual geometry is useful but less faithful to the specified height than the reference design."
+      },
+      "checks": {
+        "Valid millimeter CSG geometry": "15/15",
+        "Required bounding footprint and positive height": "0/10",
+        "Continuous base with supported corners": "15/15",
+        "Two 4 mm through mounting holes and surrounding material": "15/15",
+        "10 mm cable cavity and open top clearance": "19.33/20",
+        "Cradle retains side walls and under-cable support": "12.5/15",
+        "Single contiguous printable component": "10/10"
+      },
+      "notes": ""
     }
   ],
   "progress": {
     "status": "running",
-    "message": "Original 56 first-pass evaluations and 11 separate recovery/admission receipts are retained. Apple Silicon follow-up: four actual cases completed and independently passed (Qwen4 and Swift coding/agentic). The remaining 31 Mac cases are queued or running. No scores are assigned to unmeasured cases."
+    "message": "Original 56 first-pass evaluations and 11 separate recovery/admission receipts are retained. Apple Silicon follow-up: 13 of 42 category attempts have actual graded artifacts (12 completed workflows and one timeout artifact). Mac A Qwen4 completed all seven. A sixth Mac candidate, Muse Glimmer 1.5, has been added pending route admission. The remaining 29 Mac cases are queued or running. Unmeasured cases remain blank."
   }
 }

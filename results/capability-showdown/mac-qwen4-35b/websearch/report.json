@@ -1,0 +1,40 @@
+{
+  "retry_after_formats": [
+    "HTTP-date (e.g., Retry-After: Fri, 31 Dec 1999 23:59:59 GMT)",
+    "delay-seconds (non-negative decimal integer, seconds to delay after receiving the response; e.g., Retry-After: 120)"
+  ],
+  "http_429_meaning": "The 429 (Too Many Requests) status code indicates that the user has sent too many requests in a given amount of time (rate limiting). The response SHOULD include details explaining the condition and MAY include a Retry-After header indicating how long to wait before making a new request.",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30Z",
+  "recommendation": "Honor Retry-After strictly: for 429 and 503 responses, do not retry earlier than the indicated time (delay-seconds counted from receipt of the response, or the HTTP-date instant). When no header is present, use capped exponential backoff with jitter (e.g., base 1s, factor 2, cap 60s, plus random jitter per client) so retries are not synchronized into storms. Bound attempts per operation (e.g., 3-5) and treat each new 429's Retry-After as the floor for the next attempt, escalating backoff on repeated throttling. Only auto-retry idempotent requests (or requests guarded by idempotency keys), and do not store 429 responses in any cache, since RFC 6585 Section 4 says they MUST NOT be stored.",
+  "citations": [
+    {
+      "rfc": "RFC9110",
+      "section": "10.2.3 (Retry-After)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC6585",
+      "section": "4 (429 Too Many Requests)",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.txt"
+    },
+    {
+      "rfc": "RFC9110",
+      "section": "15.6.4 (503 Service Unavailable)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC5861",
+      "section": "4 (The stale-if-error Cache-Control Extension)",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861.txt"
+    },
+    {
+      "rfc": "RFC9111",
+      "section": "4.2 (Freshness)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.txt"
+    }
+  ],
+  "retrieval_scope": "Discovery via 4 queries against the supplied tool's local fixed RFC index; then 4 fetches from https://www.rfc-editor.org (RFC9110, RFC6585, RFC5861, RFC9111), all reported LIVE with HTTP 200 (state=live per search-events.jsonl). The controlled fallback was not used for any document."
+}

@@ -1,0 +1,16 @@
+Done. `report.json` is written at <case>/report.json and validates: all 9 required fields, 6 evidence items, allowed enum values.
+
+Diagnosis summary:
+
+Primary cause — admission_memory at the preflight stage. The new checkpoint needs 22418MiB + 768MiB reserve, but a nightly VM worker (SCHED-42, 08:00:00) left only 6950MiB free on the 24576MiB card, so ADM-17 (08:01:02) denied admission before any decoder request started (confirmed by connections.csv, 08:01:03).
+
+Red herring — the gateway's "network timeout" (CLIENT-9, 08:01:08). DNS and TLS were verified healthy seconds earlier (08:00:13/08:00:14, connections.csv), GPU is healthy (THERM-5: 34C, driver OK), and tool_calls=0 rules out a tool loop. It's just generic error mapping over an admission failure.
+
+Mitigation plan (no network/firewall/driver/DNS changes):
+1. Safe alternative keeping the service up: route to the validated previous route (ALT-2) — needs only 5120MiB, fits, 3/3 recall and tools gate.
+2. In the maintenance window, gracefully save the VM worker state (~16500MiB recovery), bringing free VRAM to ~23450MiB.
+3. Re-run the admission check (free >= 23186MiB), then admit and ramp traffic.
+4. Verification: decoder starts, tokens flow, tool_calls non-zero, no gateway retries/timeouts over a 15-minute window.
+5. Restore the VM state afterward per policy.
+
+Avoidance: add a pre-rollout VRAM capacity gate and fix the gateway error mapping to surface admission failures as admission errors.

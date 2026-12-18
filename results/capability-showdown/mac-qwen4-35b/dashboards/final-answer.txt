@@ -1,0 +1,19 @@
+All 69 validation checks passed and the embedded JavaScript parses cleanly. Deliverable is complete.
+
+**Deliverable:** <case>/dashboard.html (single self-contained file, ~30 KB, inline CSS + JS, zero external references)
+
+**What it contains**
+
+- Fixture data embedded twice by design: as static markup (rows, ports, vendors, precomputed SVG sparklines, global counts) so the DOM exists even without script execution, and as an inline `DEVICES` array powering all interactions. Fully offline — validator confirmed no `http(s)://`, no `src=`, no `@import`/`url()`, no fetch/XHR/WebSocket.
+- Four subnet sections (192.0.2.0/24 cyan, 198.51.100.0/24 violet, 203.0.113.0/24 amber, 198.18.0.0/24 emerald), each with accent border, swatch, and per-subnet device stats.
+- Per device: status dot + Online/Offline badge (offline rows also dimmed with a dashed "no response" tail on the sparkline), manufacturer, open ports, and an accessible SVG sparkline (`role="img"` with a full aria-label listing the sample values).
+
+**Automation contract (all verified present in raw HTML)**
+
+- `#hide-offline` checkbox, unchecked on load; `#subnet-filter` select with exactly the five required option values; combined filtering hides rows and empties subnet sections, with a live "Showing N of 6" indicator.
+- Six `.device-row` elements each with exact `data-ip`, a `.device-select` checkbox, and a `.details-button` (labeled "Show details and latency history for \<ip\>", `aria-expanded`/`aria-controls` synced to `#device-detail`, which renders the full record plus a larger chart with gap markers for lost samples).
+- `#scan-selected` builds simulated results into `#scan-results` only for selected *visible* devices — each line shows the IP and its fixture open-port numbers (offline devices report "none (device offline)"), tagged clearly as simulated; empty selection gets an explicit hint.
+- `#total-count` / `#online-count` / `#offline-count` = 6 / 4 / 2, computed from the fixture and independent of filters.
+- Controls are native input/select/button elements with `for`-labels, aria-labels, `aria-live` result regions, and visible focus styles; layout is responsive via grid breakpoints at 980px and 640px.
+
+Validation was static + syntax-level (69/69 checks pass, `node --check` clean); no live scans or network calls were made at any point, and input fixtures were left untouched.

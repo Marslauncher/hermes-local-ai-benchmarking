@@ -59,7 +59,7 @@ def main():
         return statistics.median(values) if values else None
     def number(value,places=1):
         return f'{value:.{places}f}' if value is not None else '—'
-    lines=['# Hermes seven-category capability scorecard','', '[Live comparison and model cards](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/)','', 'First-pass scores use the shared time and tool-turn budgets. Each category gives objective points out of 100. Extended recoveries remain separate. The status distinguishes completed workflows from artifacts recovered after an incomplete or timed-out workflow. Provider engine decode is shown only when measured. Cloud model tokenizer and reasoning usage accounting vary.','', '| Model | '+' | '.join(c['label']+' (/100)' for c in categories)+' | Mean (/100) | Completed workflows | Median measured decode (tok/s) | Median completed E2E (tok/s) |','|---|'+'---:|'*(len(categories)+4)]
+    lines=['# Hermes seven-category capability scorecard','', '[Live comparison and model cards](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/)','', 'First-pass scores use the shared time and tool-turn budgets. Each category gives objective points out of 100. Extended recoveries remain separate. Best incl. recovery takes the highest artifact score per category across actual graded attempts with different budgets; the first-pass mean is the matched ranking. The status distinguishes completed workflows from artifacts recovered after an incomplete or timed-out workflow. Provider engine decode is shown only when measured. Cloud model tokenizer and reasoning usage accounting vary.','', '| Model | '+' | '.join(c['label']+' (/100)' for c in categories)+' | Mean (/100) | Best incl. recovery (/100) | Completed workflows | Median measured decode (tok/s) | Median completed E2E (tok/s) |','|---|'+'---:|'*(len(categories)+5)]
     for model in models:
         per_case=[]; all_primary=[]
         for category in categories:
@@ -68,7 +68,7 @@ def main():
         scores=[v for v,_ in per_case if v is not None];average=statistics.mean(scores) if len(scores)==len(categories) else None
         row=[f"[{model['name']}](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#{model['id']})"]
         row.extend(number(v,2)+(f' ({status})' if status!='complete' else '') for v,status in per_case)
-        completed=sum(status=='complete' for _,status in per_case);row.extend([number(average,2),f'{completed}/{len(categories)}',number(med([r.get('decode_tok_s') for r in all_primary])),number(med([r.get('e2e_tok_s') for r in all_primary if r.get('status')=='complete']))]);lines.append('| '+' | '.join(row)+' |')
+        completed=sum(status=='complete' for _,status in per_case);best_scores=[max((r['score'] for r in records if r['model_id']==model['id'] and r['category']==c['id'] and r.get('score') is not None),default=None) for c in categories];best_mean=statistics.mean(best_scores) if all(v is not None for v in best_scores) else None;row.extend([number(average,2),number(best_mean,2),f'{completed}/{len(categories)}',number(med([r.get('decode_tok_s') for r in all_primary])),number(med([r.get('e2e_tok_s') for r in all_primary if r.get('status')=='complete']))]);lines.append('| '+' | '.join(row)+' |')
     lines.extend(['','## Extended and secondary results','', '| Model | Category | Run scope | Status | Score (/100) | Wall (s) | Evidence |','|---|---|---|---|---:|---:|---|'])
     for r in records:
         if r.get('phase','first_pass')=='first_pass':continue

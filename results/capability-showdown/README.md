@@ -2,17 +2,17 @@
 
 [Live comparison and model cards](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/)
 
-First-pass scores use the shared time and tool-turn budgets. Each category gives objective points out of 100. Extended recoveries remain separate. The status distinguishes completed workflows from artifacts recovered after an incomplete or timed-out workflow. Provider engine decode is shown only when measured. Cloud model tokenizer and reasoning usage accounting vary.
+First-pass scores use the shared time and tool-turn budgets. Each category gives objective points out of 100. Extended recoveries remain separate. Best incl. recovery takes the highest artifact score per category across actual graded attempts with different budgets; the first-pass mean is the matched ranking. The status distinguishes completed workflows from artifacts recovered after an incomplete or timed-out workflow. Provider engine decode is shown only when measured. Cloud model tokenizer and reasoning usage accounting vary.
 
-| Model | Coding (/100) | Agentic (/100) | WebSearch (/100) | Troubleshooting (/100) | Image generation (/100) | Dashboards (/100) | Object design (/100) | Mean (/100) | Completed workflows | Median measured decode (tok/s) | Median completed E2E (tok/s) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| [GPT-6.3 Astra](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#astra-63) | 100.00 | 100.00 | 100.00 | 100.00 | 0.00 (timeout) | 100.00 | 100.00 | 85.71 | 6/7 | — | 22.5 |
-| [Claude Fable 5.2](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#fable-52) | 100.00 | 100.00 | 100.00 | 100.00 | 100.00 | 100.00 | 100.00 | 100.00 | 7/7 | — | 99.0 |
-| [Qwen4-35B-A3B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#qwen4-35b) | 100.00 | 100.00 | 100.00 | 95.00 | 100.00 (timeout) | 100.00 (incomplete) | 100.00 | 99.29 | 5/7 | 382.2 | 128.6 |
-| [SelfForge-35B Gen3.2](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#self-forge-35b) | 0.00 (timeout) | 100.00 | 100.00 | 95.00 | 100.00 (timeout) | 45.00 (timeout) | 100.00 | 77.14 | 4/7 | 43.0 | 22.9 |
-| [MiniCPM5-15B-A2.5B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#minicpm5-15b) | 100.00 (incomplete) | 100.00 | 100.00 | 95.00 | 100.00 (incomplete) | 83.00 (incomplete) | 93.33 | 95.90 | 4/7 | 126.7 | 72.7 |
-| [LFM2.5-24B-A2B QAD](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#lfm25-24b) | 93.75 | 90.00 | 25.00 (incomplete) | 62.00 | 69.17 | 77.00 | 70.04 | 69.57 | 6/7 | 210.7 | 101.3 |
-| [DeepSeek V4.1 Flash 1214](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#deepseek-1214) | 95.00 (timeout) | 70.00 (timeout) | 25.00 (timeout) | 100.00 (timeout) | 0.00 (timeout) | 0.00 (timeout) | 93.33 (timeout) | 54.76 | 0/7 | 12.1 | — |
+| Model | Coding (/100) | Agentic (/100) | WebSearch (/100) | Troubleshooting (/100) | Image generation (/100) | Dashboards (/100) | Object design (/100) | Mean (/100) | Best incl. recovery (/100) | Completed workflows | Median measured decode (tok/s) | Median completed E2E (tok/s) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [GPT-6.3 Astra](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#astra-63) | 100.00 | 100.00 | 100.00 | 100.00 | 0.00 (timeout) | 100.00 | 100.00 | 85.71 | 100.00 | 6/7 | — | 22.5 |
+| [Claude Fable 5.2](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#fable-52) | 100.00 | 100.00 | 100.00 | 100.00 | 100.00 | 100.00 | 100.00 | 100.00 | 100.00 | 7/7 | — | 99.0 |
+| [Qwen4-35B-A3B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#qwen4-35b) | 100.00 | 100.00 | 100.00 | 95.00 | 100.00 (timeout) | 100.00 (incomplete) | 100.00 | 99.29 | 99.29 | 5/7 | 382.2 | 128.6 |
+| [SelfForge-35B Gen3.2](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#self-forge-35b) | 0.00 (timeout) | 100.00 | 100.00 | 95.00 | 100.00 (timeout) | 45.00 (timeout) | 100.00 | 77.14 | 91.43 | 4/7 | 43.0 | 22.9 |
+| [MiniCPM5-15B-A2.5B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#minicpm5-15b) | 100.00 (incomplete) | 100.00 | 100.00 | 95.00 | 100.00 (incomplete) | 83.00 (incomplete) | 93.33 | 95.90 | 95.90 | 4/7 | 126.7 | 72.7 |
+| [LFM2.5-24B-A2B QAD](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#lfm25-24b) | 93.75 | 90.00 | 25.00 (incomplete) | 62.00 | 69.17 | 77.00 | 70.04 | 69.57 | 79.57 | 6/7 | 210.7 | 101.3 |
+| [DeepSeek V4.1 Flash 1214](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#deepseek-1214) | 95.00 (timeout) | 70.00 (timeout) | 25.00 (timeout) | 100.00 (timeout) | 0.00 (timeout) | 0.00 (timeout) | 93.33 (timeout) | 54.76 | 84.76 | 0/7 | 12.1 | — |
 
 ## Extended and secondary results
 

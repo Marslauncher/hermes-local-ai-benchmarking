@@ -21,3 +21,7 @@ Use the most recent compatible release and checkpoint for each new test. Preserv
 ```bash
 python3 -m unittest discover -s benchmarks/source-watch -p 'test_*.py'
 ```
+
+## Candidate exclusions
+
+Check [the exclusion registry](model-blacklist.json) before acquiring or running any model. Use `python3 benchmarks/source-watch/check-model-blacklist.py OWNER/REPOSITORY`; a blocked ID returns exit code 2. See [the user-directed exclusions](../../docs/model-exclusions.md).

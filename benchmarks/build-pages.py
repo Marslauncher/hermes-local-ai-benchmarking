@@ -40,6 +40,21 @@ SUITES = (
         "results": (("Fleet receipts", "results/fleet"),),
     },
     {
+        "id": "architecture-sweep",
+        "title": "Architecture and runtime sweep",
+        "description": "Ranked Apple and RTX 3090 model candidates, runtime compatibility, pinned queue and current independent measurements.",
+        "documents": ("docs/architecture-sweep.md",),
+        "methodology": "docs/architecture-sweep.md#matched-benchmark-protocol",
+        "scripts": (("Apple runner", "benchmarks/architecture-sweep/run-apple-arms.py"),
+                    ("Checksum model staging", "benchmarks/architecture-sweep/stage-hf-model.py"),
+                    ("OXiL plans", "benchmarks/architecture-sweep/oxil-plans.json"),
+                    ("LFM plans", "benchmarks/architecture-sweep/lfm-plans.json"),
+                    ("Apple ranking and artifact pins", "benchmarks/architecture-sweep/apple-model-ranking.json"),
+                    ("Windows ranking and artifact pins", "benchmarks/architecture-sweep/windows-ranked-research.json"),
+                    ("Candidate queue", "benchmarks/architecture-sweep/candidate-queue.json")),
+        "results": (("Architecture sweep measurements", "results/architecture-sweep"),),
+    },
+    {
         "id": "standalone",
         "title": "Standalone inference",
         "description": "Single-Mac throughput, MTP draft depth, runtime validation, and model comparisons.",
@@ -141,6 +156,7 @@ SUITES = (
     },
 )
 GROUPS = {
+    "architecture-sweep": "Architecture sweep",
     "deployment": "Deployment verification", "exl3": "EXL3",
     "hermes-capability": "Hermes capability", "inkling": "Inkling", "laya": "Laya",
     "long-context": "Long context", "mtp-depth": "MTP depth",
@@ -173,6 +189,8 @@ FEATURED_RESULTS = {
 
 # The source reports also contain setup, prospective, and publisher material.
 REFERENCE_HEADINGS = {
+    "Apple Silicon ranked model choices", "Apple Silicon runtime compatibility", "Apple Silicon optimization priorities",
+    "RTX 3090 ranked model choices", "RTX 3090 placement compatibility", "RTX 3090 optimization priorities",
     "Model and runtime inventory", "Test equipment and checkpoints",
     "Operating choice and unmeasured candidates", "Dual-Mac candidates in test order",
     "What the supplied posts tested", "Findings from the supplied posts",
@@ -683,6 +701,30 @@ def artifacts():
             }
 
 
+def architecture_queue_table():
+    source = "benchmarks/architecture-sweep/candidate-queue.json"
+    queue = json.loads((ROOT / source).read_text(encoding="utf-8"))
+    rows = []
+    for item in queue["items"]:
+        runtime = item.get("runtime") or "Unpinned"
+        target = item.get("model_revision") or "Unpinned"
+        revision = item.get("runtime_revision") or "Unpinned"
+        receipt = next(iter(item.get("receipts", [])), None)
+        rows.append([
+            cell(str(item["priority"])), cell(item["id"]), cell(item["platform"]), cell(item["model"]),
+            cell(runtime), cell(item.get("placement", item.get("artifact_key")) or "Unpinned"),
+            {**cell(target), **({"href": item["model_source"]} if item.get("model_source") else {})},
+            {**cell(revision), **({"href": item["runtime_source"]} if item.get("runtime_source") else {})},
+            cell(item["status"].replace("_", " ")), cell(item["evidence"]),
+            {**cell(receipt["receipt"]), "href": repo_url("results/architecture-sweep/" + receipt["receipt"])} if receipt else cell("Pending"),
+        ])
+    return {"id": "pinned-candidate-queue", "title": "Pinned candidate queue", "kind": "reference",
+            "columns": ["Priority", "Trial ID", "Platform", "Model", "Runtime", "Placement or pack",
+                        "Model revision", "Runtime revision", "State", "Admission evidence", "Receipt"],
+            "rows": rows, "source": repo_url(source),
+            "notes": "Current and historical evidence, blocked modes and conditional admissions. Open the queue JSON for next tests and exact pins. A screening receipt does not mean full native acceptance."}
+
+
 def build_data():
     additional = {
         "hermes": hermes_trials,
@@ -698,6 +740,8 @@ def build_data():
         tables = [table for source in spec["documents"] for table in markdown_tables(source)]
         if suite["id"] == "fleet":
             tables[:0] = fleet_tables()
+        elif suite["id"] == "architecture-sweep":
+            tables.append(architecture_queue_table())
         elif suite["id"] in additional:
             tables.extend(additional[suite["id"]]())
         if suite["id"] == "overview":

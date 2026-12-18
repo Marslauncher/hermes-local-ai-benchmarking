@@ -315,7 +315,7 @@
       "type": "Multimodal MoE",
       "format": "MLX / Safetensors",
       "quantization": "4-bit affine, group 64",
-      "description": "MLX Community checkpoint tested on Mac A with mometal GPU prefill, the RadixArk DFlash 2 draft, and 8-bit KV. The checkpoint includes the n-gram table and vision tower. The benchmark used text inputs.",
+      "description": "MLX Community checkpoint tested on Mac A with mometal GPU prefill, the RadixArk DFlash 2 draft, and 8-bit KV. The checkpoint includes the n-gram table and vision tower. The benchmark used text inputs. The same exact checkpoint also ran OXiL 0.1.8 with draft Off and DFlash2 configured, text-only and TQ4 KV.",
       "sizeBasis": "Seven weight shards, a weight index, and the matching runtime and tokenizer files. The RadixArk draft is cataloged separately.",
       "revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
       "diskBytes": 32179112232,
@@ -426,6 +426,10 @@
         {
           "label": "mometal and Splash on Mac A",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#mometal-and-splash-on-mac-a"
+        },
+        {
+          "label": "OXiL draft A/B and native checks",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#current-measured-runtime-trials"
         }
       ]
     },
@@ -1982,6 +1986,53 @@
         {
           "label": "RTX 3090 Compact-v3 result",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#strata-compact-v3-on-rtx-3090"
+        }
+      ]
+    },
+    {
+      "id": "lfm25-24b-mlx",
+      "name": "LFM2.5-24B-A2B · 4-bit MLX",
+      "role": "Inference target",
+      "type": "Hybrid MoE",
+      "format": "MLX / Safetensors",
+      "quantization": "Publisher MLX 4-bit",
+      "description": "Official LiquidAI MLX model tested with dedicated Molten Metal kernels; native coding quality needs further qualification.",
+      "sizeBasis": "Three weight files, excludes tokenizer/config and any runtime files.",
+      "revision": "667408d494bde191c2cb9dd4f4549827816b9275",
+      "diskBytes": 13567294335,
+      "files": [
+        {
+          "label": "model-00001-of-00003.safetensors",
+          "url": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-MLX-4bit/blob/667408d494bde191c2cb9dd4f4549827816b9275/model-00001-of-00003.safetensors",
+          "bytes": 5318453801
+        },
+        {
+          "label": "model-00002-of-00003.safetensors",
+          "url": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-MLX-4bit/blob/667408d494bde191c2cb9dd4f4549827816b9275/model-00002-of-00003.safetensors",
+          "bytes": 5344895125
+        },
+        {
+          "label": "model-00003-of-00003.safetensors",
+          "url": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-MLX-4bit/blob/667408d494bde191c2cb9dd4f4549827816b9275/model-00003-of-00003.safetensors",
+          "bytes": 2903945409
+        }
+      ],
+      "parameters": "24B total, approximately 2B active",
+      "context": "65,536 configured in Molten, ~8.5K measured recall input.",
+      "sources": [
+        {
+          "label": "Pinned checkpoint",
+          "url": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-MLX-4bit/tree/667408d494bde191c2cb9dd4f4549827816b9275"
+        },
+        {
+          "label": "Model card",
+          "url": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Molten standalone screening",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-molten-standalone-screening"
         }
       ]
     }

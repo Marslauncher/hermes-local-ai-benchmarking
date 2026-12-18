@@ -1,0 +1,80 @@
+[
+  {
+    "model": "Qwen4-35B-A3B MLX affine 4-bit",
+    "model_revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+    "runtime": "OXiL 0.1.8 direct Metal",
+    "runtime_revision": "b961af27ce3d8d40bbfde5317efdeaa6e57c75e0",
+    "executable_sha256": "53d9370892dce2ef514a52e55f58adf2cd005d5fb9569bd6336bf9c812ca6d95",
+    "id": "qwen4-mlx-oxil-plain",
+    "settings": {
+      "kv": "TQ4",
+      "ple": "mmap",
+      "draft": "off",
+      "vision": "off",
+      "ssd_cache": "off",
+      "memory_ceiling_gib": 36
+    },
+    "command": [
+      "<STAGE>/engines/oxil-v0.1.8-macos-arm64/oxil-v0.1.8-macos-arm64/oxil-server",
+      "--model-dir",
+      "<STAGE>/assets/models/Qwen4-35B-A3B-4bit",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "{port}",
+      "--memory-ceiling-gib",
+      "36",
+      "--kv-quant",
+      "tq4",
+      "--ple-offload",
+      "mmap",
+      "--vision",
+      "off",
+      "--no-ssd-cache",
+      "--default-reasoning",
+      "off",
+      "--no-mtp",
+      "--no-dflash"
+    ]
+  },
+  {
+    "model": "Qwen4-35B-A3B MLX affine 4-bit",
+    "model_revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+    "runtime": "OXiL 0.1.8 direct Metal",
+    "runtime_revision": "b961af27ce3d8d40bbfde5317efdeaa6e57c75e0",
+    "executable_sha256": "53d9370892dce2ef514a52e55f58adf2cd005d5fb9569bd6336bf9c812ca6d95",
+    "id": "qwen4-mlx-oxil-dflash2",
+    "settings": {
+      "kv": "TQ4",
+      "ple": "mmap",
+      "draft": "DFlash2",
+      "draft_revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8",
+      "vision": "off",
+      "ssd_cache": "off",
+      "memory_ceiling_gib": 36
+    },
+    "command": [
+      "<STAGE>/engines/oxil-v0.1.8-macos-arm64/oxil-v0.1.8-macos-arm64/oxil-server",
+      "--model-dir",
+      "<STAGE>/assets/models/Qwen4-35B-A3B-4bit",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "{port}",
+      "--memory-ceiling-gib",
+      "36",
+      "--kv-quant",
+      "tq4",
+      "--ple-offload",
+      "mmap",
+      "--vision",
+      "off",
+      "--no-ssd-cache",
+      "--default-reasoning",
+      "off",
+      "--no-mtp",
+      "--dflash-dir",
+      "<STAGE>/assets/models/Qwen4-35B-A3B-Dflash2"
+    ]
+  }
+]

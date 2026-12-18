@@ -1,0 +1,1281 @@
+{
+  "schema_version": 1,
+  "checked_utc": "2026-12-18T02:49:11Z",
+  "scope": "Independent single 48 GiB M5 Pro Macs. Research priority, not a newly measured leaderboard.",
+  "method": "Pin exact checkpoints/revisions, weight and draft artifact digest; sizes are known disk weights, not memory. A/B same host, sampler, reasoning, context, cache and fixture. Screen 16K and 64K, then 128K, 256K,512K and 1M only when fit and recall meet quality gate. Require native tools, delegation and independent coding acceptance; no promotion on >10% matched quality loss.",
+  "leaderboards": [
+    "https://artificialanalysis.ai/models/open-source/small",
+    "https://artificialanalysis.ai/models/releases",
+    "https://artificialanalysis.ai/articles/inkling-2-mini",
+    "https://artificialanalysis.ai/hardware-inference-stack/laptops-workstations/configs"
+  ],
+  "models": [
+    {
+      "name": "Qwen4-35B-A3B (stock)",
+      "architecture": "35B sparse MoE, ~3B active, PLE / sparse attention",
+      "primary": "q4-gguf",
+      "alternatives": [
+        "q4-mlx",
+        "q4-text",
+        "q4-oq3h"
+      ],
+      "drafts": [
+        "q4-draft"
+      ],
+      "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "external": "AA v5 Intelligence 25 at xhigh (984K listed); strongest of these tracked small-model baselines.",
+      "local": "Both Macs: verified native Hermes tool calls, delegation and coding, 512K recall 6/6; 1M recall failure. Historical Splash medians 217–250 tok/s at ~420 tokens; 112–116 tok/s at 498K warmed input.",
+      "local_source": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/qwen4-nvfp4-and-swift.md",
+      "decision": "Production control. Reuse staged stock and draft across runtime arms. Start 16K/64K; qualify 128–512K, 1M recall independently.",
+      "rank": 1
+    },
+    {
+      "name": "Swift Qwen4-35B-A3B",
+      "architecture": "Qwen4 MoE fine-tune for shorter reasoning; distinct tuned weights",
+      "primary": "swift-q4-gguf",
+      "alternatives": [
+        "swift-q4-mlx"
+      ],
+      "drafts": [
+        "q4-draft"
+      ],
+      "source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B",
+      "external": "Publisher reports LiveCodeBench 65.03→72.16, shorter thinking and improved agent tasks; different RL/harness conditions.",
+      "local": "Previously matched four Hermes coding fixtures pass; 8.4% less wall time on one Mac. New pinned version needs the two-host fleet suite.",
+      "local_source": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/qwen4-nvfp4-and-swift.md",
+      "decision": "First alternative for task wall time. GGUF PLE shard SHA matches stock, reducing duplicate staging. Verify DFlash acceptance on changed target.",
+      "rank": 2
+    },
+    {
+      "name": "Inkling 2 Mini",
+      "architecture": "26B looped MoE, 5.4B effective compute-active including layer repeats",
+      "primary": "inkling-native",
+      "alternatives": [
+        "inkling-gguf",
+        "inkling-mlx"
+      ],
+      "drafts": [
+        "inkling-draft"
+      ],
+      "source": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+      "external": "AA independent Intelligence 20, 1M advertised. Publisher Terminal-Bench 2.1 71.6, SWE Verified 79.2, DeepSWE v1.1 48.2.",
+      "local": "Prior Mac A at older fcd43a4 revision: 36.5–37.2 tok/s plain, 54.5 DSpark, 86.9 DFlash2 across short tasks; native Hermes acceptance unmeasured.",
+      "local_source": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/single-mac-optimization-research.md",
+      "decision": "Best smaller reasoning alternative to test. Use native model and compatible bundled DSpark, then external DFlash2, only if parity and tools pass.",
+      "rank": 3
+    },
+    {
+      "name": "Swift Inkling 2 Mini",
+      "architecture": "Inkling looped MoE fine-tuned for concise reasoning",
+      "primary": "swift-inkling-mlx",
+      "alternatives": [
+        "swift-inkling-gguf"
+      ],
+      "drafts": [],
+      "source": "https://huggingface.co/ukisai/Swift-Inkling-2-Mini",
+      "external": "Publisher reports 58.6% fewer thinking tokens, 131K Terminal-Bench 57.98→57.75, 262K DeepSWE 28.32→36.58, LiveCodeBench 86.41→85.99. Independent oMLX M5 Pro 48GB submission at 4K: 53.2 tok/s, 19.6 GB peak.",
+      "local": "No matching native Hermes fleet result.",
+      "local_source": "https://omlx.ai/benchmarks/performance/a8pqs66o",
+      "decision": "A/B against stock Inkling under the same quant family, sampler and budget. Prioritize workflow wall time and effective reasoning length; community quant MTP is not proven DFlash.",
+      "rank": 4
+    },
+    {
+      "name": "Qwen3.8-27B",
+      "architecture": "27B dense hybrid attention (qwen3_5 family)",
+      "primary": "q38-gguf",
+      "alternatives": [
+        "q38-mlx"
+      ],
+      "drafts": [],
+      "source": "https://huggingface.co/Qwen/Qwen3.8-27B",
+      "external": "Publisher Terminal-Bench 2.1 73.0, SWE Pro 61.7, DeepSWE 42.2, LCB 90.3. AA independently places xhigh near Inkling 2 Mini Intelligence 20.",
+      "local": "No current matched M5 Pro fleet result for this revision.",
+      "local_source": "https://artificialanalysis.ai/articles/inkling-2-mini",
+      "decision": "Quality-oriented dense control. Start with Q4 and no speculative draft; measure DSpine/DFlash only with exact model-compatible verified draft.",
+      "rank": 5
+    },
+    {
+      "name": "MiniCPM5-15B-A2.5B",
+      "architecture": "15B MoE (~2.5B named active, AA estimates 2.8B)",
+      "primary": "minicpm-mlx",
+      "alternatives": [
+        "minicpm-gguf"
+      ],
+      "drafts": [
+        "minicpm-draft"
+      ],
+      "source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B",
+      "external": "AA Intelligence 11, 524K listed context. Publisher describes agent demonstrations; smaller model provides a memory-efficient quality/speed comparison.",
+      "local": "No matching Hermes fleet results.",
+      "local_source": "https://artificialanalysis.ai/models/open-source/small",
+      "decision": "High-priority small model trial. 9.22 GB weights + 0.86 GB dedicated draft. Use released Rapid native loader or pinned MLX-VLM control; tools/delegation are mandatory before recommending.",
+      "rank": 6
+    },
+    {
+      "name": "LFM2.5-24B-A2B",
+      "architecture": "24B MoE (2B active), hybrid attention/convolution",
+      "primary": "lfm-mlx",
+      "alternatives": [
+        "lfm-gguf"
+      ],
+      "drafts": [],
+      "source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B",
+      "external": "Publisher AutomationBench 27.69, BFCL v4 65.01 and ToolSandbox 80.71; SWE Verified 51 versus 66.2 for Qwen3.6 in its card. Could specialize on tool workflows.",
+      "local": "No fleet test yet. Molten author M5 Max data are external, separate from our M5 Pro.",
+      "local_source": "https://github.com/zhangshuibai/molten/blob/v0.1.0/docs/BENCHMARKS.md",
+      "decision": "High-priority all-new architecture + native Metal path. Exact same MLX weights for Molten vs MLX-LM; GGUF only a secondary stack comparison.",
+      "rank": 7
+    },
+    {
+      "name": "Ornith 1.5 35B-A3B",
+      "architecture": "35B sparse MoE fine-tune; independent standalone model",
+      "primary": "ornith-mlx",
+      "alternatives": [
+        "ornith-gguf"
+      ],
+      "drafts": [],
+      "source": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B",
+      "external": "Publisher Terminal-Bench 2.1 67.8 (Terminus) / 68.5 (Claude Code), SWE Verified 79, SWE Pro 59.6.",
+      "local": "Former independent Mac A/B path, short/medium/long decode 86.08/78.52/71.37 and 85.58/78.35/68.35 tok/s; typed tools, native delegation, coding passed. Previous removed model, retained historical control evidence.",
+      "local_source": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md",
+      "decision": "Optional regression comparator only after new candidates; no paired 122B weight admission.",
+      "rank": 8
+    },
+    {
+      "name": "Qwen3.6-35B-A3B",
+      "architecture": "35B MoE, qwen3_5 hybrid attention",
+      "primary": "q36-gguf",
+      "alternatives": [
+        "q36-mlx"
+      ],
+      "drafts": [],
+      "source": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B",
+      "external": "Publisher SWE Verified 73.4, SWE Pro 49.5, Terminal-Bench 2.0 51.5; preceding generation MoE.",
+      "local": "No current matched fleet result for this exact pin.",
+      "local_source": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B",
+      "decision": "Useful no-PLE MoE reference against Qwen4 storage overhead. Later priority because old generation.",
+      "rank": 9
+    },
+    {
+      "name": "Nanbeige4.3-33B",
+      "architecture": "33B dense reasoning model",
+      "primary": "nanbeige-mlx",
+      "alternatives": [],
+      "drafts": [],
+      "source": "https://huggingface.co/Nanbeige/Nanbeige4.3-33B",
+      "external": "Publisher Terminal-Bench 2.1 80.9, DeepSWE 65.5, Toolathlon 70.4; independent AA Intelligence close to Inkling 2 Mini 20.",
+      "local": "Previously on both Macs ~8.4–9.6 tok/s across short to 11K input, with tool/delegation/coding partial coverage. Removed as daily route.",
+      "local_source": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md",
+      "decision": "Low-priority specialist reference for accuracy, no new install until promising new lanes finish; low historic sustained decode.",
+      "rank": 10
+    }
+  ],
+  "artifacts": {
+    "q4-gguf": {
+      "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+      "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "source": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "quant": "UD-Q4_K_XL, two shards including PLE",
+      "weight_bytes": 36239364384,
+      "files": [
+        {
+          "path": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+          "bytes": 24719106144,
+          "sha256": "df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6"
+        },
+        {
+          "path": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+          "bytes": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+        }
+      ]
+    },
+    "q4-mlx": {
+      "repository": "mlx-community/Qwen4-35B-A3B-4bit",
+      "revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "source": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "quant": "MLX 4-bit, full",
+      "weight_bytes": 32154957785,
+      "files": [
+        {
+          "path": "model-00001-of-00007.safetensors",
+          "bytes": 4840536296,
+          "sha256": "5e92b2bce2d6d16b1109e88368a5a9719742e28a30ff00ebe3d8fa8715ffaa46"
+        },
+        {
+          "path": "model-00002-of-00007.safetensors",
+          "bytes": 5040107375,
+          "sha256": "6394247eb54b945dd0d29cd29fc77a26573575d419c73c8b8075d63b89e89cbd"
+        },
+        {
+          "path": "model-00003-of-00007.safetensors",
+          "bytes": 5309039490,
+          "sha256": "677267e5808516df50aacf7ea9b388156901aac6b70c77a781708c6fe4c421bd"
+        },
+        {
+          "path": "model-00004-of-00007.safetensors",
+          "bytes": 5269865294,
+          "sha256": "cab1e494c925968c31be7502034576f4046c26e71fc23ee6f59a40063317c229"
+        },
+        {
+          "path": "model-00005-of-00007.safetensors",
+          "bytes": 5266925558,
+          "sha256": "cce33105d02b5ce64e8d4d45ddda0e90c760be25c1c683255510d903691ba8c2"
+        },
+        {
+          "path": "model-00006-of-00007.safetensors",
+          "bytes": 5360164735,
+          "sha256": "27fecdee1a97dc43e943c2541e0989b3e23c1c977df691f3a7332986e0ce62bc"
+        },
+        {
+          "path": "model-00007-of-00007.safetensors",
+          "bytes": 1068319037,
+          "sha256": "dc74cdf43a2e5f072801154001fe05b290117a73d8d6def012bfe8b3ade488a3"
+        }
+      ]
+    },
+    "q4-text": {
+      "repository": "mlx-community/Qwen4-35B-A3B-4bit-text",
+      "revision": "a273992c21ffb7ce7fdfd67c360a6497d5bb364f",
+      "source": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit-text/tree/a273992c21ffb7ce7fdfd67c360a6497d5bb364f",
+      "quant": "MLX 4-bit, text",
+      "weight_bytes": 31261776175,
+      "files": [
+        {
+          "path": "model-00001-of-00007.safetensors",
+          "bytes": 4840536296,
+          "sha256": "5e92b2bce2d6d16b1109e88368a5a9719742e28a30ff00ebe3d8fa8715ffaa46"
+        },
+        {
+          "path": "model-00002-of-00007.safetensors",
+          "bytes": 5040107375,
+          "sha256": "6394247eb54b945dd0d29cd29fc77a26573575d419c73c8b8075d63b89e89cbd"
+        },
+        {
+          "path": "model-00003-of-00007.safetensors",
+          "bytes": 5309039490,
+          "sha256": "677267e5808516df50aacf7ea9b388156901aac6b70c77a781708c6fe4c421bd"
+        },
+        {
+          "path": "model-00004-of-00007.safetensors",
+          "bytes": 5269865294,
+          "sha256": "cab1e494c925968c31be7502034576f4046c26e71fc23ee6f59a40063317c229"
+        },
+        {
+          "path": "model-00005-of-00007.safetensors",
+          "bytes": 5266925558,
+          "sha256": "cce33105d02b5ce64e8d4d45ddda0e90c760be25c1c683255510d903691ba8c2"
+        },
+        {
+          "path": "model-00006-of-00007.safetensors",
+          "bytes": 5249237216,
+          "sha256": "b5d7e2e6108abaa40c663dda2b61ea10a34e82e9e82387db1c611dddbe5213cd"
+        },
+        {
+          "path": "model-00007-of-00007.safetensors",
+          "bytes": 286064946,
+          "sha256": "e67148039afee90972be78f4b73f0adcdbfc5d78d30561e8c5d018380d0ce8f9"
+        }
+      ]
+    },
+    "q4-draft": {
+      "repository": "incoai/Qwen4-35B-A3B-DFlash2",
+      "revision": "c5a9152602aa9af9165e518f1df3aa09688217fe",
+      "source": "https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2/tree/c5a9152602aa9af9165e518f1df3aa09688217fe",
+      "quant": "DFlash2 draft",
+      "weight_bytes": 790326328,
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 790326328,
+          "sha256": "9b707b7f542bedc150929ccaa303f1d9a86214d9ea8dabdb24f09189373881a1"
+        }
+      ]
+    },
+    "q4-oq3h": {
+      "repository": "Jundot/Qwen4-35B-A3B-oQ3h-mtp",
+      "revision": "b49f164c381951e82854b686da6a29563378a23d",
+      "source": "https://huggingface.co/Jundot/Qwen4-35B-A3B-oQ3h-mtp/tree/b49f164c381951e82854b686da6a29563378a23d",
+      "quant": "oQ3h trellis MTP",
+      "weight_bytes": 30958448207,
+      "files": [
+        {
+          "path": "model-00001-of-00008.safetensors",
+          "bytes": 5000135786,
+          "sha256": "1a9e8be9dd90297b4599100bf963db90a89df81bbc5e1f0f771545ee872d48c5"
+        },
+        {
+          "path": "model-00002-of-00008.safetensors",
+          "bytes": 5000135834,
+          "sha256": "edbabb57add6668c1ba8eb4e4390c0396e696eaca64403c7ddd994382543ffa5"
+        },
+        {
+          "path": "model-00003-of-00008.safetensors",
+          "bytes": 5044220742,
+          "sha256": "b607f147273a200f1fa90bb9923c25c6981bb7703d5c9634abafa83ce108469b"
+        },
+        {
+          "path": "model-00004-of-00008.safetensors",
+          "bytes": 150995343,
+          "sha256": "c647bd9e55f3c9ca713551f65d23776dfda3a23cc55e6bf8544763b93ad8c72d"
+        },
+        {
+          "path": "model-00005-of-00008.safetensors",
+          "bytes": 5298032334,
+          "sha256": "fd6f48a292242f8c42534dbce45d65dbbdcfb1f28754927a19d4abf154c6df70"
+        },
+        {
+          "path": "model-00006-of-00008.safetensors",
+          "bytes": 5388046525,
+          "sha256": "8f36eef2adc43a46e7242689cd32366bda0ed8d75ed639fefed9be364b410479"
+        },
+        {
+          "path": "model-00007-of-00008.safetensors",
+          "bytes": 5035725127,
+          "sha256": "5d91d3a44defcb77c0a6894e4eee61b6faeda9950fa9eac8b28ec0acddfc3a6d"
+        },
+        {
+          "path": "model-00008-of-00008.safetensors",
+          "bytes": 41156516,
+          "sha256": "3dfa687137b03135b884e74a680ab38f790c846a0824fdd41711033d8beccb02"
+        }
+      ]
+    },
+    "swift-q4-gguf": {
+      "repository": "ukisai/Swift-Qwen4-35B-A3B-GGUF",
+      "revision": "660ec6cb76afef682697c24d03c331ee2d9c0d05",
+      "source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/660ec6cb76afef682697c24d03c331ee2d9c0d05",
+      "quant": "Q4_K_M, two shards including PLE",
+      "weight_bytes": 35184586912,
+      "files": [
+        {
+          "path": "Q4_K_M/Swift-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf",
+          "bytes": 23664328672,
+          "sha256": "0ff258f1acaa79f95d713c1e2b9fdb20bbe8d149ec5928cb4d30a5882916961a"
+        },
+        {
+          "path": "Q4_K_M/Swift-Qwen4-35B-A3B-Q4_K_M-00002-of-00002.gguf",
+          "bytes": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+        }
+      ]
+    },
+    "swift-q4-mlx": {
+      "repository": "ukisai/Swift-Qwen4-35B-A3B-MLX-4bit",
+      "revision": "128dfe69b4d6847795f60bc70ebced8ba08907c9",
+      "source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-MLX-4bit/tree/128dfe69b4d6847795f60bc70ebced8ba08907c9",
+      "quant": "MLX 4-bit",
+      "weight_bytes": 33852758479,
+      "files": [
+        {
+          "path": "model-00001-of-00007.safetensors",
+          "bytes": 5310146885,
+          "sha256": "e78710029c3bf478b3b607af0c7cd67fe9c41fc470ffbc7af0d68779350d4a94"
+        },
+        {
+          "path": "model-00002-of-00007.safetensors",
+          "bytes": 5310146969,
+          "sha256": "a445f526dafb2c11c7a6f0a98c0f3a0cd29925df00717a00b31c78cb612bcf6e"
+        },
+        {
+          "path": "model-00003-of-00007.safetensors",
+          "bytes": 5299938554,
+          "sha256": "179dee96a2d038cf47277d9f99c42e878e224ff299538e88594b4d1ffef181ee"
+        },
+        {
+          "path": "model-00004-of-00007.safetensors",
+          "bytes": 5291411664,
+          "sha256": "06958f3588a7d5751950b894a0d7896ed6031fe6051ea9d16d66f0e157d0d43a"
+        },
+        {
+          "path": "model-00005-of-00007.safetensors",
+          "bytes": 5305467000,
+          "sha256": "bdcb869b59fc8393773590580fd4b41e208a3d21e6d30ff09d11b54657ee4bd6"
+        },
+        {
+          "path": "model-00006-of-00007.safetensors",
+          "bytes": 5366503049,
+          "sha256": "8c72c2463a430f48efab69741d13229cc381ab65ad0099e1bf63fb6728b13cce"
+        },
+        {
+          "path": "model-00007-of-00007.safetensors",
+          "bytes": 251890438,
+          "sha256": "d813496be0786783492f134aa3d401e93f95bc40017d84f8b3eb9d643d8f1a6e"
+        },
+        {
+          "path": "model-00008-of-00008.safetensors",
+          "bytes": 1717253920,
+          "sha256": "db5960a1d7f94fe5f27603bbfc55681bd1d7082fd14574be494a24c5487400f5"
+        }
+      ]
+    },
+    "inkling-native": {
+      "repository": "thinkingmachines/Inkling-2-Mini",
+      "revision": "5703cc202c340ac1bfcaa761345d5fd4cfc1d21c",
+      "source": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/tree/5703cc202c340ac1bfcaa761345d5fd4cfc1d21c",
+      "quant": "Publisher native quantized model + bundled MTP",
+      "weight_bytes": 20161820584,
+      "files": [
+        {
+          "path": "model-00001-of-00001.safetensors",
+          "bytes": 19526019168,
+          "sha256": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1"
+        },
+        {
+          "path": "mtp.safetensors",
+          "bytes": 635801416,
+          "sha256": "7c3b651317f01f73bcf4e1dceba66ef8b7e1a1eac6bc171e882e690a4b10a1d2"
+        }
+      ]
+    },
+    "inkling-gguf": {
+      "repository": "unsloth/Inkling-2-Mini-GGUF",
+      "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+      "source": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/tree/8078d149286eec7193795413b9e0643da6d11fa1",
+      "quant": "UD-Q4_K_M",
+      "weight_bytes": 16610544608,
+      "files": [
+        {
+          "path": "Inkling-2-Mini-UD-Q4_K_M.gguf",
+          "bytes": 16610544608,
+          "sha256": "78fcedcf93c5d1bfe83e225513b71392bb52259be0eaa5f8899c856a2e5834ae"
+        }
+      ]
+    },
+    "inkling-mlx": {
+      "repository": "mlx-community/Inkling-2-Mini-4bit",
+      "revision": "9c0e2960609ba7cb40daf92c6f7bf8ed56e1dd62",
+      "source": "https://huggingface.co/mlx-community/Inkling-2-Mini-4bit/tree/9c0e2960609ba7cb40daf92c6f7bf8ed56e1dd62",
+      "quant": "MLX 4-bit",
+      "weight_bytes": 17308326283,
+      "files": [
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "bytes": 5333674617,
+          "sha256": "2e51f82d978af1ee86e899f6a20ab1e13ea16256d2f7c435cc200680d688d8ec"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "bytes": 5031793948,
+          "sha256": "34055bc7f80403eae61911ea47ede7fb3ccf5bce098472f940606bf9945a73a3"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "bytes": 4978917244,
+          "sha256": "99fff9b3a485daee7dbf309caf77b2805cab6d7e529efee2b9f090ec439c8eb7"
+        },
+        {
+          "path": "model-00004-of-00004.safetensors",
+          "bytes": 1963940474,
+          "sha256": "760cbed0fa51b69be20427da7cb1953043b664da717cc4413836468c8dbe3685"
+        }
+      ]
+    },
+    "inkling-draft": {
+      "repository": "incoai/Inkling-2-Mini-DFlash2",
+      "revision": "4f9088ea66c21f2b99ed657d1941c306b03e84d2",
+      "source": "https://huggingface.co/incoai/Inkling-2-Mini-DFlash2/tree/4f9088ea66c21f2b99ed657d1941c306b03e84d2",
+      "quant": "DFlash2 draft",
+      "weight_bytes": 989975616,
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 989975616,
+          "sha256": "217980ab00d116693fa5946df7bbfd967caf5fac1f529afd541fbd470ddb54ee"
+        }
+      ]
+    },
+    "swift-inkling-gguf": {
+      "repository": "ukisai/Swift-Inkling-2-Mini-GGUF",
+      "revision": "9200a6d7c23bbc6f9c4438788855b07ec7a645eb",
+      "source": "https://huggingface.co/ukisai/Swift-Inkling-2-Mini-GGUF/tree/9200a6d7c23bbc6f9c4438788855b07ec7a645eb",
+      "quant": "Q4_K_M",
+      "weight_bytes": 18658095936,
+      "files": [
+        {
+          "path": "Swift-Inkling-2-Mini-Q4_K_M.gguf",
+          "bytes": 18658095936,
+          "sha256": "6b426776d230df8dadde11c8f241a1351f31520b43746e34aff8a0a3a2c74e0d"
+        }
+      ]
+    },
+    "swift-inkling-mlx": {
+      "repository": "mlx-community/Swift-Inkling-2-Mini-oQ4e",
+      "revision": "155cf9ef058ae7372df07b4716bb203e1d18172f",
+      "source": "https://huggingface.co/mlx-community/Swift-Inkling-2-Mini-oQ4e/tree/155cf9ef058ae7372df07b4716bb203e1d18172f",
+      "quant": "oQ4e incl MTP",
+      "weight_bytes": 16847492993,
+      "files": [
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "bytes": 5077690108,
+          "sha256": "1b9d381d8845e0a0e6dd3b1dda4ed941a7074bd13b3e85454a64ea2505401944"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "bytes": 5063799752,
+          "sha256": "ce7dca3642466f4c6afc9fd2d796987f38047c952e816cf08cd6b4c2b69ed844"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "bytes": 5256611049,
+          "sha256": "473394b2bed645b5b1842150565cd45d65631124f6db368ce87241dde56f99c1"
+        },
+        {
+          "path": "model-00004-of-00004.safetensors",
+          "bytes": 813590668,
+          "sha256": "48e33e21d0348ca684910720d0360e493b50d6723bc3e6b0acce2395dc0bbd43"
+        },
+        {
+          "path": "mtp.safetensors",
+          "bytes": 635801416,
+          "sha256": "7c3b651317f01f73bcf4e1dceba66ef8b7e1a1eac6bc171e882e690a4b10a1d2"
+        }
+      ]
+    },
+    "q38-gguf": {
+      "repository": "unsloth/Qwen3.8-27B-GGUF",
+      "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+      "source": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/tree/4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+      "quant": "UD-Q4_K_M",
+      "weight_bytes": 16564259744,
+      "files": [
+        {
+          "path": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+          "bytes": 16564259744,
+          "sha256": "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529"
+        }
+      ]
+    },
+    "q38-mlx": {
+      "repository": "mlx-community/Qwen3.8-27B-4bit",
+      "revision": "b935172e4bb5dcd0543774a34748fb92422e3027",
+      "source": "https://huggingface.co/mlx-community/Qwen3.8-27B-4bit/tree/b935172e4bb5dcd0543774a34748fb92422e3027",
+      "quant": "MLX 4-bit",
+      "weight_bytes": 16054541349,
+      "files": [
+        {
+          "path": "model-00001-of-00003.safetensors",
+          "bytes": 5343268662,
+          "sha256": "6cc1508e96fb5d0865dfd5753a79f4ec60651bf3e2a82844a7e8ae9c60528c0d"
+        },
+        {
+          "path": "model-00002-of-00003.safetensors",
+          "bytes": 5354185130,
+          "sha256": "83f2a20ca8058f486a3634a27faf99587f4cd3c156a83dee34fb99e6ac178670"
+        },
+        {
+          "path": "model-00003-of-00003.safetensors",
+          "bytes": 5357087557,
+          "sha256": "31b8c91ef899f79efaaa69e3d2c096f6e2ebeb2ff20e29222abbd9ebc79e560a"
+        }
+      ]
+    },
+    "minicpm-mlx": {
+      "repository": "openbmb/MiniCPM5-15B-A2.5B-MLX",
+      "revision": "233b013dd0f63b6797f6df964957da157bc35287",
+      "source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-MLX/tree/233b013dd0f63b6797f6df964957da157bc35287",
+      "quant": "Official affine 4-bit, group 128",
+      "weight_bytes": 9220689496,
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 9220689496,
+          "sha256": "ca6168b04de886fe174293a7d00181f6931d54683daace054a024837663943d1"
+        }
+      ]
+    },
+    "minicpm-gguf": {
+      "repository": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+      "revision": "b88a7997e986940c7c55bb6f584ff73d2322ae66",
+      "source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/tree/b88a7997e986940c7c55bb6f584ff73d2322ae66",
+      "quant": "Q4_K_M",
+      "weight_bytes": 9115883936,
+      "files": [
+        {
+          "path": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+          "bytes": 9115883936,
+          "sha256": "658e7b698a9ad0a7bd061b9a676a48c5c6acc0cf8bb98e327d6b3c8b306cf523"
+        }
+      ]
+    },
+    "minicpm-draft": {
+      "repository": "openbmb/MiniCPM5-15B-A2.5B-DSpark",
+      "revision": "085c6980b4773cfb99335368ea07603f66559505",
+      "source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-DSpark/tree/085c6980b4773cfb99335368ea07603f66559505",
+      "quant": "Official DSpark draft",
+      "weight_bytes": 857273722,
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 857273722,
+          "sha256": "62700e947e58759689945dfb4e216d2d7a2bcb4353b77478b8e7e099b437cbda"
+        }
+      ]
+    },
+    "lfm-mlx": {
+      "repository": "LiquidAI/LFM2.5-24B-A2B-MLX-4bit",
+      "revision": "667408d494bde191c2cb9dd4f4549827816b9275",
+      "source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-MLX-4bit/tree/667408d494bde191c2cb9dd4f4549827816b9275",
+      "quant": "Official MLX 4-bit",
+      "weight_bytes": 13567294335,
+      "files": [
+        {
+          "path": "model-00001-of-00003.safetensors",
+          "bytes": 5318453801,
+          "sha256": "17e953456c62314a498f1ef5ee8a5f1b51ac83f6b6bb684f160dde4f92cd11c0"
+        },
+        {
+          "path": "model-00002-of-00003.safetensors",
+          "bytes": 5344895125,
+          "sha256": "c3ae09dba31b3786c325425435021cf5d5bf06c1a79acb31a741e15a47e5bb14"
+        },
+        {
+          "path": "model-00003-of-00003.safetensors",
+          "bytes": 2903945409,
+          "sha256": "9814144af5045ea8c96e2f1352148fdbe9f8a0085b76df6d6760efbe916e9840"
+        }
+      ]
+    },
+    "lfm-gguf": {
+      "repository": "LiquidAI/LFM2.5-24B-A2B-GGUF",
+      "revision": "d790f111166905bfb36a81e12a403701ac23a1ca",
+      "source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/tree/d790f111166905bfb36a81e12a403701ac23a1ca",
+      "quant": "Q4_K_M",
+      "weight_bytes": 14526258464,
+      "files": [
+        {
+          "path": "LFM2.5-24B-A2B-Q4_K_M.gguf",
+          "bytes": 14526258464,
+          "sha256": "d3334405b96228eb9908cdebb5c6194908f2da64282bda852afc3a3910c64e7d"
+        }
+      ]
+    },
+    "ornith-mlx": {
+      "repository": "ornith-ai/Ornith-1.5-35B-A3B-MLX-4bit",
+      "revision": "19504d912fa8fc7622bf6b1de3db5d5d890b1f02",
+      "source": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-MLX-4bit/tree/19504d912fa8fc7622bf6b1de3db5d5d890b1f02",
+      "quant": "MLX 4-bit",
+      "weight_bytes": 19509024201,
+      "files": [
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "bytes": 5343699466,
+          "sha256": "f0b2b03fb3eecf84096ee5abb213c99e9c3725f9947004a01999dc5cc55ebdd9"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "bytes": 5368472837,
+          "sha256": "971b1935112c4221616ddab04ead15d50b3c489754e619d74304dc4f64d034dc"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "bytes": 5368324245,
+          "sha256": "041377369466c48cb486ce2911c3cce638b8702080bb39113a7cf190632f5529"
+        },
+        {
+          "path": "model-00004-of-00004.safetensors",
+          "bytes": 3428527653,
+          "sha256": "d1088c7f6e9d705a253d3049bf7308704ccf1f4099cf40678ff077da88f0184b"
+        }
+      ]
+    },
+    "ornith-gguf": {
+      "repository": "ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+      "revision": "12393612fd4f730ff5aadc23e9b8f9648aa49ceb",
+      "source": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF/tree/12393612fd4f730ff5aadc23e9b8f9648aa49ceb",
+      "quant": "Q4_K_M",
+      "weight_bytes": 21713463040,
+      "files": [
+        {
+          "path": "Ornith-1.5-35B-Q4_K_M.gguf",
+          "bytes": 21713463040,
+          "sha256": "42739874cc2ccfdb8523b23fbe52e29b2a7555c8176737ca9ca0b5d59859d41f"
+        }
+      ]
+    },
+    "q36-gguf": {
+      "repository": "unsloth/Qwen3.6-35B-A3B-GGUF",
+      "revision": "a483e9e6cbd595906af30beda3187c2663a1118c",
+      "source": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/tree/a483e9e6cbd595906af30beda3187c2663a1118c",
+      "quant": "UD-Q4_K_XL",
+      "weight_bytes": 22360456160,
+      "files": [
+        {
+          "path": "Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf",
+          "bytes": 22360456160,
+          "sha256": "707a55a8a4397ecde44de0c499d3e68c1ad1d240d1da65826b4949d1043f4450"
+        }
+      ]
+    },
+    "q36-mlx": {
+      "repository": "mlx-community/Qwen3.6-35B-A3B-4bit",
+      "revision": "38740b847e4cb78f352aba30aa41c76e08e6eb46",
+      "source": "https://huggingface.co/mlx-community/Qwen3.6-35B-A3B-4bit/tree/38740b847e4cb78f352aba30aa41c76e08e6eb46",
+      "quant": "MLX 4-bit",
+      "weight_bytes": 20402204271,
+      "files": [
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "bytes": 5288196018,
+          "sha256": "09f3e6ecb0b7af6e6a38bc8169a134c821b0924c2679b2bb8f4426ad38d032b8"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "bytes": 5368472749,
+          "sha256": "31dcdb1c49eebdb1505bd14e3cb33f9cf900bd2546b638f2464694ae763a033f"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "bytes": 5368324139,
+          "sha256": "3e66de06a1f03dade16a612a368cfce4a4c9caa4efd7d28185454384082cec03"
+        },
+        {
+          "path": "model-00004-of-00004.safetensors",
+          "bytes": 4377211365,
+          "sha256": "a5d0cf03519c26f8b506df6b0ba60526e5c08c8cea22d0c21ce92950e58a5422"
+        }
+      ]
+    },
+    "nanbeige-mlx": {
+      "repository": "DJLougen/Nanbeige4.3-33B-MLX",
+      "revision": "8fc9935b9d1960b625145d6477ed816424bceb2f",
+      "source": "https://huggingface.co/DJLougen/Nanbeige4.3-33B-MLX/tree/8fc9935b9d1960b625145d6477ed816424bceb2f",
+      "quant": "6-bit MLX only",
+      "weight_bytes": 26910201131,
+      "files": [
+        {
+          "path": "6bit/model-00001-of-00006.safetensors",
+          "bytes": 5346808305,
+          "sha256": "8fe3c9fe52045ccd328ede90f4085a18584bb7631eefa771dfea95412079c5a0"
+        },
+        {
+          "path": "6bit/model-00002-of-00006.safetensors",
+          "bytes": 5323015006,
+          "sha256": "f350a9c3e0734749630ee9f24326ab98b37e4b62666ceb75b0f273b6975e9e25"
+        },
+        {
+          "path": "6bit/model-00003-of-00006.safetensors",
+          "bytes": 5281268255,
+          "sha256": "e8b228a85cde746cb5a7e192f33373759e71ee2e274ce0a60165906b39275305"
+        },
+        {
+          "path": "6bit/model-00004-of-00006.safetensors",
+          "bytes": 5281268243,
+          "sha256": "c47f3aae0b01ecfa7afa461b91d9cf7d3456727d712350262b96457738a17e88"
+        },
+        {
+          "path": "6bit/model-00005-of-00006.safetensors",
+          "bytes": 4705745529,
+          "sha256": "a2f46b9dd2e8e2a2c9482737e19ec8da8a60b977f968cda2720f3981c434a047"
+        },
+        {
+          "path": "6bit/model-00006-of-00006.safetensors",
+          "bytes": 972095793,
+          "sha256": "241d683438abba678625248974c5c30764b7db4d18028fe56153da034e8c15cd"
+        }
+      ]
+    },
+    "lfm3-mlx": {
+      "repository": "LiquidAI/LFM3-1.7B-MLX-4bit",
+      "revision": "91f34088d6946482cbcae11b85d4657093618c34",
+      "source": "https://huggingface.co/LiquidAI/LFM3-1.7B-MLX-4bit/tree/91f34088d6946482cbcae11b85d4657093618c34",
+      "quant": "MLX 4-bit",
+      "weight_bytes": 973083386,
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 973083386,
+          "sha256": "1be5bf672013cd91aa62148f77c5eea8d2784a95845d5fe826e08c7b84823815"
+        }
+      ]
+    },
+    "lfm3-gguf": {
+      "repository": "LiquidAI/LFM3-1.7B-GGUF",
+      "revision": "cd0c74c575b5c416f3011b5b4c298077f26ca8c2",
+      "source": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/tree/cd0c74c575b5c416f3011b5b4c298077f26ca8c2",
+      "quant": "Q4_K_M",
+      "weight_bytes": 1099627808,
+      "files": [
+        {
+          "path": "LFM3-1.7B-Q4_K_M.gguf",
+          "bytes": 1099627808,
+          "sha256": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4"
+        }
+      ]
+    },
+    "thinkingcap": {
+      "repository": "bottlecapai/ThinkingCap-Qwen4-35B-A3B-GGUF",
+      "revision": "0b8f56d3bb7796c661cbe29604854466d40e9d9e",
+      "source": "https://huggingface.co/bottlecapai/ThinkingCap-Qwen4-35B-A3B-GGUF/tree/0b8f56d3bb7796c661cbe29604854466d40e9d9e",
+      "quant": "Q4_K_M, two shards",
+      "weight_bytes": 35184587328,
+      "files": [
+        {
+          "path": "Q4_K_M/ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf",
+          "bytes": 23664329088,
+          "sha256": "d27619dcc9caaea7a6399c0feb983faec63b41dcc47b0a71e60f21cf908cc133"
+        },
+        {
+          "path": "Q4_K_M/ThinkingCap-Qwen4-35B-A3B-Q4_K_M-00002-of-00002.gguf",
+          "bytes": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+        }
+      ]
+    },
+    "selfforge-gguf": {
+      "repository": "joshuaswarren/SelfForge-35B",
+      "revision": "c3f9d3f2ad113765f1015ecf44f75e0f402aeff6",
+      "source": "https://huggingface.co/joshuaswarren/SelfForge-35B/tree/c3f9d3f2ad113765f1015ecf44f75e0f402aeff6",
+      "quant": "Gen4 Q4_K_M",
+      "weight_bytes": 36078192032,
+      "files": [
+        {
+          "path": "SelfForge-35B-gen4-Q4_K_M.gguf",
+          "bytes": 36078192032,
+          "sha256": "d373f5ea48a9b126d75f8678c3d3be25765f045920b59382a07f7facd152d059"
+        }
+      ]
+    },
+    "selfforge-mlx": {
+      "repository": "joshuaswarren/SelfForge-35B",
+      "revision": "c3f9d3f2ad113765f1015ecf44f75e0f402aeff6",
+      "source": "https://huggingface.co/joshuaswarren/SelfForge-35B/tree/c3f9d3f2ad113765f1015ecf44f75e0f402aeff6",
+      "quant": "Gen4 MLX 4-bit",
+      "weight_bytes": 31745565766,
+      "files": [
+        {
+          "path": "SelfForge-35B-gen4-MLX-4bit/model-00001-of-00007.safetensors",
+          "bytes": 4840536296,
+          "sha256": "c5f39271eb964d38eee9ce5aa3eacafb2a00c8505a05b0cd446ab97e8d7ef134"
+        },
+        {
+          "path": "SelfForge-35B-gen4-MLX-4bit/model-00002-of-00007.safetensors",
+          "bytes": 5040107375,
+          "sha256": "b71c684113c08d2469398a41e8864639f210519e8c27c12f326080b71ab8a1c6"
+        },
+        {
+          "path": "SelfForge-35B-gen4-MLX-4bit/model-00003-of-00007.safetensors",
+          "bytes": 5309039490,
+          "sha256": "a47e90e3574521107562c7a7e3f80c5e7a10a45fb41c4a711fd4cc2ef14cb01c"
+        },
+        {
+          "path": "SelfForge-35B-gen4-MLX-4bit/model-00004-of-00007.safetensors",
+          "bytes": 5269865294,
+          "sha256": "c5e2be3b60b77ac43d8e7bbed75c54af4219d5b79119d7cc64051d827e0526a3"
+        },
+        {
+          "path": "SelfForge-35B-gen4-MLX-4bit/model-00005-of-00007.safetensors",
+          "bytes": 5266925558,
+          "sha256": "931de2a04f4b27e73f3a27f858a93bd4069ee10e3c8753f3fe903405111257dd"
+        },
+        {
+          "path": "SelfForge-35B-gen4-MLX-4bit/model-00006-of-00007.safetensors",
+          "bytes": 5271102201,
+          "sha256": "4fb5aa84fab49311bb179e6069bf87368c37e86ada24fb18f7b5176c48577869"
+        },
+        {
+          "path": "SelfForge-35B-gen4-MLX-4bit/model-00007-of-00007.safetensors",
+          "bytes": 747989552,
+          "sha256": "bfe6057cab50b91ba8857ec28f8571890eeb4461d183bfad7194cff8e9171e57"
+        }
+      ]
+    },
+    "gemma4": {
+      "repository": "unsloth/gemma-4-31B-it-GGUF",
+      "revision": "c1ac76e99d5513b141e8adde7288b85c3f9c32ec",
+      "source": "https://huggingface.co/unsloth/gemma-4-31B-it-GGUF/tree/c1ac76e99d5513b141e8adde7288b85c3f9c32ec",
+      "quant": "UD-Q4_K_XL",
+      "weight_bytes": 18822970304,
+      "files": [
+        {
+          "path": "gemma-4-31B-it-UD-Q4_K_XL.gguf",
+          "bytes": 18822970304,
+          "sha256": "9e92cb6236044c6a9870af406029c74a76e0571c157a6f95df724dcc8c7a1575"
+        }
+      ]
+    }
+  },
+  "compatibility": {
+    "columns": [
+      "Splash 1.8.2",
+      "llama.cpp b13435 / Unsloth mix",
+      "MLX-LM stable / source PR",
+      "Rapid-MLX 1.2.1",
+      "oMLX 0.8.6rc2",
+      "OXiL 0.1.8",
+      "Specific alternate"
+    ],
+    "rows": [
+      {
+        "model": "Qwen4-35B-A3B (stock)",
+        "paths": {
+          "Splash 1.8.2": "Measured q4-gguf + q4-draft, INT8/NVFP4",
+          "llama.cpp b13435 / Unsloth mix": "Measured earlier GGUF; b13435 fresh control q4-gguf, MTP baseline",
+          "MLX-LM stable / source PR": "Stable lacks Qwen4; #2140 draft supports q4-text; #2141 q4-mlx/text; no MTP execution",
+          "Rapid-MLX 1.2.1": "Architecture support q4-mlx, MTP off default; fresh exact pack A/B",
+          "oMLX 0.8.6rc2": "Supported Qwen4 MLX q4-oq3h or q4-mlx; verify matching draft and PLE layout",
+          "OXiL 0.1.8": "q4-mlx + q4-draft or q4-oq3h with mapped PLE; measured external",
+          "Specific alternate": "Metal4 split-K source PR only; use exact reviewed build vs parent"
+        }
+      },
+      {
+        "model": "Swift Qwen4-35B-A3B",
+        "paths": {
+          "Splash 1.8.2": "Measured older Swift GGUF + q4-draft; requalify swift-q4-gguf",
+          "llama.cpp b13435 / Unsloth mix": "GGUF architecture support; verify Swift template + DFlash acceptance",
+          "MLX-LM stable / source PR": "Stable lacks Qwen4; PR #2141 architecture only; verify Swift index/template",
+          "Rapid-MLX 1.2.1": "Architecture supported; swift-q4-mlx exact loader not verified",
+          "oMLX 0.8.6rc2": "Swift MLX supported architecture; exact pack and draft unverified",
+          "OXiL 0.1.8": "External M4 Pro swift-q4-mlx DFlash2 measured",
+          "Specific alternate": "Thinking-token comparison separate from draft-only A/B"
+        }
+      },
+      {
+        "model": "Inkling 2 Mini",
+        "paths": {
+          "Splash 1.8.2": "No verified Splash model route",
+          "llama.cpp b13435 / Unsloth mix": "inkling-gguf exists; verify mainline loop architecture and tool template",
+          "MLX-LM stable / source PR": "Stable v0.32.2 no Inkling2; native architecture absent in checked main tree",
+          "Rapid-MLX 1.2.1": "Native Inkling2 architecture + tool parser; inkling-native or inkling-mlx smoke",
+          "oMLX 0.8.6rc2": "Community Inkling 4-bit benchmark; inkling-mlx architecture, exact pin unverified",
+          "OXiL 0.1.8": "Unsupported target: Qwen4 focused",
+          "Specific alternate": "Measured previous mlx-dspark v0.21.4 native weights + bundled DSpark or inkling-draft; current pin requalify"
+        }
+      },
+      {
+        "model": "Swift Inkling 2 Mini",
+        "paths": {
+          "Splash 1.8.2": "No verified Splash model route",
+          "llama.cpp b13435 / Unsloth mix": "swift-inkling-gguf exists; verify mainline loop implementation + template",
+          "MLX-LM stable / source PR": "No verified stable source support for Inkling2",
+          "Rapid-MLX 1.2.1": "Native architecture support, exact swift-inkling-mlx/template unverified",
+          "oMLX 0.8.6rc2": "External M5 Pro swift-inkling-mlx family MTP benchmark (verify server pin)",
+          "OXiL 0.1.8": "Unsupported target: Qwen4 focused",
+          "Specific alternate": "MLX-VLM supports Inkling2; draft compatibility with tuned checkpoint unverified"
+        }
+      },
+      {
+        "model": "Qwen3.8-27B",
+        "paths": {
+          "Splash 1.8.2": "No matched Splash route",
+          "llama.cpp b13435 / Unsloth mix": "q38-gguf available, standard qwen3_5 architecture; verify reasoning parser",
+          "MLX-LM stable / source PR": "q38-mlx qwen3_5 stable architecture supported",
+          "Rapid-MLX 1.2.1": "Explicit README qwen3.8-27b-4bit alias; use pinned local q38-mlx",
+          "oMLX 0.8.6rc2": "Release supports Qwen3.8; pinned q38-mlx verify draft",
+          "OXiL 0.1.8": "Unsupported target: Qwen4 focused",
+          "Specific alternate": "DSpine / TensorFold experimental Qwen3.8; separate pin required"
+        }
+      },
+      {
+        "model": "MiniCPM5-15B-A2.5B",
+        "paths": {
+          "Splash 1.8.2": "No verified model route",
+          "llama.cpp b13435 / Unsloth mix": "minicpm-gguf official Metal deployment; verify build supports minicpm5_moe",
+          "MLX-LM stable / source PR": "Stable and checked head lack MiniCPM5 MoE architecture",
+          "Rapid-MLX 1.2.1": "Released native MiniCPM5 MoE loader + XML parser; minicpm-mlx",
+          "oMLX 0.8.6rc2": "No verified MiniCPM5 MoE route",
+          "OXiL 0.1.8": "Unsupported target: Qwen4 focused",
+          "Specific alternate": "MLX-VLM 0.8.5 minicpm-mlx + official minicpm-draft; parser PR #2870 unmerged"
+        }
+      },
+      {
+        "model": "LFM2.5-24B-A2B",
+        "paths": {
+          "Splash 1.8.2": "No verified model route",
+          "llama.cpp b13435 / Unsloth mix": "lfm-gguf official Metal; verify selected build",
+          "MLX-LM stable / source PR": "lfm-mlx uses lfm2_moe implementation; match Molten exact weights",
+          "Rapid-MLX 1.2.1": "Native lfm2_moe architecture known; exact lfm-mlx smoke",
+          "oMLX 0.8.6rc2": "No verified 24B exact pack or tool route",
+          "OXiL 0.1.8": "Unsupported target: Qwen4 focused",
+          "Specific alternate": "Molten v0.1.0 exact lfm-mlx; OpenAI API, no forced/named tool_choice"
+        }
+      },
+      {
+        "model": "Ornith 1.5 35B-A3B",
+        "paths": {
+          "Splash 1.8.2": "No verified model route",
+          "llama.cpp b13435 / Unsloth mix": "ornith-gguf available, exact build route pending",
+          "MLX-LM stable / source PR": "Measured prior ornith-mlx on v0.32.2 both Macs",
+          "Rapid-MLX 1.2.1": "Unverified exact Ornith parser and tool template",
+          "oMLX 0.8.6rc2": "Unverified exact Ornith route",
+          "OXiL 0.1.8": "Unsupported target: Qwen4 focused",
+          "Specific alternate": "Historical MLX native tool/delegation/coding evidence; no paired run"
+        }
+      },
+      {
+        "model": "Qwen3.6-35B-A3B",
+        "paths": {
+          "Splash 1.8.2": "No verified model route",
+          "llama.cpp b13435 / Unsloth mix": "q36-gguf supported family, verify pinned binary",
+          "MLX-LM stable / source PR": "q36-mlx qwen3_5 MoE architecture; exact pin smoke",
+          "Rapid-MLX 1.2.1": "qwen3_5 family supported; q36-mlx exact template unverified",
+          "oMLX 0.8.6rc2": "Qwen3.6 family support; q36-mlx exact pin unverified",
+          "OXiL 0.1.8": "Unsupported target: Qwen4 focused",
+          "Specific alternate": "DFlash or MTP require matching architecture-specific draft pin"
+        }
+      },
+      {
+        "model": "Nanbeige4.3-33B",
+        "paths": {
+          "Splash 1.8.2": "No verified model route",
+          "llama.cpp b13435 / Unsloth mix": "No verified published matching GGUF in queried source",
+          "MLX-LM stable / source PR": "Measured nanbeige-mlx 6-bit on v0.32.2",
+          "Rapid-MLX 1.2.1": "No measured equivalent native route",
+          "oMLX 0.8.6rc2": "No verified exact pack and parser",
+          "OXiL 0.1.8": "Unsupported target: Qwen4 focused",
+          "Specific alternate": "Revisit dense specialist only if independent accuracy advantage"
+        }
+      }
+    ]
+  },
+  "optimization_paths": [
+    {
+      "name": "Splash KV / memory tuning",
+      "version": "1.8.2",
+      "revision": "dc47951c3e2b778f3acae00dfd598eaa1be59c1b",
+      "source": "https://github.com/incoai/splash/releases/tag/1.8.2",
+      "x": [
+        "https://x.com/3d_nout/status/2132196617189232851"
+      ],
+      "claimed": "Existing strongest fleet route. Prior local NVFP4 versus INT8 124,490-token cold decode 105.34 vs 94.95 tok/s; 3/3 recall per arm, but NVFP4 increased wall time. Only one repeat, so qualify 256K–512K and native Hermes before promotion.",
+      "test": "Same q4-gguf and q4-draft; INT8 vs NVFP4 KV; 16GiB expert budget vs resident at admitted context. Same host, cold and warm, report physical I/O.",
+      "rank": 1
+    },
+    {
+      "name": "OXiL Rust / Metal decode and persistent context",
+      "version": "0.1.8",
+      "revision": "b961af27ce3d8d40bbfde5317efdeaa6e57c75e0",
+      "source": "https://github.com/zach0028/oxil/releases/tag/v0.1.8",
+      "sha256": "29bf1bb3c2798a4a48881ed992e0990b5c0015791c30d91077b6f0cb9d37bd7c",
+      "x": [
+        "https://x.com/zach0028_/status/2133515706494849035",
+        "https://x.com/WczPaul/status/2133539703324316010",
+        "https://x.com/zekeatra/status/2133190728860029142"
+      ],
+      "claimed": "Author release changes decode and session cache; M4 Pro 64GB operator reports 90.9→137.7 tok/s (1K generated), 22K cached wall 8.32→2.24s; another M5 Pro 64GB report measured 18.8 GiB with older oQ3h runtime.",
+      "test": "One known q4 MLX pack, compare prior 0.1.7 to 0.1.8 with same draft/memory/sampler. Cold, exact prefix, edited prefix, restart resume. Measure visible TTFT, bool tool arguments, recall and native Hermes.",
+      "rank": 2
+    },
+    {
+      "name": "oMLX adaptive DFlash and PLE/prefill tuning",
+      "version": "0.8.6rc2",
+      "revision": "640b13b8636de7cfcf0ec0ec9ab467dc4537f99f",
+      "source": "https://github.com/jundot/omlx/releases/tag/v0.8.6rc2",
+      "sha256": "97231668564766e58f6114a78208d1d03e46189361bf8ed0618fc03a6125c432",
+      "x": [
+        "https://x.com/bebuu_ai/status/2132377554426138797",
+        "https://x.com/TayreeIdan/status/2132494025592594636"
+      ],
+      "claimed": "PR #6203 vectorized sampled verification; release candidate and independent M5 Pro reports support testing adaptive draft, activation prefill and PLE placement. Aggregate multi-request rates are distinct from single-agent speed.",
+      "test": "Same q4 target and draft; off vs adaptive sampled draft, one sequence first. Then compare SSD vs resident PLE, change one variable at a time; A8 prefill crossover at 2K, 16K, 64K.",
+      "rank": 3
+    },
+    {
+      "name": "Rapid-MLX native loader and speculation selection",
+      "version": "1.2.1",
+      "revision": "d8ea383aedd6396816083b910007e554002e1566",
+      "source": "https://github.com/raullenchai/Rapid-MLX/releases/tag/v1.2.1",
+      "sha256": "e74da1cb1af4e97151232d097de0e3eda8a18d131eef93e9995b8c94eb5a60e5",
+      "x": [],
+      "claimed": "1.2.0 release reported M3 Ultra 124 tok/s plain vs 88 MTP. Current 1.2.1 released native loader includes MiniCPM5, Inkling2 and LFM; native Qwen4 MTP default disabled. Original matching X post unavailable in current search.",
+      "test": "Use isolated Python 3.12+ and pinned mlx >=0.32.4,<0.33, mlx-lm >=0.31.3,<0.32; command rapid-mlx serve <pinned local model> --port <loopback-port>. Compare stock MTP off/on on exact pack. MiniCPM and Inkling native tool smoke independently.",
+      "rank": 4
+    },
+    {
+      "name": "Molten dedicated LFM2.5 Metal kernels",
+      "version": "0.1.0",
+      "revision": "2c54857f1decc170407bf014bd82cb369ed57ce6",
+      "source": "https://github.com/zhangshuibai/molten/releases/tag/v0.1.0",
+      "sha256": "db255d9f1c293eb856d5788c1f80b3ae00261569f0962ee780b70cab9d9611b0",
+      "x": [
+        "https://x.com/ShuibaiZ69721/status/2114380166910861632"
+      ],
+      "claimed": "Maintainer M5 Max 128GB one-sequence, 128 generated tokens: 305/190/199 tok/s Molten/MLX-LM/llama.cpp at 256 input; 248/165/172 at 16K; 168/116/126 at 64K. Published same-weight MLX comparison and separate GGUF route. Release MATH-500/IFEval subset parity does not establish Hermes quality.",
+      "test": "Same official lfm-mlx weights on Molten and stable MLX-LM. ./molten serve --model <pinned local> --host 127.0.0.1 --port <port> --context 131072; native OpenAI stream and reasoning_content. tool_choice required/named unsupported, test auto typed tools, delegation and coding. Supports M5 generation only, model-specific shape.",
+      "rank": 5,
+      "corroboration": [
+        "https://github.com/zhangshuibai/molten/blob/v0.1.0/docs/BENCHMARKS.md",
+        "https://github.com/zhangshuibai/molten/blob/v0.1.0/docs/SERVER.md"
+      ]
+    }
+  ],
+  "additional_runtime_checks": [
+    {
+      "name": "Upstream MLX-LM experimental Qwen4",
+      "source": "https://github.com/ml-explore/mlx-lm/pull/2141",
+      "version": "unmerged draft PR",
+      "revision": "9e1accb772d078c8702a5173b0ba4dfc3d50d030",
+      "notes": "Text-only PR #2140 7b35ab57159442082a64f0a8282ea61b4940cd17; #2141 full/text loader support. Stable v0.32.2 93e6d4a6447b3080861985947f0820e76fcb957d lacks Qwen4. Open draft PR and remote tokenizer code, needs isolated reviewed implementation; MTP tensors skipped in loader. Known template signature incompatibility with continue_final_message, require actual tools.",
+      "text_only_source": "https://github.com/ml-explore/mlx-lm/pull/2140"
+    },
+    {
+      "name": "MLX-VLM MiniCPM5 native control",
+      "source": "https://github.com/Neywa-Labs/mlx-vlm/releases/tag/v0.8.5",
+      "version": "0.8.5",
+      "revision": "17b6dd1de772062a1255798e1d6f811c54fae1bd",
+      "notes": "Stable includes MiniCPM5 MoE model and parser; publisher setup uses main + #2870 parser, still open 4dc9e96d638784263ff5e3b1d437f2e3edca5774. Wheel SHA 7c5220d0d69191fca2c1d26713307002fd1a5cf24d32e740a404ed2dc56010e8. Official deployment https://github.com/OpenBMB/MiniCPM/blob/main/docs/deployment/minicpm5-15b-a2.5b/mlx.md.",
+      "parser_source": "https://github.com/Neywa-Labs/mlx-vlm/pull/2870"
+    },
+    {
+      "name": "Metal4 QSA split-K on M5 Pro",
+      "source": "https://github.com/arniwesth/omlx/pull/5",
+      "version": "source PR",
+      "revision": "dd995e7218b4ca6819784f84ce531d748aea119d",
+      "notes": "Architecture-specific sparse kernel; compare parent first and verify quality. Lab https://github.com/arniwesth/qwen4-m5pro-lab."
+    },
+    {
+      "name": "Apple EXL3 experimental control",
+      "source": "https://github.com/Weschera/mlx-exl3",
+      "version": "source head",
+      "revision": "0746e01a44c9374214ecafbcb3b42bc2f5313053",
+      "notes": "Separate format/loader. CUDA ExLlamaV3 claims do not imply Metal support; only use an exact Apple-supported Qwen quant after admission and native tool gates."
+    }
+  ],
+  "additional_model_candidates": [
+    {
+      "name": "LFM3-1.7B",
+      "pack": "lfm3-mlx",
+      "notes": "Tiny tool-router specialist. Publisher BFCL v4 71.39; Terminal-Bench 2.1 12.92 and SWE Verified 43.4. Avoid treating as 35B quality peer.",
+      "source": "https://huggingface.co/LiquidAI/LFM3-1.7B"
+    },
+    {
+      "name": "ThinkingCap Qwen4",
+      "pack": "thinkingcap",
+      "notes": "Publisher xhigh macro accuracy 77.9→76.7, output -28.9%; DeepSWE 59.07→52.21 (-11.6% relative) crosses 10% quality gate. Exploratory only.",
+      "source": "https://huggingface.co/bottlecapai/ThinkingCap-Qwen4-35B-A3B"
+    },
+    {
+      "name": "SelfForge Gen4",
+      "pack": "selfforge-mlx",
+      "notes": "New distinct fine-tune. Author has 34/60 bespoke operator tasks at Gen4 and 21GB lower quants; independent comparable native coding evidence absent. Keep after core candidates, and verify actual task generalization.",
+      "source": "https://huggingface.co/joshuaswarren/SelfForge-35B"
+    },
+    {
+      "name": "Gemma 4 31B",
+      "pack": "gemma4",
+      "notes": "Dense additional family with publisher LCB v6 ~80%; lower reported agent scores than current strongest; independent tool quality gate first.",
+      "source": "https://huggingface.co/google/gemma-4-31B-it"
+    }
+  ],
+  "x_verified": [
+    {
+      "url": "https://x.com/3d_nout/status/2132196617189232851",
+      "author": "nout",
+      "verified": true
+    },
+    {
+      "url": "https://x.com/zach0028_/status/2133515706494849035",
+      "author": "Zach",
+      "verified": true
+    },
+    {
+      "url": "https://x.com/WczPaul/status/2133539703324316010",
+      "author": "paulwcz",
+      "verified": true
+    },
+    {
+      "url": "https://x.com/zekeatra/status/2133190728860029142",
+      "author": "Zeke",
+      "verified": true
+    },
+    {
+      "url": "https://x.com/bebuu_ai/status/2132377554426138797",
+      "author": "bebu",
+      "verified": true
+    },
+    {
+      "url": "https://x.com/TayreeIdan/status/2132494025592594636",
+      "author": "Idan Tayree",
+      "verified": true
+    },
+    {
+      "url": "https://x.com/ShuibaiZ69721/status/2114380166910861632",
+      "author": "Shuibai Zhang @ NeurIPS 🇦🇺",
+      "verified": true
+    }
+  ],
+  "current_receipts": [
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B",
+      "path": "OXiL",
+      "mode": "OXiL 0.1.8 · draft Off · TQ4 KV / mmap PLE",
+      "status": "measured_partial_suite",
+      "receipt": "mac-a-oxil-018-plain.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B",
+      "path": "OXiL",
+      "mode": "OXiL 0.1.8 · DFlash2 configured · TQ4 KV / mmap PLE",
+      "status": "measured_partial_suite",
+      "receipt": "mac-a-oxil-018-dflash2.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Qwen4-35B-A3B",
+      "path": "Splash",
+      "mode": "splash-dflash2",
+      "status": "measured",
+      "receipt": "mac-b-stock-qwen4-runtime-matrix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Qwen4-35B-A3B",
+      "path": "llama.cpp",
+      "mode": "llama-fit-mtp4",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-stock-qwen4-runtime-matrix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Qwen4-35B-A3B",
+      "path": "llama.cpp",
+      "mode": "llama-auto-moe-mtp4",
+      "status": "measured",
+      "receipt": "mac-b-stock-qwen4-runtime-matrix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Qwen4-35B-A3B",
+      "path": "llama.cpp",
+      "mode": "llama-fit-dflash2",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-stock-qwen4-runtime-matrix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Qwen4-35B-A3B",
+      "path": "Unsloth",
+      "mode": "unsloth-fit-mtp4",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-unsloth-stock-runtime-matrix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Qwen4-35B-A3B",
+      "path": "Unsloth",
+      "mode": "unsloth-fit-dflash2",
+      "status": "measured",
+      "receipt": "mac-b-unsloth-stock-runtime-matrix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "LFM2.5-24B-A2B",
+      "path": "Molten",
+      "mode": "always-on",
+      "status": "measured_native_quality_failed",
+      "receipt": "mac-a-lfm25-molten-010.json"
+    }
+  ]
+}

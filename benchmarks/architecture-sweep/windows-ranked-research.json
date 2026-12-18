@@ -1,0 +1,1139 @@
+{
+  "subject": "Standalone RTX 3090 architecture research",
+  "generated_utc": "2026-12-18T02:48:45.751674+00:00",
+  "source_refresh_utc": "2026-12-18T02:36:13Z",
+  "model_metadata_checked_utc": "2026-12-18T02:36:37.499328+00:00",
+  "scope": "Windows 3090 A 64 GiB DDR5-5600 and Windows 3090 B 128 GiB DDR4-3568, each one independent 24 GiB RTX 3090. Rank is testing priority given published capability, fit, serving support and available evidence. Publisher benchmark protocols, hardware and quant differ. Fit predictions require local verification. Existing production recommendation requires full matched Hermes validation.",
+  "models": [
+    {
+      "rank": 1,
+      "model": "Qwen4-35B-A3B",
+      "architecture": "Sparse hybrid MoE, 35B backbone / 3B active, 20B PLE, 2B MTP",
+      "native_context_tokens": 1048576,
+      "rationale": "Current strongest fleet-proven Qwen4 route. Same target on both GPUs with strict 64,000-slot native MTP3 Q4 KV; all 12 judged Off-draft/MTP3 Low trials completed. Distinct stock quants retain more PLE precision.",
+      "quality": "Fleet native dependency-stages trial 3/3 per arm per host, with delegation and independent tests. MTP3 median provider decode A 147.86 / B 137.13 tok/s and task wall A 59.20 / B 69.02 s. Publisher and independent leaderboard scores use distinct harnesses.",
+      "sources": [
+        "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+        "https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/main/CHANGELOG.md",
+        "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md"
+      ],
+      "primary": {
+        "label": "24GB-VRAM-FULL",
+        "repository": "Xylolabs/Qwen4-35B-A3B-GGUF",
+        "revision": "b7f7518488cb4205e648ca540b1b22690907c369",
+        "source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/b7f7518488cb4205e648ca540b1b22690907c369",
+        "disk_bytes": 21424199264,
+        "files": [
+          {
+            "filename": "Qwen4-35B-A3B-24GB-VRAM-FULL.gguf",
+            "bytes": 21424199264,
+            "sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+            "url": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/blob/b7f7518488cb4205e648ca540b1b22690907c369/Qwen4-35B-A3B-24GB-VRAM-FULL.gguf"
+          }
+        ],
+        "notes": "Compressed Q2_0 PLE; latest file bytes match historical pin."
+      },
+      "alternates": [
+        {
+          "label": "MTP3 draft",
+          "repository": "Xylolabs/Qwen4-35B-A3B-GGUF",
+          "revision": "b7f7518488cb4205e648ca540b1b22690907c369",
+          "source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/b7f7518488cb4205e648ca540b1b22690907c369",
+          "disk_bytes": 1303576544,
+          "files": [
+            {
+              "filename": "mtp-Qwen4-35B-A3B-Q4_K_M.gguf",
+              "bytes": 1303576544,
+              "sha256": "ef4f78f67a203efeeec9027e971a1407fd34d7efd067dc4a4c86baa567b071a8",
+              "url": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/blob/b7f7518488cb4205e648ca540b1b22690907c369/mtp-Qwen4-35B-A3B-Q4_K_M.gguf"
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "label": "Stock UD-IQ4_XS",
+          "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+          "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+          "source": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+          "disk_bytes": 32036540704,
+          "files": [
+            {
+              "filename": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+              "bytes": 20516282464,
+              "sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832",
+              "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+            },
+            {
+              "filename": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+              "bytes": 11520258240,
+              "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+              "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf"
+            }
+          ],
+          "notes": "Host PLE; 20.52 GB compute shard + 11.52 GB table."
+        },
+        {
+          "label": "EXL3 v2 tensor shards",
+          "repository": "Mia-AiLab/Qwen4-35B-A3B-EXL3-v2-16GB",
+          "revision": "6866645ee44b889c9a417d84dd586057f53d7ca3",
+          "source": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-v2-16GB/tree/6866645ee44b889c9a417d84dd586057f53d7ca3",
+          "disk_bytes": 25216790463,
+          "files": [
+            {
+              "filename": "model-00001-of-00002.safetensors",
+              "bytes": 8472711734,
+              "sha256": "fc905b4b9fa552e844afdf670859df00068c1de74ed56b6f460fa26cf41a1b6d",
+              "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-v2-16GB/blob/6866645ee44b889c9a417d84dd586057f53d7ca3/model-00001-of-00002.safetensors"
+            },
+            {
+              "filename": "model-00002-of-00002.safetensors",
+              "bytes": 6183816689,
+              "sha256": "a159b427445ea7ac97945b6b4a24e5277a2920cd34c7af02d892979f95f4aac5",
+              "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-v2-16GB/blob/6866645ee44b889c9a417d84dd586057f53d7ca3/model-00002-of-00002.safetensors"
+            },
+            {
+              "filename": "ngram_embedding.safetensors",
+              "bytes": 10560262040,
+              "sha256": "af10c94748985f4458b7cf656f3aba6416d189ec3e8c4cb0534db2a479b5627d",
+              "url": "https://huggingface.co/Mia-AiLab/Qwen4-35B-A3B-EXL3-v2-16GB/blob/6866645ee44b889c9a417d84dd586057f53d7ca3/ngram_embedding.safetensors"
+            }
+          ],
+          "notes": "Two core shards plus separate 10.56 GB lookup table; acquire config/tokenizer too."
+        },
+        {
+          "label": "Strata Compact v3 raw archive and PLE",
+          "repository": "strata-engine/Qwen4-35B-A3B-Strata",
+          "revision": "7075570aadec5c33168c9295521d032bc2b83c48",
+          "source": "https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/tree/7075570aadec5c33168c9295521d032bc2b83c48",
+          "disk_bytes": 26782839792,
+          "files": [
+            {
+              "filename": "Qwen4-35B-A3B-Compact-v3.strata",
+              "bytes": 15262613504,
+              "sha256": "8719b8a8062958b26345759020c6f72317ef1a1acd83df2387ca032cf226cbf7",
+              "url": "https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/blob/7075570aadec5c33168c9295521d032bc2b83c48/Qwen4-35B-A3B-Compact-v3.strata"
+            },
+            {
+              "filename": "Qwen4-35B-A3B-PLE-Q4.gguf",
+              "bytes": 11520226288,
+              "sha256": "2d98fe1c307fa80497dfc5e10ac47afddee0154a210f420431fe51831cda2c60",
+              "url": "https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/blob/7075570aadec5c33168c9295521d032bc2b83c48/Qwen4-35B-A3B-PLE-Q4.gguf"
+            }
+          ],
+          "notes": "Requires migrated runtime and tokenizer assets."
+        }
+      ],
+      "staged_a": "Full-fit target/draft, stock GGML, stock Unsloth raw and q4iq weights checked.",
+      "staged_b": "Full-fit target/draft, stock GGML/q4iq; earlier EXL3 and Compact routes qualified.",
+      "placement": {
+        "full_gpu": "Verified strict CUDA Xylolabs on A/B; stock UD-IQ4_XS total exceeds VRAM.",
+        "gpu_ram": "Verified partial stock GGML and Xylolabs mixed.",
+        "gpu_ram_ssd": "Verified Seppia/EXL3 PLE physical I/O historical control; stock expert direct-I/O separate.",
+        "cpu_ram": "Verified prior llama.cpp CPU-only Qwen4 control; exact current-format repeat pending."
+      },
+      "runtime": "llama.cpp b13435; qwen4_fast v0.4.1, Seppia v0.7.0, Strata v0.2.33 or EXL3 for compatible weights."
+    },
+    {
+      "rank": 2,
+      "model": "Swift Qwen4-35B-A3B",
+      "architecture": "Qwen4 MoE reasoning-efficient post-trained derivative",
+      "native_context_tokens": 1048576,
+      "rationale": "Most immediate distinct model candidate: matching PLE hash can reuse the already staged stock table. Publisher claims fewer reasoning tokens on held-out coding tests.",
+      "quality": "Publisher BF16 Terminal-Bench 2.1 77.12% vs 70.11%, DeepSWE 53.39% vs 52.21%, 54.2% median thinking reduction at XHigh; Q4_K_M GPQA 83.94% vs BF16 87.17%. Attention/expert weight investigation remains open; validate latest exact quant.",
+      "sources": [
+        "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B",
+        "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B/discussions/8"
+      ],
+      "primary": {
+        "label": "IQ4_XS",
+        "repository": "ukisai/Swift-Qwen4-35B-A3B-GGUF",
+        "revision": "660ec6cb76afef682697c24d03c331ee2d9c0d05",
+        "source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/660ec6cb76afef682697c24d03c331ee2d9c0d05",
+        "disk_bytes": 32036540576,
+        "files": [
+          {
+            "filename": "IQ4_XS/Swift-Qwen4-35B-A3B-IQ4_XS-00001-of-00002.gguf",
+            "bytes": 20516282336,
+            "sha256": "5789d454f5edafd01ad383212d223d30ed7c6859c1525f98f8c251adb45bb2b3",
+            "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/blob/660ec6cb76afef682697c24d03c331ee2d9c0d05/IQ4_XS/Swift-Qwen4-35B-A3B-IQ4_XS-00001-of-00002.gguf"
+          },
+          {
+            "filename": "IQ4_XS/Swift-Qwen4-35B-A3B-IQ4_XS-00002-of-00002.gguf",
+            "bytes": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+            "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/blob/660ec6cb76afef682697c24d03c331ee2d9c0d05/IQ4_XS/Swift-Qwen4-35B-A3B-IQ4_XS-00002-of-00002.gguf"
+          }
+        ],
+        "notes": "20.52 GB new compute shard; identical PLE digest to current stock Unsloth."
+      },
+      "alternates": [
+        {
+          "label": "Q4_K_M",
+          "repository": "ukisai/Swift-Qwen4-35B-A3B-GGUF",
+          "revision": "660ec6cb76afef682697c24d03c331ee2d9c0d05",
+          "source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/660ec6cb76afef682697c24d03c331ee2d9c0d05",
+          "disk_bytes": 35184586912,
+          "files": [
+            {
+              "filename": "Q4_K_M/Swift-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf",
+              "bytes": 23664328672,
+              "sha256": "0ff258f1acaa79f95d713c1e2b9fdb20bbe8d149ec5928cb4d30a5882916961a",
+              "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/blob/660ec6cb76afef682697c24d03c331ee2d9c0d05/Q4_K_M/Swift-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf"
+            },
+            {
+              "filename": "Q4_K_M/Swift-Qwen4-35B-A3B-Q4_K_M-00002-of-00002.gguf",
+              "bytes": 11520258240,
+              "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+              "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/blob/660ec6cb76afef682697c24d03c331ee2d9c0d05/Q4_K_M/Swift-Qwen4-35B-A3B-Q4_K_M-00002-of-00002.gguf"
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "label": "Swift-specific agent draft",
+          "repository": "quant-mind/Swift-Qwen4-35B-A3B-Dflash2-Agent",
+          "revision": "5dcb183664c91f07c2ceeab8190d1a47d80e19f3",
+          "source": "https://huggingface.co/quant-mind/Swift-Qwen4-35B-A3B-Dflash2-Agent/tree/5dcb183664c91f07c2ceeab8190d1a47d80e19f3",
+          "disk_bytes": 790326352,
+          "files": [
+            {
+              "filename": "model.safetensors",
+              "bytes": 790326352,
+              "sha256": "0aea4af218fe7d7ce29ec34a4e44e1adc3705f9d53cd366ba6b84e8023a5145e",
+              "url": "https://huggingface.co/quant-mind/Swift-Qwen4-35B-A3B-Dflash2-Agent/blob/5dcb183664c91f07c2ceeab8190d1a47d80e19f3/model.safetensors"
+            }
+          ],
+          "notes": "Compatible tensor-shape claim; acceptance still needs direct tests."
+        }
+      ],
+      "staged_a": "Stock identical PLE bytes available; Swift target not yet confirmed staged.",
+      "staged_b": "Stock PLE on verified historical lane; Swift target needs staging.",
+      "placement": {
+        "full_gpu": "Primary GGUF total 29.84 GiB exceeds 24 GiB.",
+        "gpu_ram": "Fit candidate on either 3090 with GPU core and separate host PLE.",
+        "gpu_ram_ssd": "Candidate via supported llama.cpp direct-I/O or compatible runtime host/SSD PLE, must measure.",
+        "cpu_ram": "Fits RAM on both when idle; CPU-only needs same checkpoint and no CUDA."
+      },
+      "runtime": "llama.cpp b13435 and verified compatible speculative implementations."
+    },
+    {
+      "rank": 3,
+      "model": "Nanbeige4.3-33B",
+      "architecture": "33.1B dense, Llama-derived, tool/reasoning focus",
+      "native_context_tokens": 524288,
+      "rationale": "Strong published agent and professional task performance. Newly posted 4 bpw EXL3 pack includes single-3090 measured agents, though the engine is Linux-oriented. Portable GGUF offers all placement controls.",
+      "quality": "Publisher matched highest-effort Terminal-Bench 2.1 80.9 vs Qwen3.8-27B 73.0, DeepSWE 65.5 vs 42.5. Independent pack publisher reports 24/30 multi-turn and 10/14 harder agent tasks, 36.7 tok/s at 8K and 77,824-token 6-bit KV slot with Kyojin on one RTX 3090.",
+      "sources": [
+        "https://huggingface.co/Nanbeige/Nanbeige4.3-33B",
+        "https://huggingface.co/yamz-labs/Nanbeige4.3-33B-EXL3-Yamz",
+        "https://github.com/Yamz-Labs/kyojin"
+      ],
+      "primary": {
+        "label": "IQ4_XS GGUF",
+        "repository": "bartowski/Nanbeige_Nanbeige4.3-33B-GGUF",
+        "revision": "9beb68421fdf7be095093a6888325fa2c83ddd38",
+        "source": "https://huggingface.co/bartowski/Nanbeige_Nanbeige4.3-33B-GGUF/tree/9beb68421fdf7be095093a6888325fa2c83ddd38",
+        "disk_bytes": 18635041920,
+        "files": [
+          {
+            "filename": "Nanbeige_Nanbeige4.3-33B-IQ4_XS.gguf",
+            "bytes": 18635041920,
+            "sha256": "510cb2e07497ee3e9b7cb20aae3f50998adb29d95a71e363ba342544a47647a3",
+            "url": "https://huggingface.co/bartowski/Nanbeige_Nanbeige4.3-33B-GGUF/blob/9beb68421fdf7be095093a6888325fa2c83ddd38/Nanbeige_Nanbeige4.3-33B-IQ4_XS.gguf"
+          }
+        ],
+        "notes": "Greedy baseline with enough KV room; choose higher precision if partial placement."
+      },
+      "alternates": [
+        {
+          "label": "Q4_K_M quality control",
+          "repository": "bartowski/Nanbeige_Nanbeige4.3-33B-GGUF",
+          "revision": "9beb68421fdf7be095093a6888325fa2c83ddd38",
+          "source": "https://huggingface.co/bartowski/Nanbeige_Nanbeige4.3-33B-GGUF/tree/9beb68421fdf7be095093a6888325fa2c83ddd38",
+          "disk_bytes": 20788825216,
+          "files": [
+            {
+              "filename": "Nanbeige_Nanbeige4.3-33B-Q4_K_M.gguf",
+              "bytes": 20788825216,
+              "sha256": "2cef79855ca47ee6571e166db32a07089e34f3cf78e0397b262d124ddb814c37",
+              "url": "https://huggingface.co/bartowski/Nanbeige_Nanbeige4.3-33B-GGUF/blob/9beb68421fdf7be095093a6888325fa2c83ddd38/Nanbeige_Nanbeige4.3-33B-Q4_K_M.gguf"
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "label": "EXL3 4.0 bpw weights",
+          "repository": "yamz-labs/Nanbeige4.3-33B-EXL3-Yamz",
+          "revision": "ee9101256efcc37caa56e549ab2ad50bce525f16",
+          "source": "https://huggingface.co/yamz-labs/Nanbeige4.3-33B-EXL3-Yamz/tree/ee9101256efcc37caa56e549ab2ad50bce525f16",
+          "disk_bytes": 18668673450,
+          "files": [
+            {
+              "filename": "model-00001-of-00003.safetensors",
+              "bytes": 8307520198,
+              "sha256": "23515f6a99dd95bf0747acd8505ccee518ed2f9ebe956a637a23cb208bbac70f",
+              "url": "https://huggingface.co/yamz-labs/Nanbeige4.3-33B-EXL3-Yamz/blob/ee9101256efcc37caa56e549ab2ad50bce525f16/model-00001-of-00003.safetensors"
+            },
+            {
+              "filename": "model-00002-of-00003.safetensors",
+              "bytes": 8576271160,
+              "sha256": "484e86f2af0e09709913ea5d8c9f6ab6b0e3d7fe4fa603fe921e858a7587b85c",
+              "url": "https://huggingface.co/yamz-labs/Nanbeige4.3-33B-EXL3-Yamz/blob/ee9101256efcc37caa56e549ab2ad50bce525f16/model-00002-of-00003.safetensors"
+            },
+            {
+              "filename": "model-00003-of-00003.safetensors",
+              "bytes": 1784882092,
+              "sha256": "479f0812702a4922f2647e5a18d89aaddfa06e653662fdc7d47287e0c2502c1a",
+              "url": "https://huggingface.co/yamz-labs/Nanbeige4.3-33B-EXL3-Yamz/blob/ee9101256efcc37caa56e549ab2ad50bce525f16/model-00003-of-00003.safetensors"
+            }
+          ],
+          "notes": "Kyojin >=1.7.3, exact tokenizer/template and config must accompany."
+        }
+      ],
+      "staged_a": "New CUDA quant staging.",
+      "staged_b": "New CUDA quant staging.",
+      "placement": {
+        "full_gpu": "IQ4_XS plausible 16K; EXL3 publisher verified 77K at 6-bit KV.",
+        "gpu_ram": "GGUF offload layers if context headroom fails.",
+        "gpu_ram_ssd": "Dense mmap/direct-I/O exposure requires observed weight reads; no MoE expert-only cache.",
+        "cpu_ram": "GGUF CPU-only resident fits both idle hosts."
+      },
+      "runtime": "llama.cpp b13435; Kyojin EXL3 Linux/WSL only after compatible runtime and template verification."
+    },
+    {
+      "rank": 4,
+      "model": "Qwen3.8-27B",
+      "architecture": "Dense 27B hybrid Qwen, full weights active",
+      "native_context_tokens": 262144,
+      "rationale": "Strong older dense comparator for difficult coding and agent accuracy. Full GPU-friendly Q4_K_XL with optional MTP head.",
+      "quality": "Publisher reports SWE-bench Pro 61.7; DeepSWE 1.1 42.2 and LiveCodeBench v6 90.3 with its evaluation settings. Quantized local task accuracy may differ.",
+      "sources": [
+        "https://huggingface.co/Qwen/Qwen3.8-27B",
+        "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/main/README.md"
+      ],
+      "primary": {
+        "label": "UD-Q4_K_XL",
+        "repository": "unsloth/Qwen3.8-27B-GGUF",
+        "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+        "source": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/tree/4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+        "disk_bytes": 17659407264,
+        "files": [
+          {
+            "filename": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
+            "bytes": 17659407264,
+            "sha256": "2a5f3565f39cf885103da591182c1266da64745737b42b452fd3e675369f1211",
+            "url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/blob/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/Qwen3.8-27B-UD-Q4_K_XL.gguf"
+          }
+        ],
+        "notes": ""
+      },
+      "alternates": [
+        {
+          "label": "Q4_0 MTP head",
+          "repository": "unsloth/Qwen3.8-27B-GGUF",
+          "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+          "source": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/tree/4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+          "disk_bytes": 1369590656,
+          "files": [
+            {
+              "filename": "MTP/mtp-Qwen3.8-27B-Q4_0.gguf",
+              "bytes": 1369590656,
+              "sha256": "50d9ce5a6da381bbcfb31061cf73df94a90e6faf8efeddee379a9cb8f1501c6e",
+              "url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/blob/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/MTP/mtp-Qwen3.8-27B-Q4_0.gguf"
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "label": "UD-Q5_K_M quality arm",
+          "repository": "unsloth/Qwen3.8-27B-GGUF",
+          "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+          "source": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/tree/4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+          "disk_bytes": 19870878624,
+          "files": [
+            {
+              "filename": "Qwen3.8-27B-UD-Q5_K_M.gguf",
+              "bytes": 19870878624,
+              "sha256": "e2771d4c10c6b77141552ea7a21631067271f17baf918f46a3cba78495f92e1e",
+              "url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/blob/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/Qwen3.8-27B-UD-Q5_K_M.gguf"
+            }
+          ],
+          "notes": ""
+        }
+      ],
+      "staged_a": "New staging; targeted benchmark directory listing.",
+      "staged_b": "New staging; targeted benchmark directory listing.",
+      "placement": {
+        "full_gpu": "Q4_K_XL plausible 16K and perhaps 64K after cache measurement.",
+        "gpu_ram": "Partial GPU+RAM layers for wider context or Q5.",
+        "gpu_ram_ssd": "Dense model lacks routed expert tier; only documented direct reads count as separate SSD arm.",
+        "cpu_ram": "Q4_K_XL fits either idle host RAM."
+      },
+      "runtime": "llama.cpp b13435 CUDA; compatible MTP/DFlash2 separately."
+    },
+    {
+      "rank": 5,
+      "model": "Inkling 2 Mini",
+      "architecture": "Looped MoE: 26.4B total / 3.4B active per step / 5.4B with loops",
+      "native_context_tokens": 1048576,
+      "rationale": "Strong diverse general agent and code option. Latest mainline-compatible quant is small enough for 3090, while looped attention can impose KV pressure. Verify correct depth-mix CUDA path and typed tools.",
+      "quality": "Publisher reports leading 32/48 local-sized-model benchmarks, ahead on FrontierCode and tied with Qwen3.8-27B on Terminal-Bench 4.0. Known long reasoning loops require bounded trials.",
+      "sources": [
+        "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+        "https://huggingface.co/blog/inkling2mini",
+        "https://github.com/ggml-org/llama.cpp/pull/34883"
+      ],
+      "primary": {
+        "label": "UD-Q4_K_XL mainline-compatible",
+        "repository": "unsloth/Inkling-2-Mini-GGUF",
+        "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+        "source": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/tree/8078d149286eec7193795413b9e0643da6d11fa1",
+        "disk_bytes": 17629760736,
+        "files": [
+          {
+            "filename": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+            "bytes": 17629760736,
+            "sha256": "e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3",
+            "url": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/blob/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-Q4_K_XL.gguf"
+          }
+        ],
+        "notes": ""
+      },
+      "alternates": [
+        {
+          "label": "UD-IQ4_XS headroom fallback",
+          "repository": "unsloth/Inkling-2-Mini-GGUF",
+          "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+          "source": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/tree/8078d149286eec7193795413b9e0643da6d11fa1",
+          "disk_bytes": 15733756512,
+          "files": [
+            {
+              "filename": "Inkling-2-Mini-UD-IQ4_XS.gguf",
+              "bytes": 15733756512,
+              "sha256": "374970bf6f151fc50da49419751c3e77b82e373a3b9445ded617bd386cd12163",
+              "url": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/blob/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-IQ4_XS.gguf"
+            }
+          ],
+          "notes": ""
+        }
+      ],
+      "staged_a": "New Windows GGUF staging.",
+      "staged_b": "New Windows GGUF staging.",
+      "placement": {
+        "full_gpu": "Q4_K_XL plausible CUDA 16K; measure looped KV before 64K.",
+        "gpu_ram": "MoE CPU experts or layers where installed runtime supports.",
+        "gpu_ram_ssd": "Only if expert/weight streaming actually supported and physically observed.",
+        "cpu_ram": "Fits idle RAM on both."
+      },
+      "runtime": "llama.cpp b13435 with CUDA depth-mix fix; specialized Inkling runtimes after compatibility."
+    },
+    {
+      "rank": 6,
+      "model": "Qwen3.8-Flash-Next",
+      "architecture": "125B backbone / 6B active plus 51B PLE and 4B MTP",
+      "native_context_tokens": 262144,
+      "rationale": "Larger quality-oriented hybrid MoE for the 128 GiB DDR4 host. A GPU-only comparison is infeasible at useful precision; B memory capacity enables resident host complement. Higher wall latency expected.",
+      "quality": "Publisher DeepSWE 58.7, SWE-bench Pro 62.5, Toolathlon Verified 73.5, LiveCodeBench v6 91.9 at its evaluation settings. Quant parity must be measured.",
+      "sources": [
+        "https://huggingface.co/Qwen/Qwen3.8-Flash-Next",
+        "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/blob/main/engram/README.md"
+      ],
+      "primary": {
+        "label": "UD-Q3_K_XL",
+        "repository": "unsloth/Qwen3.8-Flash-Next-GGUF",
+        "revision": "f5d175de2cf7f720d45d6064019a81fcf056e986",
+        "source": "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/f5d175de2cf7f720d45d6064019a81fcf056e986",
+        "disk_bytes": 89464948506,
+        "files": [
+          {
+            "filename": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00004.gguf",
+            "bytes": 10946618,
+            "sha256": "7666000ba91eb5527f8e12e0414de36766dc82a082876337f7827c2caa859143",
+            "url": "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/blob/f5d175de2cf7f720d45d6064019a81fcf056e986/UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00004.gguf"
+          },
+          {
+            "filename": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00002-of-00004.gguf",
+            "bytes": 49742117248,
+            "sha256": "e954cb3044ae087a003ce8cc1631c9d40fe15ae64a8befcf4aa06457848c647c",
+            "url": "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/blob/f5d175de2cf7f720d45d6064019a81fcf056e986/UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00002-of-00004.gguf"
+          },
+          {
+            "filename": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00003-of-00004.gguf",
+            "bytes": 10911746208,
+            "sha256": "fcce26b1e5e6e54559a7e7c2f8d6e37067ec695ff1f14bce662810bde78abe1f",
+            "url": "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/blob/f5d175de2cf7f720d45d6064019a81fcf056e986/UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00003-of-00004.gguf"
+          },
+          {
+            "filename": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00004-of-00004.gguf",
+            "bytes": 28800138432,
+            "sha256": "5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36",
+            "url": "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/blob/f5d175de2cf7f720d45d6064019a81fcf056e986/UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00004-of-00004.gguf"
+          }
+        ],
+        "notes": "Four shards including 28.8 GB PLE. Large download."
+      },
+      "alternates": [],
+      "staged_a": "Unconfirmed; primary file staging required.",
+      "staged_b": "Unconfirmed; primary file staging required.",
+      "placement": {
+        "full_gpu": "Infeasible, 83+ GiB target exceeds 24 GiB.",
+        "gpu_ram": "B conditional with verified resident RAM and VRAM headroom; A combined nominal capacity insufficient once overhead/OS included.",
+        "gpu_ram_ssd": "A/B conditional with real expert or embedding SSD streaming; record physical reads.",
+        "cpu_ram": "A infeasible; B conditional on freeing sufficient host RAM, current available RAM is below target size."
+      },
+      "runtime": "llama.cpp b13435, host PLE and resident/SSD experts."
+    },
+    {
+      "rank": 7,
+      "model": "SelfForge-35B Gen4",
+      "architecture": "Qwen4 task-tuned systems coding derivative / 35B backbone + PLE",
+      "native_context_tokens": 1048576,
+      "rationale": "Current Gen4 is newly published on December 17, differentiated CUDA kernel specialization and benchmark tooling. Existing Gen3.2 local weights supply an immutable earlier control. Gen4 uses an abliterated base, so general agent performance needs fresh checks.",
+      "quality": "Gen3.2 publisher 189/240 held-out kernel speedups; Gen4 publisher MLX 4-bit 34/60 under a 1.5× kernel speedup criterion. These are separate benchmarks, and public local prior Gen3.2 tool checks passed.",
+      "sources": [
+        "https://joshuawarren.com/blog/2026-12-17-selfforge-35b-gen4/",
+        "https://joshuawarren.com/blog/selfforge-35b-a-coding-model-that-trains-on-its-own-work/",
+        "https://huggingface.co/joshuaswarren/SelfForge-35B"
+      ],
+      "primary": {
+        "label": "Gen4 Q4_K_M quality arm",
+        "repository": "joshuaswarren/SelfForge-35B",
+        "revision": "c3f9d3f2ad113765f1015ecf44f75e0f402aeff6",
+        "source": "https://huggingface.co/joshuaswarren/SelfForge-35B/tree/c3f9d3f2ad113765f1015ecf44f75e0f402aeff6",
+        "disk_bytes": 36078192032,
+        "files": [
+          {
+            "filename": "SelfForge-35B-gen4-Q4_K_M.gguf",
+            "bytes": 36078192032,
+            "sha256": "d373f5ea48a9b126d75f8678c3d3be25765f045920b59382a07f7facd152d059",
+            "url": "https://huggingface.co/joshuaswarren/SelfForge-35B/blob/c3f9d3f2ad113765f1015ecf44f75e0f402aeff6/SelfForge-35B-gen4-Q4_K_M.gguf"
+          }
+        ],
+        "notes": ""
+      },
+      "alternates": [
+        {
+          "label": "Gen4 IQ2_XS smaller arm",
+          "repository": "joshuaswarren/SelfForge-35B",
+          "revision": "c3f9d3f2ad113765f1015ecf44f75e0f402aeff6",
+          "source": "https://huggingface.co/joshuaswarren/SelfForge-35B/tree/c3f9d3f2ad113765f1015ecf44f75e0f402aeff6",
+          "disk_bytes": 23137009056,
+          "files": [
+            {
+              "filename": "SelfForge-35B-gen4-IQ2_XS.gguf",
+              "bytes": 23137009056,
+              "sha256": "3aa0ecdc80da3c3f6185ff0ad9579aee98c463515a505d8fb7e28b90119cc737",
+              "url": "https://huggingface.co/joshuaswarren/SelfForge-35B/blob/c3f9d3f2ad113765f1015ecf44f75e0f402aeff6/SelfForge-35B-gen4-IQ2_XS.gguf"
+            }
+          ],
+          "notes": "Different quant, qualify accuracy and fit separately."
+        }
+      ],
+      "staged_a": "Gen3.2 historical 36,078,191,840-byte GGUF, Gen4 requires new transfer.",
+      "staged_b": "Gen3.2 historical 36,078,191,840-byte GGUF, Gen4 requires new transfer.",
+      "placement": {
+        "full_gpu": "Primary Q4_K_M infeasible; IQ2_XS 21.55 GiB headline fit only at small measured context.",
+        "gpu_ram": "Q4_K_M with partial resident routed experts on either when idle.",
+        "gpu_ram_ssd": "Supported direct expert/PLE tier needs physical I/O proof.",
+        "cpu_ram": "Host RAM-only feasible within idle budget on both; measure no CUDA buffers."
+      },
+      "runtime": "llama.cpp b13435, existing GGML architecture; pin exact new Gen4 bytes."
+    },
+    {
+      "rank": 8,
+      "model": "LuceLoop 26B Fast",
+      "architecture": "Inkling 2 Mini reasoning-efficient derivative, 26.4B looped MoE",
+      "native_context_tokens": 1048576,
+      "rationale": "Potential faster terminal task completion through reduced reasoning tokens; compare with stock Inkling at the same IQ4_NL quality tier. Prior Mac Q8 checkpoint tests are separate.",
+      "quality": "Publisher claims 2.01× mean end-to-end speedup and +3.8% accuracy on its own test set. Independent local tool and history checks must establish agent reliability.",
+      "sources": [
+        "https://huggingface.co/Lucebox/LuceLoop-26B-Fast-GGUF",
+        "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
+      ],
+      "primary": {
+        "label": "IQ4_NL",
+        "repository": "Lucebox/LuceLoop-26B-Fast-GGUF",
+        "revision": "11260ec9d1f92c529c81e88814d5d96873b55a4a",
+        "source": "https://huggingface.co/Lucebox/LuceLoop-26B-Fast-GGUF/tree/11260ec9d1f92c529c81e88814d5d96873b55a4a",
+        "disk_bytes": 17627940768,
+        "files": [
+          {
+            "filename": "LuceLoop-26B-Fast-IQ4_NL.gguf",
+            "bytes": 17627940768,
+            "sha256": "73f6c03d2e87f65fbd226662c8053eee79d097f87d5063b4c0eb7d2a3f01f684",
+            "url": "https://huggingface.co/Lucebox/LuceLoop-26B-Fast-GGUF/blob/11260ec9d1f92c529c81e88814d5d96873b55a4a/LuceLoop-26B-Fast-IQ4_NL.gguf"
+          }
+        ],
+        "notes": ""
+      },
+      "alternates": [
+        {
+          "label": "IQ4_NL 16GB custom speed pack",
+          "repository": "Lucebox/LuceLoop-26B-Fast-GGUF",
+          "revision": "11260ec9d1f92c529c81e88814d5d96873b55a4a",
+          "source": "https://huggingface.co/Lucebox/LuceLoop-26B-Fast-GGUF/tree/11260ec9d1f92c529c81e88814d5d96873b55a4a",
+          "disk_bytes": 15034927008,
+          "files": [
+            {
+              "filename": "LuceLoop-26B-Fast-IQ4_NL-16GB.gguf",
+              "bytes": 15034927008,
+              "sha256": "47607d2c15d8b67c186a5d06a8f6c7d8f478e21b6a0966097e7e5e195bddb5c1",
+              "url": "https://huggingface.co/Lucebox/LuceLoop-26B-Fast-GGUF/blob/11260ec9d1f92c529c81e88814d5d96873b55a4a/LuceLoop-26B-Fast-IQ4_NL-16GB.gguf"
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "label": "Bundled DSpark draft",
+          "repository": "Lucebox/LuceLoop-26B-Fast-GGUF",
+          "revision": "11260ec9d1f92c529c81e88814d5d96873b55a4a",
+          "source": "https://huggingface.co/Lucebox/LuceLoop-26B-Fast-GGUF/tree/11260ec9d1f92c529c81e88814d5d96873b55a4a",
+          "disk_bytes": 635801416,
+          "files": [
+            {
+              "filename": "mtp.safetensors",
+              "bytes": 635801416,
+              "sha256": "7c3b651317f01f73bcf4e1dceba66ef8b7e1a1eac6bc171e882e690a4b10a1d2",
+              "url": "https://huggingface.co/Lucebox/LuceLoop-26B-Fast-GGUF/blob/11260ec9d1f92c529c81e88814d5d96873b55a4a/mtp.safetensors"
+            }
+          ],
+          "notes": ""
+        }
+      ],
+      "staged_a": "New Windows target.",
+      "staged_b": "New Windows target.",
+      "placement": {
+        "full_gpu": "Plausible 16K with standard IQ4_NL; 64K looped KV needs proof.",
+        "gpu_ram": "Mixed CPU+GPU MoE if supported.",
+        "gpu_ram_ssd": "Runtime-specific direct expert path only if counters confirm.",
+        "cpu_ram": "Fits idle CPU RAM of both."
+      },
+      "runtime": "llama.cpp b13435 for ordinary GGUF, DSpark-specific engine only if supported."
+    },
+    {
+      "rank": 9,
+      "model": "Gemma 4 26B-A4B Instruct",
+      "architecture": "26B MoE / 4B active",
+      "native_context_tokens": 262144,
+      "rationale": "Diverse strong open model, full GPU-friendly quant. Useful as non-Qwen/Inkling coding and design comparator.",
+      "quality": "Google publisher LiveCodeBench v6 77.1% for 26B A4B in its model comparison; compare independent tool/agent and dashboard acceptance locally.",
+      "sources": [
+        "https://huggingface.co/google/gemma-4-26B-A4B-it",
+        "https://huggingface.co/blog/gemma4"
+      ],
+      "primary": {
+        "label": "UD-Q4_K_XL",
+        "repository": "unsloth/gemma-4-26B-A4B-it-GGUF",
+        "revision": "c099eb48e663fd284577b04978a94ffccb261841",
+        "source": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/tree/c099eb48e663fd284577b04978a94ffccb261841",
+        "disk_bytes": 17010980576,
+        "files": [
+          {
+            "filename": "gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf",
+            "bytes": 17010980576,
+            "sha256": "ef728c8e0c337fd1067b947af006e38a9ef2419e56feced4fd29b4bf0636e30c",
+            "url": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/blob/c099eb48e663fd284577b04978a94ffccb261841/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf"
+          }
+        ],
+        "notes": ""
+      },
+      "alternates": [
+        {
+          "label": "UD-Q5_K_XL quality arm",
+          "repository": "unsloth/gemma-4-26B-A4B-it-GGUF",
+          "revision": "c099eb48e663fd284577b04978a94ffccb261841",
+          "source": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/tree/c099eb48e663fd284577b04978a94ffccb261841",
+          "disk_bytes": 21217769184,
+          "files": [
+            {
+              "filename": "gemma-4-26B-A4B-it-UD-Q5_K_XL.gguf",
+              "bytes": 21217769184,
+              "sha256": "d7553b64566bcb0b8b7d712e12e80213f3f02e756ab17099628925ce2e39e597",
+              "url": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/blob/c099eb48e663fd284577b04978a94ffccb261841/gemma-4-26B-A4B-it-UD-Q5_K_XL.gguf"
+            }
+          ],
+          "notes": ""
+        }
+      ],
+      "staged_a": "New quant staging.",
+      "staged_b": "New quant staging.",
+      "placement": {
+        "full_gpu": "Plausible 16K with Q4_K_XL; check actual KV.",
+        "gpu_ram": "CPU routed expert or layers on both if context needs room.",
+        "gpu_ram_ssd": "Only supported observed physical weight reads count.",
+        "cpu_ram": "Fits CPU RAM in either idle host."
+      },
+      "runtime": "llama.cpp b13435, verify Gemma template and tool-specific reasoning."
+    },
+    {
+      "rank": 10,
+      "model": "MiniCPM5-15B-A2.5B",
+      "architecture": "15B sparse MoE / 2.5B active",
+      "native_context_tokens": 524288,
+      "rationale": "Compact agent router and systems-diagnostic candidate. Full high-quality Q8 fits in 24 GiB on paper, sacrifices some larger-model reasoning capability. Large context still depends on measured KV.",
+      "quality": "Publisher supplies agent evaluations, typed tool integration and coding-agent harness examples; benchmark locally against larger models before assigning serious code tasks.",
+      "sources": [
+        "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B",
+        "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF"
+      ],
+      "primary": {
+        "label": "Q8_0 higher-quality fit",
+        "repository": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+        "revision": "b88a7997e986940c7c55bb6f584ff73d2322ae66",
+        "source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/tree/b88a7997e986940c7c55bb6f584ff73d2322ae66",
+        "disk_bytes": 15971711008,
+        "files": [
+          {
+            "filename": "MiniCPM5-15B-A2.5B-Q8_0.gguf",
+            "bytes": 15971711008,
+            "sha256": "ae49af3be3980a40dd8761b9674e73b1324ff1e51afe25044ae3480eb2180f03",
+            "url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/blob/b88a7997e986940c7c55bb6f584ff73d2322ae66/MiniCPM5-15B-A2.5B-Q8_0.gguf"
+          }
+        ],
+        "notes": ""
+      },
+      "alternates": [
+        {
+          "label": "Q4_K_M low-footprint speed control",
+          "repository": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+          "revision": "b88a7997e986940c7c55bb6f584ff73d2322ae66",
+          "source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/tree/b88a7997e986940c7c55bb6f584ff73d2322ae66",
+          "disk_bytes": 9115883936,
+          "files": [
+            {
+              "filename": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+              "bytes": 9115883936,
+              "sha256": "658e7b698a9ad0a7bd061b9a676a48c5c6acc0cf8bb98e327d6b3c8b306cf523",
+              "url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/blob/b88a7997e986940c7c55bb6f584ff73d2322ae66/MiniCPM5-15B-A2.5B-Q4_K_M.gguf"
+            }
+          ],
+          "notes": ""
+        }
+      ],
+      "staged_a": "New staging.",
+      "staged_b": "New staging.",
+      "placement": {
+        "full_gpu": "Q8_0 plausible full CUDA; Q4_K_M leaves more KV room.",
+        "gpu_ram": "Possible CPU experts/layers if runtime path documented.",
+        "gpu_ram_ssd": "Only viable if runtime supports actual storage streaming; otherwise mark unsupported.",
+        "cpu_ram": "Fits CPU RAM in both."
+      },
+      "runtime": "Official GGUF with llama.cpp b13435; tool template preservation and correct thinking parser gate."
+    }
+  ],
+  "ranked_alternates": [
+    {
+      "rank": 11,
+      "model": "LFM2.5-24B-A2B",
+      "architecture": "Hybrid short-convolution MoE, 24B total / 2.45B active",
+      "native_context_tokens": 131072,
+      "rationale": "Well suited to fast utility and on-device agent testing, with post-training inside Hermes and other agent harnesses. QAD Q4_0 is maker-tuned for quantization quality and fits comfortably; no supported Off mode because its chat template always initiates thinking.",
+      "quality": "Publisher AutomationBench 27.69 and ToolSandbox 80.71, ahead of tested Qwen3.6-35B-A3B in those tasks, but SWE-Bench Verified (OpenCode) 51.0 vs 66.2. Strong utility candidate, must verify coding and typed Pythonic tool-call conversion.",
+      "sources": [
+        "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B",
+        "https://www.liquid.ai/blog/lfm2-5-24b-a2b",
+        "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF"
+      ],
+      "primary": {
+        "label": "Publisher QAD Q4_0",
+        "repository": "LiquidAI/LFM2.5-24B-A2B-GGUF",
+        "revision": "d790f111166905bfb36a81e12a403701ac23a1ca",
+        "source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/tree/d790f111166905bfb36a81e12a403701ac23a1ca",
+        "disk_bytes": 13578190880,
+        "files": [
+          {
+            "filename": "LFM2.5-24B-A2B-QAD-Q4_0.gguf",
+            "bytes": 13578190880,
+            "sha256": "d1c03f73ecaf61017d70419eec9e5dc0b05d50ae26c23d522829b934fbabf8a5",
+            "url": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/blob/d790f111166905bfb36a81e12a403701ac23a1ca/LFM2.5-24B-A2B-QAD-Q4_0.gguf"
+          }
+        ],
+        "notes": ""
+      },
+      "alternates": [
+        {
+          "label": "PTQ Q4_K_M",
+          "repository": "LiquidAI/LFM2.5-24B-A2B-GGUF",
+          "revision": "d790f111166905bfb36a81e12a403701ac23a1ca",
+          "source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/tree/d790f111166905bfb36a81e12a403701ac23a1ca",
+          "disk_bytes": 14526258464,
+          "files": [
+            {
+              "filename": "LFM2.5-24B-A2B-Q4_K_M.gguf",
+              "bytes": 14526258464,
+              "sha256": "d3334405b96228eb9908cdebb5c6194908f2da64282bda852afc3a3910c64e7d",
+              "url": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/blob/d790f111166905bfb36a81e12a403701ac23a1ca/LFM2.5-24B-A2B-Q4_K_M.gguf"
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "label": "Publisher QAD Q2_K_L",
+          "repository": "LiquidAI/LFM2.5-24B-A2B-GGUF",
+          "revision": "d790f111166905bfb36a81e12a403701ac23a1ca",
+          "source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/tree/d790f111166905bfb36a81e12a403701ac23a1ca",
+          "disk_bytes": 9535455392,
+          "files": [
+            {
+              "filename": "LFM2.5-24B-A2B-QAD-Q2_K_L.gguf",
+              "bytes": 9535455392,
+              "sha256": "7c8e0365ca9cc40df48fd5b7cbc60476cc08e13c48750859751cb45880a2b4ca",
+              "url": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/blob/d790f111166905bfb36a81e12a403701ac23a1ca/LFM2.5-24B-A2B-QAD-Q2_K_L.gguf"
+            }
+          ],
+          "notes": ""
+        }
+      ],
+      "staged_a": "New staging.",
+      "staged_b": "New staging.",
+      "placement": {
+        "full_gpu": "QAD-Q4_0 plausible with room for KV on 24 GiB.",
+        "gpu_ram": "Documented llama.cpp CPU offload; qualify actual placement.",
+        "gpu_ram_ssd": "Optional only if runtime supports streamed expert weights and physical reads.",
+        "cpu_ram": "Fits in available idle host RAM; use explicit CPU-only backend."
+      },
+      "runtime": "Official GGUF / llama.cpp b13435. Use only supported thinking route and publisher LFM tool template. License LFM1.0."
+    },
+    {
+      "rank": 12,
+      "model": "Qwen3.6-35B-A3B",
+      "architecture": "35B / 3B-active hybrid MoE, no Qwen4 PLE table",
+      "native_context_tokens": 262144,
+      "rationale": "Older but meaningful speed/quality comparator with smaller full-GPU GGUF and mature MTP implementation.",
+      "quality": "Publisher SWE-bench Verified 73.4, Terminal-Bench 2.0 51.5 and SWE-bench Pro 49.5, with its own harnesses. Direct full-resident fit can isolate the cost of Qwen4 lookup table.",
+      "sources": [
+        "https://huggingface.co/Qwen/Qwen3.6-35B-A3B",
+        "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF",
+        "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF"
+      ],
+      "primary": {
+        "label": "UD-IQ4_XS",
+        "repository": "unsloth/Qwen3.6-35B-A3B-GGUF",
+        "revision": "a483e9e6cbd595906af30beda3187c2663a1118c",
+        "source": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/tree/a483e9e6cbd595906af30beda3187c2663a1118c",
+        "disk_bytes": 17730509792,
+        "files": [
+          {
+            "filename": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+            "bytes": 17730509792,
+            "sha256": "649d7508507b84638732c4f52c24c8b15843c6dca2f3ff793ae07c14a67ebbb3",
+            "url": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/blob/a483e9e6cbd595906af30beda3187c2663a1118c/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf"
+          }
+        ],
+        "notes": ""
+      },
+      "alternates": [
+        {
+          "label": "UD-IQ4_XS with embedded native MTP",
+          "repository": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+          "revision": "5bc3e238d916f48a861bac2f8a1990a0e9b7e98d",
+          "source": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/tree/5bc3e238d916f48a861bac2f8a1990a0e9b7e98d",
+          "disk_bytes": 18209036576,
+          "files": [
+            {
+              "filename": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+              "bytes": 18209036576,
+              "sha256": "df27a780435b7b45c2597536112ea3cb091f8544c3d0c3318d9f4258b31f7adf",
+              "url": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/blob/5bc3e238d916f48a861bac2f8a1990a0e9b7e98d/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf"
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "label": "UD-Q4_K_XL",
+          "repository": "unsloth/Qwen3.6-35B-A3B-GGUF",
+          "revision": "a483e9e6cbd595906af30beda3187c2663a1118c",
+          "source": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/tree/a483e9e6cbd595906af30beda3187c2663a1118c",
+          "disk_bytes": 22360456160,
+          "files": [
+            {
+              "filename": "Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf",
+              "bytes": 22360456160,
+              "sha256": "707a55a8a4397ecde44de0c499d3e68c1ad1d240d1da65826b4949d1043f4450",
+              "url": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/blob/a483e9e6cbd595906af30beda3187c2663a1118c/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf"
+            }
+          ],
+          "notes": ""
+        }
+      ],
+      "staged_a": "New staging or reuse only verified existing checkpoint.",
+      "staged_b": "New staging or reuse only verified existing checkpoint.",
+      "placement": {
+        "full_gpu": "IQ4_XS plausible at 16K and perhaps 64K Q8 or Q4 KV.",
+        "gpu_ram": "GPU+resident-host expert placement available through compatible llama.cpp flags.",
+        "gpu_ram_ssd": "Only measured direct-I/O expert path counted.",
+        "cpu_ram": "CPU-only resident feasible on both idle systems."
+      },
+      "runtime": "llama.cpp b13435 CUDA, compare embedded MTP separately."
+    }
+  ],
+  "optimizations": [
+    {
+      "rank": 1,
+      "runtime": "llama.cpp b13435 CUDA12.4 auto MoE cache fit / full CUDA MTP3",
+      "version": "b13435",
+      "revision": "0c93da0d76cbbb62489684e048407cfeff73bd31",
+      "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13435",
+      "evidence": "Official PR estimates free device and host memory, selects cache/batch/loading mode; developer stated 1.8–3.1x difference between naive and tuned configurations, other GPUs. Our 3090 matched Xylolabs MTP3 native trials already demonstrate 40–47% weighted decode benefit.",
+      "x": [
+        "https://x.com/ggml_org/status/2133258358731747640"
+      ],
+      "corroboration": [
+        "https://github.com/ggml-org/llama.cpp/pull/34318",
+        "https://github.com/ggml-org/llama.cpp/pull/33695"
+      ],
+      "test": "Compare same GGML Q4_K_M 16K Q8 Off manual 26 expert layers with --moe-cache-fit. Repeat verified auto settings and actual CPU/RAM/SSD residency. Xylolabs MTP3 stays separate strict full-fit checkpoint. Use previous b13417 control for version effect.",
+      "artifact_sha256": "e40bfae9707afcbc0fb2568e51aa475be055bee84f2c80c09da86b1fc11c59a5",
+      "availability": "Official release SHA checked; both host transfers staged/current work."
+    },
+    {
+      "rank": 2,
+      "runtime": "qwen4_fast v0.4.1 hybrid speculation and q4iq",
+      "version": "v0.4.1",
+      "revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+      "source": "https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.1",
+      "evidence": "Existing matched historical replay with sampled 16 prompts 427.74/415.94 tok/s and exact refactor 502.84/486.26. The separate substitute edit exceeded 1000 tok/s; exact Wave4.7 failed allocator. These are workload-specific.",
+      "x": [
+        "https://x.com/ChenWainuo/status/2130767108753825873"
+      ],
+      "corroboration": [
+        "https://github.com/chenwainuo/qwen4_fast/blob/719172b8bff4/tools/bench_a2a_strata.py",
+        "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md"
+      ],
+      "test": "Reuse verified q4iq and draft on both, compare sampled coding/typed tools and native 64K if admitted. No direct comparison with raw GGUF under different quality.",
+      "availability": "Previously staged and benchmarked both hosts."
+    },
+    {
+      "rank": 3,
+      "runtime": "Seppia v0.7.0 DFlash2 / host PLE and higher cache headroom",
+      "version": "v0.7.0",
+      "revision": "ea2a4aa69062453cefc7d5fa1efde0d4d4524f96",
+      "source": "https://github.com/sfumato-ai/seppia/releases/tag/v0.7.0",
+      "evidence": "Author reported DFlash2 280.9 tok/s with a deliberately capped 12 GiB VRAM, separate 128K slot. Fleet Seppia direct TrueTok greedy/sampled control and A physical NVMe comparison already exist. PR307 adds a second confidence-gated draft pass on main.",
+      "x": [
+        "https://x.com/lurensssss/status/2133505648100786358",
+        "https://x.com/ImDanTheMan/status/2130794841776820364"
+      ],
+      "corroboration": [
+        "https://github.com/sfumato-ai/seppia/pull/307",
+        "https://github.com/sfumato-ai/seppia/issues/21"
+      ],
+      "test": "Three repeated equal raw UD-IQ4_XS/DFlash2 trials on same host; compare same build draft Off/On, PLE in RAM/SSD and output parity. Candidate source build must be reviewed and pinned separately.",
+      "artifact_sha256": "97a28fb28d96733ba9d960a4210e58d3d3d2e48f79b1a1725af455deb3ef68d1",
+      "availability": "Native Windows CUDA13.4 deployed in prior control on both."
+    },
+    {
+      "rank": 4,
+      "runtime": "JetBrains Strata Junie CUDA13.5 / sparse KV and DFlash2",
+      "version": "junie-0385cd90c",
+      "revision": "0385cd90ced2c14380711f66916cf59e5f7c157d",
+      "source": "https://github.com/JetBrains-Hardware/Strata/releases/tag/junie-0385cd90c",
+      "evidence": "Publisher article cites ~321 tok/s Linux 3090 and ~19% shorter competing DFlash2 agent wall. Earlier upstream Strata operator claimed 240 code and 189 prose at 256K on Windows 3090 with full expert cache; separate hardware/config. Fork adds background evicted-expert backups and sparse KV prefetch.",
+      "x": [
+        "https://x.com/Jossec101/status/2128935230748676152",
+        "https://x.com/_pretyflaco/status/2129563669151261056"
+      ],
+      "corroboration": [
+        "https://mingooland.com/2026/12/running-qwen4-35b-a3b-on-a-12-gb-gpu-with-full-coding-quality/",
+        "https://github.com/Niko1221/Strata/releases/tag/v0.2.33"
+      ],
+      "test": "Pin raw UD-Q3_K_XL + Inco DFlash2 at exact versions, prepare in isolated engine with latest CUDA package, compare original official Strata same raw weights; verify CUDA13.5 native on each driver. Existing Compact v3 incompatible migration path needs independent handling.",
+      "artifact_sha256": "921a4a6843b70abed8c2f8f8aac4eb9bb077866e4b14bcf2d132391296e3faa0",
+      "cuda_dependency_sha256": "95f0136e892f41b7c0647a318ee46af0d5a38d19d265cd689973cb00cf7f3f50",
+      "availability": "New package/quant conversion pending; shared UD PLE bytes verified available.",
+      "target": {
+        "label": "UD-Q3_K_XL",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+        "source": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+        "disk_bytes": 30881001760,
+        "files": [
+          {
+            "filename": "UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
+            "bytes": 19360743520,
+            "sha256": "8f74f0d5a9dda914c5dc2046249002d529cdbb84155559514921779d68b61810",
+            "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf"
+          },
+          {
+            "filename": "UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00002-of-00002.gguf",
+            "bytes": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+            "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00002-of-00002.gguf"
+          }
+        ],
+        "notes": ""
+      },
+      "draft": {
+        "label": "Inco DFlash2 source",
+        "repository": "IncoAI/Qwen4-35B-A3B-DFlash2",
+        "revision": "c5a9152602aa9af9165e518f1df3aa09688217fe",
+        "source": "https://huggingface.co/IncoAI/Qwen4-35B-A3B-DFlash2/tree/c5a9152602aa9af9165e518f1df3aa09688217fe",
+        "disk_bytes": 790326328,
+        "files": [
+          {
+            "filename": "model.safetensors",
+            "bytes": 790326328,
+            "sha256": "9b707b7f542bedc150929ccaa303f1d9a86214d9ea8dabdb24f09189373881a1",
+            "url": "https://huggingface.co/IncoAI/Qwen4-35B-A3B-DFlash2/blob/c5a9152602aa9af9165e518f1df3aa09688217fe/model.safetensors"
+          }
+        ],
+        "notes": ""
+      }
+    },
+    {
+      "rank": 5,
+      "runtime": "llamAmpere v0.9.1 EXL3-KFC mixed-K kernels or ExLlamaV3 1.7.4",
+      "version": "v0.9.1",
+      "revision": "eb035d1442fcf5068c5104d55a38a25d3cd510cf",
+      "source": "https://github.com/JakeATX/llamAmpere/releases/tag/v0.9.1",
+      "evidence": "Release reports 299.2 tok/s at 3K on one 3090, +4.5% from prior build, not a full agent test. Spiritbuun 3.50bpw card reports 188.2 MTP2 code and 3,745.7 tok/s pp2048 at 250W; claimed core VRAM 16.88 GiB plus ~20.8 GB host PLE table. Independent EXL3 1.7.1 setup reported 199 tok/s on 3090 but workload differs.",
+      "x": [
+        "https://x.com/spiritbuun/status/2132856787326103864",
+        "https://x.com/JakeKAllDay/status/2132544569220735459",
+        "https://x.com/JonatanDimotta/status/2130942516547441151"
+      ],
+      "corroboration": [
+        "https://huggingface.co/spiritbuun/Qwen4-35B-A3B-EXL3-KFC-3.50bpw",
+        "https://github.com/turboderp-org/exllamav3/releases/tag/v1.7.4"
+      ],
+      "test": "Begin with pinned new KFC 3.50 bpw on 3090, same-build MTP off/on and host PLE proof. Only compare actual engine-compatible weights. Plain EXL3 checkpoint remains separate control and can test host-RAM vs SSD if supported.",
+      "artifact_sha256": "6567f8be78880eb9b468f49da5ab0def7883a6ad7263563b3c033ff062d64177",
+      "availability": "New KFC file staging required. Prior EXL3 B control already exists.",
+      "target": {
+        "label": "KFC 3.50 bpw weight files",
+        "repository": "spiritbuun/Qwen4-35B-A3B-EXL3-KFC-3.50bpw",
+        "revision": "9910c9d684f467ee7c516cadc2cd49c8a0e64d9a",
+        "source": "https://huggingface.co/spiritbuun/Qwen4-35B-A3B-EXL3-KFC-3.50bpw/tree/9910c9d684f467ee7c516cadc2cd49c8a0e64d9a",
+        "disk_bytes": 38946243096,
+        "files": [
+          {
+            "filename": "model-00001-of-00005.safetensors",
+            "bytes": 4503262772,
+            "sha256": "ca5cbd567519a49cfb8cee7ffe6956125e990d77cc6ec44ced1a037067352ab2",
+            "url": "https://huggingface.co/spiritbuun/Qwen4-35B-A3B-EXL3-KFC-3.50bpw/blob/9910c9d684f467ee7c516cadc2cd49c8a0e64d9a/model-00001-of-00005.safetensors"
+          },
+          {
+            "filename": "model-00002-of-00005.safetensors",
+            "bytes": 4504325408,
+            "sha256": "9d29d329dbb41513f815e5d01f55f5c4c61cada70f85ad1ea92131f45f857cb3",
+            "url": "https://huggingface.co/spiritbuun/Qwen4-35B-A3B-EXL3-KFC-3.50bpw/blob/9910c9d684f467ee7c516cadc2cd49c8a0e64d9a/model-00002-of-00005.safetensors"
+          },
+          {
+            "filename": "model-00003-of-00005.safetensors",
+            "bytes": 4504331928,
+            "sha256": "8a74b6e274a378b55e475d218fcdc66f569e653a0cfe648c3aa1919bee9f19e6",
+            "url": "https://huggingface.co/spiritbuun/Qwen4-35B-A3B-EXL3-KFC-3.50bpw/blob/9910c9d684f467ee7c516cadc2cd49c8a0e64d9a/model-00003-of-00005.safetensors"
+          },
+          {
+            "filename": "model-00004-of-00005.safetensors",
+            "bytes": 4502662924,
+            "sha256": "7c37096a5d57463300b46e6c3be6a8e5a2d4b506dac1208ba5a9950f7261cebb",
+            "url": "https://huggingface.co/spiritbuun/Qwen4-35B-A3B-EXL3-KFC-3.50bpw/blob/9910c9d684f467ee7c516cadc2cd49c8a0e64d9a/model-00004-of-00005.safetensors"
+          },
+          {
+            "filename": "model-00005-of-00005.safetensors",
+            "bytes": 131168472,
+            "sha256": "82f121c08133e82a1757e10149f45c27f837554295ee81fd3ab14ddfcf438b45",
+            "url": "https://huggingface.co/spiritbuun/Qwen4-35B-A3B-EXL3-KFC-3.50bpw/blob/9910c9d684f467ee7c516cadc2cd49c8a0e64d9a/model-00005-of-00005.safetensors"
+          },
+          {
+            "filename": "ngram_embedding.safetensors",
+            "bytes": 20800491592,
+            "sha256": "e7644864349995dad5471ac86217c7d0cdba40a3c569f8b541a77c05b13975bc",
+            "url": "https://huggingface.co/spiritbuun/Qwen4-35B-A3B-EXL3-KFC-3.50bpw/blob/9910c9d684f467ee7c516cadc2cd49c8a0e64d9a/ngram_embedding.safetensors"
+          }
+        ],
+        "notes": "Include only exact engine-relevant tensor/PLE shards and required config on staging."
+      }
+    }
+  ],
+  "additional_leads": [
+    {
+      "name": "tqLLM v3.3.0",
+      "source": "https://github.com/turbo-tan/tqllm/releases/tag/v3.3.0",
+      "x": "https://x.com/coffeecup2020/status/2133557339483414573",
+      "assessment": "Author 243 sampled / 638 HumanEval+ code tok/s; manual Windows build/draft staging still needed."
+    },
+    {
+      "name": "QEngine v2.4.0",
+      "source": "https://github.com/bpx03/QEngine/releases/tag/v2.4.0",
+      "x": "https://x.com/bpx03int/status/2123859597999878406",
+      "assessment": "Single GPU independent A-KF 508.6 short code and 470.7 B-tree; proprietary format and quality gate required."
+    },
+    {
+      "name": "Basalt-Ampere / QB2 RiT-MTP",
+      "source": "https://huggingface.co/BaireDon/Qwen4-35B-A3B-QB2-GGUF",
+      "assessment": "Publisher 401.77 tok/s fixed routing vs 333.22 standard MTP; unusual task mix, one run per config. Distinct kernel/format route."
+    },
+    {
+      "name": "DeepSeek V4.1 Flash 1214",
+      "source": "https://github.com/zephel01/Abyss",
+      "assessment": "Previously stage-qualified B SSD-backed route, too large for host-only residency and slow compared with smaller choices. Keep separate specialist lane."
+    }
+  ],
+  "current_receipts": [
+    {
+      "platform": "windows",
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B",
+      "path": "llama.cpp",
+      "mode": "default-manual",
+      "status": "measured_direct_pending_native",
+      "receipt": "windows-a-b13435-moe-fit.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B",
+      "path": "llama.cpp",
+      "mode": "default-auto",
+      "status": "measured_direct_pending_native",
+      "receipt": "windows-a-b13435-moe-fit.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B",
+      "path": "llama.cpp",
+      "mode": "default-manual",
+      "status": "measured_direct_pending_native",
+      "receipt": "windows-b-b13435-moe-fit.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B",
+      "path": "llama.cpp",
+      "mode": "default-auto",
+      "status": "blocked_partial",
+      "receipt": "windows-b-b13435-moe-fit.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B",
+      "path": "llama.cpp",
+      "mode": "graphs-off-auto",
+      "status": "measured_direct_pending_native",
+      "receipt": "windows-b-b13435-moe-fit.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B",
+      "path": "llama.cpp",
+      "mode": "graphs-off-manual",
+      "status": "blocked_partial",
+      "receipt": "windows-b-b13435-moe-fit.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 B",
+      "model": "LFM2.5-24B-A2B",
+      "path": "llama.cpp",
+      "mode": "full_gpu_512_budget",
+      "status": "measured_native_quality_failed",
+      "receipt": "windows-b-lfm25-qad-512.json"
+    }
+  ]
+}

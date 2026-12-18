@@ -1027,7 +1027,93 @@ def current_recommendation(repository):
     }
 
 
+def architecture_sweep_rows():
+    """Keep differing hosts, context caps, and graph execution modes in separate cohorts."""
+    method = "docs/architecture-sweep.md#current-measured-runtime-trials"
+    model = ("Qwen4-35B-A3B · 4-bit MLX", "qwen4-mometal-mlx")
+    lfm = ("LFM2.5-24B-A2B · 4-bit MLX", "lfm25-24b-mlx")
+    rows, cohorts = [], []
+
+    def work_cells(work, blocked=False, tier_map=CODE_TIERS):
+        cells = {}
+        for workload, tier in tier_map.items():
+            samples = [sample for sample in work.get(workload, {}).get("samples", [])
+                       if sample.get("reliable_decode_sample", True) and sample.get("decode_tokens_per_second") is not None]
+            if len(samples) == 3:
+                cells[tier] = api_cell(samples, note="Arm later blocked; completed tier only." if blocked else None)
+            else:
+                cells[tier] = cell(None, [sample["prompt_tokens"] for sample in samples] or "Unrecorded",
+                                   len(samples), note="Incomplete or blocked tier.")
+        return cells
+
+    oxil_cohort = ("architecture-mac-a-oxil", "OXiL 0.1.8 on Mac A",
+                   "Identical affine 4-bit checkpoint, TQ4 KV and mapped PLE. Three shared-code samples per tier. DFlash2 configured, but engine draft acceptance telemetry absent. Native checks only one per case.")
+    for arm, label in (("plain", "Draft Off"), ("dflash2", "DFlash2 configured")):
+        filename = f"architecture-sweep/mac-a-oxil-018-{arm}.json"
+        if not (ROOT / "results" / filename).exists():
+            continue
+        report = result_file(filename)
+        rows.append(comparison_row(f"architecture-oxil-{arm}", model, f"OXiL 0.1.8 · TQ4 KV · {label}", "Mac A",
+                                   oxil_cohort[0], work_cells(report["shared_code"]["workloads"]), filename, method))
+    if any(row["cohort"] == oxil_cohort[0] for row in rows):
+        cohorts.append(oxil_cohort)
+
+    mac_b_cohorts_added = False
+    for filename in ("architecture-sweep/mac-b-stock-qwen4-runtime-matrix.json", "architecture-sweep/mac-b-unsloth-stock-runtime-matrix.json"):
+        if not (ROOT / "results" / filename).exists():
+            continue
+        report = result_file(filename)
+        cohort = ("architecture-mac-b-runtime", "Mac B current Qwen4 runtimes at 64K",
+                  "Three shared-code requests per tier; stock UD-Q4_K_XL target, one slot. Different draft/KV and cache treatment, and two blocked repository arms.")
+        repository_cohort = ("architecture-mac-b-repository", "Mac B Qwen4 repository at 64K",
+                             "One fresh near-59K repository request per completed runtime. Memory guard stopped two arms.")
+        if not mac_b_cohorts_added:
+            cohorts.extend((cohort, repository_cohort))
+            mac_b_cohorts_added = True
+        for key, arm in report["arms"].items():
+            configuration = arm.get("runtime_configuration") or arm["effective_configuration"]
+            draft = configuration.get("draft") or configuration.get("requested_draft")
+            placement = configuration.get("requested_placement", "manual fit")
+            label = f"{configuration['runtime']} · {draft} · {placement}"
+            repo_status = arm.get("repository_context_status") or arm.get("64k_repository_status") or ("Measured" if arm.get("repo_context") else "Blocked")
+            rows.append(comparison_row(f"architecture-mac-b-{key}", QWEN, label, "Mac B", cohort[0],
+                                       work_cells(arm["workloads"]), filename, method,
+                                       note=repo_status))
+            samples = arm.get("repo_context", {}).get("samples", [])
+            result = from_samples(samples, input_key="input_tokens", rate_key="decode_tok_s", engine_cache_key="cached_input_tokens") if samples else cell(None, "Unrecorded", 0, note=repo_status)
+            rows.append(comparison_row(f"architecture-mac-b-repo-{key}", QWEN, label, "Mac B", repository_cohort[0],
+                                       {"64k": result}, filename, "docs/architecture-sweep.md#current-repository-context-checks"))
+
+    for host in ("a", "b"):
+        filename = f"architecture-sweep/windows-{host}-b13435-moe-fit.json"
+        if not (ROOT / "results" / filename).exists():
+            continue
+        for run in result_file(filename)["runs"]:
+            mode = run.get("execution", "default")
+            cohort = (f"architecture-windows-{host}-{mode}", f"Windows 3090 {host.upper()} b13435 · {mode} CUDA graphs",
+                      "Three shared-code requests for each complete tier, same stock GGML Q4_K_M target, 16K Q8 KV, draft Off. Both fit paths are hybrid due to host-resident/mapped PLE. Blocked arms are partial and not qualified.")
+            cohorts.append(cohort)
+            for arm in run["arms"]:
+                blocked = arm["status"] != "complete"
+                label = f"llama.cpp b13435 · {arm['mode']} fit · {mode} graphs"
+                rows.append(comparison_row(f"{cohort[0]}-{arm['mode']}", QWEN_GGML_GGUF, label, f"Windows 3090 {host.upper()}", cohort[0],
+                                           work_cells(arm.get("shared_code", {}).get("workloads", {}), blocked), filename, method,
+                                           note="Blocked after partial direct observations." if blocked else "Typed API and recall passed; native Hermes pending."))
+
+    filename = "architecture-sweep/mac-a-lfm25-molten-010.json"
+    if (ROOT / "results" / filename).exists():
+        report = result_file(filename)
+        cohort = ("architecture-mac-a-lfm25", "LFM2.5 24B on Mac A",
+                  "Always-on reasoning, 256 generated-token cap, separate tokenizer and prompt sizes. One native coding answer accuracy failure despite working independent code tests.")
+        cohorts.append(cohort)
+        rows.append(comparison_row("architecture-lfm25-molten", lfm, "Molten 0.1.0 Metal · always-on reasoning", "Mac A", cohort[0],
+                                   work_cells(report["shared_code"]["workloads"], tier_map={"short":"1k", "medium":"3k", "long":"8k"}), filename,
+                                   "docs/architecture-sweep.md#lfm25-molten-standalone-screening"))
+    return rows, cohorts
+
+
 def build():
+    architecture_rows, architecture_cohorts = architecture_sweep_rows()
     repository = list(repository_rows())
     ora_quant = list(ora_quant_rows())
     flint_qualification = list(flint_qualification_rows())
@@ -1126,7 +1212,7 @@ def build():
         *qwegn, *qwegn_ledger, *qwegn_0542_ledger, *qwegn_draft_coding, *qwegn_draft_ledger, *luceloop,
         *windows_exl3, *windows_exl3_placement, *windows_seppia_placement, *windows_xylolabs, *windows_native_mtp, *windows_gguf, *windows_repository,
         *windows_repository_128k, *windows_strata, *windows_cuda_graphs, *mac_strata_q4_lite,
-        *splash_rows(), *standard_api_rows(),
+        *architecture_rows, *splash_rows(), *standard_api_rows(),
         *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
         *ornith_prefix_rows(), *special_runtime_rows(),
     ]
@@ -1159,7 +1245,7 @@ def build():
         *((WINDOWS_REPOSITORY_128K_COHORT,) if windows_repository_128k else ()),
         *((WINDOWS_STRATA_COHORT,) if windows_strata else ()),
         *((MAC_STRATA_Q4_LITE_COHORT,) if mac_strata_q4_lite else ()),
-        *COHORTS,
+        *architecture_cohorts, *COHORTS,
     )
     used_tiers = {tier for row in rows for tier in row["results"]}
     return {

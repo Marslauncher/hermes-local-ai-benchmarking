@@ -1,0 +1,179 @@
+{
+  "model_id": "deepseek-1214",
+  "model": "deepseek-1214",
+  "provider": "custom local",
+  "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
+  "harness": "native Hermes Agent CLI",
+  "category": "websearch",
+  "host": "Windows 3090 B",
+  "status": "timeout",
+  "started_utc": "2026-12-18T20:47:27.970140+00:00",
+  "wall_s": 330.253,
+  "reasoning_requested": "Medium",
+  "reasoning_effective": "Medium requested; server thinking budget 256 tokens (prior qualified bounded configuration)",
+  "input_tokens": 13313,
+  "output_tokens": 1614,
+  "cache_read_tokens": 70375,
+  "reasoning_tokens": 303,
+  "decode_tok_s": 13.305,
+  "e2e_tok_s": 4.887,
+  "tokens_source": "Hermes session aggregate usage",
+  "tool_calls": {
+    "terminal": 5,
+    "read_file": 6,
+    "search_files": 4
+  },
+  "tool_errors": 0,
+  "final_answer_present": false,
+  "output": "report.json",
+  "output_present": false,
+  "runtime": "Abyss v1.3.266 isolated DSML fix",
+  "runtime_revision": "b69a647e8642e1c2ffadac2d34029c190a7698a6",
+  "model_revision": "fa6c9f4c3e5963f9242eb331b457d9f6e44e0baa",
+  "quant": "GSQ-RCO-IQ2_XXS + Q3_K Engram",
+  "context_tokens": 65536,
+  "placement": "GPU + RAM + staged SSD experts",
+  "api_call_count": 10,
+  "provider_decode_requests": 10,
+  "run_budget_s": 300,
+  "hermes_python": "3.11.15",
+  "hermes_openai_sdk": "2.24.0",
+  "hermes_overlay": true,
+  "server_still_ready": true,
+  "generated_artifacts": [
+    "search-events.jsonl"
+  ],
+  "cli_exit_code": null,
+  "grade": {
+    "artifacts": [
+      {
+        "bytes": 1015,
+        "file": "search-events.jsonl",
+        "sha256": "cf35be6f6539bbfb6a12219e8e9cb30f5776ab2ebaff381cfe13db17bec2ff93"
+      }
+    ],
+    "assessed_score": 100,
+    "case": "websearch",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Actual search tool use",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "Live and controlled fallback scored equally for the task; provenance tracked separately",
+        "max_points": 15,
+        "name": "Required authoritative sources retrieved",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 12,
+        "name": "Both Retry-After forms",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 12,
+        "name": "429 meaning and cache handling",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 8,
+        "name": "503 Retry-After allowed",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 8,
+        "name": "Stale-if-error duration",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Retry time calculation",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Correct primary-source citations",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 5,
+        "name": "Bounded and jittered retry policy",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 5,
+        "name": "Retrieval scope honestly labeled",
+        "points": 0,
+        "verified": true
+      }
+    ],
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "metrics": {
+      "fallback_sources": [],
+      "fetched_sources": [
+        "RFC5861",
+        "RFC6585",
+        "RFC9110",
+        "RFC9111"
+      ],
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+          "state": "verified"
+        },
+        "search_tool.py": {
+          "sha256": "c6922e280f496eff4c2d0a0feef9b34ca9d0a9c038b9489b39ce9e7311a32307",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "live_required_source_count": 3,
+      "live_sources": [
+        "RFC5861",
+        "RFC6585",
+        "RFC9110",
+        "RFC9111"
+      ],
+      "search_calls": 4
+    },
+    "prompt_sha256": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+    "score": 25,
+    "status": "complete"
+  },
+  "score": 25,
+  "phase": "first_pass",
+  "artifacts": [
+    {
+      "name": "search-events.jsonl",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/websearch/search-events.jsonl",
+      "sha256": "cf35be6f6539bbfb6a12219e8e9cb30f5776ab2ebaff381cfe13db17bec2ff93",
+      "source_sha256": "cf35be6f6539bbfb6a12219e8e9cb30f5776ab2ebaff381cfe13db17bec2ff93"
+    },
+    {
+      "name": "provider-boundary.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/websearch/provider-boundary.json",
+      "sha256": "cb037790e8de02c6b88f1bf0586b5347aa4b1950f5b6ab5fe4289c35bf324ad0",
+      "source_sha256": "cb037790e8de02c6b88f1bf0586b5347aa4b1950f5b6ab5fe4289c35bf324ad0"
+    }
+  ]
+}

@@ -22,10 +22,11 @@ METRICS=('model_id','model','provider','reported_model','hermes_revision','harne
 PRIVATE_PATTERNS=[re.compile(p,re.I) for p in [r'(?m)-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----',r'(?<![a-z0-9])(?:sk-proj-|sk-ant-|ghp_|gho_|github_pat_)[a-z0-9_-]{20,}',r'(?i)["\']?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|authorization)["\']?\s*[:=]\s*["\']?[A-Za-z0-9_./+-]{25,}']]
 
 def safe_text(source):
-    value=source.read_text(errors='strict')
+    value=source.read_bytes().decode('utf-8',errors='strict')
     if any(p.search(value) for p in PRIVATE_PATTERNS):raise ValueError(f'Secret-like text in {source.name}; review before publishing')
     value=re.sub(r'/Users/[^/\s"\']+/Documents/Codex/[^\s"\']+', '<benchmark-workspace>', value)
     value=re.sub(r'(?i)[A-Z]:\\Users\\[^\\\s"\']+\\[^\s"\']+', '<benchmark-workspace>',value)
+    value=re.sub(r'/private/tmp/capability-showdown[^/\s"\']*/[^\s"\']+', '<benchmark-workspace>', value)
     return value
 
 def write_json(path,value):path.write_text(json.dumps(value,indent=2,ensure_ascii=False)+'\n')
@@ -39,9 +40,9 @@ def stage_artifact(source,out_dir,public_rel):
         if source.read_bytes()[:8]!=b'\x89PNG\r\n\x1a\n':raise ValueError('Invalid PNG artifact')
         shutil.copyfile(source,dest)
     elif source.suffix=='.stl':shutil.copyfile(source,dest)
-    else:dest.write_text(safe_text(source))
+    else:dest.write_bytes(safe_text(source).encode('utf-8'))
     rel=f'{public_rel}/{name}'
-    return {'name':source.name,'url':BASE_URL+rel,'sha256':hashlib.sha256(dest.read_bytes()).hexdigest()}
+    return {'name':source.name,'url':BASE_URL+rel,'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'source_sha256':hashlib.sha256(source.read_bytes()).hexdigest()}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -98,6 +99,7 @@ def main():
         raw=json.dumps(sanitized,indent=2,ensure_ascii=False)
         if any(p.search(raw) for p in PRIVATE_PATTERNS):raise ValueError(f'Secret-like text in {mid}/{cid} receipt')
         raw=re.sub(r'/Users/[^/\s"\']+/Documents/Codex/[^\s"\']+', '<benchmark-workspace>', raw)
+        raw=re.sub(r'/private/tmp/capability-showdown[^/\s"\']*/[^\s"\']+', '<benchmark-workspace>',raw)
         receipt_path=out/'receipt.json';receipt_path.write_text(raw+'\n')
         cell=dict((k,v) for k,v in sanitized.items() if k!='grade' and k in ('model_id','category','status','score','host','wall_s','input_tokens','output_tokens','decode_tok_s','e2e_tok_s','reasoning_requested','reasoning_effective','notes','started_utc','reported_model','hermes_revision','reasoning_tokens','provider_api_calls','provider_request_tok_s','first_visible_s','tool_calls','exact_route_verified'))
         cell['run_id']=f'{mid}-{cid}-{args.phase}';cell['phase']=args.phase;cell['finished_utc']=rec.get('ended_utc');cell['evidence']=BASE_URL+public_rel+'/receipt.json';cell['outputs']=artifacts

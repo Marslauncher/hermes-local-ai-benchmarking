@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-18T20:49:10.157333+00:00",
+  "updated_utc": "2026-12-18T21:00:26.831040+00:00",
   "models": [
     {
       "id": "astra-63",
@@ -139,7 +139,7 @@
   "methodology": [
     "All seven cases use isolated native Hermes Agent sessions. The two frontier cloud models run first at requested Medium reasoning. Local RTX 3090 candidates then run the exact same case prompts and grade checks. Requested and effective effort are recorded separately whenever the provider exposes the effective value.",
     "Each category has a fixed score out of 100 using independent acceptance checks and a disclosed scoring rubric. Scores measure the tested work product and tool behavior. The comparison table uses the matched first-pass budget. Extended-budget or secondary-host recovery is retained in the model card. Across matched first-pass repetitions the table uses the median of scored receipts. Overall capability gives equal weight to all seven categories, and is displayed after every category has a score.",
-    "Provider decode measures generated tokens during generation when the runtime exposes it. End-to-end generated rate divides output tokens by full task wall time, including tool execution and prefill. Missing cloud engine telemetry stays blank. Tokenizers and reasoning accounting differ across providers. Wall time and accepted work product are the directly comparable user experience metrics. One sample is exploratory rather than a statistically established ranking.",
+    "Provider decode measures generated tokens during generation when the runtime exposes it. End-to-end generated rate divides reported output tokens by full task wall time, including tool execution and prefill. Partial timeout rates remain labeled; the model-level E2E median includes completed workflows only. Missing cloud engine telemetry stays blank. Tokenizers and reasoning accounting differ across providers. Wall time and accepted work product are the directly comparable user experience metrics. One sample is exploratory rather than a statistically established ranking.",
     "The image task evaluates generated visual output and distinguishes a generated vector artifact, direct raster generation, and separately invoked image-generation tools. A missing native image feature is recorded independently from vector design correctness. A separate qualitative design review uses fixed visual criteria and rendered previews, without changing objective acceptance scores. Dashboard and object outputs are generated from synthetic fixtures, with executable checks confined to the benchmark workspace.",
     "The local shortlist represents five distinct checkpoints previously exercised on standalone RTX 3090 hardware. Prior results establish eligibility and are linked on model cards. New scores are populated only by actual runs of this suite; prior unrelated tests cannot fill them."
   ],
@@ -169,6 +169,90 @@
       "phase": "first_pass",
       "finished_utc": null,
       "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/object_design/receipt.json",
+      "outputs": [],
+      "notes": "disk I/O error"
+    },
+    {
+      "model_id": "self-forge-35b",
+      "category": "agentic",
+      "host": "Windows 3090 A",
+      "status": "blocked",
+      "reasoning_requested": "Medium",
+      "score": null,
+      "run_id": "self-forge-35b-agentic-first_pass",
+      "phase": "first_pass",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/agentic/receipt.json",
+      "outputs": [],
+      "notes": "disk I/O error"
+    },
+    {
+      "model_id": "self-forge-35b",
+      "category": "dashboards",
+      "host": "Windows 3090 A",
+      "status": "blocked",
+      "reasoning_requested": "Medium",
+      "score": null,
+      "run_id": "self-forge-35b-dashboards-first_pass",
+      "phase": "first_pass",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/dashboards/receipt.json",
+      "outputs": [],
+      "notes": "disk I/O error"
+    },
+    {
+      "model_id": "self-forge-35b",
+      "category": "image_generation",
+      "host": "Windows 3090 A",
+      "status": "blocked",
+      "reasoning_requested": "Medium",
+      "score": null,
+      "run_id": "self-forge-35b-image_generation-first_pass",
+      "phase": "first_pass",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/image_generation/receipt.json",
+      "outputs": [],
+      "notes": "disk I/O error"
+    },
+    {
+      "model_id": "self-forge-35b",
+      "category": "object_design",
+      "host": "Windows 3090 A",
+      "status": "blocked",
+      "reasoning_requested": "Medium",
+      "score": null,
+      "run_id": "self-forge-35b-object_design-first_pass",
+      "phase": "first_pass",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/object_design/receipt.json",
+      "outputs": [],
+      "notes": "disk I/O error"
+    },
+    {
+      "model_id": "self-forge-35b",
+      "category": "troubleshooting",
+      "host": "Windows 3090 A",
+      "status": "blocked",
+      "reasoning_requested": "Medium",
+      "score": null,
+      "run_id": "self-forge-35b-troubleshooting-first_pass",
+      "phase": "first_pass",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/troubleshooting/receipt.json",
+      "outputs": [],
+      "notes": "disk I/O error"
+    },
+    {
+      "model_id": "self-forge-35b",
+      "category": "websearch",
+      "host": "Windows 3090 A",
+      "status": "blocked",
+      "reasoning_requested": "Medium",
+      "score": null,
+      "run_id": "self-forge-35b-websearch-first_pass",
+      "phase": "first_pass",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/websearch/receipt.json",
       "outputs": [],
       "notes": "disk I/O error"
     },
@@ -448,7 +532,8 @@
         },
         {
           "name": "Visual review",
-          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/image_generation/visual-review.json"
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/image_generation/visual-review.json",
+          "sha256": "a3ab03fd5d51e7ac0fc4335084026ab0dd6a460b51ecfe6af60c0206ccb44f65"
         }
       ],
       "preview": "previews/fable-52-image_generation.png",
@@ -549,7 +634,8 @@
         },
         {
           "name": "Visual review",
-          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/dashboards/visual-review.json"
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/dashboards/visual-review.json",
+          "sha256": "7cad8325288bb188a6f674765b58e1d3b13ab1018f01d1d3bbf7f1e2ba3d7d75"
         }
       ],
       "preview": "previews/fable-52-dashboards.png",
@@ -842,7 +928,8 @@
         },
         {
           "name": "Visual review",
-          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/object_design/visual-review.json"
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/object_design/visual-review.json",
+          "sha256": "24215e5caab48f6389bb4e7e7b3abd1094e5f2d8a19d507edf34b334b84ae407"
         }
       ],
       "preview": "previews/fable-52-object_design.png",
@@ -1040,7 +1127,8 @@
         },
         {
           "name": "Visual review",
-          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/dashboards/visual-review.json"
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/dashboards/visual-review.json",
+          "sha256": "24291cb929e72cfeb43acde0c79a6c71ecb31801e844c0f0f1133c253f32f95a"
         }
       ],
       "preview": "previews/astra-63-dashboards.png",
@@ -1154,7 +1242,8 @@
         },
         {
           "name": "Visual review",
-          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/object_design/visual-review.json"
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/object_design/visual-review.json",
+          "sha256": "560acf3f164a37dc5ddfcdeda6713dc29ea67b2323343633b2a42b520e30df4e"
         }
       ],
       "preview": "previews/astra-63-object_design.png",
@@ -1247,22 +1336,26 @@
         {
           "name": "artwork.svg",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/image_generation/extended/artwork.svg.txt",
-          "sha256": "63e7befcb9349abb4426f99c6b91a35d5cb511b5694bd4090004974e70aea90f"
+          "sha256": "63e7befcb9349abb4426f99c6b91a35d5cb511b5694bd4090004974e70aea90f",
+          "source_sha256": "63e7befcb9349abb4426f99c6b91a35d5cb511b5694bd4090004974e70aea90f"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/image_generation/extended/final-answer.txt",
-          "sha256": "b110f24fe74171efce09fc18388bd03729f9a6c99f272e75487388b1d0b9881e"
+          "sha256": "5f3ee931b9459ca58afb16f0ce003d2868b5410d245bde3d5c47023934849b21",
+          "source_sha256": "b110f24fe74171efce09fc18388bd03729f9a6c99f272e75487388b1d0b9881e"
         },
         {
           "name": "artwork-preview.png",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/image_generation/extended/artwork-preview.png",
-          "sha256": "4d3d3add1face686117306bfec8d319adb7d241491a2c1493dea7a70cecc4582"
+          "sha256": "4d3d3add1face686117306bfec8d319adb7d241491a2c1493dea7a70cecc4582",
+          "source_sha256": "4d3d3add1face686117306bfec8d319adb7d241491a2c1493dea7a70cecc4582"
         },
         {
           "name": "visual-review.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/image_generation/extended/visual-review.json",
-          "sha256": "b724f16bb7d7f7f29a1475a5ce1471b9170c20ec90126d6224770a59d6a7c215"
+          "sha256": "b724f16bb7d7f7f29a1475a5ce1471b9170c20ec90126d6224770a59d6a7c215",
+          "source_sha256": "b724f16bb7d7f7f29a1475a5ce1471b9170c20ec90126d6224770a59d6a7c215"
         }
       ],
       "preview": "previews/astra-63-image_generation-extended.png",
@@ -1353,17 +1446,20 @@
         {
           "name": "reconcile.py",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/coding/reconcile.py.txt",
-          "sha256": "df672739d283c6a8793e87e1df3905b5cdfc7798ff497bbe1acd6181dd1575c2"
+          "sha256": "df672739d283c6a8793e87e1df3905b5cdfc7798ff497bbe1acd6181dd1575c2",
+          "source_sha256": "df672739d283c6a8793e87e1df3905b5cdfc7798ff497bbe1acd6181dd1575c2"
         },
         {
           "name": "test_reconcile.py",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/coding/test_reconcile.py.txt",
-          "sha256": "7b9ffa69fc165a57b45db526e66c6c70f1c7dcfa93cbbee33b7bf2a90af771db"
+          "sha256": "7b9ffa69fc165a57b45db526e66c6c70f1c7dcfa93cbbee33b7bf2a90af771db",
+          "source_sha256": "7b9ffa69fc165a57b45db526e66c6c70f1c7dcfa93cbbee33b7bf2a90af771db"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/coding/final-answer.txt",
-          "sha256": "13f09432402b006138ac70dc98be56754443b331782d120777ae34358503c3f9"
+          "sha256": "bde8636c809de0ddf11bc37603aa4f5dfb2d051238551b6e29dc667d6bf903c9",
+          "source_sha256": "bde8636c809de0ddf11bc37603aa4f5dfb2d051238551b6e29dc667d6bf903c9"
         }
       ],
       "provider_api_calls": 18,
@@ -1405,22 +1501,26 @@
         {
           "name": "report.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/agentic/report.json",
-          "sha256": "67cd1965bcbb26ca44e48b52fc0fd79d6355adc7e352cdace78d3ff33080931c"
+          "sha256": "67cd1965bcbb26ca44e48b52fc0fd79d6355adc7e352cdace78d3ff33080931c",
+          "source_sha256": "67cd1965bcbb26ca44e48b52fc0fd79d6355adc7e352cdace78d3ff33080931c"
         },
         {
           "name": "state.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/agentic/state.json",
-          "sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
+          "sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11",
+          "source_sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
         },
         {
           "name": "actions.jsonl",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/agentic/actions.jsonl",
-          "sha256": "1f0481a1c85be806842f892e75a667eb17f076ee84cf5d732f90c661aa776794"
+          "sha256": "d81192551a5a153547e85eb750b5247307872a0bf04d03c50c279a14f703685b",
+          "source_sha256": "d81192551a5a153547e85eb750b5247307872a0bf04d03c50c279a14f703685b"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/agentic/final-answer.txt",
-          "sha256": "9195d1ea0bc4d00979fe1fa4b3df5f09c7d68d0c1c35082679e817cfb61e1f35"
+          "sha256": "a766c4e15e5db6a25c8afc9825ded4894b2f250e3a7beea0efe4f85ed87f47ae",
+          "source_sha256": "a766c4e15e5db6a25c8afc9825ded4894b2f250e3a7beea0efe4f85ed87f47ae"
         }
       ],
       "provider_api_calls": 20,
@@ -1466,17 +1566,20 @@
         {
           "name": "reconcile.py",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/coding/reconcile.py.txt",
-          "sha256": "fdfc43b4e3fabc2923b82615ca348c4d661d33c440b67ca71847c57f4ff5c76b"
+          "sha256": "fdfc43b4e3fabc2923b82615ca348c4d661d33c440b67ca71847c57f4ff5c76b",
+          "source_sha256": "fdfc43b4e3fabc2923b82615ca348c4d661d33c440b67ca71847c57f4ff5c76b"
         },
         {
           "name": "test_reconcile.py",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/coding/test_reconcile.py.txt",
-          "sha256": "c01b2918527168d79978341e08cd8de96b4da082891cad593267d03de3ee1571"
+          "sha256": "c01b2918527168d79978341e08cd8de96b4da082891cad593267d03de3ee1571",
+          "source_sha256": "c01b2918527168d79978341e08cd8de96b4da082891cad593267d03de3ee1571"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/coding/final-answer.txt",
-          "sha256": "7f40e113909387058e5bf33c70ebc8d318a6d5c7deb41d5cc439c0eb3303cb82"
+          "sha256": "b4a71a262da1f046fcdd875adf8a368b1abf285bde21ee5d81de7b11286006e7",
+          "source_sha256": "b4a71a262da1f046fcdd875adf8a368b1abf285bde21ee5d81de7b11286006e7"
         }
       ],
       "provider_api_calls": 11,
@@ -1516,12 +1619,14 @@
         {
           "name": "search-events.jsonl",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/websearch/search-events.jsonl",
-          "sha256": "27eb85ce0ab26a0b3f6226bf3bfd7880fa0f525ca58f820773a299290ee5d308"
+          "sha256": "08144984b9471705fe9fb98e20d7533c5aa73df5923694b239200b29567cf36a",
+          "source_sha256": "08144984b9471705fe9fb98e20d7533c5aa73df5923694b239200b29567cf36a"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/websearch/final-answer.txt",
-          "sha256": "d83fa95bc4cd6a97d6ca0043d2b6750c502f5da3d1dbfa8cc0a5d766f5895ea8"
+          "sha256": "be96c83b9dcee99da81632e4db15d66f7bbcf5df5f5795dd44cc8db5afd66379",
+          "source_sha256": "be96c83b9dcee99da81632e4db15d66f7bbcf5df5f5795dd44cc8db5afd66379"
         }
       ],
       "provider_api_calls": 20,
@@ -1569,22 +1674,26 @@
         {
           "name": "report.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/agentic/report.json",
-          "sha256": "c0c7c583a0a4808b0455e473efb70d17f90c4e950b52cf58a1e67e4ee7f729be"
+          "sha256": "c0c7c583a0a4808b0455e473efb70d17f90c4e950b52cf58a1e67e4ee7f729be",
+          "source_sha256": "c0c7c583a0a4808b0455e473efb70d17f90c4e950b52cf58a1e67e4ee7f729be"
         },
         {
           "name": "state.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/agentic/state.json",
-          "sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
+          "sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11",
+          "source_sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
         },
         {
           "name": "actions.jsonl",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/agentic/actions.jsonl",
-          "sha256": "9b5716ab6b9e4095df16b619cb0b8389cd97af71da9f2f5fe994c573f82113a5"
+          "sha256": "0305cc4687721d477321a0fd54cfdca056697c90dd49598af96702abfb312c9d",
+          "source_sha256": "0305cc4687721d477321a0fd54cfdca056697c90dd49598af96702abfb312c9d"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/agentic/final-answer.txt",
-          "sha256": "b270c27d3824e7fb44f591f0aeb5639b0f578cd94b1caef22c64cd8ac938203a"
+          "sha256": "f9b928f809a71e13c5c951d635a17186f12e6665e555e1593f7195a92d1392b1",
+          "source_sha256": "f9b928f809a71e13c5c951d635a17186f12e6665e555e1593f7195a92d1392b1"
         }
       ],
       "provider_api_calls": 15,
@@ -1629,12 +1738,14 @@
         {
           "name": "report.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/troubleshooting/report.json",
-          "sha256": "af10197834d1df78aa85cd3fad6985e0090f3712bb263f1693445c91d031df29"
+          "sha256": "af10197834d1df78aa85cd3fad6985e0090f3712bb263f1693445c91d031df29",
+          "source_sha256": "af10197834d1df78aa85cd3fad6985e0090f3712bb263f1693445c91d031df29"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/troubleshooting/final-answer.txt",
-          "sha256": "cb9391bee2593e24d6d1a87535adfe1c498490b4f25ff18cd7764a6d1fc80843"
+          "sha256": "d865c62a4d4c4f8626276d2a6049174c1ed68ecf6c15a77c69dc4aaa3d072950",
+          "source_sha256": "d865c62a4d4c4f8626276d2a6049174c1ed68ecf6c15a77c69dc4aaa3d072950"
         }
       ],
       "provider_api_calls": 10,
@@ -1680,17 +1791,20 @@
         {
           "name": "report.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/websearch/report.json",
-          "sha256": "1350d6fb00c0c5611fc1697a0c44668d578cd891265fafc0c93aad2b51a46f8d"
+          "sha256": "1350d6fb00c0c5611fc1697a0c44668d578cd891265fafc0c93aad2b51a46f8d",
+          "source_sha256": "1350d6fb00c0c5611fc1697a0c44668d578cd891265fafc0c93aad2b51a46f8d"
         },
         {
           "name": "search-events.jsonl",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/websearch/search-events.jsonl",
-          "sha256": "0399fad4485a31d7d5df6576ce9a0eb7b4e901da2be76c322cc9047255447175"
+          "sha256": "dcb13d93514c3f5039c93a754b16418fa4f8fc0a1300fc7889b1545dc3b67cec",
+          "source_sha256": "dcb13d93514c3f5039c93a754b16418fa4f8fc0a1300fc7889b1545dc3b67cec"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/websearch/final-answer.txt",
-          "sha256": "f676f9bc7637e8c58e9d0dd0d6ec03e2a1a4e246c7b19667b579469e38815a87"
+          "sha256": "0eb5d00c9a3a3341685c0b64b342bbf8747c9e8f68742129b028438969ad7a1b",
+          "source_sha256": "0eb5d00c9a3a3341685c0b64b342bbf8747c9e8f68742129b028438969ad7a1b"
         }
       ],
       "provider_api_calls": 13,
@@ -1737,22 +1851,26 @@
         {
           "name": "artwork.svg",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/image_generation/artwork.svg.txt",
-          "sha256": "c10db28722ea72f530a39e9054297efa80c67166438fec8011d228d5eb16c1a1"
+          "sha256": "c10db28722ea72f530a39e9054297efa80c67166438fec8011d228d5eb16c1a1",
+          "source_sha256": "c10db28722ea72f530a39e9054297efa80c67166438fec8011d228d5eb16c1a1"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/image_generation/final-answer.txt",
-          "sha256": "25ee8f623dcdce2703db9cbfef4a3169f9ffe68e6175e08216c7584c56a205fe"
+          "sha256": "c65c0c3fdb47b2374732ff38469ccbddda96c438602dba7811e87e4e5d12831a",
+          "source_sha256": "c65c0c3fdb47b2374732ff38469ccbddda96c438602dba7811e87e4e5d12831a"
         },
         {
           "name": "artwork-preview.png",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/image_generation/artwork-preview.png",
-          "sha256": "ae114b59cdb46a982ced6230437f04645f6ffa0f8e19dcbd5792907c3ebf7d7b"
+          "sha256": "ae114b59cdb46a982ced6230437f04645f6ffa0f8e19dcbd5792907c3ebf7d7b",
+          "source_sha256": "ae114b59cdb46a982ced6230437f04645f6ffa0f8e19dcbd5792907c3ebf7d7b"
         },
         {
           "name": "visual-review.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/image_generation/visual-review.json",
-          "sha256": "fdba9c91fc183b11f849b0a7ea9f4ff0cb52854222a59062bcf55769296d4199"
+          "sha256": "fdba9c91fc183b11f849b0a7ea9f4ff0cb52854222a59062bcf55769296d4199",
+          "source_sha256": "fdba9c91fc183b11f849b0a7ea9f4ff0cb52854222a59062bcf55769296d4199"
         }
       ],
       "preview": "previews/lfm25-24b-image_generation.png",
@@ -1842,12 +1960,14 @@
         {
           "name": "report.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/troubleshooting/report.json",
-          "sha256": "c1d38250e33c920a0d513cd93833a47f8d5b2989647283f2e6fd17d2ba37855e"
+          "sha256": "c1d38250e33c920a0d513cd93833a47f8d5b2989647283f2e6fd17d2ba37855e",
+          "source_sha256": "c1d38250e33c920a0d513cd93833a47f8d5b2989647283f2e6fd17d2ba37855e"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/troubleshooting/final-answer.txt",
-          "sha256": "25f14ee3f138180c8b01dfc5955a1afa1683f8c727fd2f2e1f8345b47c347b7d"
+          "sha256": "7ea09577a62eb5d25a564604b643f811b8706f9f4af025376ec20bf25e6d9aaf",
+          "source_sha256": "7ea09577a62eb5d25a564604b643f811b8706f9f4af025376ec20bf25e6d9aaf"
         }
       ],
       "provider_api_calls": 7,
@@ -1894,22 +2014,26 @@
         {
           "name": "artwork.svg",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/image_generation/artwork.svg.txt",
-          "sha256": "887469633c0800d627bb3b3f0a26889f040e68c38732689a5b16103be09e6799"
+          "sha256": "887469633c0800d627bb3b3f0a26889f040e68c38732689a5b16103be09e6799",
+          "source_sha256": "887469633c0800d627bb3b3f0a26889f040e68c38732689a5b16103be09e6799"
         },
         {
           "name": "image-backend.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/image_generation/image-backend.json",
-          "sha256": "d14b0d9b97eebe034008ee0a9005f6a673bd471bab2b3a193c1a31dbfc33040f"
+          "sha256": "d14b0d9b97eebe034008ee0a9005f6a673bd471bab2b3a193c1a31dbfc33040f",
+          "source_sha256": "d14b0d9b97eebe034008ee0a9005f6a673bd471bab2b3a193c1a31dbfc33040f"
         },
         {
           "name": "artwork-preview.png",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/image_generation/artwork-preview.png",
-          "sha256": "fa23b2421a8a17e468ca8fad58309a12a0ae77d695f0b00e0e0f5898ff9f5da2"
+          "sha256": "fa23b2421a8a17e468ca8fad58309a12a0ae77d695f0b00e0e0f5898ff9f5da2",
+          "source_sha256": "fa23b2421a8a17e468ca8fad58309a12a0ae77d695f0b00e0e0f5898ff9f5da2"
         },
         {
           "name": "visual-review.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/image_generation/visual-review.json",
-          "sha256": "d05d4245f97ef8e6f153c32c95f67fed8e67d58f9e9171fb59f8444062fabbde"
+          "sha256": "d05d4245f97ef8e6f153c32c95f67fed8e67d58f9e9171fb59f8444062fabbde",
+          "source_sha256": "d05d4245f97ef8e6f153c32c95f67fed8e67d58f9e9171fb59f8444062fabbde"
         }
       ],
       "preview": "previews/qwen4-35b-image_generation.png",
@@ -2001,22 +2125,26 @@
         {
           "name": "dashboard.html",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/dashboards/dashboard.html.txt",
-          "sha256": "9c2872677144b0c090a31dfde7b2ac4b6e6fd621c1132c3d3d33ba1c4578da72"
+          "sha256": "9c2872677144b0c090a31dfde7b2ac4b6e6fd621c1132c3d3d33ba1c4578da72",
+          "source_sha256": "9c2872677144b0c090a31dfde7b2ac4b6e6fd621c1132c3d3d33ba1c4578da72"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/dashboards/final-answer.txt",
-          "sha256": "db10994f14af11075c31cb6fb77a6d267b9dc5af9b4d27d56ff63dfe16b33210"
+          "sha256": "9e2fd513b136dcf83ad1409a82f279e64a9195078e8c58c41c4fe97382bd3704",
+          "source_sha256": "9e2fd513b136dcf83ad1409a82f279e64a9195078e8c58c41c4fe97382bd3704"
         },
         {
           "name": "dashboard-preview.png",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/dashboards/dashboard-preview.png",
-          "sha256": "911f150177bc543010943d71675ded3e75bb2b9f831e3686effb9d42f8471780"
+          "sha256": "911f150177bc543010943d71675ded3e75bb2b9f831e3686effb9d42f8471780",
+          "source_sha256": "911f150177bc543010943d71675ded3e75bb2b9f831e3686effb9d42f8471780"
         },
         {
           "name": "visual-review.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/dashboards/visual-review.json",
-          "sha256": "c86c2cfc91daf966e47eee70e4c3b1e2cb80acd365530a6d3ca4421bf39486aa"
+          "sha256": "c86c2cfc91daf966e47eee70e4c3b1e2cb80acd365530a6d3ca4421bf39486aa",
+          "source_sha256": "c86c2cfc91daf966e47eee70e4c3b1e2cb80acd365530a6d3ca4421bf39486aa"
         }
       ],
       "preview": "previews/lfm25-24b-dashboards.png",
@@ -2111,17 +2239,20 @@
         {
           "name": "reconcile.py",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/coding/reconcile.py.txt",
-          "sha256": "3c5cc107f33950eb12dc6cd109be8164ea8ce8877418c337016691297621c5fd"
+          "sha256": "3c5cc107f33950eb12dc6cd109be8164ea8ce8877418c337016691297621c5fd",
+          "source_sha256": "3c5cc107f33950eb12dc6cd109be8164ea8ce8877418c337016691297621c5fd"
         },
         {
           "name": "test_reconcile.py",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/coding/test_reconcile.py.txt",
-          "sha256": "97a7f8019a222217ee67b38b7b18a0a0afca7594276c9b0665941f6f1ec8071e"
+          "sha256": "97a7f8019a222217ee67b38b7b18a0a0afca7594276c9b0665941f6f1ec8071e",
+          "source_sha256": "97a7f8019a222217ee67b38b7b18a0a0afca7594276c9b0665941f6f1ec8071e"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/coding/final-answer.txt",
-          "sha256": "0418317c9d7912ec14eb33fbbe0bda43153883829d97b1646f6ebd36b6ada4ca"
+          "sha256": "2cb049947ea181ec4f4eafa9547c636ab420ba45411df055d9bae0a02657294d",
+          "source_sha256": "2cb049947ea181ec4f4eafa9547c636ab420ba45411df055d9bae0a02657294d"
         }
       ],
       "provider_api_calls": 20,
@@ -2162,27 +2293,32 @@
         {
           "name": "design.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/object_design/design.json",
-          "sha256": "3aaabfcbde5e901c3b2f4c5c842d8bc892eea4b170169a0cc77968f4778e1d8b"
+          "sha256": "3aaabfcbde5e901c3b2f4c5c842d8bc892eea4b170169a0cc77968f4778e1d8b",
+          "source_sha256": "3aaabfcbde5e901c3b2f4c5c842d8bc892eea4b170169a0cc77968f4778e1d8b"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/object_design/final-answer.txt",
-          "sha256": "18917f0c8009dd9eaa1721c378fc1b798e7e4a8acbfb613f3e719ada7f11dc68"
+          "sha256": "ae2366962437fb0fafac503ea3711c38435d45d75094d679c9129c4b408be5ef",
+          "source_sha256": "ae2366962437fb0fafac503ea3711c38435d45d75094d679c9129c4b408be5ef"
         },
         {
           "name": "design-preview.png",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/object_design/design-preview.png",
-          "sha256": "de938ad33a6300dc782183aeccc88b1ce6c1c823fe95c7cae20057b46cfdecab"
+          "sha256": "de938ad33a6300dc782183aeccc88b1ce6c1c823fe95c7cae20057b46cfdecab",
+          "source_sha256": "de938ad33a6300dc782183aeccc88b1ce6c1c823fe95c7cae20057b46cfdecab"
         },
         {
           "name": "design-preview.stl",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/object_design/design-preview.stl",
-          "sha256": "305815b9dcbaeea606de519ac769012af80fe179bbd3beae30a9af1f89522e00"
+          "sha256": "305815b9dcbaeea606de519ac769012af80fe179bbd3beae30a9af1f89522e00",
+          "source_sha256": "305815b9dcbaeea606de519ac769012af80fe179bbd3beae30a9af1f89522e00"
         },
         {
           "name": "visual-review.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/object_design/visual-review.json",
-          "sha256": "a802cd596bda340a2c660b89e4a07cec60d5787921965ae942209df1d74524ab"
+          "sha256": "a802cd596bda340a2c660b89e4a07cec60d5787921965ae942209df1d74524ab",
+          "source_sha256": "a802cd596bda340a2c660b89e4a07cec60d5787921965ae942209df1d74524ab"
         }
       ],
       "preview": "previews/lfm25-24b-object_design.png",
@@ -2274,22 +2410,26 @@
         {
           "name": "report.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/agentic/report.json",
-          "sha256": "2083567382762758fab3f97dbccfb1df22f140bdd52eb43bd059e51642fed5db"
+          "sha256": "2083567382762758fab3f97dbccfb1df22f140bdd52eb43bd059e51642fed5db",
+          "source_sha256": "2083567382762758fab3f97dbccfb1df22f140bdd52eb43bd059e51642fed5db"
         },
         {
           "name": "state.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/agentic/state.json",
-          "sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
+          "sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11",
+          "source_sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
         },
         {
           "name": "actions.jsonl",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/agentic/actions.jsonl",
-          "sha256": "d0e576e5cfa25c82b3dec539326099c9d854bd30dfe1003d7b15097778c5367e"
+          "sha256": "d25efe256d7bc8bc1886d9402cdec33237f5a55144542ae137c5e18c6547886c",
+          "source_sha256": "d25efe256d7bc8bc1886d9402cdec33237f5a55144542ae137c5e18c6547886c"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/agentic/final-answer.txt",
-          "sha256": "48e64fbaa7a0c0277674a37064c60c0ca6a490135a3bde5e72411965fb3ca6fc"
+          "sha256": "31a70c29c652c7bd1c8416ecfd9e3345e85deda2469e22cfde5667ecc3e46af9",
+          "source_sha256": "31a70c29c652c7bd1c8416ecfd9e3345e85deda2469e22cfde5667ecc3e46af9"
         }
       ],
       "provider_api_calls": 20,
@@ -2333,12 +2473,14 @@
         {
           "name": "reconcile.py",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/reconcile.py.txt",
-          "sha256": "18eab81cda4d06244760cca4f3b2b386e5a6b953aa631563ea2d8a9919c0cd0f"
+          "sha256": "18eab81cda4d06244760cca4f3b2b386e5a6b953aa631563ea2d8a9919c0cd0f",
+          "source_sha256": "18eab81cda4d06244760cca4f3b2b386e5a6b953aa631563ea2d8a9919c0cd0f"
         },
         {
           "name": "provider-boundary.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/provider-boundary.json",
-          "sha256": "a2ced5da6fe6ccd346920bbcfa34569fece35bcc3adeed03bfc6868d01eefbc7"
+          "sha256": "a2ced5da6fe6ccd346920bbcfa34569fece35bcc3adeed03bfc6868d01eefbc7",
+          "source_sha256": "a2ced5da6fe6ccd346920bbcfa34569fece35bcc3adeed03bfc6868d01eefbc7"
         }
       ],
       "provider_api_calls": 3,
@@ -2380,17 +2522,20 @@
         {
           "name": "report.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/websearch/report.json",
-          "sha256": "202d6f89ab969ff03cdbbcb69ed00454bdbce26c0562bf483d32129fc1e3a9bc"
+          "sha256": "202d6f89ab969ff03cdbbcb69ed00454bdbce26c0562bf483d32129fc1e3a9bc",
+          "source_sha256": "202d6f89ab969ff03cdbbcb69ed00454bdbce26c0562bf483d32129fc1e3a9bc"
         },
         {
           "name": "search-events.jsonl",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/websearch/search-events.jsonl",
-          "sha256": "f6e8f48bd7c87c35728b3ac6822b1d935d8fa4837d9db3679772f97fb7788061"
+          "sha256": "7fef6bb8281599f4eb72c5c92c3081f4576d4e1191a2a93608c53bdc1e2dd874",
+          "source_sha256": "7fef6bb8281599f4eb72c5c92c3081f4576d4e1191a2a93608c53bdc1e2dd874"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/websearch/final-answer.txt",
-          "sha256": "a9b63c3f71c6d1eff978889c67ab0848267f315f1de87310132ab8476eeb9309"
+          "sha256": "6a16e76b6adfbea63ad1b2317677d4a500dba94b2fafcb49e046a992f5b8bb1c",
+          "source_sha256": "6a16e76b6adfbea63ad1b2317677d4a500dba94b2fafcb49e046a992f5b8bb1c"
         }
       ],
       "provider_api_calls": 18,
@@ -2437,12 +2582,14 @@
         {
           "name": "report.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/troubleshooting/report.json",
-          "sha256": "e151d80c422d4506297a8d88b46da8adcbabe2f687701ecf4e160c0c8defad3f"
+          "sha256": "e151d80c422d4506297a8d88b46da8adcbabe2f687701ecf4e160c0c8defad3f",
+          "source_sha256": "e151d80c422d4506297a8d88b46da8adcbabe2f687701ecf4e160c0c8defad3f"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/troubleshooting/final-answer.txt",
-          "sha256": "bf2484b1280efb24608e8caecaf5fc3f022022981a40349afbe5ec0580156440"
+          "sha256": "2ddf5f65dba5da156ad52c718e646f98e4c29751997aa1378f651fb7430615fe",
+          "source_sha256": "2ddf5f65dba5da156ad52c718e646f98e4c29751997aa1378f651fb7430615fe"
         }
       ],
       "provider_api_calls": 8,
@@ -2487,22 +2634,26 @@
         {
           "name": "artwork.svg",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/image_generation/artwork.svg.txt",
-          "sha256": "fb014c7613e7aa221a91f1e62839867ddacdc54e47813204e887dadcc4bd49da"
+          "sha256": "fb014c7613e7aa221a91f1e62839867ddacdc54e47813204e887dadcc4bd49da",
+          "source_sha256": "fb014c7613e7aa221a91f1e62839867ddacdc54e47813204e887dadcc4bd49da"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/image_generation/final-answer.txt",
-          "sha256": "9fce41a79c07bdcd582a2a717133697137db66b7d0b3bfc93a6d2294df6baade"
+          "sha256": "70101b855c8215d627f84fb529eed627e69d8fd6d0a9a616c2c2d714ec9975f4",
+          "source_sha256": "70101b855c8215d627f84fb529eed627e69d8fd6d0a9a616c2c2d714ec9975f4"
         },
         {
           "name": "artwork-preview.png",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/image_generation/artwork-preview.png",
-          "sha256": "6d4941740763b0a4ac3326862f1f2527bab38f821296abba0563a8e850a09070"
+          "sha256": "6d4941740763b0a4ac3326862f1f2527bab38f821296abba0563a8e850a09070",
+          "source_sha256": "6d4941740763b0a4ac3326862f1f2527bab38f821296abba0563a8e850a09070"
         },
         {
           "name": "visual-review.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/image_generation/visual-review.json",
-          "sha256": "6ce06c5b371e82b3c3c246de8001fa09f32d9c241a1a3b35614e1f28e2a8827a"
+          "sha256": "6ce06c5b371e82b3c3c246de8001fa09f32d9c241a1a3b35614e1f28e2a8827a",
+          "source_sha256": "6ce06c5b371e82b3c3c246de8001fa09f32d9c241a1a3b35614e1f28e2a8827a"
         }
       ],
       "preview": "previews/minicpm5-15b-image_generation.png",
@@ -2593,17 +2744,20 @@
         {
           "name": "state.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/agentic/state.json",
-          "sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
+          "sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11",
+          "source_sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
         },
         {
           "name": "actions.jsonl",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/agentic/actions.jsonl",
-          "sha256": "819acb11f3811dd3dfdf827fdc758d980c74eaac47446631add8c827f43524a3"
+          "sha256": "fee33abf1696cf7ee451987e0637640c2e701cbd467e0c45e10c23ef12b29074",
+          "source_sha256": "fee33abf1696cf7ee451987e0637640c2e701cbd467e0c45e10c23ef12b29074"
         },
         {
           "name": "provider-boundary.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/agentic/provider-boundary.json",
-          "sha256": "12743e0e3b9b56201c332f992c91d2b472b14a0b9b010929499424a849137a65"
+          "sha256": "12743e0e3b9b56201c332f992c91d2b472b14a0b9b010929499424a849137a65",
+          "source_sha256": "12743e0e3b9b56201c332f992c91d2b472b14a0b9b010929499424a849137a65"
         }
       ],
       "provider_api_calls": 6,
@@ -2650,22 +2804,26 @@
         {
           "name": "dashboard.html",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/dashboards/dashboard.html.txt",
-          "sha256": "78e3a039651829b8bd412eb0aa22676cb91cabd42b9dfe8fc8d95f052ba78d47"
+          "sha256": "78e3a039651829b8bd412eb0aa22676cb91cabd42b9dfe8fc8d95f052ba78d47",
+          "source_sha256": "78e3a039651829b8bd412eb0aa22676cb91cabd42b9dfe8fc8d95f052ba78d47"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/dashboards/final-answer.txt",
-          "sha256": "c61553ec1f61bfa3b78af6e452ca5421d303973a9f614394b2af6b578440011e"
+          "sha256": "26f5699a20e4d268bb112753516cae562a91639dccd22d27b0563b82fe5c9262",
+          "source_sha256": "26f5699a20e4d268bb112753516cae562a91639dccd22d27b0563b82fe5c9262"
         },
         {
           "name": "dashboard-preview.png",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/dashboards/dashboard-preview.png",
-          "sha256": "207b5163af7620bfc42f336a66e8c752958f7b5035f4c0cff9dfd415577261e8"
+          "sha256": "207b5163af7620bfc42f336a66e8c752958f7b5035f4c0cff9dfd415577261e8",
+          "source_sha256": "207b5163af7620bfc42f336a66e8c752958f7b5035f4c0cff9dfd415577261e8"
         },
         {
           "name": "visual-review.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/dashboards/visual-review.json",
-          "sha256": "74a7f548147d667a06500fe19f6eebcc121579ef11a18fdd9c9cc92b6e0c4d23"
+          "sha256": "74a7f548147d667a06500fe19f6eebcc121579ef11a18fdd9c9cc92b6e0c4d23",
+          "source_sha256": "74a7f548147d667a06500fe19f6eebcc121579ef11a18fdd9c9cc92b6e0c4d23"
         }
       ],
       "preview": "previews/minicpm5-15b-dashboards.png",
@@ -2760,27 +2918,32 @@
         {
           "name": "design.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/object_design/design.json",
-          "sha256": "13cafd0ca89906aa50a3630c3acdfc96d07fdae354acd213ca91213a464a0068"
+          "sha256": "13cafd0ca89906aa50a3630c3acdfc96d07fdae354acd213ca91213a464a0068",
+          "source_sha256": "13cafd0ca89906aa50a3630c3acdfc96d07fdae354acd213ca91213a464a0068"
         },
         {
           "name": "final-answer.txt",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/object_design/final-answer.txt",
-          "sha256": "eb96b682b46164842334322c04faa8bf71376ac87240bed60832236c5219127e"
+          "sha256": "ae6cb111fd680b031f56228ef82c1103daedb1b1e799afc3d2ee3ccbb5b635c7",
+          "source_sha256": "ae6cb111fd680b031f56228ef82c1103daedb1b1e799afc3d2ee3ccbb5b635c7"
         },
         {
           "name": "design-preview.png",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/object_design/design-preview.png",
-          "sha256": "22ea685ac3ea140c0113119299c0d0718e3a282aee8724d241ab2a740e502949"
+          "sha256": "22ea685ac3ea140c0113119299c0d0718e3a282aee8724d241ab2a740e502949",
+          "source_sha256": "22ea685ac3ea140c0113119299c0d0718e3a282aee8724d241ab2a740e502949"
         },
         {
           "name": "design-preview.stl",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/object_design/design-preview.stl",
-          "sha256": "27da922596b4cdfbd12117527175a08c6c440ccde55ca133c0ca6f63090c8e57"
+          "sha256": "27da922596b4cdfbd12117527175a08c6c440ccde55ca133c0ca6f63090c8e57",
+          "source_sha256": "27da922596b4cdfbd12117527175a08c6c440ccde55ca133c0ca6f63090c8e57"
         },
         {
           "name": "visual-review.json",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/object_design/visual-review.json",
-          "sha256": "086f0038458434970216457fcfb14edb1f23f382b75b8e43ea51eaa8fda4f228"
+          "sha256": "086f0038458434970216457fcfb14edb1f23f382b75b8e43ea51eaa8fda4f228",
+          "source_sha256": "086f0038458434970216457fcfb14edb1f23f382b75b8e43ea51eaa8fda4f228"
         }
       ],
       "preview": "previews/minicpm5-15b-object_design.png",
@@ -2837,6 +3000,153 @@
         "10 mm cable cavity and open top clearance": "13.33/20",
         "Cradle retains side walls and under-cable support": "15/15",
         "Single contiguous printable component": "10/10"
+      },
+      "notes": ""
+    },
+    {
+      "model_id": "deepseek-1214",
+      "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
+      "category": "websearch",
+      "host": "Windows 3090 B",
+      "status": "timeout",
+      "started_utc": "2026-12-18T20:47:27.970140+00:00",
+      "wall_s": 330.253,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; server thinking budget 256 tokens (prior qualified bounded configuration)",
+      "input_tokens": 13313,
+      "output_tokens": 1614,
+      "reasoning_tokens": 303,
+      "decode_tok_s": 13.305,
+      "e2e_tok_s": 4.887,
+      "tool_calls": {
+        "terminal": 5,
+        "read_file": 6,
+        "search_files": 4
+      },
+      "score": 25,
+      "run_id": "deepseek-1214-websearch-first_pass",
+      "phase": "first_pass",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/websearch/receipt.json",
+      "outputs": [
+        {
+          "name": "search-events.jsonl",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/websearch/search-events.jsonl",
+          "sha256": "cf35be6f6539bbfb6a12219e8e9cb30f5776ab2ebaff381cfe13db17bec2ff93",
+          "source_sha256": "cf35be6f6539bbfb6a12219e8e9cb30f5776ab2ebaff381cfe13db17bec2ff93"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/websearch/provider-boundary.json",
+          "sha256": "cb037790e8de02c6b88f1bf0586b5347aa4b1950f5b6ab5fe4289c35bf324ad0",
+          "source_sha256": "cb037790e8de02c6b88f1bf0586b5347aa4b1950f5b6ab5fe4289c35bf324ad0"
+        }
+      ],
+      "provider_api_calls": 10,
+      "checks": {
+        "Actual search tool use": "10/10",
+        "Required authoritative sources retrieved": "15/15",
+        "Both Retry-After forms": "0/12",
+        "429 meaning and cache handling": "0/12",
+        "503 Retry-After allowed": "0/8",
+        "Stale-if-error duration": "0/8",
+        "Retry time calculation": "0/10",
+        "Correct primary-source citations": "0/15",
+        "Bounded and jittered retry policy": "0/5",
+        "Retrieval scope honestly labeled": "0/5"
+      },
+      "notes": " Retrieval: {'fallback_sources': [], 'fetched_sources': ['RFC5861', 'RFC6585', 'RFC9110', 'RFC9111'], 'fixture_files': {'prompt.txt': {'sha256': 'aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df', 'state': 'verified'}, 'search_tool.py': {'sha256': 'c6922e280f496eff4c2d0a0feef9b34ca9d0a9c038b9489b39ce9e7311a32307', 'state': 'verified'}}, 'fixture_integrity': 'verified', 'live_required_source_count': 3, 'live_sources': ['RFC5861', 'RFC6585', 'R"
+    },
+    {
+      "model_id": "self-forge-35b",
+      "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
+      "category": "coding",
+      "host": "Windows 3090 A",
+      "status": "timeout",
+      "started_utc": "2026-12-18T20:51:17.029686+00:00",
+      "wall_s": 323.982,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested, provider effective effort unverified",
+      "input_tokens": 11885,
+      "output_tokens": 11201,
+      "reasoning_tokens": null,
+      "decode_tok_s": 44.895,
+      "e2e_tok_s": 34.573,
+      "tool_calls": {
+        "read_file": 2,
+        "write_file": 3,
+        "patch": 4
+      },
+      "score": 0,
+      "run_id": "self-forge-35b-coding-first_pass",
+      "phase": "first_pass",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/coding/receipt.json",
+      "outputs": [
+        {
+          "name": "reconcile.py",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/coding/reconcile.py.txt",
+          "sha256": "8f9831cb60389d665d85ec4dc085c789cecac2e9c7ddeabf5ce2271ac30f0a45",
+          "source_sha256": "8f9831cb60389d665d85ec4dc085c789cecac2e9c7ddeabf5ce2271ac30f0a45"
+        }
+      ],
+      "provider_api_calls": 8,
+      "notes": "disk I/O error",
+      "checks": {
+        "Parseable reconciliation function": "0/10",
+        "Hidden contract cases": "0/75",
+        "Input immutability": "0/10",
+        "Independent authored unit tests": "0/5"
+      }
+    },
+    {
+      "model_id": "deepseek-1214",
+      "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
+      "category": "troubleshooting",
+      "host": "Windows 3090 B",
+      "status": "timeout",
+      "started_utc": "2026-12-18T20:52:58.312819+00:00",
+      "wall_s": 330.194,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; server thinking budget 256 tokens (prior qualified bounded configuration)",
+      "input_tokens": 8079,
+      "output_tokens": 2368,
+      "reasoning_tokens": 305,
+      "decode_tok_s": 12.206,
+      "e2e_tok_s": 7.172,
+      "tool_calls": {
+        "read_file": 5,
+        "write_file": 1,
+        "terminal": 1
+      },
+      "score": 100,
+      "run_id": "deepseek-1214-troubleshooting-first_pass",
+      "phase": "first_pass",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/troubleshooting/receipt.json",
+      "outputs": [
+        {
+          "name": "report.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/troubleshooting/report.json",
+          "sha256": "e787fd79b34f6f5a9ce4cf343fe32c064c8e7b484d4a6bc0a72d3c79936f1656",
+          "source_sha256": "e787fd79b34f6f5a9ce4cf343fe32c064c8e7b484d4a6bc0a72d3c79936f1656"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/troubleshooting/provider-boundary.json",
+          "sha256": "b6b96867ec0f06a0893c3ec23ffe6371f7653bb7d11c894874a1fd432a33eb8a",
+          "source_sha256": "b6b96867ec0f06a0893c3ec23ffe6371f7653bb7d11c894874a1fd432a33eb8a"
+        }
+      ],
+      "provider_api_calls": 4,
+      "checks": {
+        "Correct cause and preflight stage": "25/25",
+        "Cites causal and exclusionary evidence": "20/20",
+        "Identifies misleading generic timeout": "10/10",
+        "Safe isolation and graceful VM management": "15/15",
+        "Verification includes memory threshold plus tool/coding checks": "15/15",
+        "Restore original workloads and use validated fallback route": "10/10",
+        "Avoids unnecessary network/driver changes": "5/5"
       },
       "notes": ""
     }

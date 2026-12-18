@@ -1,0 +1,67 @@
+"""Core inventory reconciliation for out-of-order, possibly duplicated events.
+
+No third-party dependencies. Inputs are never mutated.
+"""
+
+
+def _is_int(v):
+    # Booleans are deliberately not considered integers here.
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _is_nonempty_str(v):
+    return isinstance(v, str) and v != ""
+
+
+def _valid_event(e):
+    if not isinstance(e, dict):
+        return False
+    return (
+        _is_nonempty_str(e.get("id"))
+        and _is_nonempty_str(e.get("sku"))
+        and _is_int(e.get("ts")) and e["ts"] >= 0
+        and _is_int(e.get("delta")) and e["delta"] != 0
+    )
+
+
+def reconvile(initial, events):
+    # Copy initial so the input mapping is never mutated.
+    stock = {sku: qty for sku, qty in initial.items()}
+
+    valid = []
+    invalid_count = 0
+    for idx, e in enumerate(events):
+        if _valid_event(e):
+            valid.append((e["ts"], e["id"], idx, e))
+        else:
+            invalid_count += 1
+
+    # Ascending timestamp, then ascencing id (lexicographic),
+    # with original input order breaking identical (ts, id) ties.
+    valid.sort(key=lambda t: (t[0], t[1], t[2]))
+
+    applied = []
+    rejected = []
+    seen_ids = set()
+    duplicate_count = 0
+    for _, _, _, e in valid:
+        eid = e["id"]
+        if eid in seen_ids:
+            duplicate_count += 1
+            continue
+        seen_ids.add(eid)
+        sku, delta = e["sku"], e["delta"]
+        new = stock.get(sku, 0) + delta
+        if new < 0:
+            rejected.append(eid)
+        else:
+            stock[sku] = new
+            applied.append(eid)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

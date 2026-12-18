@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-18T22:22:10.454119+00:00",
+  "updated_utc": "2026-12-18T22:26:00.186324+00:00",
   "models": [
     {
       "id": "astra-63",
@@ -117,9 +117,9 @@
       "name": "Muse Glimmer 1.5 30B",
       "kind": "Local",
       "host": "Windows 3090 B",
-      "route": "llama.cpp b13468 CUDA 12.4 · official INT4 DFlash 2 (admission pending)",
+      "route": "llama.cpp b13468 CUDA 12.4 · official DFlash 2 · full GPU",
       "quant": "QAD INT4-Q4_K target; official INT4 DFlash 2 draft",
-      "reasoning": "Medium requested",
+      "reasoning": "Medium verified, learned strength 32",
       "source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/tree/916bf4e6737f6e99751310a7d4c569f21da516aa",
       "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
       "disk_bytes": 15686273440,
@@ -129,13 +129,22 @@
       "runtime_source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13468",
       "draft_bytes": 1883980192,
       "draft_source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/blob/916bf4e6737f6e99751310a7d4c569f21da516aa/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
-      "declared_context": "1M+ publisher; benchmark 65,536 requested",
+      "declared_context": "1M+ publisher; 65,536 actual admitted",
       "additional_route_evidence": [
         {
           "name": "Glimmer 1.5 vision support (subsequent merged PR)",
           "url": "https://github.com/ggml-org/llama.cpp/pull/35153"
+        },
+        {
+          "name": "Verified Medium template",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/muse-glimmer-15/reasoning-template-proof.json"
+        },
+        {
+          "name": "Native Hermes tool smoke",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/muse-glimmer-15/native-route-smoke.json"
         }
-      ]
+      ],
+      "route_evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/muse-glimmer-15/route-ready.json"
     }
   ],
   "categories": [
@@ -4853,6 +4862,60 @@
         "Subnet filter": "0/8",
         "Simulated scan selection": "0/10",
         "Device detail interaction": "0/7"
+      },
+      "notes": ""
+    },
+    {
+      "model_id": "muse-glimmer-15",
+      "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
+      "category": "coding",
+      "host": "Windows 3090 B",
+      "status": "complete",
+      "started_utc": "2026-12-18T22:23:31.350207+00:00",
+      "wall_s": 65.96,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium, actual rendered learned strength 32 (not a reasoning-token cap)",
+      "input_tokens": 8140,
+      "output_tokens": 3753,
+      "reasoning_tokens": 0,
+      "decode_tok_s": 139.439,
+      "e2e_tok_s": 56.898,
+      "tool_calls": {
+        "read_file": 3,
+        "write_file": 2,
+        "terminal": 2
+      },
+      "score": 100,
+      "run_id": "muse-glimmer-15-coding-first_pass",
+      "phase": "first_pass",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/muse-glimmer-15/coding/receipt.json",
+      "outputs": [
+        {
+          "name": "reconcile.py",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/muse-glimmer-15/coding/reconcile.py.txt",
+          "sha256": "5e87fb58939895177cddbdd80d78ee37dfd8609e7a4925373d43f5cc673cf6e8",
+          "source_sha256": "5e87fb58939895177cddbdd80d78ee37dfd8609e7a4925373d43f5cc673cf6e8"
+        },
+        {
+          "name": "test_reconcile.py",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/muse-glimmer-15/coding/test_reconcile.py.txt",
+          "sha256": "a6846cb3f920dd5b27870c1396fb064ba94ce6d0d35a9caa5769c82f37070d33",
+          "source_sha256": "a6846cb3f920dd5b27870c1396fb064ba94ce6d0d35a9caa5769c82f37070d33"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/muse-glimmer-15/coding/final-answer.txt",
+          "sha256": "bb888f4f4189f7af20eeef8744733732053381266286680ec4b92a0a937900c2",
+          "source_sha256": "bb888f4f4189f7af20eeef8744733732053381266286680ec4b92a0a937900c2"
+        }
+      ],
+      "provider_api_calls": 7,
+      "checks": {
+        "Parseable reconciliation function": "10/10",
+        "Hidden contract cases": "75/75",
+        "Input immutability": "10/10",
+        "Independent authored unit tests": "5/5"
       },
       "notes": ""
     }

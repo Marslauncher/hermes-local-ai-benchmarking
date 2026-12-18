@@ -1,0 +1,94 @@
+"""Warehouse inventory reconciliation core.
+
+No third-party dependencies.
+"""
+
+from collections.abc import Mapping
+
+
+def _is_int(value):
+    """Return True for genuine ints, excluding booleans."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_valid_event(event):
+    if not isinstance(event, Mapping):
+        return False
+    # All required fields must be present.
+    if "id" not in event or "ts" not in event or "sku" not in event or "delta" not in event:
+        return False
+    if not isinstance(event["id"], str) or not event["id"]:
+        return False
+    if not isinstance(event["sku"], str) or not event["sku"]:
+        return False
+    if not _is_int(event["ts"]) or event["ts"] < 0:
+        return False
+    if not _is_int(event["delta"]) or event["delta"] == 0:
+        return False
+    return True
+
+
+def reconcile(initial, events):
+    """Reconcile inventory events against initial stock.
+
+    Args:
+        initial: Mapping of SKU strings to non-negative integer stock.
+        events: Iterable of event mappings with id, ts, sku, delta.
+
+    Returns:
+        Dict with exactly the keys: stock, applied, rejected,
+        duplicate_count, invalid_count.
+    """
+    # Copy initial stock; never mutate the caller's mapping.
+    # Use dict() to accept any Mapping.
+    stock = dict(initial)
+
+    # Materialize events without mutating caller's sequence.
+    # If events is not iterable, let that propagate? Spec assumes iterable.
+    # Snapshot into a list of (input_index, event).
+    indexed = list(enumerate(events))
+
+    invalid_count = 0
+    valid = []
+    for index, event in indexed:
+        if _is_valid_event(event):
+            valid.append((index, event))
+        else:
+            invalid_count += 1
+
+    # Sort by (ts, id); Python's sort is stable, so identical
+    # (ts, id) ties retain original input order.
+    valid.sort(key=lambda item: (item[1]["ts"], item[1]["id"]))
+
+    seen_ids = set()
+    duplicate_count = 0
+    applied = []
+    rejected = []
+
+    for _index, event in valid:
+        event_id = event["id"]
+        if event_id in seen_ids:
+            duplicate_count += 1
+            continue
+        # Mark as seen before applying/rejecting: duplicates count
+        # even if this first occurrence is rejected for negative stock.
+        seen_ids.add(event_id)
+
+        sku = event["sku"]
+        current = stock.get(sku, 0)
+        new_value = current + event["delta"]
+        if new_value < 0:
+            rejected.append(event_id)
+            # Do not add an unseen SKU on rejection; if it was already
+            # in stock, its value is unchanged (already in the dict).
+            continue
+        stock[sku] = new_value
+        applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

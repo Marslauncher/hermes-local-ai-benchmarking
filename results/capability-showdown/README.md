@@ -13,7 +13,7 @@ First-pass scores use the shared time and tool-turn budgets. Each category gives
 | [MiniCPM5-15B-A2.5B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#minicpm5-15b) | 100.00 (incomplete) | 100.00 | 100.00 | 95.00 | 100.00 (incomplete) | 83.00 (incomplete) | 93.33 | 95.90 | 95.90 | 4/7 | 126.7 | 72.7 |
 | [LFM2.5-24B-A2B QAD](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#lfm25-24b) | 93.75 | 90.00 | 25.00 (incomplete) | 62.00 | 69.17 | 77.00 | 70.04 | 69.57 | 79.57 | 6/7 | 210.7 | 101.3 |
 | [DeepSeek V4.1 Flash 1214](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#deepseek-1214) | 95.00 (timeout) | 70.00 (timeout) | 25.00 (timeout) | 100.00 (timeout) | 0.00 (timeout) | 0.00 (timeout) | 93.33 (timeout) | 54.76 | 84.76 | 0/7 | 12.1 | — |
-| [Muse Glimmer 1.5 30B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#muse-glimmer-15) | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — | — | 0/7 | — | — |
+| [Muse Glimmer 1.5 30B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#muse-glimmer-15) | 100.00 | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — | — | 1/7 | 139.4 | 56.9 |
 
 ## Extended and secondary results
 

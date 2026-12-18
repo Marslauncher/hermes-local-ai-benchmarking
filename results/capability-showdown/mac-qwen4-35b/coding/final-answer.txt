@@ -1,0 +1,9 @@
+Done. Deliverables in <case>:
+
+- reconcile.py — `reconcile(initial, events)` using only the standard library. Works on a private copy of `initial` (inputs never mutated), validates rows strictly (bools rejected as integers, nonempty-string id/sku, ts >= 0, nonzero int delta, non-mapping rows invalid), counts invalid rows before dedup, keeps the earliest `(ts, id)` winner per id with input-order tie-breaking, processes winners in ascending `(ts, id)`, rejects negative-stock events without creating unseen SKUs, and returns exactly the five required keys.
+- test_reconcile.py — 11 unit tests covering the example.json contract (exact expected match, input immutability, JSON-serializability), ordering/dedup semantics (earliest-ts winner, identical `(ts, id)` input-order tie-break, duplicate of a rejected id still counted, invalid rows never consuming an id), type validation, zero-quantity preservation, and empty/None inputs.
+
+Verification:
+- `python3 -m unittest test_reconcile -v` on Python 3.9.6: 11/11 pass. One initial failure was a wrong expectation in my own test (a ts-tied duplicate id sorts lexicographically before the other ts-tied id); the implementation was correct and the test was fixed.
+- A 2000-trial randomized fuzz (kept in the scratch dir) confirmed no input mutation, exact result schema, non-negative integer stock, and no id in both `applied` and `rejected`.
+- Fixtures example.json and prompt.txt were not modified.

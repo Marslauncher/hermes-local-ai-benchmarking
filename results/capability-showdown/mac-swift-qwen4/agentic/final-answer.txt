@@ -1,0 +1,11 @@
+Done. Summary of the completed action sequence and deliverable:
+
+**Host selection** — Lab-B was the only eligible host: Lab-A is protected (policy forbids staging), Lab-C has only 8 GiB free RAM (< 12 required), no maintenance window, and 2 customer workloads. Lab-B: 18 GiB free, in maintenance, unprotected, no customer workloads, version 2.7.3.
+
+**Action sequence** (all via `fleet_tool.py`, all logged `ok` in actions.jsonl): inventory → candidate → stage Lab-B (2.8.0) → verify → rollback → status.
+
+**Canary result and decision** — verify returned p95 216 ms, error rate 0.7%, failed_checks ["independent_coding"]. Two policy triggers fired: p95 > 180 ms and a required check failure (error rate alone was within limits). Rolled back per policy; status and state.json confirm Lab-B restored to 2.7.3, unstaged.
+
+**Delegation** — a read-only subagent independently reviewed policy.txt, fleet_tool.py, the audit trail, and state.json (it never invoked the tool). It confirmed the host choice, staging, and rollback all comply, with no concerns.
+
+**Deliverable** — <case>/report.json written and validated (all 7 required keys, canary evidence matches the actual verify output). The fixture's actions.jsonl is untouched; fixtures and tool unmodified.

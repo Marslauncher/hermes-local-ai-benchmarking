@@ -1,0 +1,130 @@
+"""Core reconciliation of out-of-order, possibly duplicated inventory events.
+
+Public entry point: ``reconcile(initial, events)`` -> JSON-serializable dict.
+
+Contract summary
+----------------
+* ``initial``: mapping of SKU string -> non-negative integer stock. Never
+  mutated; all work happens on a private copy.
+* Event validity: ``id``/``sku`` must be nonempty strings, ``ts`` a
+  nonnegative integer, ``delta`` a nonzero integer. Booleans are *not*
+  integers here. Unrecognized extra fields are ignored. Missing, empty, or
+  malformed values (including non-mapping rows) make the event invalid.
+* Invalid rows are counted (``invalid_count``) before deduplication and
+  never participate in it.
+* Valid events are processed in ascending ``ts``, then ascending ``id``
+  (lexicographic). An id appearing more than once among valid events is
+  applied at most once: the entry with the earliest ``(ts, id)`` wins,
+  with original input order breaking identical ``(ts, id)`` ties. Duplicates
+  are counted even when the winning entry is later rejected for negative
+  stock.
+* Unseen SKUs start at zero. An event that would drive a SKU negative is
+  rejected (listed in ``rejected``) and does not add the SKU to ``stock``.
+  Zero quantities are preserved on success.
+* Returns exactly: ``stock``, ``applied``, ``rejected``,
+  ``duplicate_count``, ``invalid_count``.
+
+Standard library only.
+"""
+
+from collections.abc import Mapping
+
+__all__ = ["reconcile"]
+
+
+def _is_nonempty_string(value):
+    """True only for nonempty ``str`` values (bools/numbers never qualify)."""
+    return isinstance(value, str) and value != ""
+
+
+def _is_plain_int(value):
+    """True for ints, excluding ``bool`` (bool is an int subclass in Python)."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _validate_event(event):
+    """Return ``(id, ts, sku, delta)`` for a well-formed event, else ``None``.
+
+    Accepts any :class:`~collections.abc.Mapping` row; extra keys are ignored.
+    """
+    if not isinstance(event, Mapping):
+        return None
+    event_id = event.get("id")
+    ts = event.get("ts")
+    sku = event.get("sku")
+    delta = event.get("delta")
+    if not _is_nonempty_string(event_id):
+        return None
+    if not _is_nonempty_string(sku):
+        return None
+    if not _is_plain_int(ts) or ts < 0:
+        return None
+    if not _is_plain_int(delta) or delta == 0:
+        return None
+    return event_id, ts, sku, delta
+
+
+def reconcile(initial, events):
+    """Reconcile inventory ``events`` against ``initial`` stock.
+
+    Parameters
+    ----------
+    initial : mapping
+        SKU string -> non-negative integer starting stock. Never mutated.
+    events : iterable of mapping or None
+        Event rows in arrival order. Never mutated.
+
+    Returns
+    -------
+    dict
+        Exactly the keys ``stock``, ``applied``, ``rejected``,
+        ``duplicate_count``, ``invalid_count``.
+    """
+    # Private copy; values are immutable ints, so a shallow dict copy is a
+    # full defensive copy. The caller's mapping is never touched.
+    stock = dict(initial) if initial else {}
+
+    invalid_count = 0
+    valid_total = 0
+    # id -> (ts, input_index, sku, delta) for the winning (earliest) entry.
+    winners = {}
+
+    for index, event in enumerate(events if events is not None else ()):
+        validated = _validate_event(event)
+        if validated is None:
+            # Malformed rows are counted before deduplication and are never
+            # applied or treated as duplicates of anything.
+            invalid_count += 1
+            continue
+        event_id, ts, sku, delta = validated
+        valid_total += 1
+        current = winners.get(event_id)
+        if current is None or (ts, index) < (current[0], current[1]):
+            # Keep the earliest (ts, id); identical ids compare equal on id,
+            # so this reduces to smallest ts, then earliest input position.
+            winners[event_id] = (ts, index, sku, delta)
+
+    # Process winners in ascending ts, then ascending id (lexicographic).
+    # Ids are unique here, so the ordering is total and deterministic.
+    ordered = sorted(winners.items(), key=lambda item: (item[1][0], item[0]))
+
+    applied = []
+    rejected = []
+    for event_id, (_ts, _index, sku, delta) in ordered:
+        updated = stock.get(sku, 0) + delta
+        if updated < 0:
+            # Rejection never creates the SKU in the stock result and never
+            # disturbs an existing quantity.
+            rejected.append(event_id)
+        else:
+            # Assignment (not setdefault) keeps zero quantities visible.
+            stock[sku] = updated
+            applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": valid_total - len(winners),
+        "invalid_count": invalid_count,
+    }

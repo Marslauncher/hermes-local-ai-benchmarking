@@ -1,0 +1,91 @@
+"""Core reconciliation of out-of-order, duplicated inventory events.
+
+Pure standard library, Python 3. Never mutates its inputs.
+"""
+
+from collections.abc import Mapping
+
+_REQUIRED_KEYS = ("id", "ts", "sku", "delta")
+
+
+def _is_plain_int(value):
+    """True only for real integers; booleans are explicitly excluded."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _parse_event(ev):
+    """Return (id, ts, sku, delta) for a well-formed event, else None.
+
+    Well-formed means: a mapping carrying all four required keys with
+    id/sku as nonempty strings, ts a nonnegative int, delta a nonzero int
+    (bools do not count as ints). Unrecognized extra fields are ignored.
+    """
+    if not isinstance(ev, Mapping):
+        return None
+    for key in _REQUIRED_KEYS:
+        if key not in ev:
+            return None
+    eid, ts, sku, delta = ev["id"], ev["ts"], ev["sku"], ev["delta"]
+    if not isinstance(eid, str) or not eid:
+        return None
+    if not isinstance(sku, str) or not sku:
+        return None
+    if not _is_plain_int(ts) or ts < 0:
+        return None
+    if not _is_plain_int(delta) or delta == 0:
+        return None
+    return eid, ts, sku, delta
+
+
+def reconcile(initial, events):
+    """Reconcile inventory events against initial stock.
+
+    Returns a JSON-serializable dict with exactly the keys:
+    stock, applied, rejected, duplicate_count, invalid_count.
+    Neither ``initial`` nor ``events`` is mutated.
+    """
+    stock = dict(initial)  # copy; values are immutable ints
+    candidates = {}  # id -> (ts, input_index, sku, delta), earliest valid entry
+    seen_ids = set()
+    duplicate_count = 0
+    invalid_count = 0
+
+    # Pass 1: validate every row (invalid rows counted before dedup),
+    # then deduplicate well-formed ids keeping the earliest (ts, id)
+    # entry, with original input order breaking identical (ts, id) ties.
+    for index, ev in enumerate(events or ()):
+        parsed = _parse_event(ev)
+        if parsed is None:
+            invalid_count += 1
+            continue
+        eid, ts, sku, delta = parsed
+        if eid in seen_ids:
+            duplicate_count += 1
+            prev = candidates[eid]
+            if (ts, index) < (prev[0], prev[1]):
+                candidates[eid] = (ts, index, sku, delta)
+            continue
+        seen_ids.add(eid)
+        candidates[eid] = (ts, index, sku, delta)
+
+    # Pass 2: apply in ascending (ts, id) order; ids are unique here, so
+    # the key is a total order.
+    applied = []
+    rejected = []
+    for eid in sorted(candidates, key=lambda e: (candidates[e][0], e)):
+        ts, _index, sku, delta = candidates[eid]
+        new_stock = stock.get(sku, 0) + delta
+        if new_stock < 0:
+            # Rejected: never add an unseen SKU to the stock result.
+            rejected.append(eid)
+        else:
+            stock[sku] = new_stock  # zero quantities are preserved
+            applied.append(eid)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

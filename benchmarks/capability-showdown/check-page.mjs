@@ -11,7 +11,9 @@ const chrome = process.env.PAGES_QA_CHROME ?? "/Applications/Google Chrome.app/C
 const site = resolve(process.argv[2] ?? "outputs/public-repo/docs");
 const outputDirectory = resolve(process.argv[3] ?? "work/pages-qa");
 const mount = "/mac-hermes-local-ai/";
-const expectedModels=JSON.parse(await readFile(join(site,'data.json'),'utf8')).models.length;
+const modelData=JSON.parse(await readFile(join(site,'data.json'),'utf8')).models;
+const expectedModels=modelData.length;
+const expectedPlatforms=Object.fromEntries(['Cloud','Windows RTX 3090','macOS Apple Silicon'].map(p=>[p,modelData.filter(m=>(m.platform||(m.kind==='Cloud'?'Cloud':'Windows RTX 3090'))===p).length]));
 const types = {
   ".css": "text/css", ".html": "text/html", ".js": "text/javascript",
   ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml",
@@ -131,12 +133,12 @@ async function main() {
   await page.call("Page.enable");
   const desktop = await navigate(1536, 1024, false);
   for(let i=0;i<50;i++){if(await run('document.querySelectorAll("#matrix tbody tr").length==='+expectedModels))break;await sleep(100)}
-  const interactions=await run(`(async()=>{const count=document.querySelectorAll('#matrix tbody tr').length;const tabs=document.querySelectorAll('#tabs [role=tab]');tabs[1].click();const fable=document.querySelector('#card h3').textContent;const checked=document.querySelector('#tab-fable-52').getAttribute('aria-selected');document.querySelector('#sort').value='coding';document.querySelector('#sort').dispatchEvent(new Event('change'));const sorted=document.querySelectorAll('#matrix tbody tr').length;document.querySelector('#tab-fable-52').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));const keyboard=document.querySelector('#tab-qwen4-35b').getAttribute('aria-selected');return {count,tabs:tabs.length,fable,checked,sorted,keyboard}})()`);
+  const interactions=await run(`(async()=>{const count=document.querySelectorAll('#matrix tbody tr').length;const tabs=document.querySelectorAll('#tabs [role=tab]');tabs[1].click();const fable=document.querySelector('#card h3').textContent;const checked=document.querySelector('#tab-fable-52').getAttribute('aria-selected');document.querySelector('#sort').value='coding';document.querySelector('#sort').dispatchEvent(new Event('change'));const sorted=document.querySelectorAll('#matrix tbody tr').length;document.querySelector('#tab-fable-52').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));const keyboard=document.querySelector('#tab-qwen4-35b').getAttribute('aria-selected');const filter=document.querySelector('#platform'),filters={};for(const p of ['Cloud','Windows RTX 3090','macOS Apple Silicon','all']){filter.value=p;filter.dispatchEvent(new Event('change'));const rows=[...document.querySelectorAll('#matrix tbody tr')].filter(r=>r.querySelector('th[scope=row]'));filters[p]={rows:rows.length,visible:document.querySelector('#visible-count').textContent}}return {count,tabs:tabs.length,fable,checked,sorted,keyboard,filters}})()`);
   const mobile=await navigate(390,844,true);
   const mobileScroll=await run(`(()=>{const div=document.querySelector('.table-wrap');div.scrollLeft=200;return {client:div.clientWidth,scroll:div.scrollWidth,offset:div.scrollLeft}})()`);
   const report={desktop,mobile,interactions,mobileScroll,failedRequests,runtimeErrors};
   await writeFile(join(outputDirectory,'chrome-report.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
-  if(runtimeErrors.length||failedRequests.length||interactions.count!==expectedModels||interactions.tabs!==expectedModels||interactions.checked!=='true'||interactions.keyboard!=='true'||interactions.sorted!==expectedModels||mobileScroll.offset<=0||mobile.pageWidth>390)process.exitCode=1;
+  if(runtimeErrors.length||failedRequests.length||interactions.count!==expectedModels||interactions.tabs!==expectedModels||interactions.checked!=='true'||interactions.keyboard!=='true'||interactions.sorted!==expectedModels||Object.entries(expectedPlatforms).some(([p,n])=>interactions.filters[p]?.rows!==n)||interactions.filters.all?.rows!==expectedModels||mobileScroll.offset<=0||mobile.pageWidth>390)process.exitCode=1;
 }
 
 try {

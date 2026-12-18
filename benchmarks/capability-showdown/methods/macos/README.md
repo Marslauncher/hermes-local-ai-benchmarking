@@ -1,0 +1,38 @@
+# Standalone macOS native Hermes evaluation runner
+
+This directory contains the standalone Apple Silicon run driver and the provider measurement module used by the follow-up capability showdown. The same synthetic seven-case fixture manifest and independent objective/visual rubrics are shared with the original cloud and RTX 3090 comparison. Every native workflow uses a fresh Hermes profile and a separate case workspace, a private loopback measurement proxy, 20 turns and the configured workflow budget (300 seconds for first pass, plus 30 seconds outer process allowance). No production profile or credentials are copied. The proxy accepts only the explicitly selected model and records token counts and timing metadata without preserving prompt or generated text.
+
+## Local, isolated staged layout
+
+Use an already verified standalone local inference server. Load the exact checkpoint, draft and runtime specified in the test's sanitized route receipt. Verify the genuine 65,536-token serving route on the private endpoint and preserve ordinary Hermes configuration and workload state. Prepare the pinned Hermes source checkout and its own Python environment; the runner records their actual revision and dependency versions. Keep one inference workload per host.
+
+From the repository's `benchmarks/capability-showdown` directory, stage the following files in a new local scratch directory:
+
+```sh
+mkdir -p "$RUN_DIR/suite"
+cp -R cases "$RUN_DIR/suite/"
+cp manifest.json fixture-digests.json "$RUN_DIR/suite/"
+cp methods/macos/run-mac-hermes.py methods/macos/provider_metrics.py "$RUN_DIR/"
+```
+
+Run with explicit local configuration and the actual model ID advertised by that server:
+
+```sh
+python3 "$RUN_DIR/run-mac-hermes.py" \
+  --model-id mac-qwen4-35b \
+  --host 'Mac A' \
+  --served-model "$MODEL_API_ID" \
+  --endpoint 'http://127.0.0.1:18084' \
+  --meta "$RUN_DIR/route.json" \
+  --server-log "$RUN_DIR/server.log" \
+  --hermes-python "$HERMES_PYTHON" \
+  --hermes-source "$HERMES_SOURCE" \
+  --output "$RUN_DIR/runs" \
+  --deadline 300
+```
+
+The `--meta` file is the actual route receipt, including checkpoint/runtime/draft revisions, quantization, admitted context, placement and independently verified effective reasoning when available. `--server-log` is optional and should point to the isolated inference engine's own log. A separate fresh directory and explicit `--cases` selection are required for recoveries. Do not replace already measured first-pass receipts with extended attempts. All cases ask Hermes for Medium; runtime-effective reasoning aliases and unsupported effort levels are recorded separately.
+
+The runner emits synthetic outputs under `runs/<id>/<case>/case`, a native receipt, count-only `provider-boundary.json` and private log/profile state. Publish only the declared synthetic output artifacts and sanitized receipts. Retain private raw logs, profiles, credentials and absolute paths locally. A provider log token-weighted decode metric is preferred when exposed, followed by provider response engine timing or the measured client streaming decode window with TTFT excluded. All those scopes are distinct from end-to-end output tokens per full workflow wall time. Timeout and incomplete workflows remain labeled, and unsupported metrics are blank. An implementation-level generation rate can differ from task completion speed because prefill, native tools, delegation and output length matter.
+
+Use the shared independent grader and visual-review rubric at `benchmarks/capability-showdown/`. Full dashboard verification requires the isolated offline Chrome browser checker. Preserve the original artifact, score and any recovery separately. Restore the host's original production services and workloads after each isolated model block.

@@ -1,0 +1,12 @@
+Done. All 9 tests pass, including the exact `example.json` contract.
+
+Deliverables in <case>:
+- reconcile.py — `reconcile(initial, events)`, stdlib only, never mutates inputs (works on a copied stock dict and reads events without altering them).
+- test_reconcile.py — 9 unit tests.
+
+Key design decisions matching the contract:
+- Validation: mapping check, all four keys present, nonempty string id/sku, nonnegative int ts, nonzero int delta, with booleans explicitly excluded via `isinstance(x, int) and not isinstance(x, bool)`. Extra fields ignored; malformed/non-mapping rows counted in `invalid_count` before dedup.
+- Dedup: two passes — first collect the earliest `(ts, input_index)` entry per well-formed id (counting duplicates and invalids), then apply in `(ts, id)` order, which is a total order since ids are unique at that point. Duplicate of an id whose earliest entry was rejected still counts as a duplicate and is not applied.
+- Negative results reject the event and never insert an unseen SKU; zero quantities are preserved; untouched initial SKUs pass through.
+
+One test initially failed because I'd carried over the example's expected stock (3) into a case without the +2 event; the implementation was right (4−3=1), so I corrected the test expectation.

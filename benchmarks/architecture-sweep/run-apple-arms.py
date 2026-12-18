@@ -18,6 +18,7 @@ from threading import Event,Thread
 import time
 from types import SimpleNamespace
 from urllib.request import Request,build_opener,ProxyHandler
+from urllib.error import HTTPError
 
 REPO=Path(__file__).resolve().parents[2]
 ROOT=Path('/Users/Shared/mac-local-ai')
@@ -62,11 +63,13 @@ def digest(path):
     with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 
 
-def typed(base,model,budget,reasoning_mode):
+def typed(base,model,budget,reasoning_mode,off_effort='off'):
     tool={'type':'function','function':{'name':'record_value','description':'Record a synthetic integer.', 'parameters':{'type':'object','properties':{'value':{'type':'integer'}},'required':['value'],'additionalProperties':False}}}
     messages=[{'role':'user','content':'Use record_value exactly once with value 42 as an integer. After it confirms success, reply only PLUM-COMPLETE.'}]
     common={'model':model,'tools':[tool],'tool_choice':'auto','temperature':0,'seed':321,'max_tokens':budget,'stream':False}
-    if reasoning_mode=='off':common.update(reasoning_effort='off',chat_template_kwargs={'enable_thinking':False})
+    if reasoning_mode=='off':
+        common['chat_template_kwargs']={'enable_thinking':False}
+        if off_effort is not None:common['reasoning_effort']=off_effort
     t=time.monotonic();d=api(base,'/v1/chat/completions',{**common,'messages':messages},timeout=90)['choices'][0]['message'];calls=d.get('tool_calls') or []
     try: args=json.loads(calls[0]['function']['arguments']) if len(calls)==1 else None
     except (ValueError,KeyError,IndexError,TypeError):args=None
@@ -98,7 +101,7 @@ def benchmark_arm(common,bench,config,options):
             wait_normal();port=common.reserve_port();base=f'http://127.0.0.1:{port}'
             command=[arg.replace('{port}',str(port)) for arg in config['command']]
             env=dict(os.environ,HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',PYTHONDONTWRITEBYTECODE='1',PYTHONUNBUFFERED='1',DO_NOT_TRACK='1',HF_HUB_DISABLE_TELEMETRY='1',RAPID_MLX_TELEMETRY='0')
-            env.update(config.get('env',{}))
+            env.update({key: value.replace("<STAGE>", str(options.stage.resolve())) for key, value in config.get("env",{}).items()})
             with (out/'server.private.log').open('w') as log:
                 proc=subprocess.Popen(command,stdout=log,stderr=subprocess.STDOUT,env=env,start_new_session=True)
                 def monitor():
@@ -117,7 +120,13 @@ def benchmark_arm(common,bench,config,options):
                         if proc.poll() is not None:raise RuntimeError('Private inference server exited during startup')
                         try:
                             cards=api(base,'/v1/models',timeout=3)['data']
-                            if len(cards)==1:card=cards[0];break
+                            if len(cards)==1:
+                                if config.get('preload_required'):
+                                    health=api(base,'/health',timeout=3)
+                                    if not health.get('model_ready'):
+                                        if health.get('preload_failures'):raise RuntimeError('Runtime preload failed')
+                                        time.sleep(1);continue
+                                card=cards[0];break
                         except (OSError,ValueError,KeyError):pass
                         time.sleep(1)
                     if card is None:raise RuntimeError('Single model did not advertise before admission deadline')
@@ -130,7 +139,10 @@ def benchmark_arm(common,bench,config,options):
                     def forced_request(url,body=None,timeout=15):
                         if body is not None and '/v1/chat/completions' in url:
                             body=dict(body)
-                            if reasoning_mode=='off':body['reasoning_effort']='off'
+                            if reasoning_mode=='off':
+                                off_effort=config['settings'].get('off_effort','off')
+                                if off_effort is not None:body['reasoning_effort']=off_effort
+                                else:body.pop('reasoning_effort',None)
                             else:
                                 body.pop('reasoning_effort',None);body.pop('chat_template_kwargs',None)
                         return original_request(url,body,timeout)
@@ -153,7 +165,7 @@ def benchmark_arm(common,bench,config,options):
                             health=api(base,config['health_path'])
                             (out/'runtime-health.private.json').write_text(json.dumps(health,indent=2))
                         except (OSError,ValueError):pass
-                    result['typed_tools']=typed(base,model,config['settings'].get('typed_budget',128),reasoning_mode);save(out_file,result)
+                    result['typed_tools']=typed(base,model,config['settings'].get('typed_budget',128),reasoning_mode,config['settings'].get('off_effort','off'));save(out_file,result)
                     if options.native and result['typed_tools']['first_call_passed'] and result['typed_tools']['final_passed']:
                         context=ct or 65536
                         if context>=64000:
@@ -179,6 +191,9 @@ def benchmark_arm(common,bench,config,options):
                         probe.settimeout(.5);result['listener_closed']=probe.connect_ex(('127.0.0.1',port))!=0
     except Exception as error:
         result['status']='blocked';result['error_type']=type(error).__name__;result['error']=str(error);result['guard']=guard_reason or None
+        if isinstance(error,HTTPError):
+            try:(out/'http-error.private.txt').write_bytes(error.read(8192))
+            except OSError:pass
         if (out/'shared-code.json').exists():result['shared_code']=json.loads((out/'shared-code.json').read_text())
     finally:
         result['ended_utc']=now();result['pressure_samples']=samples;result['production_after']=production();save(out_file,result)

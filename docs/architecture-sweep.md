@@ -239,6 +239,21 @@ Native timings are separate from direct API throughput. Each Mac A case and Mac 
 | Windows 3090 A | llama.cpp b13435 · MiniCPM5 Q8 | dependency-stages (official-card tool retry) | Low requested; effective unverified | Pass | — | 80.49 | — | Pass | Pass | 0 | [windows-a-minicpm5-q8-tools](../results/architecture-sweep/windows-a-minicpm5-q8-tools.json) |
 | Windows 3090 B | llama.cpp b13435 · LFM2.5 QAD | dependency-stages · original CLI | Low requested; always-on effective | Blocked: dependency environment | — | 0.21 | — | Unmeasured | Unmeasured | — | [windows-b-lfm25-qad-native-corrected](../results/architecture-sweep/windows-b-lfm25-qad-native-corrected.json) |
 | Windows 3090 B | llama.cpp b13435 · LFM2.5 QAD | dependency-stages · isolated dependency interpreter | Low requested; always-on effective | Fail | — | 141.44 | — | Post-run tests passed; strict scope failed | Pass | 0 | [windows-b-lfm25-qad-native-isolated](../results/architecture-sweep/windows-b-lfm25-qad-native-isolated.json) |
+| Mac A | Rapid-MLX 1.2.1 · MiniCPM5-15B-A2.5B | inference_diagnostics | low | Pass | 43.35 | 48.99 | 1.00 | 1.00 | Unmeasured | 520 | [mac-a-minicpm5-rapid-admission-fix](../results/architecture-sweep/mac-a-minicpm5-rapid-admission-fix.json) |
+| Mac A | Rapid-MLX 1.2.1 · MiniCPM5-15B-A2.5B | retry_classifier | low | Pass | 43.39 | 50.55 | 1.00 | 1.00 | Unmeasured | 590 | [mac-a-minicpm5-rapid-admission-fix](../results/architecture-sweep/mac-a-minicpm5-rapid-admission-fix.json) |
+| Mac A | Rapid-MLX 1.2.1 · MiniCPM5-15B-A2.5B | Typed API round trip + recall | Off | Pass | — | 1.28 | — | — | Unmeasured | — | [mac-a-minicpm5-rapid-admission-fix](../results/architecture-sweep/mac-a-minicpm5-rapid-admission-fix.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.32.5 · MiniCPM5-15B-A2.5B | inference_diagnostics | low | Pass | 79.00 | 37.19 | 1.00 | 1.00 | Unmeasured | — | [mac-a-minicpm5-mlx-vlm-admission-fix](../results/architecture-sweep/mac-a-minicpm5-mlx-vlm-admission-fix.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.32.5 · MiniCPM5-15B-A2.5B | retry_classifier | low | Pass | 79.26 | 32.44 | 1.00 | 1.00 | Unmeasured | — | [mac-a-minicpm5-mlx-vlm-admission-fix](../results/architecture-sweep/mac-a-minicpm5-mlx-vlm-admission-fix.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.32.5 · MiniCPM5-15B-A2.5B | Typed API round trip + recall | Off | Pass | — | 0.69 | — | — | Unmeasured | — | [mac-a-minicpm5-mlx-vlm-admission-fix](../results/architecture-sweep/mac-a-minicpm5-mlx-vlm-admission-fix.json) |
+| Mac A | Rapid-MLX 1.2.1 · Qwen4-35B-A3B | inference_diagnostics | low | Pass | 74.40 | 33.52 | 1.00 | 1.00 | Unmeasured | — | [mac-a-qwen4-rapid-plain-admission-fix](../results/architecture-sweep/mac-a-qwen4-rapid-plain-admission-fix.json) |
+| Mac A | Rapid-MLX 1.2.1 · Qwen4-35B-A3B | retry_classifier | low | Pass | 72.65 | 32.28 | 1.00 | 1.00 | Unmeasured | 481 | [mac-a-qwen4-rapid-plain-admission-fix](../results/architecture-sweep/mac-a-qwen4-rapid-plain-admission-fix.json) |
+| Mac A | Rapid-MLX 1.2.1 · Qwen4-35B-A3B | Typed API round trip + recall | Off | Pass | — | 1.60 | — | — | Unmeasured | — | [mac-a-qwen4-rapid-plain-admission-fix](../results/architecture-sweep/mac-a-qwen4-rapid-plain-admission-fix.json) |
+| Mac B | splash-180-dflash2 · Ora 512K cap | dependency-stages repeat 1 | Low | Pass | — | 31.77 | — | Pass | Pass | 1,314 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| Mac B | splash-180-dflash2 · Ora 512K cap | dependency-stages repeat 2 | Low | Pass | — | 35.44 | — | Pass | Pass | 1,638 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| Mac B | splash-180-dflash2 · Ora 512K cap | dependency-stages repeat 3 | Low | Pass | — | 32.72 | — | Pass | Pass | 2,267 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| Mac B | splash-182-dflash2 · Ora 512K cap | dependency-stages repeat 1 | Low | Pass | — | 34.33 | — | Pass | Pass | 1,647 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| Mac B | splash-182-dflash2 · Ora 512K cap | dependency-stages repeat 2 | Low | Pass | — | 25.86 | — | Pass | Pass | 832 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| Mac B | splash-182-dflash2 · Ora 512K cap | dependency-stages repeat 3 | Low | Pass | — | 31.13 | — | Pass | Pass | 1,455 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
 
 ## Current repository context checks
 
@@ -395,16 +410,24 @@ The draft PR remains open and unmerged. The pinned source archive matches all te
 
 The exact revised Xylolabs target/draft files match earlier artifact digests. Each host requested three native no-draft and three MTP3 trials at 64,000 tokens using Q4_0 KV. Q4 admission hit a verified QSA assertion requiring F16 or Q8_0; no inference rate or quality score exists. A separate Q8 KV recovery is permitted and must prove actual placement. Host expert arena lines from the failed launch cannot establish full VRAM residency.
 
-| Host | KV | Arm | Attempted | Completed | Passed | Median provider decode (tok/s) | Median wall (s) | State | Evidence |
-|---|---|---|---|---|---|---|---|---|---|
-| Windows 3090 A | q4_0 | baseline | 3 | 0 | 0 | — | — | All requested Q4 KV native trials blocked before inference at QSA raw cache type assertion. No performance or quality metric can be reported. Recovery uses Q8 KV and separate configuration. | [windows-a-llamampere-v091-q4](../results/architecture-sweep/windows-a-llamampere-v091-q4.json) |
-| Windows 3090 A | q4_0 | mtp3 | 3 | 0 | 0 | — | — | All requested Q4 KV native trials blocked before inference at QSA raw cache type assertion. No performance or quality metric can be reported. Recovery uses Q8 KV and separate configuration. | [windows-a-llamampere-v091-q4](../results/architecture-sweep/windows-a-llamampere-v091-q4.json) |
-| Windows 3090 B | q4_0 | baseline | 3 | 0 | 0 | — | — | All requested Q4 KV native trials blocked before inference at QSA raw cache type assertion. No performance or quality metric can be reported. Recovery uses Q8 KV and separate configuration. | [windows-b-llamampere-v091-q4](../results/architecture-sweep/windows-b-llamampere-v091-q4.json) |
-| Windows 3090 B | q4_0 | mtp3 | 3 | 0 | 0 | — | — | All requested Q4 KV native trials blocked before inference at QSA raw cache type assertion. No performance or quality metric can be reported. Recovery uses Q8 KV and separate configuration. | [windows-b-llamampere-v091-q4](../results/architecture-sweep/windows-b-llamampere-v091-q4.json) |
+| Host | Context (tokens) | KV | Arm | Mode repeats attempted | Native completed | Native passed | Skipped after guard | Median provider decode (tok/s) | Median wall (s) | Median end-to-end (tok/s) | Free GPU memory at admission min (MiB) | State | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Windows 3090 A | 64,000 | q4_0 | baseline | 3 | 0 | 0 | 0 | — | — | — | — | All requested Q4 KV native trials blocked before inference at QSA raw cache type assertion. No performance or quality metric can be reported. Recovery uses Q8 KV and separate configuration. | [windows-a-llamampere-v091-q4](../results/architecture-sweep/windows-a-llamampere-v091-q4.json) |
+| Windows 3090 A | 64,000 | q4_0 | mtp3 | 3 | 0 | 0 | 0 | — | — | — | — | All requested Q4 KV native trials blocked before inference at QSA raw cache type assertion. No performance or quality metric can be reported. Recovery uses Q8 KV and separate configuration. | [windows-a-llamampere-v091-q4](../results/architecture-sweep/windows-a-llamampere-v091-q4.json) |
+| Windows 3090 A | 64,000 | q8_0 | baseline | 3 | 3 | 3 | 0 | 122.01 | 61.99 | 57.77 | 2015 | All native acceptance passed in completed arm. | [windows-a-llamampere-v091-q8-64k](../results/architecture-sweep/windows-a-llamampere-v091-q8-64k.json) |
+| Windows 3090 A | 64,000 | q8_0 | mtp3 | 1 | 0 | 0 | 2 | — | — | — | 423 | Blocked at admission; Full CUDA target, draft (when enabled) and Q8 KV placement evidence or free-memory threshold failed | [windows-a-llamampere-v091-q8-64k](../results/architecture-sweep/windows-a-llamampere-v091-q8-64k.json) |
+| Windows 3090 A | 32,768 | q8_0 | baseline | 3 | 0 | 0 | 0 | — | — | — | 2490 | Native provider inference not executed at 32K: Hermes 64,000-token custom-provider minimum; direct screen recorded separately. | [windows-a-llamampere-v091-q8-32k](../results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json) |
+| Windows 3090 A | 32,768 | q8_0 | mtp3 | 3 | 0 | 0 | 0 | — | — | — | 940 | Native provider inference not executed at 32K: Hermes 64,000-token custom-provider minimum; direct screen recorded separately. | [windows-a-llamampere-v091-q8-32k](../results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json) |
+| Windows 3090 B | 64,000 | q4_0 | baseline | 3 | 0 | 0 | 0 | — | — | — | — | All requested Q4 KV native trials blocked before inference at QSA raw cache type assertion. No performance or quality metric can be reported. Recovery uses Q8 KV and separate configuration. | [windows-b-llamampere-v091-q4](../results/architecture-sweep/windows-b-llamampere-v091-q4.json) |
+| Windows 3090 B | 64,000 | q4_0 | mtp3 | 3 | 0 | 0 | 0 | — | — | — | — | All requested Q4 KV native trials blocked before inference at QSA raw cache type assertion. No performance or quality metric can be reported. Recovery uses Q8 KV and separate configuration. | [windows-b-llamampere-v091-q4](../results/architecture-sweep/windows-b-llamampere-v091-q4.json) |
+| Windows 3090 B | 64,000 | q8_0 | baseline | 3 | 3 | 3 | 0 | 121.39 | 95.02 | 57.92 | 2171 | All native acceptance passed in completed arm. | [windows-b-llamampere-v091-q8-64k](../results/architecture-sweep/windows-b-llamampere-v091-q8-64k.json) |
+| Windows 3090 B | 64,000 | q8_0 | mtp3 | 1 | 0 | 0 | 2 | — | — | — | 579 | Blocked at admission; Full CUDA target, draft (when enabled) and Q8 KV placement evidence or free-memory threshold failed | [windows-b-llamampere-v091-q8-64k](../results/architecture-sweep/windows-b-llamampere-v091-q8-64k.json) |
+| Windows 3090 B | 32,768 | q8_0 | baseline | 3 | 0 | 0 | 0 | — | — | — | 2649 | Native provider inference not executed at 32K: Hermes 64,000-token custom-provider minimum; direct screen recorded separately. | [windows-b-llamampere-v091-q8-32k](../results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json) |
+| Windows 3090 B | 32,768 | q8_0 | mtp3 | 3 | 0 | 0 | 0 | — | — | — | 1099 | Native provider inference not executed at 32K: Hermes 64,000-token custom-provider minimum; direct screen recorded separately. | [windows-b-llamampere-v091-q8-32k](../results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json) |
 
 ## Rapid and MLX-VLM initial API admission and recovery plan
 
-These initial requests produced no numerical throughput. Rapid 1.2.1 validates reasoning_effort against `none`, `minimal`, `low`, `medium`, `high`, `xhigh` and rejects `off` with HTTP 400. Map the fixture’s semantic Off to `none` only for Rapid, keeping other engines unchanged. Official MLX-VLM 0.8.5 requires a model-ready health check before inference. The Rapid Qwen4 DFlash route depends on the pinned older MLX-VLM package without the needed architecture, so preserve that configuration as incompatible rather than force an unreviewed dependency upgrade.
+These initial requests produced no numerical throughput. Rapid 1.2.1 [API schema](https://github.com/raullenchai/Rapid-MLX/blob/d8ea383aedd6396816083b910007e554002e1566/rapid_mlx/api/models.py#L548) validates reasoning_effort against `none`, `minimal`, `low`, `medium`, `high`, `xhigh` and rejects `off` with HTTP 400. Map the fixture’s semantic Off to `none` only for Rapid, keeping other engines unchanged. Official MLX-VLM 0.8.5 requires a model-ready health check before inference. The Rapid Qwen4 DFlash route depends on the pinned older MLX-VLM package without the needed architecture, so preserve that configuration as incompatible rather than force an unreviewed dependency upgrade.
 
 | Host | Target | Runtime | Mode | Result | Diagnosis / next test | Throughput | Evidence |
 |---|---|---|---|---|---|---|---|
@@ -412,6 +435,104 @@ These initial requests produced no numerical throughput. Rapid 1.2.1 validates r
 | Mac A | Qwen4-35B-A3B | Rapid-MLX 1.2.1 | DFlash2 | blocked: Private inference server exited during startup | Pinned Rapid environment imports mlx-vlm 0.7.2 for this draft path, which lacks qwen4_moe. This exact dependency path is incompatible. | Unmeasured | [mac-a-qwen4-rapid-dflash2-blocked](../results/architecture-sweep/mac-a-qwen4-rapid-dflash2-blocked.json) |
 | Mac A | MiniCPM5-15B-A2.5B | Rapid-MLX 1.2.1 | plain | blocked: HTTP Error 400: Bad Request | Rapid API rejects off; none maps to enable_thinking false. Semantic Off retry is separate. | Unmeasured | [mac-a-minicpm5-rapid-blocked](../results/architecture-sweep/mac-a-minicpm5-rapid-blocked.json) |
 | Mac A | MiniCPM5-15B-A2.5B | MLX-VLM 0.8.5 / MLX 0.32.5 | plain | blocked: HTTP Error 503: Service Unavailable | Model card advertised before preload completed; initial request returned 503. Retry waits for /health.model_ready. | Unmeasured | [mac-a-minicpm5-mlx-vlm-blocked](../results/architecture-sweep/mac-a-minicpm5-mlx-vlm-blocked.json) |
+
+## Corrected Rapid and MLX-VLM standalone trials
+
+These are separate retries of the previously blocked API admission configurations. In Rapid, semantic Off maps to the accepted API value `none`; the official MLX-VLM process waits for model-ready health before a request. The official MiniCPM VLM health response reports effective and configured context 65,536, native parser `minicpm5`, APC disabled, model_ready true; the model card itself omits context. Rapid Qwen4 log reports 10.7 GB embedding tables on SSD (one layer) and BF16 live KV with quantization disabled for Qwen4ExpStateCache, with a runtime Metal allocator sample active 20.0 GB and peak 21.9 GB. The sample is not total host peak memory. The effective KV paths remain distinct. Checkpoint and draft remain pinned; no substitution of the older incompatible Rapid DFlash dependency. Each completed direct tier uses three shared-code samples and 128 output cap; use the separate native acceptance rows and absolute actual input, rather than assuming the same tokenizer or cache across providers.
+
+| Host | Target | Runtime | Context reported (tokens) | Context source | Input tier | Samples | Actual input (tokens) | Decode median (tok/s) | Decode min (tok/s) | Decode max (tok/s) | TTFT (s) | Wall (s) | Recall | Typed round trip | Status | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mac A | MiniCPM5-15B-A2.5B | Rapid-MLX 1.2.1 | 65,536 | Model card | short | 3 | 401 | 45.79 | 45.52 | 46.05 | 0.388 | 3.175 | Pass | Pass | measured partial suite | [mac-a-minicpm5-rapid-admission-fix](../results/architecture-sweep/mac-a-minicpm5-rapid-admission-fix.json) |
+| Mac A | MiniCPM5-15B-A2.5B | Rapid-MLX 1.2.1 | 65,536 | Model card | medium | 3 | 2,740 | 43.40 | 43.24 | 43.46 | 2.008 | 4.942 | Pass | Pass | measured partial suite | [mac-a-minicpm5-rapid-admission-fix](../results/architecture-sweep/mac-a-minicpm5-rapid-admission-fix.json) |
+| Mac A | MiniCPM5-15B-A2.5B | Rapid-MLX 1.2.1 | 65,536 | Model card | long | 3 | 9,504 | 38.14 | 38.07 | 38.20 | 10.673 | 14.009 | Pass | Pass | measured partial suite | [mac-a-minicpm5-rapid-admission-fix](../results/architecture-sweep/mac-a-minicpm5-rapid-admission-fix.json) |
+| Mac A | MiniCPM5-15B-A2.5B | MLX-VLM 0.8.5 / MLX 0.32.5 | 65,536 | Effective health | short | 3 | 401 | 85.21 | 85.08 | 86.45 | 0.273 | 1.761 | Pass | Pass | measured partial suite | [mac-a-minicpm5-mlx-vlm-admission-fix](../results/architecture-sweep/mac-a-minicpm5-mlx-vlm-admission-fix.json) |
+| Mac A | MiniCPM5-15B-A2.5B | MLX-VLM 0.8.5 / MLX 0.32.5 | 65,536 | Effective health | medium | 3 | 2,741 | 80.20 | 80.07 | 80.28 | 1.704 | 3.287 | Pass | Pass | measured partial suite | [mac-a-minicpm5-mlx-vlm-admission-fix](../results/architecture-sweep/mac-a-minicpm5-mlx-vlm-admission-fix.json) |
+| Mac A | MiniCPM5-15B-A2.5B | MLX-VLM 0.8.5 / MLX 0.32.5 | 65,536 | Effective health | long | 3 | 9,504 | 66.41 | 65.73 | 66.65 | 7.809 | 9.742 | Pass | Pass | measured partial suite | [mac-a-minicpm5-mlx-vlm-admission-fix](../results/architecture-sweep/mac-a-minicpm5-mlx-vlm-admission-fix.json) |
+| Mac A | Qwen4-35B-A3B | Rapid-MLX 1.2.1 | 65,536 | Model card | short | 3 | 432 | 80.59 | 79.43 | 81.06 | 0.376 | 1.953 | Pass | Pass | measured partial suite | [mac-a-qwen4-rapid-plain-admission-fix](../results/architecture-sweep/mac-a-qwen4-rapid-plain-admission-fix.json) |
+| Mac A | Qwen4-35B-A3B | Rapid-MLX 1.2.1 | 65,536 | Model card | medium | 3 | 2,824 | 75.68 | 75.25 | 75.84 | 1.345 | 3.024 | Pass | Pass | measured partial suite | [mac-a-qwen4-rapid-plain-admission-fix](../results/architecture-sweep/mac-a-qwen4-rapid-plain-admission-fix.json) |
+| Mac A | Qwen4-35B-A3B | Rapid-MLX 1.2.1 | 65,536 | Model card | long | 3 | 9,752 | 76.23 | 76.22 | 76.53 | 4.570 | 6.237 | Pass | Pass | measured partial suite | [mac-a-qwen4-rapid-plain-admission-fix](../results/architecture-sweep/mac-a-qwen4-rapid-plain-admission-fix.json) |
+
+## Ora Splash version comparison at 512K cap
+
+This separate larger-cap cohort holds Ora 3.5bpw target, requested 16 GiB expert budget, external DFlash2 and INT8 KV; compare only the two engine releases. A 59K repository prompt at the 512K configured cap is different from the 64K-cap runtime matrix. The full fresh repository prompt measures approximately 472K actual input, beyond the headline short samples.
+
+| Host | Runtime | Input tier | Samples | Actual input (tokens) | Decode (tok/s) | TTFT (s) | Wall (s) | Evidence |
+|---|---|---|---|---|---|---|---|---|
+| Mac B | splash-180-dflash2 | short | 3 | 432 | 297.65 | 0.216 | 0.642 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| Mac B | splash-180-dflash2 | medium | 3 | 2,826 | 290.60 | 1.078 | 1.512 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| Mac B | splash-180-dflash2 | long | 3 | 9,755 | 268.86 | 3.757 | 4.242 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| Mac B | splash-182-dflash2 | short | 3 | 431 | 315.71 | 0.215 | 0.621 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| Mac B | splash-182-dflash2 | medium | 3 | 2,824 | 282.94 | 1.077 | 1.526 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| Mac B | splash-182-dflash2 | long | 3 | 9,755 | 262.36 | 3.754 | 4.232 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+
+## Ora 512K configured repository and native acceptance
+
+The repository table reports actual uncached/warm input, not just advertised context. Each version has three separate native Low dependency-stages repetitions where completed.
+
+| Runtime | Level (tokens) | Actual input (tokens) | Cached input (tokens) | Decode (tok/s) | TTFT (s) | Wall (s) | Identifiers | Signature | Native trials passed | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|
+| splash-180-dflash2 | 65,536 | 58,967 | 0 | 197.33 | 25.322 | 27.263 | 3/3 | Pass | 3/3 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| splash-180-dflash2 | 524,288 | 471,840 | 0 | 197.24 | 244.231 | 246.173 | 3/3 | Pass | 3/3 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| splash-182-dflash2 | 65,536 | 58,964 | 0 | 219.00 | 25.300 | 27.049 | 3/3 | Pass | 3/3 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| splash-182-dflash2 | 524,288 | 471,840 | 0 | 191.24 | 242.175 | 244.178 | 3/3 | Pass | 3/3 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+
+## RTX 3090 llamAmpere Q8 32K direct MTP3 recovery
+
+Identical target, Q8 KV, 32,768-token configured context, no-draft and MTP3, same sampled synthetic fixtures with reasoning Off. Both target and draft when enabled plus KV are entirely CUDA-resident; confirm actual buffers and free-memory margin in receipts. Each completed mode contains nine direct requests per tier from three fresh process repetitions. Hermes custom-provider minimum is 64,000 tokens, so native workflows are unavailable at this 32K cap. Any preflight attempt terminated before provider inference; direct typed/recall success is not native Hermes qualification.
+
+| Host | Mode | Input tier | Samples | Median actual input (tokens) | Median decode (tok/s) | Minimum decode (tok/s) | Maximum decode (tok/s) | Median TTFT (s) | Median wall (s) | Recall pass count | Typed pass count | Minimum free GPU (MiB) | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Windows 3090 A | baseline | short | 9 | 417 | 120.63 | 112.97 | 121.65 | 0.378 | 1.435 | 3/3 | 3/3 | 2490 | [windows-a-llamampere-v091-q8-32k](../results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json) |
+| Windows 3090 A | baseline | medium | 9 | 2,811 | 120.55 | 118.18 | 122.08 | 1.326 | 2.401 | 3/3 | 3/3 | 2490 | [windows-a-llamampere-v091-q8-32k](../results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json) |
+| Windows 3090 A | baseline | long | 9 | 9,741 | 117.44 | 114.23 | 118.17 | 4.244 | 5.350 | 3/3 | 3/3 | 2490 | [windows-a-llamampere-v091-q8-32k](../results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json) |
+| Windows 3090 A | mtp3 | short | 9 | 417 | 205.91 | 164.61 | 246.54 | 0.462 | 1.125 | 3/3 | 3/3 | 940 | [windows-a-llamampere-v091-q8-32k](../results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json) |
+| Windows 3090 A | mtp3 | medium | 9 | 2,811 | 206.72 | 200.86 | 244.82 | 1.572 | 2.187 | 3/3 | 3/3 | 940 | [windows-a-llamampere-v091-q8-32k](../results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json) |
+| Windows 3090 A | mtp3 | long | 9 | 9,741 | 210.24 | 184.30 | 221.77 | 5.033 | 5.666 | 3/3 | 3/3 | 940 | [windows-a-llamampere-v091-q8-32k](../results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json) |
+| Windows 3090 B | baseline | short | 9 | 417 | 120.39 | 114.40 | 121.98 | 0.391 | 1.433 | 3/3 | 3/3 | 2649 | [windows-b-llamampere-v091-q8-32k](../results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json) |
+| Windows 3090 B | baseline | medium | 9 | 2,811 | 120.42 | 118.60 | 121.98 | 1.805 | 2.846 | 3/3 | 3/3 | 2649 | [windows-b-llamampere-v091-q8-32k](../results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json) |
+| Windows 3090 B | baseline | long | 9 | 9,741 | 116.58 | 109.98 | 118.15 | 5.772 | 6.871 | 3/3 | 3/3 | 2649 | [windows-b-llamampere-v091-q8-32k](../results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json) |
+| Windows 3090 B | mtp3 | short | 9 | 417 | 180.71 | 142.98 | 229.38 | 0.522 | 1.349 | 3/3 | 3/3 | 1099 | [windows-b-llamampere-v091-q8-32k](../results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json) |
+| Windows 3090 B | mtp3 | medium | 9 | 2,811 | 193.63 | 186.31 | 225.99 | 1.938 | 2.542 | 3/3 | 3/3 | 1099 | [windows-b-llamampere-v091-q8-32k](../results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json) |
+| Windows 3090 B | mtp3 | long | 9 | 9,741 | 185.23 | 161.55 | 210.30 | 6.720 | 7.384 | 3/3 | 3/3 | 1099 | [windows-b-llamampere-v091-q8-32k](../results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json) |
+
+## Ora 512K release deltas
+
+Both versions use the same Ora checkpoint and 512K cap. Three direct code repetitions and three native Low repetitions per version; one fresh repository sample per context/version. The +11% 59K repository decode result is one observation, below the repeat requirement for a new alert. Both full repository arms returned the exact three IDs and correct Python signature. No threshold-qualified gain was established in the fresh matched comparison.
+
+| Measurement | Unit | Splash 1.8.0 | Splash 1.8.2 | Relative change (%) | Samples per arm | Evidence |
+|---|---|---|---|---|---|---|
+| short decode | tok/s | 297.650 | 315.710 | 6.07 | 3 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| medium decode | tok/s | 290.600 | 282.940 | -2.64 | 3 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| long decode | tok/s | 268.860 | 262.360 | -2.42 | 3 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| 58,967 fresh repository decode | tok/s | 197.330 | 219.000 | 10.98 | 1 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| 58,967 fresh repository TTFT | s | 25.322 | 25.300 | -0.09 | 1 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| 471,840 fresh repository decode | tok/s | 197.240 | 191.240 | -3.04 | 1 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| 471,840 fresh repository TTFT | s | 244.231 | 242.175 | -0.84 | 1 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+| Native dependency-stages median wall | s | 32.721 | 31.132 | -4.86 | 3 | [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) |
+
+## RTX 3090 A versus B matched 32K direct throughput and latency
+
+Same Xylolabs Qwen4 checkpoint and draft, llamAmpere v0.9.1, Q8 KV, 32,768-token slot, full CUDA placement and semantic Off. Nine code samples per tier per arm, three independent processes. A is the DDR5 system and B the DDR4 system; both measured weights/draft/KV on GPU, so this host comparison does not isolate the effect of system DRAM. The longer direct request wall grows on both hosts even as decode speeds up. Native Hermes remains unavailable at this context.
+
+| Tier | A baseline (tok/s) | A MTP3 (tok/s) | A decode change (%) | B baseline (tok/s) | B MTP3 (tok/s) | B decode change (%) | A vs B MTP3 decode (%) | A TTFT change (%) | B TTFT change (%) | A wall change (%) | B wall change (%) | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| short | 120.63 | 205.91 | 70.70 | 120.39 | 180.71 | 50.10 | 13.94 | 22.22 | 33.50 | -21.60 | -5.86 | [windows-a-llamampere-v091-q8-32k](../results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json) · [windows-b-llamampere-v091-q8-32k](../results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json) |
+| medium | 120.55 | 206.72 | 71.48 | 120.42 | 193.63 | 60.80 | 6.76 | 18.55 | 7.37 | -8.91 | -10.68 | [windows-a-llamampere-v091-q8-32k](../results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json) · [windows-b-llamampere-v091-q8-32k](../results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json) |
+| long | 117.44 | 210.24 | 79.02 | 116.58 | 185.23 | 58.89 | 13.50 | 18.59 | 16.42 | 5.91 | 7.47 | [windows-a-llamampere-v091-q8-32k](../results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json) · [windows-b-llamampere-v091-q8-32k](../results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json) |
+
+## Current fleet model selection
+
+Selection reflects prior verified production or qualified native routes. Measured screening candidates require repeated native and long-context quality qualification; no route is automatically promoted from the new data. Decode rates describe the linked workload, not a common cross-host task.
+
+| Host | Selected or candidate checkpoint/runtime | Context (tokens) | Representative native decode (tok/s) | Scope and evidence | Next action |
+|---|---|---|---|---|---|
+| Mac A · M5 Pro 48 GiB | Production stock Qwen4 UD-Q4_K_XL · Splash 1.8.2 DFlash2 | 524288 | 95.38 | Three prior 12-GiB expert-budget native Low diagnostics median; verified production history across both Macs. [Native receipt](../results/fleet/mac-a-splash-182-native-v106-12g-low-20261218.json) | Continue scheduled quality/context controls; keep production choice. |
+| Mac B · M5 Pro 48 GiB | Candidate Ora 3.5bpw · Splash 1.8.2 DFlash2 (stock verified production until selection) | 524288 | 186.14 (3 native engine samples, 512K cap) | Matched 512K-cap versions and actual large repository prompt. [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) | Review repeated native acceptance, actual recall, and matched performance before changing production. |
+| Windows 3090 A · 64 GiB DDR5 | Previously qualified Xylolabs Qwen4 full CUDA · llama.cpp b13373 MTP3 Q4 KV | 64000 | 147.859 | Median native provider decode over three completed native trials, all accepted. [Matched receipt](../results/inference-watch/2026-12-18-windows-a-xylolabs-native-64k-mtp3-ab.json) | Check new Q8/32K runtime and placement arms on same workload. |
+| Windows 3090 B · 128 GiB DDR4 | Previously qualified Xylolabs Qwen4 full CUDA · llama.cpp b13373 MTP3 Q4 KV | 64000 | 137.125 | Median native provider decode over three completed native trials, all accepted. [Matched receipt](../results/inference-watch/2026-12-18-windows-b-xylolabs-native-64k-mtp3-ab.json) | Preserve genuine guard blocks and compare the new Q8 baseline against matched scope. |
+| Mac C · M2 Pro 32 GiB | Prior Qwen4 UD-IQ3_XXS · Splash 1.8.0-m1 DFlash2 | 65536 | 42.26 | Completed native Low diagnostics with six tool calls. [Native receipt](../results/fleet/mac-c-splash-180m1-dflash2-64k-native-low.json) | Coding qualification remains pending; no new Mac C measurement this sweep. |
+
+After the final benchmark, Windows A restored all 17 original container identities and all six health-checked services healthy; zero owned benchmark processes, GPU free memory 6,923 MiB versus 6,925 MiB before testing. Windows B retained its four original VM workers, zero owned benchmark processes and 23,798 MiB free GPU memory. Both Mac production routes returned ready/idle with normal memory pressure. [Windows A teardown receipt](../results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json) · [Windows B teardown receipt](../results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json).
 
 OXiL’s draft-configured arm increased all three direct decode medians while the diagnostics task wall time was nearly unchanged and coding finished sooner in the single observed run. No accepted/proposed-draft telemetry was exposed, so the configured draft is reported as such. The two native cases cleared their acceptance checks; native delegation and long-context sweeps are still needed.
 

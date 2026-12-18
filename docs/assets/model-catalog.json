@@ -115,7 +115,7 @@
       "type": "Multimodal MoE",
       "format": "GGUF",
       "quantization": "3.5 bpw mixed precision",
-      "description": "Ora Computing’s Qwen4 checkpoint ran on Mac B with Splash, Inco DFlash 2, and INT8 KV. Its second shard is byte-identical to the stock Unsloth IQ4_NL n-gram table.",
+      "description": "Ora Computing’s Qwen4 checkpoint ran on Mac B with Splash, Inco DFlash 2, and INT8 KV. Its second shard is byte-identical to the stock Unsloth IQ4_NL n-gram table. Matched 1.8.0 and 1.8.2 512K-cap tests successfully processed 471,840 actual input and all identifier/signature checks.",
       "sizeBasis": "Two GGUF shards totaling 27,007,431,136 bytes. Reusing the existing stock n-gram shard reduces the additional download to 15,487,172,896 bytes. The separate draft and optional vision projector are excluded.",
       "revision": "9ec7eff2ded6ad0ed4b62ed43c0de63f1065e07b",
       "diskBytes": 27007431136,
@@ -159,6 +159,10 @@
         {
           "label": "Ora and stock 64K matched direct/native/repository screen",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#ora-versus-stock-qwen4-at-matched-64k-runtime-cap"
+        },
+        {
+          "label": "Current standalone comparison and qualification",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#ora-splash-version-comparison-at-512k-cap"
         }
       ]
     },
@@ -319,7 +323,7 @@
       "type": "Multimodal MoE",
       "format": "MLX / Safetensors",
       "quantization": "4-bit affine, group 64",
-      "description": "MLX Community checkpoint tested on Mac A with mometal GPU prefill, the RadixArk DFlash 2 draft, and 8-bit KV. The checkpoint includes the n-gram table and vision tower. The benchmark used text inputs. The same exact checkpoint also ran OXiL 0.1.8 with draft Off and DFlash2 configured, text-only and TQ4 KV. Automatic oMLX native VLM loaded the same checkpoint after the forced-text loader failed; effective TQ4 and PLE mmap verified. Pinned MLX-LM draft PR #2141 warmup was stopped at memory pressure.",
+      "description": "MLX Community checkpoint tested on Mac A with mometal GPU prefill, the RadixArk DFlash 2 draft, and 8-bit KV. The checkpoint includes the n-gram table and vision tower. The benchmark used text inputs. The same exact checkpoint also ran OXiL 0.1.8 with draft Off and DFlash2 configured, text-only and TQ4 KV. Automatic oMLX native VLM loaded the same checkpoint after the forced-text loader failed; effective TQ4 and PLE mmap verified. Pinned MLX-LM draft PR #2141 warmup was stopped at memory pressure. Corrected Rapid plain passed direct and native controls with SSD PLE and effective BF16 live KV.",
       "sizeBasis": "Seven weight shards, a weight index, and the matching runtime and tokenizer files. The RadixArk draft is cataloged separately.",
       "revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
       "diskBytes": 32179112232,
@@ -438,6 +442,10 @@
         {
           "label": "oMLX native VLM recovery",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#omlx-qwen4-automatic-native-vlm-recovery"
+        },
+        {
+          "label": "Current standalone comparison and qualification",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#corrected-rapid-and-mlx-vlm-standalone-trials"
         }
       ]
     },
@@ -1729,7 +1737,7 @@
       "type": "MoE",
       "format": "GGUF",
       "quantization": "Mixed sub-4.5 bpw preset · Q2_0 Engram",
-      "description": "Single-file RTX 3090 preset designed to fit the model and its per-layer embedding table in one GPU. Placement and context are qualified separately.",
+      "description": "Single-file RTX 3090 preset designed to fit the model and its per-layer embedding table in one GPU. Placement and context are qualified separately. llamAmpere 0.9.1 Q4 admission is blocked by a QSA assertion; 64K Q8 plain native passes, and 32K direct MTP3 fits while native Hermes custom provider requires at least 64,000 tokens.",
       "sizeBasis": "Exact bytes of the verified inference target.",
       "revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
       "diskBytes": 21424199264,
@@ -1764,6 +1772,10 @@
         {
           "label": "64K native Hermes Low with coding and delegation",
           "url": "https://marslauncher.github.io/mac-hermes-local-ai/#standalone/windows-3090-b-native-hermes-context-admission"
+        },
+        {
+          "label": "Current standalone comparison and qualification",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-llamampere-q8-32k-direct-mtp3-recovery"
         }
       ]
     },
@@ -2148,6 +2160,43 @@
         {
           "label": "Typed and native retry",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-minicpm5-typed-tool-and-native-retry"
+        }
+      ]
+    },
+    {
+      "id": "minicpm5-15b-mlx",
+      "name": "MiniCPM5-15B-A2.5B · official MLX 4-bit",
+      "role": "Inference target",
+      "type": "Sparse MoE",
+      "format": "MLX / Safetensors",
+      "quantization": "Official affine 4-bit, group 128",
+      "description": "Official model ran Rapid-MLX and official MLX-VLM on Mac A after API admission correction. Both typed tools, recall, native diagnostics and coding passed one repetition. Effective MLX-VLM /health context 65,536 and APC disabled.",
+      "sizeBasis": "Single official model weight shard; excludes tokenizer, metadata and external DSpark.",
+      "revision": "233b013dd0f63b6797f6df964957da157bc35287",
+      "diskBytes": 9220689496,
+      "files": [
+        {
+          "label": "model.safetensors",
+          "url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-MLX/blob/233b013dd0f63b6797f6df964957da157bc35287/model.safetensors",
+          "bytes": 9220689496
+        }
+      ],
+      "parameters": "15B total, 2.5B named active",
+      "context": "65,536 configured/effective in MLX-VLM health; actual recall evidence in benchmark.",
+      "sources": [
+        {
+          "label": "Pinned official MLX checkpoint",
+          "url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-MLX/tree/233b013dd0f63b6797f6df964957da157bc35287"
+        },
+        {
+          "label": "Model card",
+          "url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Corrected native Apple runtime comparison",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#corrected-rapid-and-mlx-vlm-standalone-trials"
         }
       ]
     }

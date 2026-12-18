@@ -1199,6 +1199,60 @@ def architecture_sweep_rows():
         results = {tier: api_cell(report["workloads"][workload], note="Direct rates only; typed tool failed.")
                    for workload, tier in {"short":"1k", "medium":"3k", "long":"8k"}.items()}
         rows.append(comparison_row("architecture-windows-a-minicpm5-q8", mini, "llama.cpp b13435 · full CUDA · Off · 128 output cap", "Windows 3090 A", mini_cohort[0], results, filename, "docs/architecture-sweep.md#rtx-3090-minicpm5-q8-standalone-screening", note=report["classification"]))
+    mini_mlx = ("MiniCPM5-15B-A2.5B · official 4-bit MLX", "minicpm5-15b-mlx")
+    recovery = (("mac-a-minicpm5-rapid-admission-fix.json", "minicpm-rapid", mini_mlx, "architecture-mac-a-minicpm5-mlx", "MiniCPM5 official MLX on Mac A"),
+                ("mac-a-minicpm5-mlx-vlm-admission-fix.json", "minicpm-mlx-vlm", mini_mlx, "architecture-mac-a-minicpm5-mlx", "MiniCPM5 official MLX on Mac A"),
+                ("mac-a-qwen4-rapid-plain-admission-fix.json", "qwen4-rapid-plain", model, "architecture-mac-a-qwen4-rapid-recovery", "Qwen4 Rapid-MLX semantic Off recovery on Mac A"))
+    for name, arm, target, cohort_id, title in recovery:
+        filename=f"architecture-sweep/{name}"
+        if not (ROOT / "results" / filename).exists():continue
+        report=result_file(filename)
+        if not any(c[0]==cohort_id for c in cohorts):cohorts.append((cohort_id,title,"Three 128-output code requests per tier with semantically Off reasoning after corrected API readiness; same model within cohort. Actual context/cache differ by runtime. Native case evidence separate."))
+        cells=work_cells(report.get("shared_code",{}).get("workloads",{}),report.get("status")=="blocked")
+        notes=report.get("status")+"; "+"; ".join(f"{case['case']}: {case['status']}" for case in report.get("native_fleet",{}).get("results",[]))
+        rows.append(comparison_row(f"architecture-recovery-{arm}",target,report["runtime"],"Mac A",cohort_id,cells,filename,"docs/architecture-sweep.md#corrected-rapid-and-mlx-vlm-standalone-trials",note=notes))
+
+    for host in ("a","b"):
+        for cap in ("64k","32k"):
+            filename=f"architecture-sweep/windows-{host}-llamampere-v091-q8-{cap}.json"
+            if not (ROOT / "results" / filename).exists():continue
+            report=result_file(filename)
+            cohort_id=f"architecture-windows-{host}-llamampere-q8-{cap}"
+            cohorts.append((cohort_id,f"Windows 3090 {host.upper()} llamAmpere Q8 KV · {cap}","Strict full-CUDA native baseline and MTP3 attempted on same 24GB preset, Q8 KV and configured cap. Native rates are weighted provider decode per full trial; skipped attempts after guard remain explicit. No-draft and draft arms have different memory use."))
+            for mode in ("baseline","mtp3"):
+                summary=report.get("summary",{}).get(mode,{})
+                completed=summary.get("completed",0)
+                passed=summary.get("native_acceptance_passed",0)
+                skipped=sum(x["mode"]==mode for x in report.get("unexecuted_after_admission_failure",[]))
+                rate=summary.get("provider_decode_tok_s",{}).get("median") if completed else None
+                note=("Native provider inference unavailable below 64,000-token custom-provider minimum; direct results separate." if cap=="32k" else f"Native acceptance {passed}/{completed}; attempted {summary.get('attempted',0)}; skipped after guard {skipped}.")
+                if completed:note+=f" Median wall {summary['wall_s']['median']:.2f}s; E2E {summary['end_to_end_tok_s']['median']:.2f} tok/s."
+                rows.append(comparison_row(f"{cohort_id}-{mode}",QWEN_XYLOLABS,"llamAmpere v0.9.1 · Q8 KV · "+("draft Off" if mode=="baseline" else "MTP3"),f"Windows 3090 {host.upper()}",cohort_id,{"variable":cell(rate,"Varied multi-turn input",completed,note=note)},filename,"docs/architecture-sweep.md#rtx-3090-llamampere-091-native-qsa-admission"))
+                if cap=="32k":
+                    direct_id=cohort_id+"-direct"
+                    if not any(c[0]==direct_id for c in cohorts):
+                        cohorts.append((direct_id,f"Windows 3090 {host.upper()} llamAmpere Q8 KV · 32K direct", "Same target, full CUDA target and draft (if enabled), Q8 KV, reasoning Off, nine code samples per tier from three processes. Native unavailable below Hermes minimum 64,000 tokens; direct typed and recall qualification separate."))
+                    trials=[t for t in report["trials"] if t["mode"]==mode and t.get("shared_code")]
+                    direct_results={}
+                    for workload,tier in CODE_TIERS.items():
+                        samples=[s for t in trials for s in t["shared_code"]["workloads"].get(workload,{}).get("samples",[]) if s.get("decode_tokens_per_second") is not None]
+                        if samples:direct_results[tier]=api_cell(samples, note="Direct only; no native Hermes inference at 32K.")
+                    if direct_results:
+                        rows.append(comparison_row(f"{direct_id}-{mode}",QWEN_XYLOLABS,"llamAmpere v0.9.1 · Q8 KV · "+("draft Off" if mode=="baseline" else "MTP3"),f"Windows 3090 {host.upper()}",direct_id,direct_results,filename,"docs/architecture-sweep.md#rtx-3090-llamampere-q8-32k-direct-mtp3-recovery"))
+
+    ora512="architecture-sweep/mac-b-ora-splash512k-matrix.json" if (ROOT / "results/architecture-sweep/mac-b-ora-splash512k-matrix.json").exists() else "architecture-sweep/mac-b-ora-splash180-512k-control.json"
+    if (ROOT / "results" / ora512).exists():
+        report=result_file(ora512)
+        cap_cohort=("architecture-mac-b-ora-splash-512k", "Ora Splash versions on Mac B at 512K cap", "Same Ora 3.5bpw target, DFlash2, INT8 KV and requested expert budget. Three shared-code samples per direct tier; configured cap 524,288, distinct from earlier 64K-cap matrix.")
+        cap_repo=("architecture-mac-b-ora-splash-512k-repo", "Ora Splash 512K-cap actual repository contexts", "Fresh actual ~59K and ~472K repository prompts per runtime. Native trials separately reported in architecture source.")
+        cohorts.extend((cap_cohort,cap_repo))
+        for key,arm in report["arms"].items():
+            rows.append(comparison_row(f"architecture-ora-512k-{key}",QWEN_ORA,key+" · 512K cap","Mac B",cap_cohort[0],work_cells(arm["workloads"]),ora512,"docs/architecture-sweep.md#ora-splash-version-comparison-at-512k-cap"))
+            cells={}
+            for sample in arm.get("repo_context",{}).get("samples",[]):
+                level=sample.get("level_tokens");tier=REPOSITORY_WINDOWS.get(level)
+                if tier and sample.get("decode_tok_s") is not None:cells[tier]=from_samples([sample],input_key="input_tokens",rate_key="decode_tok_s",engine_cache_key="cached_input_tokens")
+            rows.append(comparison_row(f"architecture-ora-512k-repo-{key}",QWEN_ORA,key+" · 512K cap","Mac B",cap_repo[0],cells,ora512,"docs/architecture-sweep.md#ora-512k-configured-repository-and-native-acceptance"))
     return rows, cohorts
 
 

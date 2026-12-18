@@ -364,6 +364,56 @@
       "description": "Full CUDA target and KV and 64K configured slot. Off output screen has visible answers and exact recall; initial typed tool failed; native pending."
     },
     {
+      "id": "architecture-mac-a-minicpm5-mlx",
+      "label": "MiniCPM5 official MLX on Mac A",
+      "description": "Three 128-output code requests per tier with semantically Off reasoning after corrected API readiness; same model within cohort. Actual context/cache differ by runtime. Native case evidence separate."
+    },
+    {
+      "id": "architecture-mac-a-qwen4-rapid-recovery",
+      "label": "Qwen4 Rapid-MLX semantic Off recovery on Mac A",
+      "description": "Three 128-output code requests per tier with semantically Off reasoning after corrected API readiness; same model within cohort. Actual context/cache differ by runtime. Native case evidence separate."
+    },
+    {
+      "id": "architecture-windows-a-llamampere-q8-64k",
+      "label": "Windows 3090 A llamAmpere Q8 KV · 64k",
+      "description": "Strict full-CUDA native baseline and MTP3 attempted on same 24GB preset, Q8 KV and configured cap. Native rates are weighted provider decode per full trial; skipped attempts after guard remain explicit. No-draft and draft arms have different memory use."
+    },
+    {
+      "id": "architecture-windows-a-llamampere-q8-32k",
+      "label": "Windows 3090 A llamAmpere Q8 KV · 32k",
+      "description": "Strict full-CUDA native baseline and MTP3 attempted on same 24GB preset, Q8 KV and configured cap. Native rates are weighted provider decode per full trial; skipped attempts after guard remain explicit. No-draft and draft arms have different memory use."
+    },
+    {
+      "id": "architecture-windows-a-llamampere-q8-32k-direct",
+      "label": "Windows 3090 A llamAmpere Q8 KV · 32K direct",
+      "description": "Same target, full CUDA target and draft (if enabled), Q8 KV, reasoning Off, nine code samples per tier from three processes. Native unavailable below Hermes minimum 64,000 tokens; direct typed and recall qualification separate."
+    },
+    {
+      "id": "architecture-windows-b-llamampere-q8-64k",
+      "label": "Windows 3090 B llamAmpere Q8 KV · 64k",
+      "description": "Strict full-CUDA native baseline and MTP3 attempted on same 24GB preset, Q8 KV and configured cap. Native rates are weighted provider decode per full trial; skipped attempts after guard remain explicit. No-draft and draft arms have different memory use."
+    },
+    {
+      "id": "architecture-windows-b-llamampere-q8-32k",
+      "label": "Windows 3090 B llamAmpere Q8 KV · 32k",
+      "description": "Strict full-CUDA native baseline and MTP3 attempted on same 24GB preset, Q8 KV and configured cap. Native rates are weighted provider decode per full trial; skipped attempts after guard remain explicit. No-draft and draft arms have different memory use."
+    },
+    {
+      "id": "architecture-windows-b-llamampere-q8-32k-direct",
+      "label": "Windows 3090 B llamAmpere Q8 KV · 32K direct",
+      "description": "Same target, full CUDA target and draft (if enabled), Q8 KV, reasoning Off, nine code samples per tier from three processes. Native unavailable below Hermes minimum 64,000 tokens; direct typed and recall qualification separate."
+    },
+    {
+      "id": "architecture-mac-b-ora-splash-512k",
+      "label": "Ora Splash versions on Mac B at 512K cap",
+      "description": "Same Ora 3.5bpw target, DFlash2, INT8 KV and requested expert budget. Three shared-code samples per direct tier; configured cap 524,288, distinct from earlier 64K-cap matrix."
+    },
+    {
+      "id": "architecture-mac-b-ora-splash-512k-repo",
+      "label": "Ora Splash 512K-cap actual repository contexts",
+      "description": "Fresh actual ~59K and ~472K repository prompts per runtime. Native trials separately reported in architecture source."
+    },
+    {
       "id": "splash-sweep",
       "label": "Splash context sweep",
       "description": "Same growing project ledger and edited follow-up on both Macs. Context limit 1,048,576 tokens, thinking off, up to 192 output tokens. The short control is cold. Longer cells are medians over a growing request and warm follow-up. Recall counts matter at 1M."
@@ -5722,6 +5772,597 @@
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-minicpm5-q8-standalone-screening"
       },
       "note": "All nine Off requests emitted visible text at 128 cap. Exact recall passed; provider did not emit typed tool call. Upstream pinned parser was detected, but model returned visible refusal to call synthetic tool. Official-card sampling and thinking retest pending, so native qualification incomplete."
+    },
+    {
+      "id": "architecture-recovery-minicpm-rapid",
+      "model": "MiniCPM5-15B-A2.5B · official 4-bit MLX",
+      "modelId": "minicpm5-15b-mlx",
+      "run": "Rapid-MLX 1.2.1",
+      "host": "Mac A",
+      "cohort": "architecture-mac-a-minicpm5-mlx",
+      "results": {
+        "1k": {
+          "decode": 45.79,
+          "input": "399–404",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 43.4,
+          "input": "2,740–2,741",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 38.14,
+          "input": "9,502–9,505",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-minicpm5-rapid-admission-fix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#corrected-rapid-and-mlx-vlm-standalone-trials"
+      },
+      "note": "complete; inference_diagnostics: passed; retry_classifier: passed"
+    },
+    {
+      "id": "architecture-recovery-minicpm-mlx-vlm",
+      "model": "MiniCPM5-15B-A2.5B · official 4-bit MLX",
+      "modelId": "minicpm5-15b-mlx",
+      "run": "MLX-VLM 0.8.5 / MLX 0.32.5",
+      "host": "Mac A",
+      "cohort": "architecture-mac-a-minicpm5-mlx",
+      "results": {
+        "1k": {
+          "decode": 85.21,
+          "input": "400–403",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 80.2,
+          "input": "2,741–2,742",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 66.41,
+          "input": "9,503–9,505",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-minicpm5-mlx-vlm-admission-fix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#corrected-rapid-and-mlx-vlm-standalone-trials"
+      },
+      "note": "complete; inference_diagnostics: passed; retry_classifier: passed"
+    },
+    {
+      "id": "architecture-recovery-qwen4-rapid-plain",
+      "model": "Qwen4-35B-A3B · 4-bit MLX",
+      "modelId": "qwen4-mometal-mlx",
+      "run": "Rapid-MLX 1.2.1",
+      "host": "Mac A",
+      "cohort": "architecture-mac-a-qwen4-rapid-recovery",
+      "results": {
+        "1k": {
+          "decode": 80.59,
+          "input": "429–433",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 75.68,
+          "input": "2,824–2,825",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 76.23,
+          "input": "9,750–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-qwen4-rapid-plain-admission-fix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#corrected-rapid-and-mlx-vlm-standalone-trials"
+      },
+      "note": "complete; inference_diagnostics: passed; retry_classifier: passed"
+    },
+    {
+      "id": "architecture-windows-a-llamampere-q8-64k-baseline",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llamAmpere v0.9.1 · Q8 KV · draft Off",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-windows-a-llamampere-q8-64k",
+      "results": {
+        "variable": {
+          "decode": 122.011,
+          "input": "Varied multi-turn input",
+          "samples": 3,
+          "note": "Native acceptance 3/3; attempted 3; skipped after guard 0. Median wall 61.99s; E2E 57.77 tok/s."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-llamampere-v091-q8-64k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-llamampere-091-native-qsa-admission"
+      }
+    },
+    {
+      "id": "architecture-windows-a-llamampere-q8-64k-mtp3",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llamAmpere v0.9.1 · Q8 KV · MTP3",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-windows-a-llamampere-q8-64k",
+      "results": {
+        "variable": {
+          "decode": null,
+          "input": "Varied multi-turn input",
+          "samples": 0,
+          "note": "Native acceptance 0/0; attempted 1; skipped after guard 2."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-llamampere-v091-q8-64k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-llamampere-091-native-qsa-admission"
+      }
+    },
+    {
+      "id": "architecture-windows-a-llamampere-q8-32k-baseline",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llamAmpere v0.9.1 · Q8 KV · draft Off",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-windows-a-llamampere-q8-32k",
+      "results": {
+        "variable": {
+          "decode": null,
+          "input": "Varied multi-turn input",
+          "samples": 0,
+          "note": "Native provider inference unavailable below 64,000-token custom-provider minimum; direct results separate."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-llamampere-091-native-qsa-admission"
+      }
+    },
+    {
+      "id": "architecture-windows-a-llamampere-q8-32k-direct-baseline",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llamAmpere v0.9.1 · Q8 KV · draft Off",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-windows-a-llamampere-q8-32k-direct",
+      "results": {
+        "1k": {
+          "decode": 120.63,
+          "input": "417",
+          "samples": 9,
+          "cache": "0 cached",
+          "note": "Direct only; no native Hermes inference at 32K."
+        },
+        "3k": {
+          "decode": 120.55,
+          "input": "2,811",
+          "samples": 9,
+          "cache": "0 cached",
+          "note": "Direct only; no native Hermes inference at 32K."
+        },
+        "10k": {
+          "decode": 117.44,
+          "input": "9,741",
+          "samples": 9,
+          "cache": "0 cached",
+          "note": "Direct only; no native Hermes inference at 32K."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-llamampere-q8-32k-direct-mtp3-recovery"
+      }
+    },
+    {
+      "id": "architecture-windows-a-llamampere-q8-32k-mtp3",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llamAmpere v0.9.1 · Q8 KV · MTP3",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-windows-a-llamampere-q8-32k",
+      "results": {
+        "variable": {
+          "decode": null,
+          "input": "Varied multi-turn input",
+          "samples": 0,
+          "note": "Native provider inference unavailable below 64,000-token custom-provider minimum; direct results separate."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-llamampere-091-native-qsa-admission"
+      }
+    },
+    {
+      "id": "architecture-windows-a-llamampere-q8-32k-direct-mtp3",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llamAmpere v0.9.1 · Q8 KV · MTP3",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-windows-a-llamampere-q8-32k-direct",
+      "results": {
+        "1k": {
+          "decode": 205.91,
+          "input": "417",
+          "samples": 9,
+          "cache": "0 cached",
+          "note": "Direct only; no native Hermes inference at 32K."
+        },
+        "3k": {
+          "decode": 206.72,
+          "input": "2,811",
+          "samples": 9,
+          "cache": "0 cached",
+          "note": "Direct only; no native Hermes inference at 32K."
+        },
+        "10k": {
+          "decode": 210.24,
+          "input": "9,741",
+          "samples": 9,
+          "cache": "0 cached",
+          "note": "Direct only; no native Hermes inference at 32K."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-llamampere-q8-32k-direct-mtp3-recovery"
+      }
+    },
+    {
+      "id": "architecture-windows-b-llamampere-q8-64k-baseline",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llamAmpere v0.9.1 · Q8 KV · draft Off",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-windows-b-llamampere-q8-64k",
+      "results": {
+        "variable": {
+          "decode": 121.39,
+          "input": "Varied multi-turn input",
+          "samples": 3,
+          "note": "Native acceptance 3/3; attempted 3; skipped after guard 0. Median wall 95.02s; E2E 57.92 tok/s."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-llamampere-v091-q8-64k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-llamampere-091-native-qsa-admission"
+      }
+    },
+    {
+      "id": "architecture-windows-b-llamampere-q8-64k-mtp3",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llamAmpere v0.9.1 · Q8 KV · MTP3",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-windows-b-llamampere-q8-64k",
+      "results": {
+        "variable": {
+          "decode": null,
+          "input": "Varied multi-turn input",
+          "samples": 0,
+          "note": "Native acceptance 0/0; attempted 1; skipped after guard 2."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-llamampere-v091-q8-64k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-llamampere-091-native-qsa-admission"
+      }
+    },
+    {
+      "id": "architecture-windows-b-llamampere-q8-32k-baseline",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llamAmpere v0.9.1 · Q8 KV · draft Off",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-windows-b-llamampere-q8-32k",
+      "results": {
+        "variable": {
+          "decode": null,
+          "input": "Varied multi-turn input",
+          "samples": 0,
+          "note": "Native provider inference unavailable below 64,000-token custom-provider minimum; direct results separate."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-llamampere-091-native-qsa-admission"
+      }
+    },
+    {
+      "id": "architecture-windows-b-llamampere-q8-32k-direct-baseline",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llamAmpere v0.9.1 · Q8 KV · draft Off",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-windows-b-llamampere-q8-32k-direct",
+      "results": {
+        "1k": {
+          "decode": 120.39,
+          "input": "417",
+          "samples": 9,
+          "cache": "0 cached",
+          "note": "Direct only; no native Hermes inference at 32K."
+        },
+        "3k": {
+          "decode": 120.42,
+          "input": "2,811",
+          "samples": 9,
+          "cache": "0 cached",
+          "note": "Direct only; no native Hermes inference at 32K."
+        },
+        "10k": {
+          "decode": 116.58,
+          "input": "9,741",
+          "samples": 9,
+          "cache": "0 cached",
+          "note": "Direct only; no native Hermes inference at 32K."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-llamampere-q8-32k-direct-mtp3-recovery"
+      }
+    },
+    {
+      "id": "architecture-windows-b-llamampere-q8-32k-mtp3",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llamAmpere v0.9.1 · Q8 KV · MTP3",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-windows-b-llamampere-q8-32k",
+      "results": {
+        "variable": {
+          "decode": null,
+          "input": "Varied multi-turn input",
+          "samples": 0,
+          "note": "Native provider inference unavailable below 64,000-token custom-provider minimum; direct results separate."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-llamampere-091-native-qsa-admission"
+      }
+    },
+    {
+      "id": "architecture-windows-b-llamampere-q8-32k-direct-mtp3",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llamAmpere v0.9.1 · Q8 KV · MTP3",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-windows-b-llamampere-q8-32k-direct",
+      "results": {
+        "1k": {
+          "decode": 180.71,
+          "input": "417",
+          "samples": 9,
+          "cache": "0 cached",
+          "note": "Direct only; no native Hermes inference at 32K."
+        },
+        "3k": {
+          "decode": 193.63,
+          "input": "2,811",
+          "samples": 9,
+          "cache": "0 cached",
+          "note": "Direct only; no native Hermes inference at 32K."
+        },
+        "10k": {
+          "decode": 185.23,
+          "input": "9,741",
+          "samples": 9,
+          "cache": "0 cached",
+          "note": "Direct only; no native Hermes inference at 32K."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-llamampere-q8-32k-direct-mtp3-recovery"
+      }
+    },
+    {
+      "id": "architecture-ora-512k-splash-180-dflash2",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "splash-180-dflash2 · 512K cap",
+      "host": "Mac B",
+      "cohort": "architecture-mac-b-ora-splash-512k",
+      "results": {
+        "1k": {
+          "decode": 297.65,
+          "input": "429–433",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 290.6,
+          "input": "2,825–2,827",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 268.86,
+          "input": "9,754–9,755",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-splash512k-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#ora-splash-version-comparison-at-512k-cap"
+      }
+    },
+    {
+      "id": "architecture-ora-512k-repo-splash-180-dflash2",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "splash-180-dflash2 · 512K cap",
+      "host": "Mac B",
+      "cohort": "architecture-mac-b-ora-splash-512k-repo",
+      "results": {
+        "64k": {
+          "decode": 197.33,
+          "input": "58,967",
+          "samples": 1,
+          "cache": "0 cached"
+        },
+        "512k": {
+          "decode": 197.24,
+          "input": "471,840",
+          "samples": 1,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-splash512k-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#ora-512k-configured-repository-and-native-acceptance"
+      }
+    },
+    {
+      "id": "architecture-ora-512k-splash-182-dflash2",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "splash-182-dflash2 · 512K cap",
+      "host": "Mac B",
+      "cohort": "architecture-mac-b-ora-splash-512k",
+      "results": {
+        "1k": {
+          "decode": 315.71,
+          "input": "428–431",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 282.94,
+          "input": "2,823–2,824",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 262.36,
+          "input": "9,753–9,757",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-splash512k-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#ora-splash-version-comparison-at-512k-cap"
+      }
+    },
+    {
+      "id": "architecture-ora-512k-repo-splash-182-dflash2",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "splash-182-dflash2 · 512K cap",
+      "host": "Mac B",
+      "cohort": "architecture-mac-b-ora-splash-512k-repo",
+      "results": {
+        "64k": {
+          "decode": 219.0,
+          "input": "58,964",
+          "samples": 1,
+          "cache": "0 cached"
+        },
+        "512k": {
+          "decode": 191.24,
+          "input": "471,840",
+          "samples": 1,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-splash512k-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#ora-512k-configured-repository-and-native-acceptance"
+      }
     },
     {
       "id": "splash-primary-int8",

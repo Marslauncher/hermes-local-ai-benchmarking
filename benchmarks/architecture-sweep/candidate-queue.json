@@ -942,9 +942,28 @@
       "draft_artifact_keys": [
         "minicpm-draft"
       ],
-      "status": "queued_conditionally",
+      "status": "measured_partial_suite",
       "evidence": "Released native MiniCPM5 MoE loader + XML parser; minicpm-mlx",
-      "receipts": [],
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "MiniCPM5-15B-A2.5B",
+          "path": "Rapid-MLX",
+          "mode": "plain-initial",
+          "status": "blocked_partial",
+          "receipt": "mac-a-minicpm5-rapid-blocked.json"
+        },
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "MiniCPM5-15B-A2.5B",
+          "path": "Rapid-MLX",
+          "mode": "admission-fix",
+          "status": "measured_partial_suite",
+          "receipt": "mac-a-minicpm5-rapid-admission-fix.json"
+        }
+      ],
       "next_test": "16K/64K direct with steady sampler and typed tool; then native Low and supported reasoning levels, recall and independent coding. Extend only on verified headroom."
     },
     {
@@ -1002,9 +1021,28 @@
       "draft_artifact_keys": [
         "minicpm-draft"
       ],
-      "status": "queued_conditionally",
+      "status": "measured_partial_suite",
       "evidence": "MLX-VLM 0.8.5 minicpm-mlx + official minicpm-draft; parser PR #2870 unmerged",
-      "receipts": [],
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "MiniCPM5-15B-A2.5B",
+          "path": "MLX-VLM",
+          "mode": "plain-initial",
+          "status": "blocked_partial",
+          "receipt": "mac-a-minicpm5-mlx-vlm-blocked.json"
+        },
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "MiniCPM5-15B-A2.5B",
+          "path": "MLX-VLM",
+          "mode": "admission-fix",
+          "status": "measured_partial_suite",
+          "receipt": "mac-a-minicpm5-mlx-vlm-admission-fix.json"
+        }
+      ],
       "next_test": "16K/64K direct with steady sampler and typed tool; then native Low and supported reasoning levels, recall and independent coding. Extend only on verified headroom."
     },
     {
@@ -2978,7 +3016,7 @@
         "memory_guard_gb": 36,
         "single_sequence": true
       },
-      "plan_id": "automatic-vlm-Off",
+      "plan_id": "qwen4-omlx-plain-native-vlm",
       "status": "measured_partial_suite",
       "evidence": "Automatic VLM loader recovered earlier forced-text admission. Effective TQ4 KV and PLE mmap observed, attached DFlash where requested; numerical acceptance telemetry unavailable.",
       "receipts": [
@@ -2992,7 +3030,8 @@
           "receipt": "mac-a-qwen4-omlx-vlm-plain.json"
         }
       ],
-      "next_test": "Reproduce with matched same-host controls; verify actual recall beyond near-10K and repeat native workflows before promotion."
+      "next_test": "Reproduce with matched same-host controls; verify actual recall beyond near-10K and repeat native workflows before promotion.",
+      "plan_file": "benchmarks/architecture-sweep/qwen-mlx-recovery-plans.json"
     },
     {
       "id": "apple-plan-qwen4-omlx-automatic-vlm-dflash2",
@@ -3020,7 +3059,7 @@
         "memory_guard_gb": 36,
         "single_sequence": true
       },
-      "plan_id": "automatic-vlm-DFlash2",
+      "plan_id": "qwen4-omlx-dflash2-native-vlm",
       "status": "measured_partial_suite",
       "evidence": "Automatic VLM loader recovered earlier forced-text admission. Effective TQ4 KV and PLE mmap observed, attached DFlash where requested; numerical acceptance telemetry unavailable.",
       "receipts": [
@@ -3034,7 +3073,8 @@
           "receipt": "mac-a-qwen4-omlx-vlm-dflash2.json"
         }
       ],
-      "next_test": "Reproduce with matched same-host controls; verify actual recall beyond near-10K and repeat native workflows before promotion."
+      "next_test": "Reproduce with matched same-host controls; verify actual recall beyond near-10K and repeat native workflows before promotion.",
+      "plan_file": "benchmarks/architecture-sweep/qwen-mlx-recovery-plans.json"
     },
     {
       "id": "apple-qwen4-pr2140-text-only",
@@ -3074,9 +3114,65 @@
           "host": "Windows 3090 A",
           "model": "Qwen4-35B-A3B · Xylolabs",
           "path": "llamAmpere",
-          "mode": "q4_0",
+          "mode": "q4_0-64000",
           "status": "blocked_partial",
           "receipt": "windows-a-llamampere-v091-q4.json"
+        }
+      ],
+      "next_test": "Preserve QSA Q4 block. Separate Q8 KV recovery; verify real PLE/draft/KV placement and native workflow before qualification."
+    },
+    {
+      "id": "windows-a-llamampere-v091-q8_0-64000",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B · Xylolabs",
+      "priority": 1,
+      "runtime": "llamAmpere v0.9.1",
+      "runtime_source": "https://github.com/JakeATX/llamAmpere/releases/tag/v0.9.1",
+      "runtime_revision": "eb035d1442fcf5068c5104d55a38a25d3cd510cf",
+      "placement": "Requested full CUDA; verify actual host or VRAM buffers",
+      "artifact_key": "Xylolabs 24GB-VRAM-FULL",
+      "model_revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "model_source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "weight_bytes": 21424199264,
+      "status": "measured_partial_suite",
+      "evidence": "Q4 raw QSA asserted during admission. Recovery uses Q8 KV, disabled host expert arena/cache and disabled tiered KV; comparison only against same configuration or separately labeled prior Q4 control.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "Qwen4-35B-A3B · Xylolabs",
+          "path": "llamAmpere",
+          "mode": "q8_0-64000",
+          "status": "measured_partial_suite",
+          "receipt": "windows-a-llamampere-v091-q8-64k.json"
+        }
+      ],
+      "next_test": "Preserve QSA Q4 block. Separate Q8 KV recovery; verify real PLE/draft/KV placement and native workflow before qualification."
+    },
+    {
+      "id": "windows-a-llamampere-v091-q8_0-32768",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B · Xylolabs",
+      "priority": 1,
+      "runtime": "llamAmpere v0.9.1",
+      "runtime_source": "https://github.com/JakeATX/llamAmpere/releases/tag/v0.9.1",
+      "runtime_revision": "eb035d1442fcf5068c5104d55a38a25d3cd510cf",
+      "placement": "Requested full CUDA; verify actual host or VRAM buffers",
+      "artifact_key": "Xylolabs 24GB-VRAM-FULL",
+      "model_revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "model_source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "weight_bytes": 21424199264,
+      "status": "measured_direct_native_blocked",
+      "evidence": "The 64K Q8 MTP3 candidate did not satisfy GPU headroom. Recovery uses the matched 32,768-token Q8 KV slot and disables host expert arena/cache and KV tiering on both baseline and MTP3; no comparison of 32K against 64K as if same context.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "Qwen4-35B-A3B · Xylolabs",
+          "path": "llamAmpere",
+          "mode": "q8_0-32768",
+          "status": "measured_direct_native_blocked",
+          "receipt": "windows-a-llamampere-v091-q8-32k.json"
         }
       ],
       "next_test": "Preserve QSA Q4 block. Separate Q8 KV recovery; verify real PLE/draft/KV placement and native workflow before qualification."
@@ -3102,9 +3198,65 @@
           "host": "Windows 3090 B",
           "model": "Qwen4-35B-A3B · Xylolabs",
           "path": "llamAmpere",
-          "mode": "q4_0",
+          "mode": "q4_0-64000",
           "status": "blocked_partial",
           "receipt": "windows-b-llamampere-v091-q4.json"
+        }
+      ],
+      "next_test": "Preserve QSA Q4 block. Separate Q8 KV recovery; verify real PLE/draft/KV placement and native workflow before qualification."
+    },
+    {
+      "id": "windows-b-llamampere-v091-q8_0-64000",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B · Xylolabs",
+      "priority": 1,
+      "runtime": "llamAmpere v0.9.1",
+      "runtime_source": "https://github.com/JakeATX/llamAmpere/releases/tag/v0.9.1",
+      "runtime_revision": "eb035d1442fcf5068c5104d55a38a25d3cd510cf",
+      "placement": "Requested full CUDA; verify actual host or VRAM buffers",
+      "artifact_key": "Xylolabs 24GB-VRAM-FULL",
+      "model_revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "model_source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "weight_bytes": 21424199264,
+      "status": "measured_partial_suite",
+      "evidence": "Q4 raw QSA asserted during admission. Recovery uses Q8 KV, disabled host expert arena/cache and disabled tiered KV; comparison only against same configuration or separately labeled prior Q4 control.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 B",
+          "model": "Qwen4-35B-A3B · Xylolabs",
+          "path": "llamAmpere",
+          "mode": "q8_0-64000",
+          "status": "measured_partial_suite",
+          "receipt": "windows-b-llamampere-v091-q8-64k.json"
+        }
+      ],
+      "next_test": "Preserve QSA Q4 block. Separate Q8 KV recovery; verify real PLE/draft/KV placement and native workflow before qualification."
+    },
+    {
+      "id": "windows-b-llamampere-v091-q8_0-32768",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B · Xylolabs",
+      "priority": 1,
+      "runtime": "llamAmpere v0.9.1",
+      "runtime_source": "https://github.com/JakeATX/llamAmpere/releases/tag/v0.9.1",
+      "runtime_revision": "eb035d1442fcf5068c5104d55a38a25d3cd510cf",
+      "placement": "Requested full CUDA; verify actual host or VRAM buffers",
+      "artifact_key": "Xylolabs 24GB-VRAM-FULL",
+      "model_revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "model_source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "weight_bytes": 21424199264,
+      "status": "measured_direct_native_blocked",
+      "evidence": "The 64K Q8 MTP3 candidate did not satisfy GPU headroom. Recovery uses the matched 32,768-token Q8 KV slot and disables host expert arena/cache and KV tiering on both baseline and MTP3; no comparison of 32K against 64K as if same context.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 B",
+          "model": "Qwen4-35B-A3B · Xylolabs",
+          "path": "llamAmpere",
+          "mode": "q8_0-32768",
+          "status": "measured_direct_native_blocked",
+          "receipt": "windows-b-llamampere-v091-q8-32k.json"
         }
       ],
       "next_test": "Preserve QSA Q4 block. Separate Q8 KV recovery; verify real PLE/draft/KV placement and native workflow before qualification."
@@ -3146,7 +3298,9 @@
           "receipt": "mac-a-qwen4-rapid-plain-blocked.json"
         }
       ],
-      "next_test": "Use corrected semantic Off/API readiness as a distinct trial where supported. Do not force unsupported Rapid DFlash dependencies."
+      "next_test": "Use corrected semantic Off/API readiness as a distinct trial where supported. Do not force unsupported Rapid DFlash dependencies.",
+      "plan_id": "qwen4-rapid-plain",
+      "plan_file": "benchmarks/architecture-sweep/minicpm-rapid-plans.json"
     },
     {
       "id": "apple-retry-mac-a-qwen4-rapid-plain-blocked",
@@ -3160,10 +3314,35 @@
       "model_revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
       "model_source": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209",
       "weight_bytes": 32154957785,
-      "status": "queued_conditionally",
-      "evidence": "Rapid validates a closed effort vocabulary; the initial shared fixture sent off, but none is required.",
-      "receipts": [],
-      "next_test": "Retry semantic Off using reasoning_effort none on Rapid, or poll MLX-VLM model_ready before inference. Match all other inputs."
+      "status": "measured_partial_suite",
+      "evidence": "Rapid validates a closed effort vocabulary; the initial shared fixture sent off, but none is required. Corrected semantic-Off/health-readiness receipt now available.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "Qwen4-35B-A3B",
+          "path": "Rapid-MLX",
+          "mode": "admission-fix",
+          "status": "measured_partial_suite",
+          "receipt": "mac-a-qwen4-rapid-plain-admission-fix.json"
+        }
+      ],
+      "next_test": "Retry semantic Off using reasoning_effort none on Rapid, or poll MLX-VLM model_ready before inference. Match all other inputs.",
+      "plan_id": "qwen4-rapid-plain-admission-fix",
+      "plan_file": "benchmarks/architecture-sweep/minicpm-rapid-retry-plans.json",
+      "settings": {
+        "reasoning": "off",
+        "response_budget": 128,
+        "recall_budget": 48,
+        "typed_budget": 128,
+        "single_sequence": true,
+        "requested_slot_tokens": 65536,
+        "kv": "BF16 requested",
+        "draft": "plain",
+        "PLE": "mmap requested",
+        "tool_parser": "qwen3_coder_xml",
+        "off_effort": "none"
+      }
     },
     {
       "id": "apple-initial-mac-a-qwen4-rapid-dflash2-blocked",
@@ -3202,7 +3381,9 @@
           "receipt": "mac-a-qwen4-rapid-dflash2-blocked.json"
         }
       ],
-      "next_test": "Use corrected semantic Off/API readiness as a distinct trial where supported. Do not force unsupported Rapid DFlash dependencies."
+      "next_test": "Use corrected semantic Off/API readiness as a distinct trial where supported. Do not force unsupported Rapid DFlash dependencies.",
+      "plan_id": "qwen4-rapid-dflash2",
+      "plan_file": "benchmarks/architecture-sweep/minicpm-rapid-plans.json"
     },
     {
       "id": "apple-initial-mac-a-minicpm5-rapid-blocked",
@@ -3241,7 +3422,9 @@
           "receipt": "mac-a-minicpm5-rapid-blocked.json"
         }
       ],
-      "next_test": "Use corrected semantic Off/API readiness as a distinct trial where supported. Do not force unsupported Rapid DFlash dependencies."
+      "next_test": "Use corrected semantic Off/API readiness as a distinct trial where supported. Do not force unsupported Rapid DFlash dependencies.",
+      "plan_id": "minicpm5-rapid",
+      "plan_file": "benchmarks/architecture-sweep/minicpm-rapid-plans.json"
     },
     {
       "id": "apple-retry-mac-a-minicpm5-rapid-blocked",
@@ -3255,10 +3438,35 @@
       "model_revision": "233b013dd0f63b6797f6df964957da157bc35287",
       "model_source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-MLX/tree/233b013dd0f63b6797f6df964957da157bc35287",
       "weight_bytes": 9220689496,
-      "status": "queued_conditionally",
-      "evidence": "Rapid API rejects off; none maps to enable_thinking false. Semantic Off retry is separate.",
-      "receipts": [],
-      "next_test": "Retry semantic Off using reasoning_effort none on Rapid, or poll MLX-VLM model_ready before inference. Match all other inputs."
+      "status": "measured_partial_suite",
+      "evidence": "Rapid API rejects off; none maps to enable_thinking false. Semantic Off retry is separate. Corrected semantic-Off/health-readiness receipt now available.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "MiniCPM5-15B-A2.5B",
+          "path": "Rapid-MLX",
+          "mode": "admission-fix",
+          "status": "measured_partial_suite",
+          "receipt": "mac-a-minicpm5-rapid-admission-fix.json"
+        }
+      ],
+      "next_test": "Retry semantic Off using reasoning_effort none on Rapid, or poll MLX-VLM model_ready before inference. Match all other inputs.",
+      "plan_id": "minicpm5-rapid-admission-fix",
+      "plan_file": "benchmarks/architecture-sweep/minicpm-rapid-retry-plans.json",
+      "settings": {
+        "reasoning": "off",
+        "response_budget": 128,
+        "recall_budget": 256,
+        "typed_budget": 512,
+        "single_sequence": true,
+        "requested_slot_tokens": 65536,
+        "kv": "8-bit requested",
+        "draft": "off",
+        "tool_parser": "minicpm",
+        "reasoning_parser": "qwen3",
+        "off_effort": "none"
+      }
     },
     {
       "id": "apple-initial-mac-a-minicpm5-mlx-vlm-blocked",
@@ -3298,7 +3506,9 @@
           "receipt": "mac-a-minicpm5-mlx-vlm-blocked.json"
         }
       ],
-      "next_test": "Use corrected semantic Off/API readiness as a distinct trial where supported. Do not force unsupported Rapid DFlash dependencies."
+      "next_test": "Use corrected semantic Off/API readiness as a distinct trial where supported. Do not force unsupported Rapid DFlash dependencies.",
+      "plan_id": "minicpm5-mlx-vlm",
+      "plan_file": "benchmarks/architecture-sweep/minicpm-rapid-plans.json"
     },
     {
       "id": "apple-retry-mac-a-minicpm5-mlx-vlm-blocked",
@@ -3312,10 +3522,256 @@
       "model_revision": "233b013dd0f63b6797f6df964957da157bc35287",
       "model_source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-MLX/tree/233b013dd0f63b6797f6df964957da157bc35287",
       "weight_bytes": 9220689496,
+      "status": "measured_partial_suite",
+      "evidence": "Model card advertised before preload completed; initial request returned 503. Retry waits for /health.model_ready. Corrected semantic-Off/health-readiness receipt now available.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "MiniCPM5-15B-A2.5B",
+          "path": "MLX-VLM",
+          "mode": "admission-fix",
+          "status": "measured_partial_suite",
+          "receipt": "mac-a-minicpm5-mlx-vlm-admission-fix.json"
+        }
+      ],
+      "next_test": "Retry semantic Off using reasoning_effort none on Rapid, or poll MLX-VLM model_ready before inference. Match all other inputs.",
+      "plan_id": "minicpm5-mlx-vlm-admission-fix",
+      "plan_file": "benchmarks/architecture-sweep/minicpm-rapid-retry-plans.json",
+      "settings": {
+        "reasoning": "off",
+        "response_budget": 128,
+        "recall_budget": 256,
+        "typed_budget": 512,
+        "single_sequence": true,
+        "requested_slot_tokens": 65536,
+        "kv": "8-bit uniform requested",
+        "draft": "off",
+        "tool_parser": "auto native registry",
+        "prefix_cache": "off via APC environment",
+        "python": "3.15.3",
+        "off_effort": null,
+        "readiness": "health.model_ready"
+      }
+    },
+    {
+      "id": "apple-plan-lfm25-rapid-lfm-qwen3-reasoning-parser",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "LFM2.5-24B-A2B MLX 4-bit",
+      "priority": 7,
+      "runtime": "Rapid-MLX 1.2.1",
+      "runtime_source": "https://github.com/raullenchai/Rapid-MLX/releases/tag/v1.2.1",
+      "runtime_revision": "d8ea383aedd6396816083b910007e554002e1566",
+      "artifact_key": "lfm-mlx",
+      "model_revision": "667408d494bde191c2cb9dd4f4549827816b9275",
+      "model_source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-MLX-4bit/tree/667408d494bde191c2cb9dd4f4549827816b9275",
+      "weight_bytes": 13567294335,
+      "settings": {
+        "reasoning": "always-on",
+        "response_budget": 256,
+        "recall_budget": 1024,
+        "typed_budget": 1024,
+        "single_sequence": true,
+        "sampling": "greedy, seed 321",
+        "requested_slot_tokens": 65536,
+        "draft": "off",
+        "kv": "8-bit",
+        "prefix_cache": "off",
+        "disk_caches": "off",
+        "tool_parser": "lfm",
+        "reasoning_parser": "qwen3"
+      },
+      "plan_id": "lfm25-rapid-lfm-qwen3-reasoning-parser",
+      "plan_file": "benchmarks/architecture-sweep/lfm-recovery-plans.json",
       "status": "queued_conditionally",
-      "evidence": "Model card advertised before preload completed; initial request returned 503. Retry waits for /health.model_ready.",
+      "evidence": "Pinned separate recovery configuration, no completed trial assumed.",
       "receipts": [],
-      "next_test": "Retry semantic Off using reasoning_effort none on Rapid, or poll MLX-VLM model_ready before inference. Match all other inputs."
+      "next_test": "Run exact pinned isolated plan when availability and quality gates allow."
+    },
+    {
+      "id": "apple-plan-lfm25-omlx-recall4096",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "LFM2.5-24B-A2B-MLX-4bit",
+      "priority": 7,
+      "runtime": "oMLX 0.8.6rc2",
+      "runtime_source": "https://github.com/jundot/omlx/releases/tag/v0.8.6rc2",
+      "runtime_revision": "640b13b8636de7cfcf0ec0ec9ab467dc4537f99f",
+      "artifact_key": "lfm-mlx",
+      "model_revision": "667408d494bde191c2cb9dd4f4549827816b9275",
+      "model_source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-MLX-4bit/tree/667408d494bde191c2cb9dd4f4549827816b9275",
+      "weight_bytes": 13567294335,
+      "settings": {
+        "requested_slot_tokens": 65536,
+        "reasoning": "always-on",
+        "response_budget": 256,
+        "recall_budget": 4096,
+        "typed_budget": 1024,
+        "model_type_override": "llm",
+        "kv": "runtime default",
+        "draft": "off",
+        "PLE": "not applicable",
+        "prefix_cache": "SSD cache disabled",
+        "memory_guard_gb": 36,
+        "single_sequence": true
+      },
+      "plan_id": "lfm25-omlx-recall4096",
+      "plan_file": "benchmarks/architecture-sweep/lfm-recovery-plans.json",
+      "status": "queued_conditionally",
+      "evidence": "Pinned separate recovery configuration, no completed trial assumed.",
+      "receipts": [],
+      "next_test": "Run exact pinned isolated plan when availability and quality gates allow."
+    },
+    {
+      "id": "apple-plan-qwen4-mlx-lm-pr2141",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Qwen4-35B-A3B MLX affine 4-bit",
+      "priority": 1,
+      "runtime": "MLX-LM draft PR #2141 + MLX 0.32.5",
+      "runtime_source": "https://github.com/ml-explore/mlx-lm/pull/2141",
+      "runtime_revision": "9e1accb772d078c8702a5173b0ba4dfc3d50d030",
+      "artifact_key": "q4-mlx",
+      "model_revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "model_source": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "weight_bytes": 32154957785,
+      "settings": {
+        "reasoning": "off",
+        "response_budget": 128,
+        "recall_budget": 48,
+        "typed_budget": 128,
+        "kv": "8-bit requested",
+        "single_sequence": true,
+        "model_type": "qwen4_moe remapped qwen4_exp",
+        "draft": "off",
+        "source_archive_sha256": "b698e35c8341558e1b5f26de402dcedd22ea4a784d6de8bdd5f60064b56c9c77",
+        "environment": "Rapid dependency lock, MLX 0.32.5; pinned MLX-LM source overrides installed Python package",
+        "max_context": "not capped by CLI"
+      },
+      "plan_id": "qwen4-mlx-lm-pr2141",
+      "plan_file": "benchmarks/architecture-sweep/qwen-mlx-recovery-plans.json",
+      "status": "blocked_partial",
+      "evidence": "Pinned separate recovery configuration, no completed trial assumed.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "Qwen4-35B-A3B",
+          "path": "MLX-LM",
+          "mode": "PR2141-full-4bit",
+          "status": "blocked_partial",
+          "receipt": "mac-a-qwen4-mlx-lm-pr2141.json"
+        }
+      ],
+      "next_test": "Run exact pinned isolated plan when availability and quality gates allow."
+    },
+    {
+      "id": "apple-ora-splash-180-dflash2-512k-mac-b",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Qwen4-35B-A3B Ora 3.5bpw",
+      "priority": 1,
+      "runtime": "Splash 1.8.0 · 512K",
+      "runtime_source": "https://github.com/incoai/splash/releases/tag/1.8.0",
+      "runtime_revision": "9075511356aaa9e16cd5efcc52b75aff50b16e06",
+      "artifact_key": "Ora 3.5bpw mixed precision",
+      "model_revision": "9ec7eff2ded6ad0ed4b62ed43c0de63f1065e07b",
+      "model_source": "https://huggingface.co/oracomputing/Qwen4-35B-A3B-Ora-GGUF/tree/9ec7eff2ded6ad0ed4b62ed43c0de63f1065e07b",
+      "weight_bytes": 27007431136,
+      "status": "measured_screening",
+      "evidence": "Separate 512K cap matched checkpoint release control. Actual full repository and three native repetitions where completed; do not substitute 64K-cap results.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac B",
+          "model": "Qwen4-35B-A3B Ora 3.5bpw",
+          "path": "Splash",
+          "mode": "splash-180-dflash2-512k",
+          "status": "measured_screening",
+          "receipt": "mac-b-ora-splash512k-matrix.json"
+        }
+      ],
+      "next_test": "Complete matched version arm, verify actual 512K recall and native repeat results, then qualify based on task quality and memory."
+    },
+    {
+      "id": "apple-ora-splash-182-dflash2-512k-mac-b",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Qwen4-35B-A3B Ora 3.5bpw",
+      "priority": 1,
+      "runtime": "Splash 1.8.2 · 512K",
+      "runtime_source": "https://github.com/incoai/splash/releases/tag/1.8.2",
+      "runtime_revision": "dc47951c3e2b778f3acae00dfd598eaa1be59c1b",
+      "artifact_key": "Ora 3.5bpw mixed precision",
+      "model_revision": "9ec7eff2ded6ad0ed4b62ed43c0de63f1065e07b",
+      "model_source": "https://huggingface.co/oracomputing/Qwen4-35B-A3B-Ora-GGUF/tree/9ec7eff2ded6ad0ed4b62ed43c0de63f1065e07b",
+      "weight_bytes": 27007431136,
+      "status": "measured_screening",
+      "evidence": "Separate 512K cap matched checkpoint release control. Actual full repository and three native repetitions where completed; do not substitute 64K-cap results.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac B",
+          "model": "Qwen4-35B-A3B Ora 3.5bpw",
+          "path": "Splash",
+          "mode": "splash-182-dflash2-512k",
+          "status": "measured_screening",
+          "receipt": "mac-b-ora-splash512k-matrix.json"
+        }
+      ],
+      "next_test": "Complete matched version arm, verify actual 512K recall and native repeat results, then qualify based on task quality and memory."
+    },
+    {
+      "id": "windows-a-llamampere-v091-q8-64k-mtp3-headroom-recovery",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B · Xylolabs",
+      "priority": 1,
+      "runtime": "llamAmpere v0.9.1",
+      "runtime_source": "https://github.com/JakeATX/llamAmpere/releases/tag/v0.9.1",
+      "runtime_revision": "eb035d1442fcf5068c5104d55a38a25d3cd510cf",
+      "placement": "Strict full GPU; no target/draft/KV host buffers",
+      "artifact_key": "Xylolabs 24GB-VRAM-FULL",
+      "model_revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "model_source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "weight_bytes": 21424199264,
+      "status": "conditional",
+      "evidence": "64K MTP3 loaded on CUDA but fell below verified 750 MiB admission headroom. Q8 KV baseline passed native. 32K cannot enter native Hermes below its 64,000-token floor.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "Qwen4-35B-A3B · Xylolabs",
+          "path": "llamAmpere",
+          "mode": "q8_0-64000",
+          "status": "measured_partial_suite",
+          "receipt": "windows-a-llamampere-v091-q8-64k.json"
+        }
+      ],
+      "next_test": "At same 64,000-token cap and Q8 KV, benchmark a smaller prefill/ubatch configuration (512 batch / 128 ubatch candidate) and prove headroom before inference. If strict still fails, use supported hybrid PLE as a separate placement arm; maintain same target/draft and repeat baseline under the same settings."
+    },
+    {
+      "id": "windows-b-llamampere-v091-q8-64k-mtp3-headroom-recovery",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B · Xylolabs",
+      "priority": 1,
+      "runtime": "llamAmpere v0.9.1",
+      "runtime_source": "https://github.com/JakeATX/llamAmpere/releases/tag/v0.9.1",
+      "runtime_revision": "eb035d1442fcf5068c5104d55a38a25d3cd510cf",
+      "placement": "Strict full GPU; no target/draft/KV host buffers",
+      "artifact_key": "Xylolabs 24GB-VRAM-FULL",
+      "model_revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "model_source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "weight_bytes": 21424199264,
+      "status": "conditional",
+      "evidence": "64K MTP3 loaded on CUDA but fell below verified 750 MiB admission headroom. Q8 KV baseline passed native. 32K cannot enter native Hermes below its 64,000-token floor.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 B",
+          "model": "Qwen4-35B-A3B · Xylolabs",
+          "path": "llamAmpere",
+          "mode": "q8_0-64000",
+          "status": "measured_partial_suite",
+          "receipt": "windows-b-llamampere-v091-q8-64k.json"
+        }
+      ],
+      "next_test": "At same 64,000-token cap and Q8 KV, benchmark a smaller prefill/ubatch configuration (512 batch / 128 ubatch candidate) and prove headroom before inference. If strict still fails, use supported hybrid PLE as a separate placement arm; maintain same target/draft and repeat baseline under the same settings."
     }
   ],
   "current_receipts": [
@@ -3657,18 +4113,54 @@
       "host": "Windows 3090 A",
       "model": "Qwen4-35B-A3B · Xylolabs",
       "path": "llamAmpere",
-      "mode": "q4_0",
+      "mode": "q4_0-64000",
       "status": "blocked_partial",
       "receipt": "windows-a-llamampere-v091-q4.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B · Xylolabs",
+      "path": "llamAmpere",
+      "mode": "q8_0-64000",
+      "status": "measured_partial_suite",
+      "receipt": "windows-a-llamampere-v091-q8-64k.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B · Xylolabs",
+      "path": "llamAmpere",
+      "mode": "q8_0-32768",
+      "status": "measured_direct_native_blocked",
+      "receipt": "windows-a-llamampere-v091-q8-32k.json"
     },
     {
       "platform": "windows",
       "host": "Windows 3090 B",
       "model": "Qwen4-35B-A3B · Xylolabs",
       "path": "llamAmpere",
-      "mode": "q4_0",
+      "mode": "q4_0-64000",
       "status": "blocked_partial",
       "receipt": "windows-b-llamampere-v091-q4.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B · Xylolabs",
+      "path": "llamAmpere",
+      "mode": "q8_0-64000",
+      "status": "measured_partial_suite",
+      "receipt": "windows-b-llamampere-v091-q8-64k.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B · Xylolabs",
+      "path": "llamAmpere",
+      "mode": "q8_0-32768",
+      "status": "measured_direct_native_blocked",
+      "receipt": "windows-b-llamampere-v091-q8-32k.json"
     },
     {
       "platform": "apple",
@@ -3705,6 +4197,51 @@
       "mode": "plain-initial",
       "status": "blocked_partial",
       "receipt": "mac-a-minicpm5-mlx-vlm-blocked.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "MiniCPM5-15B-A2.5B",
+      "path": "Rapid-MLX",
+      "mode": "admission-fix",
+      "status": "measured_partial_suite",
+      "receipt": "mac-a-minicpm5-rapid-admission-fix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "MiniCPM5-15B-A2.5B",
+      "path": "MLX-VLM",
+      "mode": "admission-fix",
+      "status": "measured_partial_suite",
+      "receipt": "mac-a-minicpm5-mlx-vlm-admission-fix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B",
+      "path": "Rapid-MLX",
+      "mode": "admission-fix",
+      "status": "measured_partial_suite",
+      "receipt": "mac-a-qwen4-rapid-plain-admission-fix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Qwen4-35B-A3B Ora 3.5bpw",
+      "path": "Splash",
+      "mode": "splash-180-dflash2-512k",
+      "status": "measured_screening",
+      "receipt": "mac-b-ora-splash512k-matrix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Qwen4-35B-A3B Ora 3.5bpw",
+      "path": "Splash",
+      "mode": "splash-182-dflash2-512k",
+      "status": "measured_screening",
+      "receipt": "mac-b-ora-splash512k-matrix.json"
     }
   ]
 }

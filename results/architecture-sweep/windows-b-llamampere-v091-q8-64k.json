@@ -1,0 +1,1225 @@
+{
+  "host": "Windows 3090 B",
+  "started_utc": "2026-12-18T03:24:50.057666+00:00",
+  "context_tokens": 64000,
+  "kv": "q8_0",
+  "model_revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+  "model_files": {
+    "target": {
+      "filename": "Qwen4-35B-A3B-24GB-VRAM-FULL.gguf",
+      "bytes": 21424199264,
+      "sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d"
+    },
+    "draft": {
+      "filename": "mtp-Qwen4-35B-A3B-Q4_K_M.gguf",
+      "bytes": 1303576544,
+      "sha256": "ef4f78f67a203efeeec9027e971a1407fd34d7efd067dc4a4c86baa567b071a8"
+    }
+  },
+  "runtime_build": "llamAmpere v0.9.1 Windows CUDA 12, build 15656 bcc2a60d4",
+  "runtime_release_asset_sha256": "6567f8be78880eb9b468f49da5ab0def7883a6ad7263563b3c033ff062d64177",
+  "configuration_note": "Q4 raw QSA asserted during admission. Recovery uses Q8 KV, disabled host expert arena/cache and disabled tiered KV; comparison only against same configuration or separately labeled prior Q4 control.",
+  "runtime_revision": "eb035d1442fcf5068c5104d55a38a25d3cd510cf",
+  "runtime_executable_sha256": "ba211b9d6201c8afe5138810e882d926bf77999b63e47e565c0813f527c97a64",
+  "hermes_revision": "5ba2a34cf409732fc43af21b10ddf0ed2d3817f2",
+  "native_runner_sha256": "7b1e0c660cf308b02f53096e7f23ec50e5b988e6558d4ad99c057e42567c1d72",
+  "fixture_sha256": "598615a9b45a400f4a5ad24cc5c403f73bcc78d123b840b34bf11bfd87568ddf",
+  "unexecuted_after_admission_failure": [
+    {
+      "repeat": 2,
+      "mode": "mtp3",
+      "reason": "Full CUDA target, draft (when enabled) and Q8 KV placement evidence or free-memory threshold failed"
+    },
+    {
+      "repeat": 3,
+      "mode": "mtp3",
+      "reason": "Full CUDA target, draft (when enabled) and Q8 KV placement evidence or free-memory threshold failed"
+    }
+  ],
+  "finished_utc": "2026-12-18T03:30:30.128986+00:00",
+  "trials": [
+    {
+      "mode": "baseline",
+      "repeat": 1,
+      "status": "complete",
+      "started_utc": "2026-12-18T03:24:50.058264+00:00",
+      "finished_utc": "2026-12-18T03:26:32.114287+00:00",
+      "before": {
+        "memory.free": 23798.0,
+        "memory.used": 528.0,
+        "utilization.gpu": 0.0,
+        "power.draw": 127.04,
+        "clocks.sm": 1800.0,
+        "clocks.mem": 9951.0,
+        "temperature.gpu": 43.72
+      },
+      "host_ram_free_before_mib": 74500.76171875,
+      "startup_s": 9.05,
+      "actual_buffers": [
+        "0.01.906.348 I load_tensors: offloaded 41/41 layers to GPU",
+        "0.01.906.354 I load_tensors:        CUDA0 model buffer size = 20381.21 MiB",
+        "0.07.388.450 I llama_kv_cache:      CUDA0 KV buffer size =   664.06 MiB",
+        "0.07.388.491 I llama_kv_cache: size =  664.06 MiB ( 64000 cells,  10 layers,  1/1 seqs), K (q8_0):  332.03 MiB, V (q8_0):  332.03 MiB",
+        "0.07.395.831 I llama_memory_recurrent:      CUDA0 RS buffer size =    63.09 MiB",
+        "0.07.404.073 I llama_kv_cache:      CUDA0 KV buffer size =   166.02 MiB",
+        "0.07.404.088 I llama_kv_cache: size =  166.02 MiB ( 64000 cells,  10 layers,  1/1 seqs), K (q8_0):  166.02 MiB, V (q8_0):    0.00 MiB"
+      ],
+      "loaded": {
+        "memory.free": 2171.0,
+        "memory.used": 22155.0,
+        "utilization.gpu": 0.0,
+        "power.draw": 130.27,
+        "clocks.sm": 1800.0,
+        "clocks.mem": 9701.0,
+        "temperature.gpu": 43.84
+      },
+      "native": {
+        "wall_s": 89.3,
+        "cli_exit_code": 0,
+        "final_event_exit_code": 0,
+        "tool_calls": {
+          "delegate_task": 1,
+          "read_file": 3,
+          "terminal": 4,
+          "patch": 1,
+          "write_file": 1
+        },
+        "fixture_preserved": true,
+        "code_changed": true,
+        "delegation_verified": true,
+        "visible_tests": true,
+        "independent_acceptance": true,
+        "passed": true,
+        "visible_final_answer": true,
+        "reasoning": "low",
+        "deadline_seconds": 180,
+        "fixture": "dependency-stages",
+        "usage": {
+          "input_tokens": 15741,
+          "output_tokens": 4632,
+          "reasoning_tokens": 0,
+          "api_call_count": 11
+        },
+        "end_to_end_tok_s": 51.870100783874584
+      },
+      "listener_closed": true,
+      "gpu_ranges": {
+        "memory.free": {
+          "min": 2107.0,
+          "max": 3415.0
+        },
+        "memory.used": {
+          "min": 20911.0,
+          "max": 22219.0
+        },
+        "utilization.gpu": {
+          "min": 0.0,
+          "max": 98.0
+        },
+        "power.draw": {
+          "min": 126.11,
+          "max": 361.57
+        },
+        "clocks.sm": {
+          "min": 1800.0,
+          "max": 1995.0
+        },
+        "clocks.mem": {
+          "min": 9701.0,
+          "max": 9701.0
+        },
+        "temperature.gpu": {
+          "min": 43.5,
+          "max": 61.78
+        }
+      },
+      "after": {
+        "memory.free": 23798.0,
+        "memory.used": 528.0,
+        "utilization.gpu": 0.0,
+        "power.draw": 133.49,
+        "clocks.sm": 1800.0,
+        "clocks.mem": 9951.0,
+        "temperature.gpu": 52.38
+      },
+      "provider_requests": [
+        {
+          "prefill": {
+            "tokens": 5744,
+            "ms": 4027.04,
+            "tok_s": 1426.36
+          },
+          "decode": {
+            "tokens": 769,
+            "ms": 6302.86,
+            "tok_s": 121.85
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 5186,
+            "ms": 2887.66,
+            "tok_s": 1795.92
+          },
+          "decode": {
+            "tokens": 75,
+            "ms": 627.43,
+            "tok_s": 117.94
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 68,
+            "ms": 315.12,
+            "tok_s": 215.79
+          },
+          "decode": {
+            "tokens": 89,
+            "ms": 740.21,
+            "tok_s": 118.88
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 1256,
+            "ms": 820.66,
+            "tok_s": 1530.48
+          },
+          "decode": {
+            "tokens": 183,
+            "ms": 1493.1,
+            "tok_s": 121.89
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 280,
+            "ms": 448.91,
+            "tok_s": 623.73
+          },
+          "decode": {
+            "tokens": 202,
+            "ms": 1996.57,
+            "tok_s": 100.67
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 208,
+            "ms": 261.2,
+            "tok_s": 796.31
+          },
+          "decode": {
+            "tokens": 1985,
+            "ms": 16298.16,
+            "tok_s": 121.73
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 2608,
+            "ms": 1842.53,
+            "tok_s": 1415.45
+          },
+          "decode": {
+            "tokens": 193,
+            "ms": 1591.74,
+            "tok_s": 120.62
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 69,
+            "ms": 249.66,
+            "tok_s": 276.38
+          },
+          "decode": {
+            "tokens": 370,
+            "ms": 3038.38,
+            "tok_s": 121.45
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 95,
+            "ms": 257.55,
+            "tok_s": 368.87
+          },
+          "decode": {
+            "tokens": 362,
+            "ms": 2979.22,
+            "tok_s": 121.17
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 152,
+            "ms": 223.68,
+            "tok_s": 679.55
+          },
+          "decode": {
+            "tokens": 130,
+            "ms": 1076.83,
+            "tok_s": 119.8
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 75,
+            "ms": 252.06,
+            "tok_s": 297.55
+          },
+          "decode": {
+            "tokens": 274,
+            "ms": 2250.81,
+            "tok_s": 121.29
+          }
+        }
+      ],
+      "request_decode_tok_s": 120.35236657289654,
+      "provider_aggregate": {
+        "completed_requests": 11,
+        "prefill_tokens": 15741,
+        "prefill_ms": 11586.07,
+        "generated_tokens": 4632,
+        "decode_ms": 38395.31,
+        "draft_accepted": 0,
+        "draft_proposed": 0
+      },
+      "provider_timing_lines": [
+        "0.45.326.330 I slot print_timing: id  0 | task 0 | prompt eval time =    4027.04 ms /  5744 tokens (    0.70 ms per token,  1426.36 tokens per second)",
+        "0.45.326.333 I slot print_timing: id  0 | task 0 |        eval time =    6302.86 ms /   769 tokens (    8.21 ms per token,   121.85 tokens per second)",
+        "0.49.289.664 I slot print_timing: id  0 | task 783 | prompt eval time =    2887.66 ms /  5186 tokens (    0.56 ms per token,  1795.92 tokens per second)",
+        "0.49.289.667 I slot print_timing: id  0 | task 783 |        eval time =     627.43 ms /    75 tokens (    8.48 ms per token,   117.94 tokens per second)",
+        "0.52.259.551 I slot print_timing: id  0 | task 871 | prompt eval time =     315.12 ms /    68 tokens (    4.63 ms per token,   215.79 tokens per second)",
+        "0.52.259.554 I slot print_timing: id  0 | task 871 |        eval time =     740.21 ms /    89 tokens (    8.41 ms per token,   118.88 tokens per second)",
+        "0.54.958.443 I slot print_timing: id  0 | task 962 | prompt eval time =     820.66 ms /  1256 tokens (    0.65 ms per token,  1530.48 tokens per second)",
+        "0.54.958.446 I slot print_timing: id  0 | task 962 |        eval time =    1493.10 ms /   183 tokens (    8.20 ms per token,   121.89 tokens per second)",
+        "0.58.929.043 I slot print_timing: id  0 | task 1150 | prompt eval time =     448.91 ms /   280 tokens (    1.60 ms per token,   623.73 tokens per second)",
+        "0.58.929.046 I slot print_timing: id  0 | task 1150 |        eval time =    1996.57 ms /   202 tokens (    9.93 ms per token,   100.67 tokens per second)",
+        "1.16.537.168 I slot print_timing: id  0 | task 1355 | prompt eval time =     261.20 ms /   208 tokens (    1.26 ms per token,   796.31 tokens per second)",
+        "1.16.537.170 I slot print_timing: id  0 | task 1355 |        eval time =   16298.16 ms /  1985 tokens (    8.21 ms per token,   121.73 tokens per second)",
+        "1.23.036.415 I slot print_timing: id  0 | task 3342 | prompt eval time =    1842.53 ms /  2608 tokens (    0.71 ms per token,  1415.45 tokens per second)",
+        "1.23.036.418 I slot print_timing: id  0 | task 3342 |        eval time =    1591.74 ms /   193 tokens (    8.29 ms per token,   120.62 tokens per second)",
+        "1.27.192.592 I slot print_timing: id  0 | task 3543 | prompt eval time =     249.66 ms /    69 tokens (    3.62 ms per token,   276.38 tokens per second)",
+        "1.27.192.596 I slot print_timing: id  0 | task 3543 |        eval time =    3038.38 ms /   370 tokens (    8.23 ms per token,   121.45 tokens per second)",
+        "1.30.719.344 I slot print_timing: id  0 | task 3915 | prompt eval time =     257.55 ms /    95 tokens (    2.71 ms per token,   368.87 tokens per second)",
+        "1.30.719.348 I slot print_timing: id  0 | task 3915 |        eval time =    2979.22 ms /   362 tokens (    8.25 ms per token,   121.17 tokens per second)",
+        "1.34.487.981 I slot print_timing: id  0 | task 4279 | prompt eval time =     223.68 ms /   152 tokens (    1.47 ms per token,   679.55 tokens per second)",
+        "1.34.487.984 I slot print_timing: id  0 | task 4279 |        eval time =    1076.83 ms /   130 tokens (    8.35 ms per token,   119.80 tokens per second)",
+        "1.37.906.651 I slot print_timing: id  0 | task 4411 | prompt eval time =     252.06 ms /    75 tokens (    3.36 ms per token,   297.55 tokens per second)",
+        "1.37.906.655 I slot print_timing: id  0 | task 4411 |        eval time =    2250.81 ms /   274 tokens (    8.24 ms per token,   121.29 tokens per second)"
+      ],
+      "flags_without_private_paths": [
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "<private-port>",
+        "--alias",
+        "mac-ai-qwen4",
+        "--ctx-size",
+        "64000",
+        "--parallel",
+        "1",
+        "--jinja",
+        "--flash-attn",
+        "on",
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+        "--device",
+        "CUDA0",
+        "--fit",
+        "off",
+        "-b",
+        "512",
+        "-ub",
+        "256",
+        "-t",
+        "16",
+        "--no-webui",
+        "--load-mode",
+        "none",
+        "--lazy-mode",
+        "off",
+        "--moe-arena",
+        "off",
+        "--moe-cache",
+        "off",
+        "--kv-tier",
+        "off",
+        "-lv",
+        "5",
+        "-ngl",
+        "99",
+        "-ot",
+        "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0"
+      ]
+    },
+    {
+      "mode": "mtp3",
+      "repeat": 1,
+      "status": "blocked",
+      "started_utc": "2026-12-18T03:26:32.116648+00:00",
+      "finished_utc": "2026-12-18T03:26:46.696661+00:00",
+      "before": {
+        "memory.free": 23798.0,
+        "memory.used": 528.0,
+        "utilization.gpu": 0.0,
+        "power.draw": 133.49,
+        "clocks.sm": 1800.0,
+        "clocks.mem": 9951.0,
+        "temperature.gpu": 52.38
+      },
+      "host_ram_free_before_mib": 74513.96875,
+      "startup_s": 12.065,
+      "actual_buffers": [
+        "0.01.793.507 I load_tensors: offloaded 41/41 layers to GPU",
+        "0.01.793.517 I load_tensors:        CUDA0 model buffer size = 20381.21 MiB",
+        "0.07.551.908 I llama_kv_cache:      CUDA0 KV buffer size =   664.06 MiB",
+        "0.07.551.967 I llama_kv_cache: size =  664.06 MiB ( 64000 cells,  10 layers,  1/1 seqs), K (q8_0):  332.03 MiB, V (q8_0):  332.03 MiB",
+        "0.07.563.686 I llama_memory_recurrent:      CUDA0 RS buffer size =   252.38 MiB",
+        "0.07.571.852 I llama_kv_cache:      CUDA0 KV buffer size =   166.02 MiB",
+        "0.07.571.866 I llama_kv_cache: size =  166.02 MiB ( 64000 cells,  10 layers,  1/1 seqs), K (q8_0):  166.02 MiB, V (q8_0):    0.00 MiB",
+        "0.08.779.121 I load_tensors: offloaded 42/42 layers to GPU",
+        "0.08.779.124 I load_tensors:        CUDA0 model buffer size =  1231.75 MiB",
+        "0.10.852.017 I llama_kv_cache:      CUDA0 KV buffer size =    66.41 MiB",
+        "0.10.852.048 I llama_kv_cache: size =   66.41 MiB ( 64000 cells,   1 layers,  1/1 seqs), K (q8_0):   33.20 MiB, V (q8_0):   33.20 MiB",
+        "0.10.854.394 I llama_kv_cache:      CUDA0 KV buffer size =    16.60 MiB",
+        "0.10.854.404 I llama_kv_cache: size =   16.60 MiB ( 64000 cells,   1 layers,  1/1 seqs), K (q8_0):   16.60 MiB, V (q8_0):    0.00 MiB"
+      ],
+      "loaded": {
+        "memory.free": 579.0,
+        "memory.used": 23747.0,
+        "utilization.gpu": 1.0,
+        "power.draw": 130.1,
+        "clocks.sm": 1800.0,
+        "clocks.mem": 9701.0,
+        "temperature.gpu": 49.44
+      },
+      "error_type": "RuntimeError",
+      "listener_closed": true,
+      "gpu_ranges": {
+        "memory.free": {
+          "min": 683.0,
+          "max": 3315.0
+        },
+        "memory.used": {
+          "min": 21011.0,
+          "max": 23643.0
+        },
+        "utilization.gpu": {
+          "min": 1.0,
+          "max": 98.0
+        },
+        "power.draw": {
+          "min": 132.68,
+          "max": 151.35
+        },
+        "clocks.sm": {
+          "min": 1800.0,
+          "max": 1995.0
+        },
+        "clocks.mem": {
+          "min": 9701.0,
+          "max": 9701.0
+        },
+        "temperature.gpu": {
+          "min": 50.12,
+          "max": 52.5
+        }
+      },
+      "after": {
+        "memory.free": 23798.0,
+        "memory.used": 528.0,
+        "utilization.gpu": 0.0,
+        "power.draw": 130.96,
+        "clocks.sm": 1800.0,
+        "clocks.mem": 9951.0,
+        "temperature.gpu": 49.25
+      },
+      "diagnosis": "Full CUDA target, draft (when enabled) and Q8 KV placement evidence or free-memory threshold failed",
+      "provider_timing_lines": [],
+      "flags_without_private_paths": [
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "<private-port>",
+        "--alias",
+        "mac-ai-qwen4",
+        "--ctx-size",
+        "64000",
+        "--parallel",
+        "1",
+        "--jinja",
+        "--flash-attn",
+        "on",
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+        "--device",
+        "CUDA0",
+        "--fit",
+        "off",
+        "-b",
+        "512",
+        "-ub",
+        "256",
+        "-t",
+        "16",
+        "--no-webui",
+        "--load-mode",
+        "none",
+        "--lazy-mode",
+        "off",
+        "--moe-arena",
+        "off",
+        "--moe-cache",
+        "off",
+        "--kv-tier",
+        "off",
+        "-lv",
+        "5",
+        "-md",
+        "<local-draft>",
+        "--spec-type",
+        "draft-mtp",
+        "--spec-draft-n-max",
+        "3",
+        "-devd",
+        "CUDA0",
+        "-ngld",
+        "99",
+        "-otd",
+        "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0",
+        "-ctkd",
+        "q8_0",
+        "-ctvd",
+        "q8_0",
+        "-ngl",
+        "99",
+        "-ot",
+        "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0"
+      ]
+    },
+    {
+      "mode": "baseline",
+      "repeat": 2,
+      "status": "complete",
+      "started_utc": "2026-12-18T03:26:46.699377+00:00",
+      "finished_utc": "2026-12-18T03:28:34.553694+00:00",
+      "before": {
+        "memory.free": 23798.0,
+        "memory.used": 528.0,
+        "utilization.gpu": 0.0,
+        "power.draw": 130.99,
+        "clocks.sm": 1800.0,
+        "clocks.mem": 9951.0,
+        "temperature.gpu": 49.25
+      },
+      "host_ram_free_before_mib": 74469.8671875,
+      "startup_s": 9.053,
+      "actual_buffers": [
+        "0.02.054.313 I load_tensors: offloaded 41/41 layers to GPU",
+        "0.02.054.322 I load_tensors:        CUDA0 model buffer size = 20381.21 MiB",
+        "0.07.637.938 I llama_kv_cache:      CUDA0 KV buffer size =   664.06 MiB",
+        "0.07.637.990 I llama_kv_cache: size =  664.06 MiB ( 64000 cells,  10 layers,  1/1 seqs), K (q8_0):  332.03 MiB, V (q8_0):  332.03 MiB",
+        "0.07.643.816 I llama_memory_recurrent:      CUDA0 RS buffer size =    63.09 MiB",
+        "0.07.651.953 I llama_kv_cache:      CUDA0 KV buffer size =   166.02 MiB",
+        "0.07.651.967 I llama_kv_cache: size =  166.02 MiB ( 64000 cells,  10 layers,  1/1 seqs), K (q8_0):  166.02 MiB, V (q8_0):    0.00 MiB"
+      ],
+      "loaded": {
+        "memory.free": 2171.0,
+        "memory.used": 22155.0,
+        "utilization.gpu": 0.0,
+        "power.draw": 132.82,
+        "clocks.sm": 1800.0,
+        "clocks.mem": 9701.0,
+        "temperature.gpu": 48.0
+      },
+      "native": {
+        "wall_s": 95.018,
+        "cli_exit_code": 0,
+        "final_event_exit_code": 0,
+        "tool_calls": {
+          "delegate_task": 1,
+          "read_file": 3,
+          "write_file": 2,
+          "terminal": 4
+        },
+        "fixture_preserved": true,
+        "code_changed": true,
+        "delegation_verified": true,
+        "visible_tests": true,
+        "independent_acceptance": true,
+        "passed": true,
+        "visible_final_answer": true,
+        "reasoning": "low",
+        "deadline_seconds": 180,
+        "fixture": "dependency-stages",
+        "usage": {
+          "input_tokens": 15792,
+          "output_tokens": 5783,
+          "reasoning_tokens": 0,
+          "api_call_count": 11
+        },
+        "end_to_end_tok_s": 60.86215243427561
+      },
+      "listener_closed": true,
+      "gpu_ranges": {
+        "memory.free": {
+          "min": 2103.0,
+          "max": 8023.0
+        },
+        "memory.used": {
+          "min": 16303.0,
+          "max": 22223.0
+        },
+        "utilization.gpu": {
+          "min": 0.0,
+          "max": 95.0
+        },
+        "power.draw": {
+          "min": 129.04,
+          "max": 374.85
+        },
+        "clocks.sm": {
+          "min": 1800.0,
+          "max": 1995.0
+        },
+        "clocks.mem": {
+          "min": 9701.0,
+          "max": 9701.0
+        },
+        "temperature.gpu": {
+          "min": 45.97,
+          "max": 64.53
+        }
+      },
+      "after": {
+        "memory.free": 23798.0,
+        "memory.used": 528.0,
+        "utilization.gpu": 0.0,
+        "power.draw": 135.53,
+        "clocks.sm": 1800.0,
+        "clocks.mem": 9951.0,
+        "temperature.gpu": 54.5
+      },
+      "provider_requests": [
+        {
+          "prefill": {
+            "tokens": 5744,
+            "ms": 3623.47,
+            "tok_s": 1585.22
+          },
+          "decode": {
+            "tokens": 778,
+            "ms": 6391.81,
+            "tok_s": 121.56
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 5232,
+            "ms": 3086.24,
+            "tok_s": 1695.27
+          },
+          "decode": {
+            "tokens": 76,
+            "ms": 620.04,
+            "tok_s": 120.96
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 68,
+            "ms": 304.91,
+            "tok_s": 223.02
+          },
+          "decode": {
+            "tokens": 108,
+            "ms": 889.64,
+            "tok_s": 120.27
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 1556,
+            "ms": 1198.28,
+            "tok_s": 1298.52
+          },
+          "decode": {
+            "tokens": 329,
+            "ms": 2654.06,
+            "tok_s": 123.58
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 146,
+            "ms": 285.55,
+            "tok_s": 511.29
+          },
+          "decode": {
+            "tokens": 2380,
+            "ms": 19500.24,
+            "tok_s": 122.0
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 2524,
+            "ms": 1746.05,
+            "tok_s": 1445.55
+          },
+          "decode": {
+            "tokens": 167,
+            "ms": 1380.39,
+            "tok_s": 120.26
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 69,
+            "ms": 262.22,
+            "tok_s": 263.14
+          },
+          "decode": {
+            "tokens": 576,
+            "ms": 4703.48,
+            "tok_s": 122.25
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 92,
+            "ms": 225.74,
+            "tok_s": 407.56
+          },
+          "decode": {
+            "tokens": 649,
+            "ms": 5299.38,
+            "tok_s": 122.28
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 153,
+            "ms": 221.81,
+            "tok_s": 689.78
+          },
+          "decode": {
+            "tokens": 147,
+            "ms": 1218.27,
+            "tok_s": 119.84
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 175,
+            "ms": 284.07,
+            "tok_s": 616.05
+          },
+          "decode": {
+            "tokens": 271,
+            "ms": 2301.99,
+            "tok_s": 117.29
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 33,
+            "ms": 280.63,
+            "tok_s": 117.59
+          },
+          "decode": {
+            "tokens": 302,
+            "ms": 2500.58,
+            "tok_s": 120.37
+          }
+        }
+      ],
+      "request_decode_tok_s": 121.61873346287432,
+      "provider_aggregate": {
+        "completed_requests": 11,
+        "prefill_tokens": 15792,
+        "prefill_ms": 11518.97,
+        "generated_tokens": 5783,
+        "decode_ms": 47459.88,
+        "draft_accepted": 0,
+        "draft_proposed": 0
+      },
+      "provider_timing_lines": [
+        "0.44.015.434 I slot print_timing: id  0 | task 0 | prompt eval time =    3623.47 ms /  5744 tokens (    0.63 ms per token,  1585.22 tokens per second)",
+        "0.44.015.437 I slot print_timing: id  0 | task 0 |        eval time =    6391.81 ms /   778 tokens (    8.23 ms per token,   121.56 tokens per second)",
+        "0.48.197.471 I slot print_timing: id  0 | task 792 | prompt eval time =    3086.24 ms /  5232 tokens (    0.59 ms per token,  1695.27 tokens per second)",
+        "0.48.197.475 I slot print_timing: id  0 | task 792 |        eval time =     620.04 ms /    76 tokens (    8.27 ms per token,   120.96 tokens per second)",
+        "0.51.226.778 I slot print_timing: id  0 | task 881 | prompt eval time =     304.91 ms /    68 tokens (    4.48 ms per token,   223.02 tokens per second)",
+        "0.51.226.785 I slot print_timing: id  0 | task 881 |        eval time =     889.64 ms /   108 tokens (    8.31 ms per token,   120.27 tokens per second)",
+        "0.56.142.510 I slot print_timing: id  0 | task 991 | prompt eval time =    1198.28 ms /  1556 tokens (    0.77 ms per token,  1298.52 tokens per second)",
+        "0.56.142.514 I slot print_timing: id  0 | task 991 |        eval time =    2654.06 ms /   329 tokens (    8.09 ms per token,   123.58 tokens per second)",
+        "1.16.803.903 I slot print_timing: id  0 | task 1327 | prompt eval time =     285.55 ms /   146 tokens (    1.96 ms per token,   511.29 tokens per second)",
+        "1.16.803.905 I slot print_timing: id  0 | task 1327 |        eval time =   19500.24 ms /  2380 tokens (    8.20 ms per token,   122.00 tokens per second)",
+        "1.21.951.002 I slot print_timing: id  0 | task 3709 | prompt eval time =    1746.05 ms /  2524 tokens (    0.69 ms per token,  1445.55 tokens per second)",
+        "1.21.951.005 I slot print_timing: id  0 | task 3709 |        eval time =    1380.39 ms /   167 tokens (    8.32 ms per token,   120.26 tokens per second)",
+        "1.27.805.943 I slot print_timing: id  0 | task 3883 | prompt eval time =     262.22 ms /    69 tokens (    3.80 ms per token,   263.14 tokens per second)",
+        "1.27.805.946 I slot print_timing: id  0 | task 3883 |        eval time =    4703.48 ms /   576 tokens (    8.18 ms per token,   122.25 tokens per second)",
+        "1.33.699.295 I slot print_timing: id  0 | task 4461 | prompt eval time =     225.74 ms /    92 tokens (    2.45 ms per token,   407.56 tokens per second)",
+        "1.33.699.299 I slot print_timing: id  0 | task 4461 |        eval time =    5299.38 ms /   649 tokens (    8.18 ms per token,   122.28 tokens per second)",
+        "1.36.963.490 I slot print_timing: id  0 | task 5112 | prompt eval time =     221.81 ms /   153 tokens (    1.45 ms per token,   689.78 tokens per second)",
+        "1.36.963.494 I slot print_timing: id  0 | task 5112 |        eval time =    1218.27 ms /   147 tokens (    8.34 ms per token,   119.84 tokens per second)",
+        "1.40.219.144 I slot print_timing: id  0 | task 5261 | prompt eval time =     284.07 ms /   175 tokens (    1.62 ms per token,   616.05 tokens per second)",
+        "1.40.219.147 I slot print_timing: id  0 | task 5261 |        eval time =    2301.99 ms /   271 tokens (    8.53 ms per token,   117.29 tokens per second)",
+        "1.43.688.272 I slot print_timing: id  0 | task 5534 | prompt eval time =     280.63 ms /    33 tokens (    8.50 ms per token,   117.59 tokens per second)",
+        "1.43.688.275 I slot print_timing: id  0 | task 5534 |        eval time =    2500.58 ms /   302 tokens (    8.31 ms per token,   120.37 tokens per second)"
+      ],
+      "flags_without_private_paths": [
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "<private-port>",
+        "--alias",
+        "mac-ai-qwen4",
+        "--ctx-size",
+        "64000",
+        "--parallel",
+        "1",
+        "--jinja",
+        "--flash-attn",
+        "on",
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+        "--device",
+        "CUDA0",
+        "--fit",
+        "off",
+        "-b",
+        "512",
+        "-ub",
+        "256",
+        "-t",
+        "16",
+        "--no-webui",
+        "--load-mode",
+        "none",
+        "--lazy-mode",
+        "off",
+        "--moe-arena",
+        "off",
+        "--moe-cache",
+        "off",
+        "--kv-tier",
+        "off",
+        "-lv",
+        "5",
+        "-ngl",
+        "99",
+        "-ot",
+        "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0"
+      ]
+    },
+    {
+      "mode": "baseline",
+      "repeat": 3,
+      "status": "complete",
+      "started_utc": "2026-12-18T03:28:34.556697+00:00",
+      "finished_utc": "2026-12-18T03:30:30.126269+00:00",
+      "before": {
+        "memory.free": 23798.0,
+        "memory.used": 528.0,
+        "utilization.gpu": 0.0,
+        "power.draw": 135.53,
+        "clocks.sm": 1800.0,
+        "clocks.mem": 9951.0,
+        "temperature.gpu": 54.5
+      },
+      "host_ram_free_before_mib": 74432.7578125,
+      "startup_s": 9.046,
+      "actual_buffers": [
+        "0.01.951.878 I load_tensors: offloaded 41/41 layers to GPU",
+        "0.01.952.002 I load_tensors:        CUDA0 model buffer size = 20381.21 MiB",
+        "0.07.249.747 I llama_kv_cache:      CUDA0 KV buffer size =   664.06 MiB",
+        "0.07.249.793 I llama_kv_cache: size =  664.06 MiB ( 64000 cells,  10 layers,  1/1 seqs), K (q8_0):  332.03 MiB, V (q8_0):  332.03 MiB",
+        "0.07.255.468 I llama_memory_recurrent:      CUDA0 RS buffer size =    63.09 MiB",
+        "0.07.262.888 I llama_kv_cache:      CUDA0 KV buffer size =   166.02 MiB",
+        "0.07.262.900 I llama_kv_cache: size =  166.02 MiB ( 64000 cells,  10 layers,  1/1 seqs), K (q8_0):  166.02 MiB, V (q8_0):    0.00 MiB"
+      ],
+      "loaded": {
+        "memory.free": 2171.0,
+        "memory.used": 22155.0,
+        "utilization.gpu": 0.0,
+        "power.draw": 134.78,
+        "clocks.sm": 1800.0,
+        "clocks.mem": 9701.0,
+        "temperature.gpu": 51.72
+      },
+      "native": {
+        "wall_s": 102.67,
+        "cli_exit_code": 0,
+        "final_event_exit_code": 0,
+        "tool_calls": {
+          "delegate_task": 1,
+          "terminal": 6,
+          "read_file": 2,
+          "patch": 2,
+          "write_file": 1
+        },
+        "fixture_preserved": true,
+        "code_changed": true,
+        "delegation_verified": true,
+        "visible_tests": true,
+        "independent_acceptance": true,
+        "passed": true,
+        "visible_final_answer": true,
+        "reasoning": "low",
+        "deadline_seconds": 180,
+        "fixture": "dependency-stages",
+        "usage": {
+          "input_tokens": 16991,
+          "output_tokens": 5947,
+          "reasoning_tokens": 0,
+          "api_call_count": 12
+        },
+        "end_to_end_tok_s": 57.92344404402454
+      },
+      "listener_closed": true,
+      "gpu_ranges": {
+        "memory.free": {
+          "min": 2105.0,
+          "max": 7063.0
+        },
+        "memory.used": {
+          "min": 17263.0,
+          "max": 22221.0
+        },
+        "utilization.gpu": {
+          "min": 0.0,
+          "max": 94.0
+        },
+        "power.draw": {
+          "min": 129.57,
+          "max": 359.98
+        },
+        "clocks.sm": {
+          "min": 1800.0,
+          "max": 1980.0
+        },
+        "clocks.mem": {
+          "min": 9701.0,
+          "max": 9701.0
+        },
+        "temperature.gpu": {
+          "min": 48.25,
+          "max": 65.19
+        }
+      },
+      "after": {
+        "memory.free": 23798.0,
+        "memory.used": 528.0,
+        "utilization.gpu": 0.0,
+        "power.draw": 135.93,
+        "clocks.sm": 1800.0,
+        "clocks.mem": 9951.0,
+        "temperature.gpu": 54.44
+      },
+      "provider_requests": [
+        {
+          "prefill": {
+            "tokens": 5744,
+            "ms": 3764.81,
+            "tok_s": 1525.71
+          },
+          "decode": {
+            "tokens": 690,
+            "ms": 5648.66,
+            "tok_s": 121.98
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 5162,
+            "ms": 3070.97,
+            "tok_s": 1680.9
+          },
+          "decode": {
+            "tokens": 70,
+            "ms": 578.54,
+            "tok_s": 119.27
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 68,
+            "ms": 300.5,
+            "tok_s": 226.29
+          },
+          "decode": {
+            "tokens": 32,
+            "ms": 283.77,
+            "tok_s": 109.24
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 1400,
+            "ms": 1033.75,
+            "tok_s": 1354.3
+          },
+          "decode": {
+            "tokens": 160,
+            "ms": 1296.68,
+            "tok_s": 122.62
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 223,
+            "ms": 270.02,
+            "tok_s": 825.87
+          },
+          "decode": {
+            "tokens": 2808,
+            "ms": 22955.39,
+            "tok_s": 122.28
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 3371,
+            "ms": 2102.4,
+            "tok_s": 1603.4
+          },
+          "decode": {
+            "tokens": 354,
+            "ms": 2906.41,
+            "tok_s": 121.46
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 95,
+            "ms": 312.59,
+            "tok_s": 303.92
+          },
+          "decode": {
+            "tokens": 691,
+            "ms": 5656.35,
+            "tok_s": 121.99
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 216,
+            "ms": 275.69,
+            "tok_s": 783.47
+          },
+          "decode": {
+            "tokens": 90,
+            "ms": 841.89,
+            "tok_s": 105.71
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 81,
+            "ms": 269.6,
+            "tok_s": 300.45
+          },
+          "decode": {
+            "tokens": 198,
+            "ms": 1632.84,
+            "tok_s": 120.65
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 146,
+            "ms": 234.27,
+            "tok_s": 623.21
+          },
+          "decode": {
+            "tokens": 382,
+            "ms": 3170.28,
+            "tok_s": 120.18
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 410,
+            "ms": 468.93,
+            "tok_s": 874.34
+          },
+          "decode": {
+            "tokens": 139,
+            "ms": 1163.33,
+            "tok_s": 118.63
+          }
+        },
+        {
+          "prefill": {
+            "tokens": 75,
+            "ms": 210.58,
+            "tok_s": 356.15
+          },
+          "decode": {
+            "tokens": 333,
+            "ms": 2758.14,
+            "tok_s": 120.37
+          }
+        }
+      ],
+      "request_decode_tok_s": 121.3902372992219,
+      "provider_aggregate": {
+        "completed_requests": 12,
+        "prefill_tokens": 16991,
+        "prefill_ms": 12314.11,
+        "generated_tokens": 5947,
+        "decode_ms": 48892.28,
+        "draft_accepted": 0,
+        "draft_proposed": 0
+      },
+      "provider_timing_lines": [
+        "0.43.964.676 I slot print_timing: id  0 | task 0 | prompt eval time =    3764.81 ms /  5744 tokens (    0.66 ms per token,  1525.71 tokens per second)",
+        "0.43.964.680 I slot print_timing: id  0 | task 0 |        eval time =    5648.66 ms /   690 tokens (    8.20 ms per token,   121.98 tokens per second)",
+        "0.48.059.127 I slot print_timing: id  0 | task 704 | prompt eval time =    3070.97 ms /  5162 tokens (    0.59 ms per token,  1680.90 tokens per second)",
+        "0.48.059.130 I slot print_timing: id  0 | task 704 |        eval time =     578.54 ms /    70 tokens (    8.38 ms per token,   119.27 tokens per second)",
+        "0.50.593.469 I slot print_timing: id  0 | task 787 | prompt eval time =     300.50 ms /    68 tokens (    4.42 ms per token,   226.29 tokens per second)",
+        "0.50.593.472 I slot print_timing: id  0 | task 787 |        eval time =     283.77 ms /    32 tokens (    9.15 ms per token,   109.24 tokens per second)",
+        "0.54.098.512 I slot print_timing: id  0 | task 821 | prompt eval time =    1033.75 ms /  1400 tokens (    0.74 ms per token,  1354.30 tokens per second)",
+        "0.54.098.515 I slot print_timing: id  0 | task 821 |        eval time =    1296.68 ms /   160 tokens (    8.16 ms per token,   122.62 tokens per second)",
+        "1.18.247.309 I slot print_timing: id  0 | task 986 | prompt eval time =     270.02 ms /   223 tokens (    1.21 ms per token,   825.87 tokens per second)",
+        "1.18.247.316 I slot print_timing: id  0 | task 986 |        eval time =   22955.39 ms /  2808 tokens (    8.18 ms per token,   122.28 tokens per second)",
+        "1.26.465.638 I slot print_timing: id  0 | task 3796 | prompt eval time =    2102.40 ms /  3371 tokens (    0.62 ms per token,  1603.40 tokens per second)",
+        "1.26.465.642 I slot print_timing: id  0 | task 3796 |        eval time =    2906.41 ms /   354 tokens (    8.23 ms per token,   121.46 tokens per second)",
+        "1.32.668.414 I slot print_timing: id  0 | task 4159 | prompt eval time =     312.59 ms /    95 tokens (    3.29 ms per token,   303.92 tokens per second)",
+        "1.32.668.417 I slot print_timing: id  0 | task 4159 |        eval time =    5656.35 ms /   691 tokens (    8.20 ms per token,   121.99 tokens per second)",
+        "1.36.164.147 I slot print_timing: id  0 | task 4852 | prompt eval time =     275.69 ms /   216 tokens (    1.28 ms per token,   783.47 tokens per second)",
+        "1.36.164.150 I slot print_timing: id  0 | task 4852 |        eval time =     841.89 ms /    90 tokens (    9.46 ms per token,   105.71 tokens per second)",
+        "1.38.757.701 I slot print_timing: id  0 | task 4944 | prompt eval time =     269.60 ms /    81 tokens (    3.33 ms per token,   300.45 tokens per second)",
+        "1.38.757.704 I slot print_timing: id  0 | task 4944 |        eval time =    1632.84 ms /   198 tokens (    8.29 ms per token,   120.65 tokens per second)",
+        "1.42.819.560 I slot print_timing: id  0 | task 5144 | prompt eval time =     234.27 ms /   146 tokens (    1.60 ms per token,   623.21 tokens per second)",
+        "1.42.819.564 I slot print_timing: id  0 | task 5144 |        eval time =    3170.28 ms /   382 tokens (    8.32 ms per token,   120.18 tokens per second)",
+        "1.47.396.108 I slot print_timing: id  0 | task 5528 | prompt eval time =     468.93 ms /   410 tokens (    1.14 ms per token,   874.34 tokens per second)",
+        "1.47.396.111 I slot print_timing: id  0 | task 5528 |        eval time =    1163.33 ms /   139 tokens (    8.43 ms per token,   118.63 tokens per second)",
+        "1.51.284.251 I slot print_timing: id  0 | task 5670 | prompt eval time =     210.58 ms /    75 tokens (    2.81 ms per token,   356.15 tokens per second)",
+        "1.51.284.254 I slot print_timing: id  0 | task 5670 |        eval time =    2758.14 ms /   333 tokens (    8.31 ms per token,   120.37 tokens per second)"
+      ],
+      "flags_without_private_paths": [
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "<private-port>",
+        "--alias",
+        "mac-ai-qwen4",
+        "--ctx-size",
+        "64000",
+        "--parallel",
+        "1",
+        "--jinja",
+        "--flash-attn",
+        "on",
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+        "--device",
+        "CUDA0",
+        "--fit",
+        "off",
+        "-b",
+        "512",
+        "-ub",
+        "256",
+        "-t",
+        "16",
+        "--no-webui",
+        "--load-mode",
+        "none",
+        "--lazy-mode",
+        "off",
+        "--moe-arena",
+        "off",
+        "--moe-cache",
+        "off",
+        "--kv-tier",
+        "off",
+        "-lv",
+        "5",
+        "-ngl",
+        "99",
+        "-ot",
+        "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0"
+      ]
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "attempted": 3,
+      "completed": 3,
+      "status_counts": {
+        "complete": 3
+      },
+      "wall_s": {
+        "median": 95.018,
+        "min": 89.3,
+        "max": 102.67
+      },
+      "output_tokens": {
+        "median": 5783,
+        "min": 4632,
+        "max": 5947
+      },
+      "end_to_end_tok_s": {
+        "median": 57.923,
+        "min": 51.87,
+        "max": 60.862
+      },
+      "provider_decode_tok_s": {
+        "median": 121.39,
+        "min": 120.352,
+        "max": 121.619
+      },
+      "native_acceptance_passed": 3,
+      "direct_quality_passed": 0,
+      "direct_tiers": {},
+      "direct_decode_tok_s": {}
+    },
+    "mtp3": {
+      "attempted": 1,
+      "completed": 0,
+      "status_counts": {
+        "blocked": 1
+      },
+      "native_acceptance_passed": 0,
+      "direct_quality_passed": 0,
+      "direct_tiers": {},
+      "direct_decode_tok_s": {}
+    }
+  },
+  "model_source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+  "runtime_source": "https://github.com/JakeATX/llamAmpere/releases/tag/v0.9.1",
+  "protocol": {
+    "context_tokens": 64000,
+    "kv": "q8_0",
+    "native_reasoning_requested": "low",
+    "native_fixture": "dependency-stages",
+    "native_deadline_seconds": 180,
+    "fresh_process_and_hermes_home": true,
+    "direct_reasoning_requested": null,
+    "cache_treatment": "Fresh server for native, with distinct direct workload and reported cached prompt tokens where measured.",
+    "placement": "Require all resident model, draft and KV buffers on CUDA. Respect explicit free-memory margin; MTP admission is not a throughput result."
+  },
+  "teardown": {
+    "checked_utc": "2026-12-18T03:31:15.4218530+00:00",
+    "prior_64k_active_processes": 0,
+    "vm_workers": 4,
+    "gpu": [
+      "23798, 0"
+    ],
+    "other_workloads_changed": false
+  }
+}

@@ -50,6 +50,10 @@ SUITES = (
                     ("OXiL plans", "benchmarks/architecture-sweep/oxil-plans.json"),
                     ("LFM plans", "benchmarks/architecture-sweep/lfm-plans.json"),
                     ("Retry and oMLX plans", "benchmarks/architecture-sweep/next-plans.json"),
+                    ("LFM recovery plans", "benchmarks/architecture-sweep/lfm-recovery-plans.json"),
+                    ("MiniCPM and Rapid initial plans", "benchmarks/architecture-sweep/minicpm-rapid-plans.json"),
+                    ("Corrected admission plans", "benchmarks/architecture-sweep/minicpm-rapid-retry-plans.json"),
+                    ("Qwen4 native VLM and MLX-LM source controls", "benchmarks/architecture-sweep/qwen-mlx-recovery-plans.json"),
                     ("Windows reproduction and pins", "benchmarks/architecture-sweep/windows-reproduction.md"),
                     ("Windows runner checksum inventory", "benchmarks/architecture-sweep/windows-runner-checksums.json"),
                     ("Mac runtime reproduction", "benchmarks/top-runtime-sweep/README.md"),
@@ -194,6 +198,7 @@ FEATURED_RESULTS = {
 
 # The source reports also contain setup, prospective, and publisher material.
 REFERENCE_HEADINGS = {
+    "Current fleet model selection",
     "Apple Silicon ranked model choices", "Apple Silicon runtime compatibility", "Apple Silicon optimization priorities",
     "RTX 3090 ranked model choices", "RTX 3090 placement compatibility", "RTX 3090 optimization priorities",
     "Model and runtime inventory", "Test equipment and checkpoints",

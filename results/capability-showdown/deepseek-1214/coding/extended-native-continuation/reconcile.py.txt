@@ -1,0 +1,93 @@
+"""Core reconciliation component for out-of-order, duplicated inventory events.
+
+Pure standard library; no third-party dependencies.
+"""
+
+from collections.abc import Mapping
+
+
+def _is_int(value):
+    """True for real integers, excluding bool (bool is a subclass of int)."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _valid_event(event):
+    """Return True iff *event* is a well-formed event mapping."""
+    if not isinstance(event, Mapping):
+        return False
+    try:
+        event_id = event["id"]
+        ts = event["ts"]
+        sku = event["sku"]
+        delta = event["delta"]
+    except (KeyError, TypeError):
+        return False
+    return (
+        isinstance(event_id, str)
+        and event_id != ""
+        and isinstance(sku, str)
+        and sku != ""
+        and _is_int(ts)
+        and ts >= 0
+        and _is_int(delta)
+        and delta != 0
+    )
+
+
+def reconcile(initial, events):
+    """Reconcile *initial* stock with a stream of inventory *events*.
+
+    Returns a JSON-serializable dict with exactly the keys ``stock``,
+    ``applied``, ``rejected``, ``duplicate_count`` and ``invalid_count``.
+    Neither *initial* nor any event mapping is mutated.
+    """
+    # Copy initial stock without mutating the caller's mapping.  Preserve
+    # zero quantities and insertion order.
+    stock = {}
+    if isinstance(initial, Mapping):
+        for sku, qty in initial.items():
+            stock[sku] = qty
+
+    # First pass: validate every row and count invalid rows before dedup.
+    valid_rows = []  # (ts, id, input_index, event)
+    invalid_count = 0
+    for index, event in enumerate(events):
+        if _valid_event(event):
+            valid_rows.append((event["ts"], event["id"], index, event))
+        else:
+            invalid_count += 1
+
+    # Process in ascending (ts, id), with original input order breaking ties.
+    valid_rows.sort(key=lambda row: (row[0], row[1], row[2]))
+
+    seen_ids = set()
+    applied = []
+    rejected = []
+    duplicate_count = 0
+
+    for ts, event_id, index, event in valid_rows:
+        if event_id in seen_ids:
+            # Any later well-formed occurrence of an already-seen id is a
+            # duplicate, even if the first occurrence was rejected.
+            duplicate_count += 1
+            continue
+        seen_ids.add(event_id)
+
+        sku = event["sku"]
+        delta = event["delta"]
+        current = stock.get(sku, 0)
+        new_qty = current + delta
+        if new_qty < 0:
+            # Reject: do not add an unseen SKU to the stock result.
+            rejected.append(event_id)
+        else:
+            stock[sku] = new_qty
+            applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

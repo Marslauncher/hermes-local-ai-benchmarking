@@ -1,0 +1,227 @@
+{
+  "model_id": "deepseek-1214",
+  "model": "deepseek-1214",
+  "provider": "custom local",
+  "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
+  "harness": "native Hermes Agent CLI",
+  "category": "coding",
+  "host": "Windows 3090 B",
+  "status": "timeout",
+  "started_utc": "2026-12-18T21:29:51.815652+00:00",
+  "wall_s": 330.257,
+  "reasoning_requested": "Medium",
+  "reasoning_effective": "Medium requested; server thinking budget 256 tokens (prior qualified bounded configuration)",
+  "input_tokens": 10328,
+  "output_tokens": 2524,
+  "cache_read_tokens": 15442,
+  "reasoning_tokens": 635,
+  "decode_tok_s": 10.611,
+  "e2e_tok_s": 7.643,
+  "tokens_source": "Hermes session aggregate usage",
+  "tool_calls": {
+    "read_file": 5,
+    "write_file": 2,
+    "patch": 1
+  },
+  "tool_errors": 0,
+  "final_answer_present": false,
+  "output": "reconcile.py",
+  "output_present": true,
+  "runtime": "Abyss v1.3.266 isolated DSML fix",
+  "runtime_revision": "b69a647e8642e1c2ffadac2d34029c190a7698a6",
+  "model_revision": "fa6c9f4c3e5963f9242eb331b457d9f6e44e0baa",
+  "quant": "GSQ-RCO-IQ2_XXS + Q3_K Engram",
+  "context_tokens": 65536,
+  "placement": "GPU + RAM + staged SSD experts",
+  "cumulative_wall_s": 660.474,
+  "cumulative_output_tokens": 3768,
+  "run_scope": "native continuation of first-pass isolated Hermes root session",
+  "continuation_from": "initial",
+  "additional_budget_s": 300,
+  "continuation_outer_timeout_s": 330,
+  "frozen_policy_retained": true,
+  "additional_tool_calls": {
+    "read_file": 2,
+    "write_file": 1,
+    "patch": 1
+  },
+  "cumulative_api_call_count": 6,
+  "cumulative_input_tokens": 16059,
+  "cumulative_e2e_tok_s": 5.705,
+  "prior_session_usage": {
+    "input_tokens": 5731,
+    "output_tokens": 1244,
+    "reasoning_tokens": 298,
+    "cache_read_tokens": 8905,
+    "usage_source": "Hermes session aggregate",
+    "api_call_count": 3
+  },
+  "continuation_prompt_sha256": "c4b42fc68c1816b3fd2476de75aba864807eac20f9e6dac0b9e49c5b7b302b3d",
+  "api_call_count": 3,
+  "provider_decode_requests": 3,
+  "run_budget_s": 300,
+  "hermes_python": "3.11.15",
+  "hermes_openai_sdk": "2.24.0",
+  "hermes_overlay": true,
+  "server_still_ready": true,
+  "generated_artifacts": [
+    "reconcile.py",
+    "test_reconcile.py"
+  ],
+  "cli_exit_code": null,
+  "grade": {
+    "artifacts": [
+      {
+        "bytes": 2855,
+        "file": "reconcile.py",
+        "sha256": "18eab81cda4d06244760cca4f3b2b386e5a6b953aa631563ea2d8a9919c0cd0f"
+      },
+      {
+        "bytes": 4783,
+        "file": "test_reconcile.py",
+        "sha256": "88b140acf320f72afd4098c72dbd26e119a812fe44cc10167904321985492349"
+      }
+    ],
+    "assessed_score": 100,
+    "case": "coding",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Parseable reconciliation function",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "12/12",
+        "max_points": 75,
+        "name": "Hidden contract cases",
+        "points": 75,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Input immutability",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "5 test functions, 19 assertions; static inspection",
+        "max_points": 5,
+        "name": "Independent authored unit tests",
+        "points": 5,
+        "verified": true
+      }
+    ],
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "metrics": {
+      "coding_isolation": "restricted AST and builtins; outer tool process sandbox",
+      "fixture_files": {
+        "example.json": {
+          "sha256": "ff33149c17ff225f9afad70216ab5455217f1f64120f4f001e9247146e856796",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "hidden_tests": [
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "empty"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "new SKU"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "ordered and sorted"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "duplicates and rejected events"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "identical timestamp ID stable"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "same timestamp ID input tie"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "invalid fields and types"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "malformed duplicate"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "unseen rejection no key"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "preserve zero and independent keys"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "large integers"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "many out-of-order events"
+        }
+      ]
+    },
+    "prompt_sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+    "score": 100,
+    "status": "complete"
+  },
+  "score": 100,
+  "phase": "extended",
+  "artifacts": [
+    {
+      "name": "reconcile.py",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/extended-native-continuation/reconcile.py.txt",
+      "sha256": "18eab81cda4d06244760cca4f3b2b386e5a6b953aa631563ea2d8a9919c0cd0f",
+      "source_sha256": "18eab81cda4d06244760cca4f3b2b386e5a6b953aa631563ea2d8a9919c0cd0f"
+    },
+    {
+      "name": "test_reconcile.py",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/extended-native-continuation/test_reconcile.py.txt",
+      "sha256": "88b140acf320f72afd4098c72dbd26e119a812fe44cc10167904321985492349",
+      "source_sha256": "88b140acf320f72afd4098c72dbd26e119a812fe44cc10167904321985492349"
+    },
+    {
+      "name": "provider-boundary.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/extended-native-continuation/provider-boundary.json",
+      "sha256": "1b83fedd17081e5da66f853e84b9bbae1bd0d584eceac8f29789f5658b0198cd",
+      "source_sha256": "1b83fedd17081e5da66f853e84b9bbae1bd0d584eceac8f29789f5658b0198cd"
+    },
+    {
+      "name": "engine-telemetry.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/extended-native-continuation/engine-telemetry.json",
+      "sha256": "b059475d6e6da16cbaf2bba74a93e8be1a7a2ab87cf6eb843966924fc896aff6",
+      "source_sha256": "b059475d6e6da16cbaf2bba74a93e8be1a7a2ab87cf6eb843966924fc896aff6"
+    }
+  ]
+}

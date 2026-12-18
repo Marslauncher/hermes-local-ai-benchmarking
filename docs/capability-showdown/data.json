@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-18T21:30:20.989592+00:00",
+  "updated_utc": "2026-12-18T21:36:44.989245+00:00",
   "models": [
     {
       "id": "astra-63",
@@ -152,20 +152,6 @@
     "The local shortlist represents five distinct checkpoints previously exercised on standalone RTX 3090 hardware. Prior results establish eligibility and are linked on model cards. New scores are populated only by actual runs of this suite; prior unrelated tests cannot fill them."
   ],
   "runs": [
-    {
-      "model_id": "self-forge-35b",
-      "category": "dashboards",
-      "host": "Windows 3090 A",
-      "status": "blocked",
-      "reasoning_requested": "Medium",
-      "score": null,
-      "run_id": "self-forge-35b-dashboards-first_pass",
-      "phase": "first_pass",
-      "finished_utc": null,
-      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/dashboards/receipt.json",
-      "outputs": [],
-      "notes": "disk I/O error"
-    },
     {
       "model_id": "self-forge-35b",
       "category": "object_design",
@@ -4191,6 +4177,179 @@
         "Correct primary-source citations": "15/15",
         "Bounded and jittered retry policy": "5/5",
         "Retrieval scope honestly labeled": "5/5"
+      }
+    },
+    {
+      "model_id": "self-forge-35b",
+      "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
+      "category": "dashboards",
+      "host": "Windows 3090 A",
+      "status": "timeout",
+      "started_utc": "2026-12-18T21:28:32.491573+00:00",
+      "wall_s": 330.138,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested, provider effective effort unverified",
+      "input_tokens": 6427,
+      "output_tokens": 10739,
+      "reasoning_tokens": 0,
+      "decode_tok_s": 42.977,
+      "e2e_tok_s": 32.529,
+      "tool_calls": {
+        "read_file": 3,
+        "write_file": 1
+      },
+      "notes": "Recovered previously unattempted case after infrastructure error: disk I/O error",
+      "score": 45,
+      "run_id": "self-forge-35b-dashboards-first_pass",
+      "phase": "first_pass",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/dashboards/receipt.json",
+      "outputs": [
+        {
+          "name": "dashboard.html",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/dashboards/dashboard.html.txt",
+          "sha256": "5e553ae02b381f91883577e5955d74f5ee9dcaf684df9214f4ebbaab68882698",
+          "source_sha256": "5e553ae02b381f91883577e5955d74f5ee9dcaf684df9214f4ebbaab68882698"
+        },
+        {
+          "name": "receipt.blocked-original.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/dashboards/receipt.blocked-original.json",
+          "sha256": "532ded273aada04cb379c2bc28d2f7bff4d77d9da9a305d560e58241dd67e6cc",
+          "source_sha256": "532ded273aada04cb379c2bc28d2f7bff4d77d9da9a305d560e58241dd67e6cc"
+        },
+        {
+          "name": "dashboard-preview.png",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/dashboards/dashboard-preview.png",
+          "sha256": "d052aab5ba1b8960e20140a5c31677f166a37d905d7ebf7e78b2a77bf754a748",
+          "source_sha256": "d052aab5ba1b8960e20140a5c31677f166a37d905d7ebf7e78b2a77bf754a748"
+        },
+        {
+          "name": "visual-review.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/dashboards/visual-review.json",
+          "sha256": "ccabaa91ef80dc6b5aff2fcb67fd4eed1638402417891ffd90db6f19386352f1",
+          "source_sha256": "ccabaa91ef80dc6b5aff2fcb67fd4eed1638402417891ffd90db6f19386352f1"
+        }
+      ],
+      "preview": "previews/self-forge-35b-dashboards.png",
+      "provider_api_calls": 4,
+      "visual_review": {
+        "schema_version": 1,
+        "rubric_version": "1.0",
+        "model_id": "self-forge-35b",
+        "category": "dashboards",
+        "review_scope": "single-reviewer subjectively assessed cohort-shuffled rendered preview; objective functional score separate; actual rendered artifact recovered despite final Hermes workflow timeout",
+        "anonymous_id": "ae36c12b",
+        "preview_sha256": "d052aab5ba1b8960e20140a5c31677f166a37d905d7ebf7e78b2a77bf754a748",
+        "subjective_score": 42,
+        "max_score": 100,
+        "dimensions": [
+          {
+            "name": "Information hierarchy",
+            "score": 10,
+            "max_score": 20,
+            "observation": "The dark page shell has a clear title, three summary cards, toolbar and two result panels. The absence of the device inventory leaves the main information hierarchy incomplete."
+          },
+          {
+            "name": "Operational clarity",
+            "score": 3,
+            "max_score": 20,
+            "observation": "All summary devices read zero despite the supplied fixture. The screenshot contains no subnet rows, IPs, named devices, port badges, statuses or latency graphs and offers almost no usable operational evidence."
+          },
+          {
+            "name": "Visual consistency and craft",
+            "score": 13,
+            "max_score": 20,
+            "observation": "The navy palette, restrained border treatment, consistent text weights and aligned result cards indicate a competent visual shell. No populated tables or graphical details render for evaluating data-level craftsmanship."
+          },
+          {
+            "name": "Readability and visual accessibility",
+            "score": 11,
+            "max_score": 20,
+            "observation": "The header, labels and result-panel guidance are legible with reasonable contrast. The required inventory-derived information is entirely absent, limiting the usability of the otherwise readable presentation."
+          },
+          {
+            "name": "Layout and density",
+            "score": 5,
+            "max_score": 20,
+            "observation": "The upper shell is compact and centered, but an enormous empty area occupies the remainder of the desktop viewport because the inventory never renders. The page cannot communicate the required six-device overview."
+          }
+        ],
+        "summary": "A visually coherent dashboard shell that fails to render its device inventory. The actual screenshot shows zero counts and an empty main area; the model-generated JavaScript has an independently verified syntax error, leaving the styling usable only as an incomplete shell.",
+        "attempt_scope": "timeout_artifact",
+        "independent_syntax_evidence": "node --check returned SyntaxError: Invalid left-hand side in assignment at if (cls) n.class-name = cls;"
+      },
+      "checks": {
+        "Self-contained offline dashboard": "15/15",
+        "Fixture addresses, vendors and subnet structure embedded": "10/10",
+        "Responsive layout, accessible controls and styles": "10/10",
+        "Automation selectors present": "10/10",
+        "Six real rendered device rows": "0/8",
+        "Counts": "0/7",
+        "Historical graphs in every row": "0/7",
+        "Offline toggle": "0/8",
+        "Subnet filter": "0/8",
+        "Simulated scan selection": "0/10",
+        "Device detail interaction": "0/7"
+      }
+    },
+    {
+      "model_id": "deepseek-1214",
+      "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
+      "category": "coding",
+      "host": "Windows 3090 B",
+      "status": "timeout",
+      "started_utc": "2026-12-18T21:29:51.815652+00:00",
+      "wall_s": 330.257,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; server thinking budget 256 tokens (prior qualified bounded configuration)",
+      "input_tokens": 10328,
+      "output_tokens": 2524,
+      "reasoning_tokens": 635,
+      "decode_tok_s": 10.611,
+      "e2e_tok_s": 7.643,
+      "tool_calls": {
+        "read_file": 5,
+        "write_file": 2,
+        "patch": 1
+      },
+      "score": 100,
+      "run_id": "deepseek-1214-coding-extended-native-continuation",
+      "phase": "extended",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/extended-native-continuation/receipt.json",
+      "outputs": [
+        {
+          "name": "reconcile.py",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/extended-native-continuation/reconcile.py.txt",
+          "sha256": "18eab81cda4d06244760cca4f3b2b386e5a6b953aa631563ea2d8a9919c0cd0f",
+          "source_sha256": "18eab81cda4d06244760cca4f3b2b386e5a6b953aa631563ea2d8a9919c0cd0f"
+        },
+        {
+          "name": "test_reconcile.py",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/extended-native-continuation/test_reconcile.py.txt",
+          "sha256": "88b140acf320f72afd4098c72dbd26e119a812fe44cc10167904321985492349",
+          "source_sha256": "88b140acf320f72afd4098c72dbd26e119a812fe44cc10167904321985492349"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/extended-native-continuation/provider-boundary.json",
+          "sha256": "1b83fedd17081e5da66f853e84b9bbae1bd0d584eceac8f29789f5658b0198cd",
+          "source_sha256": "1b83fedd17081e5da66f853e84b9bbae1bd0d584eceac8f29789f5658b0198cd"
+        },
+        {
+          "name": "engine-telemetry.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/extended-native-continuation/engine-telemetry.json",
+          "sha256": "b059475d6e6da16cbaf2bba74a93e8be1a7a2ab87cf6eb843966924fc896aff6",
+          "source_sha256": "b059475d6e6da16cbaf2bba74a93e8be1a7a2ab87cf6eb843966924fc896aff6"
+        }
+      ],
+      "provider_api_calls": 3,
+      "notes": "native continuation of first-pass isolated Hermes root session; cumulative wall 660.474s; cumulative generated 3768 tokens.",
+      "checks": {
+        "Parseable reconciliation function": "10/10",
+        "Hidden contract cases": "75/75",
+        "Input immutability": "10/10",
+        "Independent authored unit tests": "5/5"
       }
     }
   ]

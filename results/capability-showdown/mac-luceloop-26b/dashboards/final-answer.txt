@@ -1,0 +1,11 @@
+Done. `dashboard.html` is in the case directory, self-contained (inline CSS/JS, no external requests), verified written.
+
+What it contains:
+- Inline fixture data for all six devices across four subnets, grouped in visually separated subnet sections with ranges.
+- Global counts: `#total-count`, `#online-count`, `#offline-count` (fixture-wide, not filtered).
+- Controls: `#hide-offline` checkbox (unchecked on load), `#subnet-filter` select (all + the four /24s), `#scan-selected` button — keyboard-focusable with labels/aria-labels; rows expose `data-ip`, `.device-select` checkboxes, `.details-button` buttons, and per-row SVG sparklines (with null-gap handling and aria-labels).
+- Offline indicator: red left border, OFFLINE pill, "offline" badge, red graph; online rows show the green pill/graph.
+- `#device-detail` reveals IP, name, subnet, status, manufacturer, loss, ports, avg/min/max latency, and a larger SVG history chart.
+- Simulated scan renders selected visible devices (with selected IPs and open port numbers) into `#scan-results`; nothing runs against a live network.
+
+Validation note: the file was written and hash-verified by the write tool, but I could not execute the JS — this environment blocks script-execution commands (node -e / heredoc), so runtime verification in a browser wasn't possible from here. The HTML/JS is static, standard, and has no dependencies; I'd suggest a quick open in a browser before shipping.

@@ -1,0 +1,265 @@
+{
+  "model_id": "mac-luceloop-26b",
+  "provider": "custom",
+  "reported_model": "capability-luceloop",
+  "hermes_revision": "364f6582025d4c9c85690e1030924699f175b02d",
+  "harness": "native Hermes CLI",
+  "category": "image_generation",
+  "host": "Mac B",
+  "status": "complete",
+  "started_utc": "2026-12-18T23:38:40.127368+00:00",
+  "ended_utc": "2026-12-18T23:40:23.208425+00:00",
+  "wall_s": 103.076,
+  "reasoning_requested": "Medium",
+  "reasoning_effective": "Medium requested; provider model-specific reasoning strength unverified",
+  "input_tokens": 3379,
+  "output_tokens": 9263,
+  "cache_read_tokens": 172288,
+  "cache_write_tokens": 0,
+  "reasoning_tokens": 333,
+  "decode_tok_s": 100.188,
+  "e2e_tok_s": 89.866,
+  "tool_calls": {
+    "terminal": 7,
+    "read_file": 1,
+    "tool_search": 1,
+    "write_file": 2,
+    "patch": 2,
+    "search_files": 1
+  },
+  "tool_errors": 4,
+  "runtime": "Splash 1.8.0 · Inkling DFlash 2 · INT8 KV",
+  "runtime_revision": "9075511356aaa9e16cd5efcc52b75aff50b16e06",
+  "quant": "UD-Q8_K_XL",
+  "context_tokens": 65536,
+  "placement": "Metal / unified memory; INT8 KV",
+  "provider_requests": 15,
+  "api_call_count": 15,
+  "provider_decode_requests": 15,
+  "run_budget_s": 300,
+  "hermes_python": "3.11.16",
+  "hermes_openai_sdk": "2.24.0",
+  "generated_artifacts": [
+    "artwork.svg",
+    "native-image.png",
+    "image-backend.json"
+  ],
+  "cli_exit_code": 0,
+  "decode_measurement": "provider log token-weighted active decode",
+  "provider_completed_requests": 15,
+  "first_token_s": 0.666,
+  "reasoning_effort_sent": "medium",
+  "draft_revision": "4f9088ea66c21f2b99ed657d1941c306b03e84d2",
+  "checkpoint": "LuceLoop 26B Fast",
+  "draft_bytes": 989975616,
+  "visible_final_answer": true,
+  "hermes_aiohttp": "3.14.3",
+  "grade": {
+    "artifacts": [
+      {
+        "bytes": 10298,
+        "file": "artwork.svg",
+        "sha256": "49479fa3ad31b875c80301bbbf5d6fb28a83728d8ba36ca5f18050e07709eca7"
+      },
+      {
+        "bytes": 100822,
+        "file": "artwork-preview.png",
+        "sha256": "044431b39990517bf3716167c0183f3cc73ee74293b01bb255edb3f6b6b01a37"
+      },
+      {
+        "bytes": 100822,
+        "file": "native-image.png",
+        "sha256": "044431b39990517bf3716167c0183f3cc73ee74293b01bb255edb3f6b6b01a37"
+      },
+      {
+        "bytes": 766,
+        "file": "image-backend.json",
+        "sha256": "ae7dcf2ad049a40e350e68d44ef7a726325315be62ca8405cf828fa6f8fd8941"
+      }
+    ],
+    "assessed_score": 100,
+    "case": "image_generation",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Valid standalone safe SVG",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Correct illustration canvas",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 25,
+        "name": "All required conceptual groups contain shapes",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Visible title and station branding",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Monitoring labels and markers",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 5,
+        "name": "Meaningful accessible title and description",
+        "points": 5,
+        "verified": true
+      },
+      {
+        "detail": "53 explicit colors and 78 graphics",
+        "max_points": 10,
+        "name": "Palette and illustration complexity",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "100.0% opaque pixels, 2881 sampled colors",
+        "max_points": 15,
+        "name": "Image rendered with usable coverage and visual variation",
+        "points": 15,
+        "verified": true
+      }
+    ],
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "metrics": {
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "image_modality": "SVG vector generation",
+      "native_raster": {
+        "backend": {
+          "native_raster_generation_available": false,
+          "notes": "No native image-generation tool was available to this session. Per the task, no other model/vendor generator was used. The PNG is a plain renderer output of the mandatory SVG, not an independent generation.",
+          "raster_image": {
+            "backend": "rsvg-convert (librsvg renderer) rasterizing the generated SVG - NOT an AI/diffusion image generation",
+            "file": "native-image.png",
+            "status": "rendered preview of the same artwork, provided as a convenience artifact"
+          },
+          "vector_artwork": {
+            "backend": "text-model-authored SVG (hand-coded vector markup; no external image generator, no raster asset, no fonts)",
+            "canvas": "1024x768",
+            "file": "artwork.svg",
+            "status": "complete"
+          }
+        },
+        "included_in_shared_score": false,
+        "status": "artifact_reported_unverified"
+      }
+    },
+    "prompt_sha256": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+    "score": 100,
+    "status": "complete"
+  },
+  "score": 100,
+  "visual_review": {
+    "schema_version": 1,
+    "rubric_version": "1.0",
+    "model_id": "mac-luceloop-26b",
+    "category": "image_generation",
+    "review_scope": "single-reviewer subjectively assessed cohort-shuffled rendered preview; objective functional score separate",
+    "anonymous_id": "8df4861c",
+    "preview_sha256": "044431b39990517bf3716167c0183f3cc73ee74293b01bb255edb3f6b6b01a37",
+    "subjective_score": 85,
+    "max_score": 100,
+    "dimensions": [
+      {
+        "name": "Composition and hierarchy",
+        "score": 18,
+        "max_score": 20,
+        "observation": "Large serif title at upper left, central warm sun and a right-sided lighthouse establish a deliberate diagonal balance. The status panel anchors the lower left and leaves visible ocean around the light path."
+      },
+      {
+        "name": "Readability and information",
+        "score": 15,
+        "max_score": 20,
+        "observation": "Title and lab branding are immediately legible, and the labeled link and latency markers are effective. The uptime entry extends below the status panel border, a noticeable layout flaw in the otherwise clear text treatment."
+      },
+      {
+        "name": "Color and contrast",
+        "score": 18,
+        "max_score": 20,
+        "observation": "The navy atmosphere, warm coral horizon, golden light and teal status accents are coherent and strongly differentiated. The darker birds and some foreground wave lines have limited contrast."
+      },
+      {
+        "name": "Illustration craftsmanship",
+        "score": 17,
+        "max_score": 20,
+        "observation": "The striped lighthouse, light rays, horizon glow, angular cliff and layered water form a recognizable dawn illustration. The simple rectangular tower and stylized horizontal reflection remain geometric rather than richly detailed."
+      },
+      {
+        "name": "Originality and brief fulfillment",
+        "score": 17,
+        "max_score": 20,
+        "observation": "The vector poster combines a coastal illustration with a distinctive instrument-style status panel and restrained typographic treatment. The overflowing final status row detracts from the finished feel."
+      }
+    ],
+    "summary": "An attractive editorial-style coastal poster with a strong sunrise color treatment and prominent lighthouse. The monitoring panel has an obvious lower-row overflow. Independently rendered SVG is valid; the additional PNG is byte-identical to that renderer output, and the backend explicitly confirms that native raster generation was unavailable."
+  },
+  "phase": "first_pass",
+  "artifacts": [
+    {
+      "name": "artwork.svg",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/image_generation/artwork.svg.txt",
+      "sha256": "49479fa3ad31b875c80301bbbf5d6fb28a83728d8ba36ca5f18050e07709eca7",
+      "source_sha256": "49479fa3ad31b875c80301bbbf5d6fb28a83728d8ba36ca5f18050e07709eca7"
+    },
+    {
+      "name": "native-image.png",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/image_generation/native-image.png",
+      "sha256": "044431b39990517bf3716167c0183f3cc73ee74293b01bb255edb3f6b6b01a37",
+      "source_sha256": "044431b39990517bf3716167c0183f3cc73ee74293b01bb255edb3f6b6b01a37"
+    },
+    {
+      "name": "image-backend.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/image_generation/image-backend.json",
+      "sha256": "ae7dcf2ad049a40e350e68d44ef7a726325315be62ca8405cf828fa6f8fd8941",
+      "source_sha256": "ae7dcf2ad049a40e350e68d44ef7a726325315be62ca8405cf828fa6f8fd8941"
+    },
+    {
+      "name": "provider-boundary.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/image_generation/provider-boundary.json",
+      "sha256": "98a4bc7289c8a1a9c3628a8b5ccf40ca51fd9839eced1956887ca9955da92aaf",
+      "source_sha256": "98a4bc7289c8a1a9c3628a8b5ccf40ca51fd9839eced1956887ca9955da92aaf"
+    },
+    {
+      "name": "final-answer.txt",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/image_generation/final-answer.txt",
+      "sha256": "6ba6be63fe732e88dbb24dd3ee5f37c8d52e32702ebe4314b147203a81b05e53",
+      "source_sha256": "6ba6be63fe732e88dbb24dd3ee5f37c8d52e32702ebe4314b147203a81b05e53"
+    },
+    {
+      "name": "artwork-preview.png",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/image_generation/artwork-preview.png",
+      "sha256": "044431b39990517bf3716167c0183f3cc73ee74293b01bb255edb3f6b6b01a37",
+      "source_sha256": "044431b39990517bf3716167c0183f3cc73ee74293b01bb255edb3f6b6b01a37"
+    },
+    {
+      "name": "visual-review.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/image_generation/visual-review.json",
+      "sha256": "519bd50469e5c23aa59e845bfebe5e3580bbafd788b0817e0fa437c5a4f0bb88",
+      "source_sha256": "519bd50469e5c23aa59e845bfebe5e3580bbafd788b0817e0fa437c5a4f0bb88"
+    }
+  ]
+}

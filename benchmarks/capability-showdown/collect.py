@@ -141,7 +141,16 @@ def main():
             cell['checks']=summary
             cell['notes']=(cell.get('notes','')+' '+('Native raster output is reported separately. ' if cid=='image_generation' else '')).strip()
             if cid=='image_generation':
-                cell['notes'] += ' Raster output: '+('present' if (run/'case'/'native-image.png').exists() else 'not produced')+'.'
+                native=run/'case'/'native-image.png';rendered=run/'case'/'artwork-preview.png'
+                backend=grade.get('metrics',{}).get('native_raster',{}).get('backend') or {}
+                if native.is_file() and rendered.is_file() and native.read_bytes()==rendered.read_bytes():
+                    cell['notes'] += ' Additional PNG is byte-identical to the independently rendered SVG, not a separate native raster generation.'
+                elif native.is_file() and backend.get('native_raster_generation_available') is False:
+                    cell['notes'] += ' Raster-format output reported; the backend explicitly states native raster generation unavailable.'
+                elif native.is_file():
+                    cell['notes'] += ' Raster-format output present; native generation independently unverified.'
+                else:
+                    cell['notes'] += ' Native raster output not produced.'
             if cid=='websearch' and grade.get('metrics'):
                 cell['notes']+=' Retrieval: '+str(grade['metrics'])[:450]
         if sanitized.get('supplemental_diagnostic'):

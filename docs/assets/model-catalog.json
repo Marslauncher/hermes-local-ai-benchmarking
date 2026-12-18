@@ -155,6 +155,10 @@
         {
           "label": "Ora 3.5 bpw on Mac B",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#ora-35-bpw-on-mac-b"
+        },
+        {
+          "label": "Ora and stock 64K matched direct/native/repository screen",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#ora-versus-stock-qwen4-at-matched-64k-runtime-cap"
         }
       ]
     },
@@ -1996,7 +2000,7 @@
       "type": "Hybrid MoE",
       "format": "MLX / Safetensors",
       "quantization": "Publisher MLX 4-bit",
-      "description": "Official LiquidAI MLX model tested with dedicated Molten Metal kernels; native coding quality needs further qualification.",
+      "description": "Official LiquidAI 4-bit MLX model measured independently under Molten, MLX-LM and additional candidate engines. Native quality and blocked cases are recorded separately.",
       "sizeBasis": "Three weight files, excludes tokenizer/config and any runtime files.",
       "revision": "667408d494bde191c2cb9dd4f4549827816b9275",
       "diskBytes": 13567294335,
@@ -2031,8 +2035,111 @@
       ],
       "benchmarks": [
         {
-          "label": "Molten standalone screening",
-          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-molten-standalone-screening"
+          "label": "LFM2.5 runtime comparisons",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons"
+        }
+      ]
+    },
+    {
+      "id": "lfm25-24b-gguf",
+      "name": "LFM2.5-24B-A2B · Q4_K_M GGUF",
+      "role": "Inference target",
+      "type": "Hybrid MoE",
+      "format": "GGUF",
+      "quantization": "Q4_K_M",
+      "description": "Official LiquidAI GGUF target, separate quantization from matched MLX controls. Mac A llama.cpp b13435 Metal measured direct, typed calls, recall and native checks.",
+      "sizeBasis": "Publisher GGUF payload file.",
+      "revision": "d790f111166905bfb36a81e12a403701ac23a1ca",
+      "diskBytes": 14526258464,
+      "files": [
+        {
+          "label": "LFM2.5-24B-A2B-Q4_K_M.gguf",
+          "url": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/blob/d790f111166905bfb36a81e12a403701ac23a1ca/LFM2.5-24B-A2B-Q4_K_M.gguf",
+          "bytes": 14526258464
+        }
+      ],
+      "parameters": "24B total, approximately 2B active",
+      "context": "65,536 configured; real input tiers in receipt.",
+      "sources": [
+        {
+          "label": "Pinned checkpoint",
+          "url": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/tree/d790f111166905bfb36a81e12a403701ac23a1ca"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "LFM runtime sweep",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons"
+        }
+      ]
+    },
+    {
+      "id": "lfm25-qad-q4-gguf",
+      "name": "LFM2.5-24B-A2B · QAD Q4_0 GGUF",
+      "role": "Inference target",
+      "type": "Hybrid MoE",
+      "format": "GGUF",
+      "quantization": "QAD-Q4_0",
+      "description": "Genuine full CUDA target and KV measured on RTX 3090. Direct quality passed at 4096 output cap after numeric separator-aware tool evaluation; native Hermes pending.",
+      "sizeBasis": "One official GGUF model payload.",
+      "revision": "d790f111166905bfb36a81e12a403701ac23a1ca",
+      "diskBytes": 13578190880,
+      "files": [
+        {
+          "label": "LFM2.5-24B-A2B-QAD-Q4_0.gguf",
+          "url": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/blob/d790f111166905bfb36a81e12a403701ac23a1ca/LFM2.5-24B-A2B-QAD-Q4_0.gguf",
+          "bytes": 13578190880
+        }
+      ],
+      "parameters": "24B total, ~2B active",
+      "context": "65,536 configured; actual inputs in receipt.",
+      "sources": [
+        {
+          "label": "Pinned checkpoint",
+          "url": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/tree/d790f111166905bfb36a81e12a403701ac23a1ca"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Measured direct runtime screen",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-lfm25-qad-reasoning-budget-screen"
+        }
+      ]
+    },
+    {
+      "id": "minicpm5-15b-q8-gguf",
+      "name": "MiniCPM5-15B-A2.5B · Q8_0 GGUF",
+      "role": "Inference target",
+      "type": "Sparse MoE",
+      "format": "GGUF",
+      "quantization": "Q8_0",
+      "description": "Verified full CUDA on RTX 3090 A. Initial Off direct prompts and recall passed; typed tool failed initially, followed by corrected official-card sampling and four successful typed variants with one native dependency-stages acceptance. Requested Low, effective level unverified.",
+      "sizeBasis": "One official GGUF model payload.",
+      "revision": "b88a7997e986940c7c55bb6f584ff73d2322ae66",
+      "diskBytes": 15971711008,
+      "files": [
+        {
+          "label": "MiniCPM5-15B-A2.5B-Q8_0.gguf",
+          "url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/blob/b88a7997e986940c7c55bb6f584ff73d2322ae66/MiniCPM5-15B-A2.5B-Q8_0.gguf",
+          "bytes": 15971711008
+        }
+      ],
+      "parameters": "15B total, ~2.5B active",
+      "context": "65,536 configured; actual inputs in receipt.",
+      "sources": [
+        {
+          "label": "Pinned checkpoint",
+          "url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/tree/b88a7997e986940c7c55bb6f584ff73d2322ae66"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Measured direct runtime screen",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-minicpm5-q8-standalone-screening"
+        },
+        {
+          "label": "Typed and native retry",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-minicpm5-typed-tool-and-native-retry"
         }
       ]
     }

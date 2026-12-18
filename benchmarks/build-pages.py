@@ -49,6 +49,7 @@ SUITES = (
                     ("Checksum model staging", "benchmarks/architecture-sweep/stage-hf-model.py"),
                     ("OXiL plans", "benchmarks/architecture-sweep/oxil-plans.json"),
                     ("LFM plans", "benchmarks/architecture-sweep/lfm-plans.json"),
+                    ("Retry and oMLX plans", "benchmarks/architecture-sweep/next-plans.json"),
                     ("Apple ranking and artifact pins", "benchmarks/architecture-sweep/apple-model-ranking.json"),
                     ("Windows ranking and artifact pins", "benchmarks/architecture-sweep/windows-ranked-research.json"),
                     ("Candidate queue", "benchmarks/architecture-sweep/candidate-queue.json")),

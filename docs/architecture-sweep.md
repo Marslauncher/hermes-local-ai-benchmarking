@@ -143,6 +143,9 @@ December 18 UTC standalone API screening, with three fresh shared-code requests 
 | Mac B | unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL | Unsloth llama.cpp b13171-mix-b01aa90 · Unsloth GGUF DFlash2 · manual fit | 65,536 | short | 3 | 431 | 13 | 162.70 | 0.401 | 1.182 | Measured direct/native/repository | [mac-b-unsloth-stock-runtime-matrix](../results/architecture-sweep/mac-b-unsloth-stock-runtime-matrix.json) |
 | Mac B | unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL | Unsloth llama.cpp b13171-mix-b01aa90 · Unsloth GGUF DFlash2 · manual fit | 65,536 | medium | 3 | 2,825 | 13 | 147.66 | 2.593 | 3.453 | Measured direct/native/repository | [mac-b-unsloth-stock-runtime-matrix](../results/architecture-sweep/mac-b-unsloth-stock-runtime-matrix.json) |
 | Mac B | unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL | Unsloth llama.cpp b13171-mix-b01aa90 · Unsloth GGUF DFlash2 · manual fit | 65,536 | long | 3 | 9,755 | 13 | 155.82 | 9.383 | 10.198 | Measured direct/native/repository | [mac-b-unsloth-stock-runtime-matrix](../results/architecture-sweep/mac-b-unsloth-stock-runtime-matrix.json) |
+| Mac B | oracomputing/Qwen4-35B-A3B-Ora-GGUF:3.5bpw | Ora 3.5bpw · Splash 1.8.2 · Inco DFlash2 · 16 GiB expert budget | 65,536 | short | 3 | 430 | 0 | 325.54 | 0.212 | 0.602 | Measured direct/native/repository | [mac-b-ora-splash182-64k](../results/architecture-sweep/mac-b-ora-splash182-64k.json) |
+| Mac B | oracomputing/Qwen4-35B-A3B-Ora-GGUF:3.5bpw | Ora 3.5bpw · Splash 1.8.2 · Inco DFlash2 · 16 GiB expert budget | 65,536 | medium | 3 | 2,826 | 0 | 296.48 | 1.072 | 1.501 | Measured direct/native/repository | [mac-b-ora-splash182-64k](../results/architecture-sweep/mac-b-ora-splash182-64k.json) |
+| Mac B | oracomputing/Qwen4-35B-A3B-Ora-GGUF:3.5bpw | Ora 3.5bpw · Splash 1.8.2 · Inco DFlash2 · 16 GiB expert budget | 65,536 | long | 3 | 9,754 | 0 | 278.52 | 3.745 | 4.201 | Measured direct/native/repository | [mac-b-ora-splash182-64k](../results/architecture-sweep/mac-b-ora-splash182-64k.json) |
 | Windows 3090 A | Qwen4 GGML GGUF Q4_K_M | llama.cpp b13435 · manual fit · default CUDA graphs | 16,384 | short | 3 | 417 | 13 | 45.29 | 1.573 | 4.425 | Measured direct | [windows-a-b13435-moe-fit](../results/architecture-sweep/windows-a-b13435-moe-fit.json) |
 | Windows 3090 A | Qwen4 GGML GGUF Q4_K_M | llama.cpp b13435 · manual fit · default CUDA graphs | 16,384 | medium | 3 | 2,811 | 13 | 46.42 | 6.432 | 9.182 | Measured direct | [windows-a-b13435-moe-fit](../results/architecture-sweep/windows-a-b13435-moe-fit.json) |
 | Windows 3090 A | Qwen4 GGML GGUF Q4_K_M | llama.cpp b13435 · manual fit · default CUDA graphs | 16,384 | long | 3 | 9,741 | 13 | 44.74 | 19.510 | 22.307 | Measured direct | [windows-a-b13435-moe-fit](../results/architecture-sweep/windows-a-b13435-moe-fit.json) |
@@ -186,9 +189,19 @@ Native timings are separate from direct API throughput. Each Mac A case and Mac 
 | Mac B | Unsloth llama.cpp b13171-mix-b01aa90 · MTP4 · manual fit | Typed API round trip + 10K recall | Off | Pass | — | — | — | — | Unmeasured | — | [mac-b-unsloth-stock-runtime-matrix](../results/architecture-sweep/mac-b-unsloth-stock-runtime-matrix.json) |
 | Mac B | Unsloth llama.cpp b13171-mix-b01aa90 · Unsloth GGUF DFlash2 · manual fit | dependency-stages | Low | Pass | — | 76.92 | — | Pass | Pass | — | [mac-b-unsloth-stock-runtime-matrix](../results/architecture-sweep/mac-b-unsloth-stock-runtime-matrix.json) |
 | Mac B | Unsloth llama.cpp b13171-mix-b01aa90 · Unsloth GGUF DFlash2 · manual fit | Typed API round trip + 10K recall | Off | Pass | — | — | — | — | Unmeasured | — | [mac-b-unsloth-stock-runtime-matrix](../results/architecture-sweep/mac-b-unsloth-stock-runtime-matrix.json) |
-| Mac A | Molten 0.1.0 LFM2.5 | inference_diagnostics | Low requested; effective unverified | Pass | 132.75 | 54.15 | 1.00 | 1.00 | Unmeasured | — | [mac-a-lfm25-molten-010](../results/architecture-sweep/mac-a-lfm25-molten-010.json) |
-| Mac A | Molten 0.1.0 LFM2.5 | retry_classifier | Low requested; effective unverified | Fail | 134.93 | 67.84 | 0.67 | 1.00 | Unmeasured | — | [mac-a-lfm25-molten-010](../results/architecture-sweep/mac-a-lfm25-molten-010.json) |
-| Mac A | Molten 0.1.0 LFM2.5 | Typed API round trip + 8.5K recall | Always-on | Pass | — | 1.00 | — | — | Unmeasured | — | [mac-a-lfm25-molten-010](../results/architecture-sweep/mac-a-lfm25-molten-010.json) |
+| Mac B | Ora 3.5bpw · Splash 1.8.2 · Inco DFlash2 · 16 GiB expert budget | dependency-stages | Low | Pass | 179.70 | 33.13 | — | Pass | Pass | 1,615 | [mac-b-ora-splash182-64k](../results/architecture-sweep/mac-b-ora-splash182-64k.json) |
+| Mac B | Ora 3.5bpw · Splash 1.8.2 · Inco DFlash2 · 16 GiB expert budget | Typed API round trip + 10K recall | Off | Pass | — | — | — | — | Unmeasured | — | [mac-b-ora-splash182-64k](../results/architecture-sweep/mac-b-ora-splash182-64k.json) |
+| Mac A | Molten 0.1.0 native Metal LFM2.5 | inference_diagnostics | Low requested; effective unverified | Pass | 132.75 | 54.15 | 1.00 | 1.00 | Unmeasured | — | [mac-a-lfm25-molten-010](../results/architecture-sweep/mac-a-lfm25-molten-010.json) |
+| Mac A | Molten 0.1.0 native Metal LFM2.5 | retry_classifier | Low requested; effective unverified | Fail | 134.93 | 67.84 | 0.67 | 1.00 | Unmeasured | — | [mac-a-lfm25-molten-010](../results/architecture-sweep/mac-a-lfm25-molten-010.json) |
+| Mac A | Molten 0.1.0 native Metal LFM2.5 | Typed API round trip + near-9K recall | Always-on | Pass | — | 1.00 | — | — | Unmeasured | — | [mac-a-lfm25-molten-010](../results/architecture-sweep/mac-a-lfm25-molten-010.json) |
+| Mac A | MLX-LM 0.32.2 / MLX 0.32.5 LFM2.5 | inference_diagnostics | Low requested; effective unverified | Blocked: OSError | — | 155.22 | — | — | Unmeasured | — | [mac-a-lfm25-mlx-lm-0322](../results/architecture-sweep/mac-a-lfm25-mlx-lm-0322.json) |
+| Mac A | MLX-LM 0.32.2 / MLX 0.32.5 LFM2.5 | retry_classifier | Low requested; effective unverified | Blocked: TimeoutExpired | 95.25 | 155.33 | — | — | Unmeasured | — | [mac-a-lfm25-mlx-lm-0322](../results/architecture-sweep/mac-a-lfm25-mlx-lm-0322.json) |
+| Mac A | MLX-LM 0.32.2 / MLX 0.32.5 LFM2.5 | Typed API round trip + near-9K recall | Always-on | Pass | — | 1.16 | — | — | Unmeasured | — | [mac-a-lfm25-mlx-lm-0322](../results/architecture-sweep/mac-a-lfm25-mlx-lm-0322.json) |
+| Mac A | llama.cpp b13435 Metal LFM2.5 | inference_diagnostics | Low requested; effective unverified | Pass | 105.80 | 49.58 | 1.00 | 1.00 | Unmeasured | — | [mac-a-lfm25-llama-b13435](../results/architecture-sweep/mac-a-lfm25-llama-b13435.json) |
+| Mac A | llama.cpp b13435 Metal LFM2.5 | retry_classifier | Low requested; effective unverified | Fail | 104.69 | 96.25 | 0.67 | 1.00 | Unmeasured | — | [mac-a-lfm25-llama-b13435](../results/architecture-sweep/mac-a-lfm25-llama-b13435.json) |
+| Mac A | llama.cpp b13435 Metal LFM2.5 | Typed API round trip + near-9K recall | Always-on | Pass | — | 1.06 | — | — | Unmeasured | — | [mac-a-lfm25-llama-b13435](../results/architecture-sweep/mac-a-lfm25-llama-b13435.json) |
+| Mac A | Rapid-MLX 1.2.1 LFM2.5 | Typed API round trip + near-9K recall | Always-on | Fail | — | 2.27 | — | — | Unmeasured | — | [mac-a-lfm25-rapid-lfm-parser](../results/architecture-sweep/mac-a-lfm25-rapid-lfm-parser.json) |
+| Windows 3090 A | llama.cpp b13435 · MiniCPM5 Q8 | dependency-stages (official-card tool retry) | Low requested; effective unverified | Pass | — | 80.49 | — | Pass | Pass | 0 | [windows-a-minicpm5-q8-tools](../results/architecture-sweep/windows-a-minicpm5-q8-tools.json) |
 
 ## Current repository context checks
 
@@ -202,6 +215,7 @@ One fresh repository input at ~59K tokens per completed Mac B arm. Sustained-mem
 | Mac B | llama.cpp b13435 · Unsloth GGUF DFlash2 · all GPU layers requested, 4096 MiB fit margin, 2048 batch / 512 ubatch | 65,536 | — | — | — | — | — | — | — | Blocked: sustained memory pressure | [mac-b-stock-qwen4-runtime-matrix](../results/architecture-sweep/mac-b-stock-qwen4-runtime-matrix.json) |
 | Mac B | Unsloth llama.cpp b13171-mix-b01aa90 · MTP4 · manual fit | 65,536 | — | — | — | — | — | — | — | Blocked: sustained memory pressure | [mac-b-unsloth-stock-runtime-matrix](../results/architecture-sweep/mac-b-unsloth-stock-runtime-matrix.json) |
 | Mac B | Unsloth llama.cpp b13171-mix-b01aa90 · Unsloth GGUF DFlash2 · manual fit | 65,536 | 59,078 | 13 | 105.26 | 62.474 | 66.113 | 3/3 | Pass | measured | [mac-b-unsloth-stock-runtime-matrix](../results/architecture-sweep/mac-b-unsloth-stock-runtime-matrix.json) |
+| Mac B | Ora 3.5bpw · Splash 1.8.2 · Inco DFlash2 · 16 GiB expert budget | 65,536 | 58,966 | 0 | 214.50 | 25.254 | 27.040 | 3/3 | Pass | measured | [mac-b-ora-splash182-64k](../results/architecture-sweep/mac-b-ora-splash182-64k.json) |
 
 ## Current RTX 3090 placement evidence
 
@@ -216,25 +230,96 @@ GGML Q4_K_M, b13435 CUDA 12.4, Q8 KV, 16,384-token context, no speculation. Dist
 | Windows 3090 B | graphs-off | auto | 19861.46 | — | — | 11501.88 | 212.50 | Measured direct | Pass | [windows-b-b13435-moe-fit](../results/architecture-sweep/windows-b-b13435-moe-fit.json) |
 | Windows 3090 B | graphs-off | manual | 8629.46 | 10986.57 | 11747.31 | — | 212.50 | Blocked; partial observations | Unmeasured | [windows-b-b13435-moe-fit](../results/architecture-sweep/windows-b-b13435-moe-fit.json) |
 
-## LFM2.5 Molten standalone screening
+<a id="lfm25-molten-standalone-screening"></a>
 
-This distinct model uses always-on reasoning and a 256 generated-token cap; short/medium/long actual prompt sizes differ from Qwen4, and its prefix cache is disabled. The measurements are useful within the LFM2.5 cohort, with a matched MLX-LM control in progress. The native Low request does not imply a verified effective effort for this runtime. One coding acceptance failed its answer-status 204 check even though independent code tests and all function checks passed.
+## LFM2.5 standalone runtime comparisons
 
-| Host | Runtime | Input tier | Samples | Actual input (tokens) | Output cap (tokens) | Decode (tok/s) | TTFT (s) | Wall (s) | Evidence |
-|---|---|---|---|---|---|---|---|---|---|
-| Mac A | Molten 0.1.0 | short | 3 | 367 | 256 | 144.47 | 0.175 | 1.940 | [mac-a-lfm25-molten-010](../results/architecture-sweep/mac-a-lfm25-molten-010.json) |
-| Mac A | Molten 0.1.0 | medium | 3 | 2,477 | 256 | 137.64 | 0.595 | 2.447 | [mac-a-lfm25-molten-010](../results/architecture-sweep/mac-a-lfm25-molten-010.json) |
-| Mac A | Molten 0.1.0 | long | 3 | 8,579 | 256 | 123.39 | 2.158 | 4.232 | [mac-a-lfm25-molten-010](../results/architecture-sweep/mac-a-lfm25-molten-010.json) |
+Always-on reasoning and a 256-generated-token cap; the independent LFM prompt tokenizer differs from Qwen4. The first three arms use the official MLX 4-bit checkpoint; llama.cpp uses the separate publisher GGUF Q4_K_M checkpoint. Runtime KV/cache strategies differ. Measure each successful arm as a serving stack and compare Molten/MLX-LM/Rapid against the same-weight MLX controls. Requested native Low does not imply independently verified effective effort. Rapid initially failed before admission; explicit `--tool-call-parser lfm` addresses the missing parser argument in a separately pinned retry. [Next retry and oMLX plans](../benchmarks/architecture-sweep/next-plans.json).
+
+| Host | Target | Runtime | Advertised context (tokens) | Input tier | Samples | Actual input (tokens) | Output cap (tokens) | Decode (tok/s) | TTFT (s) | Wall (s) | State | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mac A | LFM2.5-24B-A2B MLX 4-bit | Molten 0.1.0 native Metal | 65,536 | short | 3 | 367 | 256 | 144.47 | 0.175 | 1.940 | measured native quality failed | [mac-a-lfm25-molten-010](../results/architecture-sweep/mac-a-lfm25-molten-010.json) |
+| Mac A | LFM2.5-24B-A2B MLX 4-bit | Molten 0.1.0 native Metal | 65,536 | medium | 3 | 2,477 | 256 | 137.64 | 0.595 | 2.447 | measured native quality failed | [mac-a-lfm25-molten-010](../results/architecture-sweep/mac-a-lfm25-molten-010.json) |
+| Mac A | LFM2.5-24B-A2B MLX 4-bit | Molten 0.1.0 native Metal | 65,536 | long | 3 | 8,579 | 256 | 123.39 | 2.158 | 4.232 | measured native quality failed | [mac-a-lfm25-molten-010](../results/architecture-sweep/mac-a-lfm25-molten-010.json) |
+| Mac A | LFM2.5-24B-A2B MLX 4-bit | MLX-LM 0.32.2 / MLX 0.32.5 | — | short | 3 | 369 | 256 | 100.43 | 0.168 | 2.707 | measured direct native blocked | [mac-a-lfm25-mlx-lm-0322](../results/architecture-sweep/mac-a-lfm25-mlx-lm-0322.json) |
+| Mac A | LFM2.5-24B-A2B MLX 4-bit | MLX-LM 0.32.2 / MLX 0.32.5 | — | medium | 3 | 2,476 | 256 | 97.43 | 0.698 | 3.308 | measured direct native blocked | [mac-a-lfm25-mlx-lm-0322](../results/architecture-sweep/mac-a-lfm25-mlx-lm-0322.json) |
+| Mac A | LFM2.5-24B-A2B MLX 4-bit | MLX-LM 0.32.2 / MLX 0.32.5 | — | long | 3 | 8,582 | 256 | 88.65 | 2.670 | 5.558 | measured direct native blocked | [mac-a-lfm25-mlx-lm-0322](../results/architecture-sweep/mac-a-lfm25-mlx-lm-0322.json) |
+| Mac A | LFM2.5-24B-A2B MLX 4-bit | Rapid-MLX 1.2.1 | — | — | 0 | — | 256 | — | — | — | Blocked: Private inference server exited during startup | [mac-a-lfm25-rapid-121](../results/architecture-sweep/mac-a-lfm25-rapid-121.json) |
+| Mac A | LFM2.5-24B-A2B GGUF Q4_K_M | llama.cpp b13435 Metal | — | short | 3 | 368 | 256 | 109.91 | 0.197 | 2.517 | measured native quality failed | [mac-a-lfm25-llama-b13435](../results/architecture-sweep/mac-a-lfm25-llama-b13435.json) |
+| Mac A | LFM2.5-24B-A2B GGUF Q4_K_M | llama.cpp b13435 Metal | — | medium | 3 | 2,477 | 256 | 107.44 | 1.129 | 3.501 | measured native quality failed | [mac-a-lfm25-llama-b13435](../results/architecture-sweep/mac-a-lfm25-llama-b13435.json) |
+| Mac A | LFM2.5-24B-A2B GGUF Q4_K_M | llama.cpp b13435 Metal | — | long | 3 | 8,580 | 256 | 100.63 | 4.053 | 6.588 | measured native quality failed | [mac-a-lfm25-llama-b13435](../results/architecture-sweep/mac-a-lfm25-llama-b13435.json) |
+| Mac A | LFM2.5-24B-A2B MLX 4-bit | Rapid-MLX 1.2.1 | 65,536 | short | 3 | 368 | 256 | 116.87 | 0.282 | 2.464 | measured direct typed gate failed | [mac-a-lfm25-rapid-lfm-parser](../results/architecture-sweep/mac-a-lfm25-rapid-lfm-parser.json) |
+| Mac A | LFM2.5-24B-A2B MLX 4-bit | Rapid-MLX 1.2.1 | 65,536 | medium | 3 | 2,477 | 256 | 116.17 | 0.908 | 3.108 | measured direct typed gate failed | [mac-a-lfm25-rapid-lfm-parser](../results/architecture-sweep/mac-a-lfm25-rapid-lfm-parser.json) |
+| Mac A | LFM2.5-24B-A2B MLX 4-bit | Rapid-MLX 1.2.1 | 65,536 | long | 3 | 8,581 | 256 | 105.73 | 3.142 | 5.555 | measured direct typed gate failed | [mac-a-lfm25-rapid-lfm-parser](../results/architecture-sweep/mac-a-lfm25-rapid-lfm-parser.json) |
 
 ## RTX 3090 LFM2.5 QAD reasoning-budget screen
 
-Full CUDA model and KV measured on Windows B at a 64K cap. All nine requests exhausted the 512-token reasoning budget and produced zero visible final answers. Reported decode includes generated reasoning tokens; these results are disqualified as a usable task-throughput result. Exact recall and final tool reply failed, despite valid typed function arguments. Larger output budget is a distinct pending arm.
+The two budgets are separate configurations with the same QAD Q4_0 target, strict full CUDA target and KV. Generated reasoning tokens contribute to decode, while visible task answers, exact recall, and tool-derived final acceptance determine quality. A fast reasoning-only run is disqualified as a useful answer speed. The initial tool-result checker compared an exact string: the response 2,718 and the expected 2718 are the same numeric value. The corrected receipt retains original and normalized verdicts; the 512-token arm remains incomplete because recall and visible answers failed. The 4096-token arm is assessed separately.
 
-| Host | Runtime | Input tier | Samples | Visible answers | Actual input (tokens) | Output cap (tokens) | Decode (tok/s) | TTFT (s) | Wall (s) | Status | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Windows 3090 B | llama.cpp b13435 · QAD Q4_0 | short | 3 | 0 | 360 | 512 | 227.20 | 0.121 | 2.362 | Reasoning budget hit; quality disqualified | [windows-b-lfm25-qad-512](../results/architecture-sweep/windows-b-lfm25-qad-512.json) |
-| Windows 3090 B | llama.cpp b13435 · QAD Q4_0 | medium | 3 | 0 | 2,469 | 512 | 226.06 | 0.457 | 2.718 | Reasoning budget hit; quality disqualified | [windows-b-lfm25-qad-512](../results/architecture-sweep/windows-b-lfm25-qad-512.json) |
-| Windows 3090 B | llama.cpp b13435 · QAD Q4_0 | long | 3 | 0 | 8,574 | 512 | 216.15 | 1.535 | 3.900 | Reasoning budget hit; quality disqualified | [windows-b-lfm25-qad-512](../results/architecture-sweep/windows-b-lfm25-qad-512.json) |
+| Host | Runtime | Input tier | Samples | Visible answers | Budget hits | Actual input (tokens) | Output cap (tokens) | Decode (tok/s) | TTFT (s) | Wall (s) | Exact recall | Typed tool final | Status | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Windows 3090 B | llama.cpp b13435 · QAD Q4_0 | short | 3 | 0 | 3 | 360 | 512 | 227.20 | 0.121 | 2.362 | Fail | Pass | All nine hit 512-token cap without visible output; recall failed. Typed tool and final numeric answer passed after correcting evaluator separator false-negative. | [windows-b-lfm25-qad-512](../results/architecture-sweep/windows-b-lfm25-qad-512.json) |
+| Windows 3090 B | llama.cpp b13435 · QAD Q4_0 | medium | 3 | 0 | 3 | 2,469 | 512 | 226.06 | 0.457 | 2.718 | Fail | Pass | All nine hit 512-token cap without visible output; recall failed. Typed tool and final numeric answer passed after correcting evaluator separator false-negative. | [windows-b-lfm25-qad-512](../results/architecture-sweep/windows-b-lfm25-qad-512.json) |
+| Windows 3090 B | llama.cpp b13435 · QAD Q4_0 | long | 3 | 0 | 3 | 8,574 | 512 | 216.15 | 1.535 | 3.900 | Fail | Pass | All nine hit 512-token cap without visible output; recall failed. Typed tool and final numeric answer passed after correcting evaluator separator false-negative. | [windows-b-lfm25-qad-512](../results/architecture-sweep/windows-b-lfm25-qad-512.json) |
+| Windows 3090 B | llama.cpp b13435 · QAD Q4_0 | short | 3 | 3 | 0 | 360 | 4096 | 227.45 | 0.119 | 13.676 | Pass | Pass | All nine emitted visible text, one long request hit 4096-token cap. Exact recall and typed tool/final passed after correcting numeric separator match. Native Hermes pending. | [windows-b-lfm25-qad-4096](../results/architecture-sweep/windows-b-lfm25-qad-4096.json) |
+| Windows 3090 B | llama.cpp b13435 · QAD Q4_0 | medium | 3 | 3 | 0 | 2,469 | 4096 | 224.91 | 0.468 | 13.582 | Pass | Pass | All nine emitted visible text, one long request hit 4096-token cap. Exact recall and typed tool/final passed after correcting numeric separator match. Native Hermes pending. | [windows-b-lfm25-qad-4096](../results/architecture-sweep/windows-b-lfm25-qad-4096.json) |
+| Windows 3090 B | llama.cpp b13435 · QAD Q4_0 | long | 3 | 3 | 1 | 8,574 | 4096 | 213.49 | 1.545 | 20.192 | Pass | Pass | All nine emitted visible text, one long request hit 4096-token cap. Exact recall and typed tool/final passed after correcting numeric separator match. Native Hermes pending. | [windows-b-lfm25-qad-4096](../results/architecture-sweep/windows-b-lfm25-qad-4096.json) |
+
+## RTX 3090 MiniCPM5 Q8 standalone screening
+
+MiniCPM5 is a distinct model and tokenizer. Exact Q8 weights, 64K configured context and full CUDA target and KV were verified. The initial Off/128-token arm produced visible answers and exact recall but emitted no typed tool call. The separate official-card sampling and typed-tool remediation passed four Off/Thinking variants and one native Low trial, retaining the failed initial Off typed check. Native Low is a requested effort, with zero reported reasoning tokens and unverified effective level. More repeated workflow and long-context qualification is needed.
+
+| Host | Runtime | Reasoning requested | Input tier | Samples | Visible answers | Actual input (tokens) | Output cap (tokens) | Decode (tok/s) | TTFT (s) | Wall (s) | Exact recall | Typed tool final | Status | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Windows 3090 A | llama.cpp b13435 · MiniCPM5 Q8_0 | off | short | 3 | 3 | 394 | 128 | 171.12 | 0.116 | 0.859 | Pass | Fail | direct_quality_incomplete | [windows-a-minicpm5-q8-128](../results/architecture-sweep/windows-a-minicpm5-q8-128.json) |
+| Windows 3090 A | llama.cpp b13435 · MiniCPM5 Q8_0 | off | medium | 3 | 3 | 2,731 | 128 | 159.22 | 0.553 | 1.350 | Pass | Fail | direct_quality_incomplete | [windows-a-minicpm5-q8-128](../results/architecture-sweep/windows-a-minicpm5-q8-128.json) |
+| Windows 3090 A | llama.cpp b13435 · MiniCPM5 Q8_0 | off | long | 3 | 3 | 9,496 | 128 | 134.93 | 2.119 | 3.061 | Pass | Fail | direct_quality_incomplete | [windows-a-minicpm5-q8-128](../results/architecture-sweep/windows-a-minicpm5-q8-128.json) |
+
+## RTX 3090 MiniCPM5 typed-tool and native retry
+
+The original Off screen above failed to emit a typed tool. The new official-card sampling route passed all four typed variants, and one native dependency-stages run independently passed coding, delegation, protected fixtures and final answer. Three tool errors were recovered; requested Low had zero reported reasoning tokens, effective effort unverified. This is a separate configuration and a single native repeat.
+
+| Variant | Requested reasoning | Typed arguments | Final visible / correct | Wall (s) | Evidence |
+|---|---|---|---|---|---|
+| original | off | Pass | Pass | 0.383 | [windows-a-minicpm5-q8-tools](../results/architecture-sweep/windows-a-minicpm5-q8-tools.json) |
+| card_off | off | Pass | Pass | 0.296 | [windows-a-minicpm5-q8-tools](../results/architecture-sweep/windows-a-minicpm5-q8-tools.json) |
+| card_thinking | thinking | Pass | Pass | 0.640 | [windows-a-minicpm5-q8-tools](../results/architecture-sweep/windows-a-minicpm5-q8-tools.json) |
+| card_thinking_forced_tool | thinking | Pass | Pass | 0.649 | [windows-a-minicpm5-q8-tools](../results/architecture-sweep/windows-a-minicpm5-q8-tools.json) |
+
+## RTX 3090 LFM2.5 typed-tool evaluator correction
+
+Five synthetic tool-call variants were repeated with the same numerical answer. The original exact string checker rejected the thousands separator; separator-aware validation accepts the mathematically identical 2,718. Original and corrected verdicts are preserved in the receipt. The first native harness attempt was blocked by a historical runner pin mismatch before model invocation; a corrected pin retry remains separate.
+
+| Variant | Original string match | Correct numeric final | Typed arguments | Final visible | Wall (s) | Evidence |
+|---|---|---|---|---|---|---|
+| original | Fail | Pass | Pass | Pass | 0.787 | [windows-b-lfm25-qad-tool-diagnostics](../results/architecture-sweep/windows-b-lfm25-qad-tool-diagnostics.json) |
+| canonical_assistant | Fail | Pass | Pass | Pass | 0.549 | [windows-b-lfm25-qad-tool-diagnostics](../results/architecture-sweep/windows-b-lfm25-qad-tool-diagnostics.json) |
+| named_tool | Fail | Pass | Pass | Pass | 0.539 | [windows-b-lfm25-qad-tool-diagnostics](../results/architecture-sweep/windows-b-lfm25-qad-tool-diagnostics.json) |
+| force_final | Fail | Pass | Pass | Pass | 0.506 | [windows-b-lfm25-qad-tool-diagnostics](../results/architecture-sweep/windows-b-lfm25-qad-tool-diagnostics.json) |
+| card_sampling | Fail | Pass | Pass | Pass | 0.514 | [windows-b-lfm25-qad-tool-diagnostics](../results/architecture-sweep/windows-b-lfm25-qad-tool-diagnostics.json) |
+
+## Ora versus stock Qwen4 at matched 64K runtime cap
+
+Both Mac B arms use Splash 1.8.2, an Inco DFlash2 draft, INT8 KV, one 65,536-token slot, a 16 GiB expert budget and the same fixed synthetic shared-code prompts. The target quant changes from stock UD-Q4_K_XL to Ora 3.5bpw. Three direct requests per tier; native Low and 59K repository each have one completed observation per arm. Do not project these 64K-cap observations to the 512K production context.
+
+| Workload | Stock input (tokens) | Ora input (tokens) | Stock decode (tok/s) | Ora decode (tok/s) | Decode change (%) | Stock TTFT (s) | Ora TTFT (s) | Stock wall (s) | Ora wall (s) | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|
+| short | 428 | 430 | 221.86 | 325.54 | 46.7 | 0.319 | 0.212 | 0.891 | 0.602 | [mac-b-ora-splash182-64k](../results/architecture-sweep/mac-b-ora-splash182-64k.json) |
+| medium | 2,825 | 2,826 | 217.06 | 296.48 | 36.6 | 1.151 | 1.072 | 1.736 | 1.501 | [mac-b-ora-splash182-64k](../results/architecture-sweep/mac-b-ora-splash182-64k.json) |
+| long | 9,752 | 9,754 | 217.49 | 278.52 | 28.1 | 3.961 | 3.745 | 4.545 | 4.201 | [mac-b-ora-splash182-64k](../results/architecture-sweep/mac-b-ora-splash182-64k.json) |
+| Repository | 58,965 | 58,966 | 152.59 | 214.50 | 40.6 | 26.125 | 25.254 | 28.635 | 27.040 | [mac-b-ora-splash182-64k](../results/architecture-sweep/mac-b-ora-splash182-64k.json) |
+
+Native dependency-stages acceptance, including delegation and independent code tests, passed on both arms. Ora completed in 33.129 s versus 44.816 s stock (one run each); exact repository 3/3 identifier and signature checks passed in both. [Stock receipt](../results/architecture-sweep/mac-b-stock-qwen4-runtime-matrix.json) · [Ora receipt](../results/architecture-sweep/mac-b-ora-splash182-64k.json).
+
+
+## oMLX Qwen4 initial forced-text admission
+
+The official v0.8.6rc2 macOS arm64 distribution was signature-checked and notarization-validated on the host. The published disk-image checksum is `97231668564766e58f6114a78208d1d03e46189361bf8ed0618fc03a6125c432`. The two configurations below forced the text `llm` loader; model admission failed because `mlx_lm.models.qwen4_moe` was unavailable. oMLX advertises the MLX-VLM route, so this is a blocked configuration rather than blanket engine incompatibility. Automatic VLM selection is a separate pending trial. The read-only mounted image and isolated-cache settings are in the [next plans](../benchmarks/architecture-sweep/next-plans.json).
+
+| Host | Runtime | Requested draft | Text model override | Result | Evidence |
+|---|---|---|---|---|---|
+| Mac A | oMLX 0.8.6rc2 | off | llm | blocked: HTTP Error 409: Conflict | [mac-a-qwen4-omlx-text-plain](../results/architecture-sweep/mac-a-qwen4-omlx-text-plain.json) |
+| Mac A | oMLX 0.8.6rc2 | adaptive DFlash2 requested | llm | blocked: HTTP Error 409: Conflict | [mac-a-qwen4-omlx-text-dflash2](../results/architecture-sweep/mac-a-qwen4-omlx-text-dflash2.json) |
 
 OXiL’s draft-configured arm increased all three direct decode medians while the diagnostics task wall time was nearly unchanged and coding finished sooner in the single observed run. No accepted/proposed-draft telemetry was exposed, so the configured draft is reported as such. The two native cases cleared their acceptance checks; native delegation and long-context sweeps are still needed.
 

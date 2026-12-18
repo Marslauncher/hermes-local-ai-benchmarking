@@ -1100,15 +1100,75 @@ def architecture_sweep_rows():
                                            work_cells(arm.get("shared_code", {}).get("workloads", {}), blocked), filename, method,
                                            note="Blocked after partial direct observations." if blocked else "Typed API and recall passed; native Hermes pending."))
 
-    filename = "architecture-sweep/mac-a-lfm25-molten-010.json"
+    lfm_cohort = ("architecture-mac-a-lfm25", "LFM2.5 24B stack comparison on Mac A",
+                  "Always-on reasoning, 256 generated-token cap and separate LFM tokenizer. MLX runs share the official 4-bit checkpoint; llama.cpp uses GGUF Q4_K_M. Cache strategies and configured context differ. Native quality and blocked attempts appear in the architecture report.")
+    lfm_gguf = ("LFM2.5-24B-A2B · Q4_K_M GGUF", "lfm25-24b-gguf")
+    lfm_names = (("mac-a-lfm25-molten-010.json", "molten", lfm),
+                 ("mac-a-lfm25-mlx-lm-0322.json", "mlx-lm", lfm),
+                 ("mac-a-lfm25-rapid-121.json", "rapid", lfm),
+                 ("mac-a-lfm25-rapid-lfm-parser.json", "rapid-parser", lfm),
+                 ("mac-a-lfm25-llama-b13435.json", "llama", lfm_gguf),
+                 ("mac-a-lfm25-omlx-plain.json", "omlx", lfm))
+    for name, arm, target in lfm_names:
+        filename = f"architecture-sweep/{name}"
+        if not (ROOT / "results" / filename).exists():
+            continue
+        if not any(cohort[0] == lfm_cohort[0] for cohort in cohorts):
+            cohorts.append(lfm_cohort)
+        report = result_file(filename)
+        results = work_cells(report.get("shared_code", {}).get("workloads", {}), report["status"] != "complete",
+                             tier_map={"short":"1k", "medium":"3k", "long":"8k"})
+        native = report.get("native_fleet", {}).get("results", [])
+        status = "; ".join(f"{trial['case']}: {trial['status']}" for trial in native) if native else report.get("error", report.get("status", "Native trials pending."))
+        rows.append(comparison_row(f"architecture-lfm25-{arm}", target, report["runtime"] + " · always-on reasoning", "Mac A", lfm_cohort[0],
+                                   results, filename, "docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons", note=status))
+    ora_filename = "architecture-sweep/mac-b-ora-splash182-64k.json"
+    stock_filename = "architecture-sweep/mac-b-stock-qwen4-runtime-matrix.json"
+    if (ROOT / "results" / ora_filename).exists() and (ROOT / "results" / stock_filename).exists():
+        direct_cohort = ("architecture-ora-stock-mac-b", "Ora versus stock Qwen4 · Mac B 64K",
+                         "Same Splash 1.8.2, Inco DFlash2, INT8 KV, 16 GiB expert budget and 64K slot. Three matched code requests per tier, different target quant.")
+        repo_cohort = ("architecture-ora-stock-mac-b-repo", "Ora versus stock Qwen4 · Mac B 64K repository",
+                       "One completed fresh ~59K input per target; both passed exact identifier and signature checks. 512K capacity unverified for this configuration.")
+        cohorts.extend((direct_cohort, repo_cohort))
+        for arm, target, filename in (("stock", QWEN, stock_filename), ("ora", QWEN_ORA, ora_filename)):
+            report = result_file(filename)["arms"]["splash-dflash2"]
+            label = "Splash 1.8.2 · DFlash2 · 16 GiB experts"
+            rows.append(comparison_row(f"architecture-ora-stock-{arm}", target, label, "Mac B", direct_cohort[0],
+                                       work_cells(report["workloads"]), filename, "docs/architecture-sweep.md#ora-versus-stock-qwen4-at-matched-64k-runtime-cap"))
+            samples = report["repo_context"]["samples"]
+            result = from_samples(samples, input_key="input_tokens", rate_key="decode_tok_s", engine_cache_key="cached_input_tokens")
+            rows.append(comparison_row(f"architecture-ora-stock-repo-{arm}", target, label, "Mac B", repo_cohort[0],
+                                       {"64k": result}, filename, "docs/architecture-sweep.md#ora-versus-stock-qwen4-at-matched-64k-runtime-cap"))
+
+    qad = ("LFM2.5-24B-A2B · QAD Q4_0 GGUF", "lfm25-qad-q4-gguf")
+    qad_cohort = ("architecture-windows-b-lfm25-qad", "LFM2.5 QAD reasoning budget on RTX 3090 B",
+                  "Full CUDA target and KV, 64K slot. A 512-token arm never emitted visible answers and failed recall; it has no eligible throughput rate. The 4096-token arm passed direct recall and normalized numeric tool final; native qualification pending.")
+    for budget in (512, 4096):
+        filename = f"architecture-sweep/windows-b-lfm25-qad-{budget}.json"
+        if not (ROOT / "results" / filename).exists():
+            continue
+        report = result_file(filename)
+        if not any(cohort[0] == qad_cohort[0] for cohort in cohorts):
+            cohorts.append(qad_cohort)
+        results = {}
+        for workload, tier in {"short":"1k", "medium":"3k", "long":"8k"}.items():
+            samples = report["workloads"].get(workload, [])
+            if len(samples) == 3 and all(sample.get("visible_output") for sample in samples):
+                results[tier] = api_cell(samples, note=report["classification"])
+            else:
+                results[tier] = cell(None, [sample["prompt_tokens"] for sample in samples] or "Unrecorded", len(samples), note="No visible final answers; reasoning budget hit.")
+        rows.append(comparison_row(f"architecture-windows-b-lfm25-qad-{budget}", qad, f"llama.cpp b13435 · full CUDA · {budget} output budget", "Windows 3090 B", qad_cohort[0], results, filename, "docs/architecture-sweep.md#rtx-3090-lfm25-qad-reasoning-budget-screen", note=report["classification"]))
+
+    mini = ("MiniCPM5-15B-A2.5B · Q8_0 GGUF", "minicpm5-15b-q8-gguf")
+    mini_cohort = ("architecture-windows-a-minicpm5", "MiniCPM5 Q8 on RTX 3090 A",
+                   "Full CUDA target and KV and 64K configured slot. Off output screen has visible answers and exact recall; initial typed tool failed; native pending.")
+    filename = "architecture-sweep/windows-a-minicpm5-q8-128.json"
     if (ROOT / "results" / filename).exists():
         report = result_file(filename)
-        cohort = ("architecture-mac-a-lfm25", "LFM2.5 24B on Mac A",
-                  "Always-on reasoning, 256 generated-token cap, separate tokenizer and prompt sizes. One native coding answer accuracy failure despite working independent code tests.")
-        cohorts.append(cohort)
-        rows.append(comparison_row("architecture-lfm25-molten", lfm, "Molten 0.1.0 Metal · always-on reasoning", "Mac A", cohort[0],
-                                   work_cells(report["shared_code"]["workloads"], tier_map={"short":"1k", "medium":"3k", "long":"8k"}), filename,
-                                   "docs/architecture-sweep.md#lfm25-molten-standalone-screening"))
+        cohorts.append(mini_cohort)
+        results = {tier: api_cell(report["workloads"][workload], note="Direct rates only; typed tool failed.")
+                   for workload, tier in {"short":"1k", "medium":"3k", "long":"8k"}.items()}
+        rows.append(comparison_row("architecture-windows-a-minicpm5-q8", mini, "llama.cpp b13435 · full CUDA · Off · 128 output cap", "Windows 3090 A", mini_cohort[0], results, filename, "docs/architecture-sweep.md#rtx-3090-minicpm5-q8-standalone-screening", note=report["classification"]))
     return rows, cohorts
 
 

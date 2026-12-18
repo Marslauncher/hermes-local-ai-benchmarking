@@ -325,8 +325,28 @@
     },
     {
       "id": "architecture-mac-a-lfm25",
-      "label": "LFM2.5 24B on Mac A",
-      "description": "Always-on reasoning, 256 generated-token cap, separate tokenizer and prompt sizes. One native coding answer accuracy failure despite working independent code tests."
+      "label": "LFM2.5 24B stack comparison on Mac A",
+      "description": "Always-on reasoning, 256 generated-token cap and separate LFM tokenizer. MLX runs share the official 4-bit checkpoint; llama.cpp uses GGUF Q4_K_M. Cache strategies and configured context differ. Native quality and blocked attempts appear in the architecture report."
+    },
+    {
+      "id": "architecture-ora-stock-mac-b",
+      "label": "Ora versus stock Qwen4 · Mac B 64K",
+      "description": "Same Splash 1.8.2, Inco DFlash2, INT8 KV, 16 GiB expert budget and 64K slot. Three matched code requests per tier, different target quant."
+    },
+    {
+      "id": "architecture-ora-stock-mac-b-repo",
+      "label": "Ora versus stock Qwen4 · Mac B 64K repository",
+      "description": "One completed fresh ~59K input per target; both passed exact identifier and signature checks. 512K capacity unverified for this configuration."
+    },
+    {
+      "id": "architecture-windows-b-lfm25-qad",
+      "label": "LFM2.5 QAD reasoning budget on RTX 3090 B",
+      "description": "Full CUDA target and KV, 64K slot. A 512-token arm never emitted visible answers and failed recall; it has no eligible throughput rate. The 4096-token arm passed direct recall and normalized numeric tool final; native qualification pending."
+    },
+    {
+      "id": "architecture-windows-a-minicpm5",
+      "label": "MiniCPM5 Q8 on RTX 3090 A",
+      "description": "Full CUDA target and KV and 64K configured slot. Off output screen has visible answers and exact recall; initial typed tool failed; native pending."
     },
     {
       "id": "splash-sweep",
@@ -4859,7 +4879,7 @@
       "id": "architecture-lfm25-molten",
       "model": "LFM2.5-24B-A2B · 4-bit MLX",
       "modelId": "lfm25-24b-mlx",
-      "run": "Molten 0.1.0 Metal · always-on reasoning",
+      "run": "Molten 0.1.0 native Metal · always-on reasoning",
       "host": "Mac A",
       "cohort": "architecture-mac-a-lfm25",
       "results": {
@@ -4888,8 +4908,397 @@
       },
       "method": {
         "label": "Methodology",
-        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-molten-standalone-screening"
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons"
+      },
+      "note": "inference_diagnostics: passed; retry_classifier: failed"
+    },
+    {
+      "id": "architecture-lfm25-mlx-lm",
+      "model": "LFM2.5-24B-A2B · 4-bit MLX",
+      "modelId": "lfm25-24b-mlx",
+      "run": "MLX-LM 0.32.2 / MLX 0.32.5 · always-on reasoning",
+      "host": "Mac A",
+      "cohort": "architecture-mac-a-lfm25",
+      "results": {
+        "1k": {
+          "decode": 100.43,
+          "input": "366–370",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 97.43,
+          "input": "2,475–2,477",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "8k": {
+          "decode": 88.65,
+          "input": "8,581–8,582",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-lfm25-mlx-lm-0322.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons"
+      },
+      "note": "inference_diagnostics: blocked; retry_classifier: blocked"
+    },
+    {
+      "id": "architecture-lfm25-rapid",
+      "model": "LFM2.5-24B-A2B · 4-bit MLX",
+      "modelId": "lfm25-24b-mlx",
+      "run": "Rapid-MLX 1.2.1 · always-on reasoning",
+      "host": "Mac A",
+      "cohort": "architecture-mac-a-lfm25",
+      "results": {
+        "1k": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "Incomplete or blocked tier."
+        },
+        "3k": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "Incomplete or blocked tier."
+        },
+        "8k": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "Incomplete or blocked tier."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-lfm25-rapid-121.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons"
+      },
+      "note": "Private inference server exited during startup"
+    },
+    {
+      "id": "architecture-lfm25-rapid-parser",
+      "model": "LFM2.5-24B-A2B · 4-bit MLX",
+      "modelId": "lfm25-24b-mlx",
+      "run": "Rapid-MLX 1.2.1 · always-on reasoning",
+      "host": "Mac A",
+      "cohort": "architecture-mac-a-lfm25",
+      "results": {
+        "1k": {
+          "decode": 116.87,
+          "input": "368–370",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "3k": {
+          "decode": 116.17,
+          "input": "2,476–2,478",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "8k": {
+          "decode": 105.73,
+          "input": "8,579–8,582",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "Arm later blocked; completed tier only."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-lfm25-rapid-lfm-parser.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons"
+      },
+      "note": "typed_tool_gate_failed"
+    },
+    {
+      "id": "architecture-lfm25-llama",
+      "model": "LFM2.5-24B-A2B · Q4_K_M GGUF",
+      "modelId": "lfm25-24b-gguf",
+      "run": "llama.cpp b13435 Metal · always-on reasoning",
+      "host": "Mac A",
+      "cohort": "architecture-mac-a-lfm25",
+      "results": {
+        "1k": {
+          "decode": 109.91,
+          "input": "367–369",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 107.44,
+          "input": "2,475–2,477",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "8k": {
+          "decode": 100.63,
+          "input": "8,580–8,584",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-lfm25-llama-b13435.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons"
+      },
+      "note": "inference_diagnostics: passed; retry_classifier: failed"
+    },
+    {
+      "id": "architecture-ora-stock-stock",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.2 · DFlash2 · 16 GiB experts",
+      "host": "Mac B",
+      "cohort": "architecture-ora-stock-mac-b",
+      "results": {
+        "1k": {
+          "decode": 221.86,
+          "input": "427–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 217.06,
+          "input": "2,823–2,826",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 217.49,
+          "input": "9,750–9,754",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-stock-qwen4-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#ora-versus-stock-qwen4-at-matched-64k-runtime-cap"
       }
+    },
+    {
+      "id": "architecture-ora-stock-repo-stock",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.2 · DFlash2 · 16 GiB experts",
+      "host": "Mac B",
+      "cohort": "architecture-ora-stock-mac-b-repo",
+      "results": {
+        "64k": {
+          "decode": 152.59,
+          "input": "58,965",
+          "samples": 1,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-stock-qwen4-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#ora-versus-stock-qwen4-at-matched-64k-runtime-cap"
+      }
+    },
+    {
+      "id": "architecture-ora-stock-ora",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "Splash 1.8.2 · DFlash2 · 16 GiB experts",
+      "host": "Mac B",
+      "cohort": "architecture-ora-stock-mac-b",
+      "results": {
+        "1k": {
+          "decode": 325.54,
+          "input": "429–430",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 296.48,
+          "input": "2,824–2,827",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 278.52,
+          "input": "9,751–9,755",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-splash182-64k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#ora-versus-stock-qwen4-at-matched-64k-runtime-cap"
+      }
+    },
+    {
+      "id": "architecture-ora-stock-repo-ora",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "Splash 1.8.2 · DFlash2 · 16 GiB experts",
+      "host": "Mac B",
+      "cohort": "architecture-ora-stock-mac-b-repo",
+      "results": {
+        "64k": {
+          "decode": 214.5,
+          "input": "58,966",
+          "samples": 1,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-splash182-64k.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#ora-versus-stock-qwen4-at-matched-64k-runtime-cap"
+      }
+    },
+    {
+      "id": "architecture-windows-b-lfm25-qad-512",
+      "model": "LFM2.5-24B-A2B · QAD Q4_0 GGUF",
+      "modelId": "lfm25-qad-q4-gguf",
+      "run": "llama.cpp b13435 · full CUDA · 512 output budget",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-windows-b-lfm25-qad",
+      "results": {
+        "1k": {
+          "decode": null,
+          "input": "360",
+          "samples": 3,
+          "note": "No visible final answers; reasoning budget hit."
+        },
+        "3k": {
+          "decode": null,
+          "input": "2,469",
+          "samples": 3,
+          "note": "No visible final answers; reasoning budget hit."
+        },
+        "8k": {
+          "decode": null,
+          "input": "8,574",
+          "samples": 3,
+          "note": "No visible final answers; reasoning budget hit."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-lfm25-qad-512.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-lfm25-qad-reasoning-budget-screen"
+      },
+      "note": "All nine hit 512-token cap without visible output; recall failed. Typed tool and final numeric answer passed after correcting evaluator separator false-negative."
+    },
+    {
+      "id": "architecture-windows-b-lfm25-qad-4096",
+      "model": "LFM2.5-24B-A2B · QAD Q4_0 GGUF",
+      "modelId": "lfm25-qad-q4-gguf",
+      "run": "llama.cpp b13435 · full CUDA · 4096 output budget",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-windows-b-lfm25-qad",
+      "results": {
+        "1k": {
+          "decode": 227.448,
+          "input": "360",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "All nine emitted visible text, one long request hit 4096-token cap. Exact recall and typed tool/final passed after correcting numeric separator match. Native Hermes pending."
+        },
+        "3k": {
+          "decode": 224.91,
+          "input": "2,469",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "All nine emitted visible text, one long request hit 4096-token cap. Exact recall and typed tool/final passed after correcting numeric separator match. Native Hermes pending."
+        },
+        "8k": {
+          "decode": 213.489,
+          "input": "8,574",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "All nine emitted visible text, one long request hit 4096-token cap. Exact recall and typed tool/final passed after correcting numeric separator match. Native Hermes pending."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-lfm25-qad-4096.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-lfm25-qad-reasoning-budget-screen"
+      },
+      "note": "All nine emitted visible text, one long request hit 4096-token cap. Exact recall and typed tool/final passed after correcting numeric separator match. Native Hermes pending."
+    },
+    {
+      "id": "architecture-windows-a-minicpm5-q8",
+      "model": "MiniCPM5-15B-A2.5B · Q8_0 GGUF",
+      "modelId": "minicpm5-15b-q8-gguf",
+      "run": "llama.cpp b13435 · full CUDA · Off · 128 output cap",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-windows-a-minicpm5",
+      "results": {
+        "1k": {
+          "decode": 171.118,
+          "input": "394",
+          "samples": 3,
+          "cache": "0–9 cached",
+          "note": "Direct rates only; typed tool failed."
+        },
+        "3k": {
+          "decode": 159.215,
+          "input": "2,731",
+          "samples": 3,
+          "cache": "7–9 cached",
+          "note": "Direct rates only; typed tool failed."
+        },
+        "8k": {
+          "decode": 134.927,
+          "input": "9,496",
+          "samples": 3,
+          "cache": "7–9 cached",
+          "note": "Direct rates only; typed tool failed."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-minicpm5-q8-128.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-minicpm5-q8-standalone-screening"
+      },
+      "note": "All nine Off requests emitted visible text at 128 cap. Exact recall passed; provider did not emit typed tool call. Upstream pinned parser was detected, but model returned visible refusal to call synthetic tool. Official-card sampling and thinking retest pending, so native qualification incomplete."
     },
     {
       "id": "splash-primary-int8",

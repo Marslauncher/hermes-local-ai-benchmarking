@@ -97,7 +97,7 @@ def benchmark_arm(common,bench,config,options):
         with common.hermes.suspend_standalone(ROOT,SimpleNamespace(allow_stopped=False)):
             wait_normal();port=common.reserve_port();base=f'http://127.0.0.1:{port}'
             command=[arg.replace('{port}',str(port)) for arg in config['command']]
-            env=dict(os.environ,HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',PYTHONDONTWRITEBYTECODE='1',PYTHONUNBUFFERED='1')
+            env=dict(os.environ,HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',PYTHONDONTWRITEBYTECODE='1',PYTHONUNBUFFERED='1',DO_NOT_TRACK='1',HF_HUB_DISABLE_TELEMETRY='1',RAPID_MLX_TELEMETRY='0')
             env.update(config.get('env',{}))
             with (out/'server.private.log').open('w') as log:
                 proc=subprocess.Popen(command,stdout=log,stderr=subprocess.STDOUT,env=env,start_new_session=True)

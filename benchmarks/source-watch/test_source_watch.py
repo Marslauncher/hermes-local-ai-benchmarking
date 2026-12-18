@@ -30,6 +30,15 @@ class SourceWatchTests(TestCase):
         self.assertEqual(model["pin"], "ff12345")
         self.assertIsNone(WATCH.normalize("https://huggingface.co/docs/hub/api"))
 
+    def test_hub_snapshot_preserves_canonical_case(self):
+        entry = {"kind": "model", "name": "IncoAI/Example", "url": "https://huggingface.co/IncoAI/Example", "tracking_refs": []}
+        response = {"id": "incoai/Example", "sha": "1234567", "lastModified": "2026-12-18T00:00:00Z"}
+        with mock.patch.object(WATCH, "fetch_json", return_value=(response, entry["url"], None)):
+            snapshot, errors = WATCH.hub_snapshot(entry)
+        self.assertEqual(errors, [])
+        self.assertEqual(snapshot["canonical_url"], "https://huggingface.co/incoai/Example")
+        self.assertEqual(snapshot["head"], "1234567")
+
     def test_keeps_versions_across_failed_check(self):
         entry = {"kind": "model"}
         earlier = {"current": {"head": "abce1234"}, "verified_at": "2026-12-15T12:00:00Z", "highlight": True}

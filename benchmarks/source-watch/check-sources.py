@@ -254,8 +254,13 @@ def hub_snapshot(entry):
             unresolved.append(ref)
         else:
             picked[ref] = info["sha"]
+    # Hugging Face returns its canonical repository ID even for case-variant URLs.
+    # Preserve the user-referenced spelling as an alias while coalescing its history.
+    repository_id = repository.get("id")
+    prefix = f"{plural}/" if entry["kind"] in {"dataset", "space"} else ""
+    canonical = normalize(f"https://huggingface.co/{prefix}{repository_id}") if repository_id else None
     return {
-        "canonical_url": entry["url"],
+        "canonical_url": canonical["url"] if canonical else entry["url"],
         "head": repository["sha"], "head_updated_at": repository.get("lastModified"),
         "tracked_refs": picked, "unresolved_refs": unresolved,
     }, []

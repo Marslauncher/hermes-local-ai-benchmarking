@@ -73,7 +73,7 @@
       "draft_artifact_keys": [
         "q4-draft"
       ],
-      "status": "measured_partial_suite",
+      "status": "measured_native_quality_failed",
       "evidence": "Measured earlier GGUF; b13435 fresh control q4-gguf, MTP baseline",
       "receipts": [
         {
@@ -102,6 +102,15 @@
           "mode": "llama-fit-dflash2",
           "status": "measured_partial_suite",
           "receipt": "mac-b-stock-qwen4-runtime-matrix.json"
+        },
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "LFM2.5-24B-A2B",
+          "path": "llama.cpp",
+          "mode": "always-on",
+          "status": "measured_native_quality_failed",
+          "receipt": "mac-a-lfm25-llama-b13435.json"
         },
         {
           "platform": "apple",
@@ -179,9 +188,28 @@
       "draft_artifact_keys": [
         "q4-draft"
       ],
-      "status": "queued_conditionally",
+      "status": "blocked_partial",
       "evidence": "Supported Qwen4 MLX q4-oq3h or q4-mlx; verify matching draft and PLE layout",
-      "receipts": [],
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "Qwen4-35B-A3B",
+          "path": "oMLX",
+          "mode": "forced-text-Off",
+          "status": "blocked_partial",
+          "receipt": "mac-a-qwen4-omlx-text-plain.json"
+        },
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "Qwen4-35B-A3B",
+          "path": "oMLX",
+          "mode": "forced-text-DFlash2",
+          "status": "blocked_partial",
+          "receipt": "mac-a-qwen4-omlx-text-dflash2.json"
+        }
+      ],
       "next_test": "16K/64K direct with steady sampler and typed tool; then native Low and supported reasoning levels, recall and independent coding. Extend only on verified headroom."
     },
     {
@@ -946,9 +974,19 @@
       "model_source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/tree/d790f111166905bfb36a81e12a403701ac23a1ca",
       "weight_bytes": 14526258464,
       "draft_artifact_keys": [],
-      "status": "queued_conditionally",
+      "status": "measured_native_quality_failed",
       "evidence": "lfm-gguf official Metal; verify selected build",
-      "receipts": [],
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "LFM2.5-24B-A2B",
+          "path": "llama.cpp",
+          "mode": "always-on",
+          "status": "measured_native_quality_failed",
+          "receipt": "mac-a-lfm25-llama-b13435.json"
+        }
+      ],
       "next_test": "16K/64K direct with steady sampler and typed tool; then native Low and supported reasoning levels, recall and independent coding. Extend only on verified headroom."
     },
     {
@@ -964,9 +1002,19 @@
       "model_source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-MLX-4bit/tree/667408d494bde191c2cb9dd4f4549827816b9275",
       "weight_bytes": 13567294335,
       "draft_artifact_keys": [],
-      "status": "queued_conditionally",
+      "status": "measured_direct_native_blocked",
       "evidence": "lfm-mlx uses lfm2_moe implementation; match Molten exact weights",
-      "receipts": [],
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "LFM2.5-24B-A2B",
+          "path": "MLX-LM",
+          "mode": "always-on",
+          "status": "measured_direct_native_blocked",
+          "receipt": "mac-a-lfm25-mlx-lm-0322.json"
+        }
+      ],
       "next_test": "16K/64K direct with steady sampler and typed tool; then native Low and supported reasoning levels, recall and independent coding. Extend only on verified headroom."
     },
     {
@@ -982,9 +1030,28 @@
       "model_source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-MLX-4bit/tree/667408d494bde191c2cb9dd4f4549827816b9275",
       "weight_bytes": 13567294335,
       "draft_artifact_keys": [],
-      "status": "queued_conditionally",
+      "status": "measured_direct_typed_gate_failed",
       "evidence": "Native lfm2_moe architecture known; exact lfm-mlx smoke",
-      "receipts": [],
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "LFM2.5-24B-A2B",
+          "path": "Rapid-MLX",
+          "mode": "always-on",
+          "status": "blocked_partial",
+          "receipt": "mac-a-lfm25-rapid-121.json"
+        },
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "LFM2.5-24B-A2B",
+          "path": "Rapid-MLX",
+          "mode": "always-on",
+          "status": "measured_direct_typed_gate_failed",
+          "receipt": "mac-a-lfm25-rapid-lfm-parser.json"
+        }
+      ],
       "next_test": "16K/64K direct with steady sampler and typed tool; then native Low and supported reasoning levels, recall and independent coding. Extend only on verified headroom."
     },
     {
@@ -2090,9 +2157,28 @@
       "model_revision": "b88a7997e986940c7c55bb6f584ff73d2322ae66",
       "model_source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/tree/b88a7997e986940c7c55bb6f584ff73d2322ae66",
       "weight_bytes": 15971711008,
-      "status": "queued_conditionally",
+      "status": "measured_partial_suite",
       "evidence": "Q8_0 plausible full CUDA; Q4_K_M leaves more KV room.",
-      "receipts": [],
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "MiniCPM5-15B-A2.5B",
+          "path": "llama.cpp",
+          "mode": "full_gpu_off_128",
+          "status": "measured_quality_failed",
+          "receipt": "windows-a-minicpm5-q8-128.json"
+        },
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "MiniCPM5-15B-A2.5B",
+          "path": "llama.cpp",
+          "mode": "full_gpu_off_128",
+          "status": "measured_partial_suite",
+          "receipt": "windows-a-minicpm5-q8-tools.json"
+        }
+      ],
       "next_test": "Same pinned target, one slot, 16K Q8, 128 output, reasoning Off; prove weight/KV/draft placement. Test native Low, then supported efforts, and measure SSD physical reads if applicable."
     },
     {
@@ -2331,7 +2417,7 @@
       "model_source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/tree/d790f111166905bfb36a81e12a403701ac23a1ca",
       "weight_bytes": 13578190880,
       "status": "measured_quality_failed",
-      "evidence": "Verified full CUDA target and KV, no host model buffer. Entire 512-token budget used for reasoning, exact recall and final tool reply failed.",
+      "evidence": "All nine hit 512-token cap without visible output; recall failed. Typed tool and final numeric answer passed after correcting evaluator separator false-negative.",
       "receipts": [
         {
           "platform": "windows",
@@ -2339,11 +2425,284 @@
           "model": "LFM2.5-24B-A2B",
           "path": "llama.cpp",
           "mode": "full_gpu_512_budget",
-          "status": "measured_native_quality_failed",
+          "status": "measured_quality_failed",
           "receipt": "windows-b-lfm25-qad-512.json"
         }
       ],
-      "next_test": "Repeat same checkpoint and full GPU placement with 4096 output cap; use 2048 recall/tool cap. Quant and temperature fixed; report separate reasoning budget."
+      "next_test": "Preserve both original and normalized numeric verdicts, and budget-specific recall and visibility. Complete native Hermes for the direct-quality-passing arm; keep 512-cap failure separate."
+    },
+    {
+      "id": "windows-b-lfm25-qad-full-gpu-4096",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "LFM2.5-24B-A2B",
+      "priority": 6,
+      "runtime": "llama.cpp b13435",
+      "runtime_source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13435",
+      "runtime_revision": "0c93da0d76cbbb62489684e048407cfeff73bd31",
+      "placement": "full_gpu",
+      "artifact_key": "QAD-Q4_0",
+      "model_revision": "d790f111166905bfb36a81e12a403701ac23a1ca",
+      "model_source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/tree/d790f111166905bfb36a81e12a403701ac23a1ca",
+      "weight_bytes": 13578190880,
+      "status": "measured_direct_pending_native",
+      "evidence": "All nine emitted visible text, one long request hit 4096-token cap. Exact recall and typed tool/final passed after correcting numeric separator match. Native Hermes pending.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 B",
+          "model": "LFM2.5-24B-A2B",
+          "path": "llama.cpp",
+          "mode": "full_gpu_4096_budget",
+          "status": "measured_direct_pending_native",
+          "receipt": "windows-b-lfm25-qad-4096.json"
+        }
+      ],
+      "next_test": "Preserve both original and normalized numeric verdicts, and budget-specific recall and visibility. Complete native Hermes for the direct-quality-passing arm; keep 512-cap failure separate."
+    },
+    {
+      "id": "windows-a-minicpm5-q8-128",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "MiniCPM5-15B-A2.5B",
+      "priority": 10,
+      "runtime": "llama.cpp b13435 CUDA Q8",
+      "runtime_source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13435",
+      "runtime_revision": "0c93da0d76cbbb62489684e048407cfeff73bd31",
+      "placement": "full_gpu",
+      "artifact_key": "MiniCPM5-15B-A2.5B-Q8_0.gguf",
+      "model_revision": "b88a7997e986940c7c55bb6f584ff73d2322ae66",
+      "model_source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/tree/b88a7997e986940c7c55bb6f584ff73d2322ae66",
+      "weight_bytes": 15971711008,
+      "status": "measured_quality_failed",
+      "evidence": "All nine Off requests emitted visible text at 128 cap. Exact recall passed; provider did not emit typed tool call. Upstream pinned parser was detected, but model returned visible refusal to call synthetic tool. Official-card sampling and thinking retest pending, so native qualification incomplete.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "MiniCPM5-15B-A2.5B",
+          "path": "llama.cpp",
+          "mode": "full_gpu_off_128",
+          "status": "measured_quality_failed",
+          "receipt": "windows-a-minicpm5-q8-128.json"
+        }
+      ],
+      "next_test": "Same exact model and verified full residency with official sampled settings, then typed tool/final, native delegation and independent coding acceptance. Preserve prior quality failure."
+    },
+    {
+      "id": "windows-a-minicpm5-q8-tools",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "MiniCPM5-15B-A2.5B",
+      "priority": 10,
+      "runtime": "llama.cpp b13435 CUDA Q8",
+      "runtime_source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13435",
+      "runtime_revision": "0c93da0d76cbbb62489684e048407cfeff73bd31",
+      "placement": "full_gpu",
+      "artifact_key": "MiniCPM5-15B-A2.5B-Q8_0.gguf",
+      "model_revision": "b88a7997e986940c7c55bb6f584ff73d2322ae66",
+      "model_source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/tree/b88a7997e986940c7c55bb6f584ff73d2322ae66",
+      "weight_bytes": 15971711008,
+      "status": "measured_partial_suite",
+      "evidence": "All four direct typed tool modes pass, including Off and Thinking with card-recommended sampling and min_p=0 server defaults. Exact recall passed. Native Hermes dependency-stages passed visible and independent tests, protected fixtures, native delegation and final answer. Three tool errors recovered without compromising acceptance. Native requested Low; Hermes reported 0 reasoning tokens, effective effort not independently verified. One native repeat only.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "MiniCPM5-15B-A2.5B",
+          "path": "llama.cpp",
+          "mode": "full_gpu_off_128",
+          "status": "measured_partial_suite",
+          "receipt": "windows-a-minicpm5-q8-tools.json"
+        }
+      ],
+      "next_test": "Same exact model and verified full residency with official sampled settings, then typed tool/final, native delegation and independent coding acceptance. Preserve prior quality failure."
+    },
+    {
+      "id": "apple-ora-splash182-64k-mac-b",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Qwen4-35B-A3B Ora 3.5bpw",
+      "priority": 1,
+      "runtime": "Splash 1.8.2 · DFlash2 · 64K",
+      "runtime_source": "https://github.com/incoai/splash/releases/tag/1.8.2",
+      "runtime_revision": "dc47951c3e2b778f3acae00dfd598eaa1be59c1b",
+      "artifact_key": "Ora 3.5bpw mixed precision",
+      "model_revision": "9ec7eff2ded6ad0ed4b62ed43c0de63f1065e07b",
+      "model_source": "https://huggingface.co/oracomputing/Qwen4-35B-A3B-Ora-GGUF/tree/9ec7eff2ded6ad0ed4b62ed43c0de63f1065e07b",
+      "weight_bytes": 27007431136,
+      "status": "measured_screening",
+      "evidence": "Three matched 64K-cap direct repetitions, one native Low with delegation and independent coding, one near-59K repository pass. 512K capacity/accuracy unverified for this exact configuration.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac B",
+          "model": "Qwen4-35B-A3B Ora 3.5bpw",
+          "path": "Splash",
+          "mode": "splash-dflash2",
+          "status": "measured",
+          "receipt": "mac-b-ora-splash182-64k.json"
+        }
+      ],
+      "next_test": "Repeat native and repository tests, sweep 128K–512K actual recall and verified reasoning. Retain current production recommendation until matched quality and headroom are established."
+    },
+    {
+      "id": "apple-plan-lfm25-rapid-lfm-parser",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "LFM2.5-24B-A2B MLX 4-bit",
+      "priority": 7,
+      "runtime": "Rapid-MLX 1.2.1",
+      "runtime_source": "https://github.com/raullenchai/Rapid-MLX/releases/tag/v1.2.1",
+      "runtime_revision": "d8ea383aedd6396816083b910007e554002e1566",
+      "artifact_key": "lfm-mlx",
+      "model_revision": "667408d494bde191c2cb9dd4f4549827816b9275",
+      "model_source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-MLX-4bit/tree/667408d494bde191c2cb9dd4f4549827816b9275",
+      "weight_bytes": 13567294335,
+      "settings": {
+        "reasoning": "always-on",
+        "response_budget": 256,
+        "recall_budget": 1024,
+        "typed_budget": 1024,
+        "single_sequence": true,
+        "sampling": "greedy, seed 321",
+        "requested_slot_tokens": 65536,
+        "draft": "off",
+        "kv": "8-bit",
+        "prefix_cache": "off",
+        "disk_caches": "off",
+        "tool_parser": "lfm"
+      },
+      "plan_id": "lfm25-rapid-lfm-parser",
+      "plan_file": "benchmarks/architecture-sweep/next-plans.json",
+      "status": "measured_direct_typed_gate_failed",
+      "evidence": "Pinned isolated run plan. Actual receipt state overrides pending plan.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "LFM2.5-24B-A2B",
+          "path": "Rapid-MLX",
+          "mode": "always-on",
+          "status": "measured_direct_typed_gate_failed",
+          "receipt": "mac-a-lfm25-rapid-lfm-parser.json"
+        }
+      ],
+      "next_test": "Run this exact plan once admission and memory guard pass; distinguish forced text and automatic vision-language loader, and retain earlier blocks."
+    },
+    {
+      "id": "apple-plan-qwen4-omlx-plain",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Qwen4-35B-A3B-4bit",
+      "priority": 1,
+      "runtime": "oMLX 0.8.6rc2",
+      "runtime_source": "https://github.com/jundot/omlx/releases/tag/v0.8.6rc2",
+      "runtime_revision": "640b13b8636de7cfcf0ec0ec9ab467dc4537f99f",
+      "artifact_key": "q4-mlx",
+      "model_revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "model_source": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "weight_bytes": 32154957785,
+      "settings": {
+        "requested_slot_tokens": 65536,
+        "reasoning": "off",
+        "response_budget": 128,
+        "recall_budget": 48,
+        "typed_budget": 128,
+        "model_type_override": "llm",
+        "kv": "TQ4 requested",
+        "draft": "off",
+        "PLE": "SSD mmap requested",
+        "prefix_cache": "SSD cache disabled",
+        "memory_guard_gb": 36,
+        "single_sequence": true
+      },
+      "plan_id": "qwen4-omlx-plain",
+      "plan_file": "benchmarks/architecture-sweep/next-plans.json",
+      "status": "blocked_partial",
+      "evidence": "Pinned isolated run plan. Actual receipt state overrides pending plan.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "Qwen4-35B-A3B",
+          "path": "oMLX",
+          "mode": "forced-text-Off",
+          "status": "blocked_partial",
+          "receipt": "mac-a-qwen4-omlx-text-plain.json"
+        }
+      ],
+      "next_test": "Run this exact plan once admission and memory guard pass; distinguish forced text and automatic vision-language loader, and retain earlier blocks."
+    },
+    {
+      "id": "apple-plan-qwen4-omlx-dflash2",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Qwen4-35B-A3B-4bit",
+      "priority": 1,
+      "runtime": "oMLX 0.8.6rc2",
+      "runtime_source": "https://github.com/jundot/omlx/releases/tag/v0.8.6rc2",
+      "runtime_revision": "640b13b8636de7cfcf0ec0ec9ab467dc4537f99f",
+      "artifact_key": "q4-mlx",
+      "model_revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "model_source": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "weight_bytes": 32154957785,
+      "settings": {
+        "requested_slot_tokens": 65536,
+        "reasoning": "off",
+        "response_budget": 128,
+        "recall_budget": 48,
+        "typed_budget": 128,
+        "model_type_override": "llm",
+        "kv": "TQ4 requested",
+        "draft": "adaptive DFlash2 requested",
+        "PLE": "SSD mmap requested",
+        "prefix_cache": "SSD cache disabled",
+        "memory_guard_gb": 36,
+        "single_sequence": true
+      },
+      "plan_id": "qwen4-omlx-dflash2",
+      "plan_file": "benchmarks/architecture-sweep/next-plans.json",
+      "status": "blocked_partial",
+      "evidence": "Pinned isolated run plan. Actual receipt state overrides pending plan.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "Qwen4-35B-A3B",
+          "path": "oMLX",
+          "mode": "forced-text-DFlash2",
+          "status": "blocked_partial",
+          "receipt": "mac-a-qwen4-omlx-text-dflash2.json"
+        }
+      ],
+      "next_test": "Run this exact plan once admission and memory guard pass; distinguish forced text and automatic vision-language loader, and retain earlier blocks."
+    },
+    {
+      "id": "apple-plan-lfm25-omlx-plain",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "LFM2.5-24B-A2B-MLX-4bit",
+      "priority": 7,
+      "runtime": "oMLX 0.8.6rc2",
+      "runtime_source": "https://github.com/jundot/omlx/releases/tag/v0.8.6rc2",
+      "runtime_revision": "640b13b8636de7cfcf0ec0ec9ab467dc4537f99f",
+      "artifact_key": "lfm-mlx",
+      "model_revision": "667408d494bde191c2cb9dd4f4549827816b9275",
+      "model_source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-MLX-4bit/tree/667408d494bde191c2cb9dd4f4549827816b9275",
+      "weight_bytes": 13567294335,
+      "settings": {
+        "requested_slot_tokens": 65536,
+        "reasoning": "always-on",
+        "response_budget": 256,
+        "recall_budget": 1024,
+        "typed_budget": 1024,
+        "model_type_override": "llm",
+        "kv": "runtime default",
+        "draft": "off",
+        "PLE": "not applicable",
+        "prefix_cache": "SSD cache disabled",
+        "memory_guard_gb": 36,
+        "single_sequence": true
+      },
+      "plan_id": "lfm25-omlx-plain",
+      "plan_file": "benchmarks/architecture-sweep/next-plans.json",
+      "status": "queued_conditionally",
+      "evidence": "Pinned isolated run plan. Actual receipt state overrides pending plan.",
+      "receipts": [],
+      "next_test": "Run this exact plan once admission and memory guard pass; distinguish forced text and automatic vision-language loader, and retain earlier blocks."
     }
   ],
   "current_receipts": [
@@ -2420,6 +2779,15 @@
       "receipt": "mac-b-unsloth-stock-runtime-matrix.json"
     },
     {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Qwen4-35B-A3B Ora 3.5bpw",
+      "path": "Splash",
+      "mode": "splash-dflash2",
+      "status": "measured",
+      "receipt": "mac-b-ora-splash182-64k.json"
+    },
+    {
       "platform": "windows",
       "host": "Windows 3090 A",
       "model": "Qwen4-35B-A3B",
@@ -2483,13 +2851,103 @@
       "receipt": "mac-a-lfm25-molten-010.json"
     },
     {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "LFM2.5-24B-A2B",
+      "path": "MLX-LM",
+      "mode": "always-on",
+      "status": "measured_direct_native_blocked",
+      "receipt": "mac-a-lfm25-mlx-lm-0322.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "LFM2.5-24B-A2B",
+      "path": "Rapid-MLX",
+      "mode": "always-on",
+      "status": "blocked_partial",
+      "receipt": "mac-a-lfm25-rapid-121.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "LFM2.5-24B-A2B",
+      "path": "llama.cpp",
+      "mode": "always-on",
+      "status": "measured_native_quality_failed",
+      "receipt": "mac-a-lfm25-llama-b13435.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "LFM2.5-24B-A2B",
+      "path": "Rapid-MLX",
+      "mode": "always-on",
+      "status": "measured_direct_typed_gate_failed",
+      "receipt": "mac-a-lfm25-rapid-lfm-parser.json"
+    },
+    {
       "platform": "windows",
       "host": "Windows 3090 B",
       "model": "LFM2.5-24B-A2B",
       "path": "llama.cpp",
       "mode": "full_gpu_512_budget",
-      "status": "measured_native_quality_failed",
+      "status": "measured_quality_failed",
       "receipt": "windows-b-lfm25-qad-512.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 B",
+      "model": "LFM2.5-24B-A2B",
+      "path": "llama.cpp",
+      "mode": "full_gpu_4096_budget",
+      "status": "measured_direct_pending_native",
+      "receipt": "windows-b-lfm25-qad-4096.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 A",
+      "model": "MiniCPM5-15B-A2.5B",
+      "path": "llama.cpp",
+      "mode": "full_gpu_off_128",
+      "status": "measured_quality_failed",
+      "receipt": "windows-a-minicpm5-q8-128.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 A",
+      "model": "MiniCPM5-15B-A2.5B",
+      "path": "llama.cpp",
+      "mode": "full_gpu_off_128",
+      "status": "measured_partial_suite",
+      "receipt": "windows-a-minicpm5-q8-tools.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 B",
+      "model": "LFM2.5-24B-A2B",
+      "path": "llama.cpp",
+      "mode": "tool_evaluator_diagnostics",
+      "status": "measured_direct_native_blocked",
+      "receipt": "windows-b-lfm25-qad-tool-diagnostics.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B",
+      "path": "oMLX",
+      "mode": "forced-text-Off",
+      "status": "blocked_partial",
+      "receipt": "mac-a-qwen4-omlx-text-plain.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B",
+      "path": "oMLX",
+      "mode": "forced-text-DFlash2",
+      "status": "blocked_partial",
+      "receipt": "mac-a-qwen4-omlx-text-dflash2.json"
     }
   ]
 }

@@ -336,8 +336,11 @@
   },
   "tool_round_trip": {
     "name_and_arguments_valid": true,
-    "correct_final": false,
-    "wall_s": 0.633
+    "correct_final": true,
+    "wall_s": 0.633,
+    "original_string_match": false,
+    "rescoring_method": "Exact numeric value after thousands-separator normalization. Verified logged synthetic visible answer; no additional tool call.",
+    "visible_answer_evidence": "The item SAMPLE-042 has a quantity of 2,718 units in stock."
   },
   "listener_closed": true,
   "gpu_sample_range": {
@@ -352,8 +355,9 @@
     "gpu_utilization_pct": 0
   },
   "finished_utc": "2026-12-18T02:59:34.061086+00:00",
-  "classification": "Strict full CUDA placement verified, but all 9 throughput samples reached their 512-token output budget in reasoning; no visible answer. 256-token recall and tool final failed. Retry with larger budget is a separate configuration.",
-  "placement_actual": "Full CUDA target and KV; no host model buffer logged.",
+  "raw_status": "direct_quality_incomplete",
+  "classification": "All nine hit 512-token cap without visible output; recall failed. Typed tool and final numeric answer passed after correcting evaluator separator false-negative.",
+  "placement_actual": "Full CUDA target and cache, no host model buffer logged.",
   "model_source_url": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/tree/d790f111166905bfb36a81e12a403701ac23a1ca",
   "runtime_source_url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13435"
 }

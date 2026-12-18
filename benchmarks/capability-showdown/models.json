@@ -114,15 +114,24 @@
     "name": "Muse Glimmer 1.5 30B",
     "kind": "Local",
     "host": "Windows 3090 B",
-    "route": "Official GGUF \u00b7 INT4 QAD \u00b7 DFlash candidate",
-    "quant": "INT4-Q4_K",
+    "route": "llama.cpp b13468 CUDA 12.4 \u00b7 official INT4 DFlash 2 (admission pending)",
+    "quant": "QAD INT4-Q4_K target; official INT4 DFlash 2 draft",
     "reasoning": "Medium requested",
     "source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/tree/916bf4e6737f6e99751310a7d4c569f21da516aa",
     "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
     "disk_bytes": 15686273440,
     "architecture": "Dense multimodal",
-    "parameters": "30B parameters \u00b7 image/text input, text output",
+    "parameters": "29.6B incl. perception encoder (text trunk ~27.8B); dense causal transformer",
     "prior_source": "https://research.meta.ai/blog/muse-glimmer-1-5",
-    "runtime_source": "https://github.com/ggml-org/llama.cpp/pull/35153"
+    "runtime_source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13468",
+    "draft_bytes": 1883980192,
+    "draft_source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/blob/916bf4e6737f6e99751310a7d4c569f21da516aa/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+    "declared_context": "1M+ publisher; benchmark 65,536 requested",
+    "additional_route_evidence": [
+      {
+        "name": "Glimmer 1.5 vision support (subsequent merged PR)",
+        "url": "https://github.com/ggml-org/llama.cpp/pull/35153"
+      }
+    ]
   }
 ]

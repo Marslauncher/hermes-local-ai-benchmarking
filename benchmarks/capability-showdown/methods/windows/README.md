@@ -1,0 +1,52 @@
+# Independent RTX 3090 capability testing
+
+Each standalone Windows 3090 hosts one tested model at a time. Both run the same seven synthetic tasks as cloud baselines through actual native Hermes CLI. The first pass requests Medium reasoning, a 300-second agent budget, 330-second timeout and 20 tool turns. The agentic task additionally enables native delegation. Each case starts an isolated Hermes home and fresh fixture directory. Tools operate only on supplied synthetic data; the WebSearch case can fetch specified public RFCs. Independent graders assess the actual outputs.
+
+## Matched harness
+
+The two Windows systems downloaded the exact [Hermes source revision 519585b780c9f94c7b128702f645b0b8ea858447](https://github.com/NousResearch/hermes-agent/commit/519585b780c9f94c7b128702f645b0b8ea858447), matching the cloud baseline source revision. Official codeload archive SHA256 `104981fb5bd641db455e4de18bae1262b03659a6b650d96672b5f90a5ebd55c0` matched on both. Verified source-file SHA256s:
+
+| File | SHA256 |
+|---|---|
+| hermes_cli/main.py | 8c90ca0f742ec4062c904d31bc12dd92695fa821f8ecc1e00c5d8b6152ede9f4 |
+| hermes_bootstrap.py | 39e072b4e22712096618283a3f380dfe0d6e5767a80867c6330d748e853e0058 |
+| agent/chat_completion_helpers.py | 356ff108ce7bec50cdcf6bffea1534f48155f1424bf11975772bdece10ea3f74 |
+| hermes_cli/config.py | d9e263cab93b77510cb5e7791f0a27ba060aae94ef56824c406dd293e08bdddf |
+| pyproject.toml | f0aea0738d8cdab17dca5b0a9ccc7ed2c16a99dc348148e7a937ae760e368edd |
+| uv.lock | d62b333e2f7dd30426cfe25f4d03edb3b9bca63253a48c00e68926c188af7494 |
+| run_agent.py | 1009174433e4c962171df436ee2ea6620904e77a76040d143a2b47731ffc42c6 |
+
+Use the existing verified Windows Hermes dependency environments as temporary source overlays. A uses Python 3.14.9/OpenAI SDK 2.54.0; B uses Python 3.11.15/OpenAI SDK 2.24.0. The orchestration process uses Python 3.14 on both. Source files remain private to the isolated benchmark and production configuration is preserved. Both hosts passed the model-free `overlay-smoke.py` native tool-call test (two mock endpoint calls, `read_file` executed, requested Medium verified, final marker, exit zero). This smoke is not a scored trial.
+
+Stage the archive `hermes-source-519585b.tar.gz` and extract under `hermes-source-overlay/` next to the runner. The previous verified Windows interpreter pointer files in the local benchmark tree are `cuda-dec14/hermes-python.ready` (A) and `architecture-sweep-b13435/native-runner/hermes-python.ready` (B). They contain an absolute dependency interpreter path and are private local configuration. The runner checks the smoke result and archive before use.
+
+## Selected model placement and pins
+
+| Model | Exact model revision/quant | Serving configuration | Effective reasoning |
+|---|---|---|---|
+| Qwen4-35B-A3B | [Packed UD-IQ4_XS 19470ce](https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e) | [qwen4_fast v0.4.1 647a9a6](https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.1), hybrid DFlash2, CUDA experts with host PLE, embeddings and codebooks, INT8 KV, four host prefix states | Medium aliases High |
+| SelfForge 35B Gen3.2 | [Q4_K_M 7bad7ad](https://huggingface.co/joshuaswarren/SelfForge-35B/tree/7bad7ad6fdcc9b4e78c652d69016644efc3ee17d) | [llama.cpp b13265](https://github.com/ggml-org/llama.cpp/releases/tag/b13265) CUDA12.4, 26 CPU expert layers, host PLE, Q8 KV | Medium requested, effective unverified |
+| MiniCPM5-15B-A2.5B | [Q8_0 b88a799](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/tree/b88a7997e986940c7c55bb6f584ff73d2322ae66) | [llama.cpp b13435](https://github.com/ggml-org/llama.cpp/releases/tag/b13435), full CUDA requested, Q8 KV | Medium requested, effective unverified |
+| LFM2.5-24B-A2B | [QAD Q4_0 d790f11](https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/tree/d790f111166905bfb36a81e12a403701ac23a1ca) | llama.cpp b13435, full CUDA requested, Q8 KV | Always thinking |
+| DeepSeek V4.1 Flash 1214 | [GSQ-RCO-IQ2_XXS + Q3_K Engram fa6c9f4](https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/tree/fa6c9f4c3e5963f9242eb331b457d9f6e44e0baa) | [Abyss v1.3.266 b69a647](https://github.com/zephel01/Abyss/tree/b69a647e8642e1c2ffadac2d34029c190a7698a6), isolated DSML fix, 48 GiB host allocation, GPU+RAM+SSD | Medium requested, server 256-token thinking cap |
+
+All local serving configurations advertise a 65,536-token context. The script includes exact artifact sizes and SHA256 values for model, runtime, draft, tokenizer, separate PLE and bridge. DeepSeek rechecks the original seven-shard pinned total and sidecar hash rather than rehashing the 223 GB model data in every trial. The previous full verified residency and native acceptance of this route remain in the [standalone inference report](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#deepseek-1214-abyss-preparation-on-windows-3090-b).
+
+## Setup and execution
+
+Arrange existing runtime/weight staging trees described by the [architecture sweep](https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep) and [Windows placement study](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md). Place the selected seven-case suite's `cases/` and `manifest.json` under `suite/` next to the runner. Set private roots and run with the following general commands:
+
+```powershell
+$env:CAPABILITY_WINDOWS_BASE='<private benchmark root>'
+$env:CAPABILITY_WINDOWS_SECONDARY='<second SSD benchmark root>'
+py -3.14 overlay-smoke.py A
+.\run-lane.ps1 -HostAlias A -Models 'qwen4-35b,minicpm5-15b,self-forge-35b'
+# Other independent 3090:
+py -3.14 overlay-smoke.py B
+.\run-lane.ps1 -HostAlias B -Models 'lfm25-24b,deepseek-1214'
+# Separate longer-budget recovery with first-pass evidence retained:
+.\run-lane.ps1 -HostAlias B -Models 'deepseek-1214' -RunId recovery-900 -Deadline 900 -Cases 'coding,agentic'
+```
+
+The script acquires the existing host benchmark lock, waits for idle GPU and RAM, then opens a private localhost listener with the pinned runtime. It monitors GPU temperature/VRAM and host RAM at runtime, stops owned processes on guard triggers, and releases the listener. The wrapper only pauses authorized competing Docker Desktop workloads on A. It captures original running container IDs, and restores and verifies their health afterward. It leaves unrelated VM workers available. The output bundle contains selected synthetic artifacts and sanitized trial measurements. The native provider decode is weighted by per-request output and decode time. End-to-end throughput divides Hermes aggregate generated tokens by complete workflow wall time. Report actual unsupported telemetry blank.
+

@@ -18,7 +18,7 @@ FILES={
  'dashboards':('dashboard.html',),
  'object_design':('design.json',),
 }
-METRICS=('model_id','model','provider','reported_model','hermes_revision','harness','category','host','status','started_utc','ended_utc','exit_code','wall_s','reasoning_requested','reasoning_effective','input_tokens','output_tokens','cache_read_tokens','cache_write_tokens','reasoning_tokens','decode_tok_s','e2e_tok_s','first_visible_s','tokens_source','tool_calls','tool_errors','prompt_sha256','final_answer_present','output','output_present','runtime','runtime_revision','model_revision','quant','context_tokens','placement','notes','exact_route_verified','provider_api_calls','provider_request_tok_s','provider_request_scope','provider_requests','reasoning_tokens_scope','delegated_output_tokens','delegated_reasoning_tokens','transport_idle_watchdog_s','provider_routes')
+METRICS=('model_id','model','provider','reported_model','hermes_revision','harness','category','host','status','started_utc','ended_utc','exit_code','wall_s','reasoning_requested','reasoning_effective','input_tokens','output_tokens','cache_read_tokens','cache_write_tokens','reasoning_tokens','decode_tok_s','e2e_tok_s','first_visible_s','tokens_source','tool_calls','tool_errors','prompt_sha256','final_answer_present','output','output_present','runtime','runtime_revision','model_revision','quant','context_tokens','placement','notes','budget_s','phase','blocker','infrastructure_note','shared_workflow_budget_s','outer_timeout_s','observed_partial_output_tokens','observed_partial_input_tokens','observed_partial_provider_calls','partial_provider_request_s','partial_provider_request_tok_s','reasoning_route_mapped','reasoning_scope','exact_route_verified','provider_api_calls','provider_request_tok_s','provider_request_scope','provider_requests','reasoning_tokens_scope','delegated_output_tokens','delegated_reasoning_tokens','transport_idle_watchdog_s','provider_routes')
 PRIVATE_PATTERNS=[re.compile(p,re.I) for p in [r'(?m)-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----',r'(?<![a-z0-9])(?:sk-proj-|sk-ant-|ghp_|gho_|github_pat_)[a-z0-9_-]{20,}',r'(?i)["\']?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|authorization)["\']?\s*[:=]\s*["\']?[A-Za-z0-9_./+-]{25,}']]
 
 def safe_text(source):
@@ -45,7 +45,7 @@ def stage_artifact(source,out_dir,public_rel):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--runs',type=Path,default=ROOT/'runs');parser.add_argument('--model');parser.add_argument('--require-grade',action='store_true');args=parser.parse_args()
+    parser.add_argument('--runs',type=Path,default=ROOT/'runs');parser.add_argument('--model');parser.add_argument('--require-grade',action='store_true');parser.add_argument('--phase',choices=('first_pass','extended','secondary'),default='first_pass');args=parser.parse_args()
     model_set={r['id'] for r in json.loads((ROOT/'models.json').read_text())}
     public=ROOT/'public-results';public.mkdir(exist_ok=True)
     recs=ROOT/'receipts';recs.mkdir(exist_ok=True)
@@ -56,7 +56,7 @@ def main():
         run=source.parent; grade=json.loads((run/'grade.json').read_text()) if (run/'grade.json').exists() else rec.get('grade')
         if args.require_grade and not grade:continue
         if grade is not None and not isinstance(grade,dict):raise ValueError('Grade must be a dict')
-        out=public/mid/cid;out.mkdir(parents=True,exist_ok=True);public_rel=f'{mid}/{cid}'
+        public_rel=f'{mid}/{cid}' if args.phase=='first_pass' else f'{mid}/{cid}/{args.phase}';out=public/public_rel;out.mkdir(parents=True,exist_ok=True)
         artifacts=[]
         for name in FILES[cid]:
             item=stage_artifact(run/'case'/name,out,public_rel)
@@ -73,7 +73,7 @@ def main():
                 item=stage_artifact(a,out,public_rel)
                 if item and item['url'] not in [x['url'] for x in artifacts]:artifacts.append(item)
                 if item and a.suffix=='.png' and preview is None:
-                    filename=f'{mid}-{cid}.png';shutil.copyfile(out/a.name,previews/filename);preview=f'previews/{filename}'
+                    filename=f'{mid}-{cid}{"-"+args.phase if args.phase!="first_pass" else ""}.png';shutil.copyfile(out/a.name,previews/filename);preview=f'previews/{filename}'
         sanitized={k:rec[k] for k in METRICS if k in rec}
         if rec.get('grade') is None and not grade and rec.get('status')=='complete':sanitized['status']='awaiting_grade'
         if grade:
@@ -84,6 +84,12 @@ def main():
                 sanitized['status']='partial_grade'
         elif rec.get('score') is not None:sanitized['score']=rec['score']
         else:sanitized['score']=None
+        review_path=run/'visual-review.json'
+        if review_path.is_file():
+            review=json.loads(review_path.read_text());sanitized['visual_review']=review
+            item=stage_artifact(review_path,out,public_rel)
+            if item:artifacts.append(item)
+        sanitized['phase']=args.phase
         sanitized['artifacts']=artifacts
         # Audit the receipt text before writing public files. Private absolute paths are replaced.
         raw=json.dumps(sanitized,indent=2,ensure_ascii=False)
@@ -91,8 +97,12 @@ def main():
         raw=re.sub(r'/Users/[^/\s"\']+/Documents/Codex/[^\s"\']+', '<benchmark-workspace>', raw)
         receipt_path=out/'receipt.json';receipt_path.write_text(raw+'\n')
         cell=dict((k,v) for k,v in sanitized.items() if k!='grade' and k in ('model_id','category','status','score','host','wall_s','input_tokens','output_tokens','decode_tok_s','e2e_tok_s','reasoning_requested','reasoning_effective','notes','started_utc','reported_model','hermes_revision','reasoning_tokens','provider_api_calls','provider_request_tok_s','first_visible_s','tool_calls','exact_route_verified'))
-        cell['run_id']=f'{mid}-{cid}-1';cell['finished_utc']=rec.get('ended_utc');cell['evidence']=BASE_URL+public_rel+'/receipt.json';cell['outputs']=artifacts
+        cell['run_id']=f'{mid}-{cid}-{args.phase}';cell['phase']=args.phase;cell['finished_utc']=rec.get('ended_utc');cell['evidence']=BASE_URL+public_rel+'/receipt.json';cell['outputs']=artifacts
         if preview:cell['preview']=preview
+        if sanitized.get('infrastructure_note') or sanitized.get('blocker'):
+            cell['notes']=str(sanitized.get('infrastructure_note') or sanitized.get('blocker'))
+        if sanitized.get('visual_review'):
+            cell['visual_review']=sanitized['visual_review']
         if grade:
             summary={}
             for check in grade.get('checks',[]):
@@ -103,7 +113,7 @@ def main():
                 cell['notes'] += ' Raster output: '+('present' if (run/'case'/'native-image.png').exists() else 'not produced')+'.'
             if cid=='websearch' and grade.get('metrics'):
                 cell['notes']+=' Retrieval: '+str(grade['metrics'])[:450]
-        write_json(recs/f'{mid}-{cid}.json',cell)
+        write_json(recs/f'{mid}-{cid}{"-"+args.phase if args.phase!="first_pass" else ""}.json',cell)
         print(mid,cid,cell.get('status'),cell.get('score'))
 
 if __name__=='__main__':main()

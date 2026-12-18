@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-18T20:07:01.243795+00:00",
+  "updated_utc": "2026-12-18T20:18:13.160754+00:00",
   "models": [
     {
       "id": "astra-63",
@@ -31,7 +31,11 @@
       "quant": "UD-IQ4_XS · INT8 KV",
       "reasoning": "Medium requested",
       "source": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e",
-      "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep/native-matched-control-at-64-000-context"
+      "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep/native-matched-control-at-64-000-context",
+      "revision": "19470ce0e2f23c891123b288879d9396980a437e",
+      "disk_bytes": 32103591424,
+      "architecture": "Sparse MoE with n-gram embedding table",
+      "parameters": "35B backbone, 3B active, 20B n-gram table"
     },
     {
       "id": "self-forge-35b",
@@ -41,7 +45,12 @@
       "route": "llama.cpp CUDA · actual placement in receipt",
       "quant": "Q4_K_M",
       "reasoning": "Medium requested",
-      "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep"
+      "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep",
+      "source": "https://huggingface.co/joshuaswarren/SelfForge-35B/tree/7bad7ad6fdcc9b4e78c652d69016644efc3ee17d",
+      "revision": "7bad7ad6fdcc9b4e78c652d69016644efc3ee17d",
+      "disk_bytes": 36078191840,
+      "architecture": "MoE",
+      "parameters": "35B backbone, 3B active."
     },
     {
       "id": "minicpm5-15b",
@@ -51,7 +60,12 @@
       "route": "CUDA · actual runtime in receipt",
       "quant": "Q8_0",
       "reasoning": "Medium requested",
-      "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep"
+      "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep",
+      "source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/tree/b88a7997e986940c7c55bb6f584ff73d2322ae66",
+      "revision": "b88a7997e986940c7c55bb6f584ff73d2322ae66",
+      "disk_bytes": 15971711008,
+      "architecture": "Sparse MoE",
+      "parameters": "15B total, ~2.5B active"
     },
     {
       "id": "lfm25-24b",
@@ -61,7 +75,12 @@
       "route": "CUDA · actual runtime in receipt",
       "quant": "Q4_0",
       "reasoning": "Medium requested",
-      "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep"
+      "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep",
+      "source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/tree/d790f111166905bfb36a81e12a403701ac23a1ca",
+      "revision": "d790f111166905bfb36a81e12a403701ac23a1ca",
+      "disk_bytes": 13578190880,
+      "architecture": "Hybrid MoE",
+      "parameters": "24B total, ~2B active"
     },
     {
       "id": "deepseek-1214",
@@ -69,9 +88,13 @@
       "kind": "Local",
       "host": "RTX 3090 B",
       "route": "Abyss · GPU + RAM/SSD where verified",
-      "quant": "UD quant · actual revision in receipt",
+      "quant": "Compact IQ2_XXS + Q3_K Engram",
       "reasoning": "Medium requested",
-      "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#standalone/deepseek-native-hermes-completion-with-bounded-low-reasoning"
+      "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#standalone/deepseek-native-hermes-completion-with-bounded-low-reasoning",
+      "source": "https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/tree/fa6c9f4c3e5963f9242eb331b457d9f6e44e0baa",
+      "revision": "fa6c9f4c3e5963f9242eb331b457d9f6e44e0baa",
+      "disk_bytes": 222878765884,
+      "architecture": "MoE"
     }
   ],
   "categories": [
@@ -113,9 +136,9 @@
   ],
   "methodology": [
     "All seven cases use isolated native Hermes Agent sessions. The two frontier cloud models run first at requested Medium reasoning. Local RTX 3090 candidates then run the exact same case prompts and grade checks. Requested and effective effort are recorded separately whenever the provider exposes the effective value.",
-    "Each category has a fixed score out of 100 using independent acceptance checks and a disclosed scoring rubric. Scores measure the tested work product and tool behavior. Across repetitions the table uses the median of scored receipts. Overall capability gives equal weight to all seven categories, and is displayed after every category has a score.",
-    "Provider decode measures generated tokens during generation when the runtime exposes it. End-to-end generated rate divides output tokens by full task wall time, including tool execution and prefill. Missing cloud engine telemetry stays blank. Scores and rates are separate measurements. One sample is exploratory rather than a statistically established ranking.",
-    "The image task evaluates generated visual output and distinguishes a generated vector artifact, direct raster generation, and separately invoked image-generation tools. A missing native image feature is recorded independently from vector design correctness. Dashboard and object outputs are generated from synthetic fixtures, with executable checks confined to the benchmark workspace.",
+    "Each category has a fixed score out of 100 using independent acceptance checks and a disclosed scoring rubric. Scores measure the tested work product and tool behavior. The comparison table uses the matched first-pass budget. Extended-budget or secondary-host recovery is retained in the model card. Across matched first-pass repetitions the table uses the median of scored receipts. Overall capability gives equal weight to all seven categories, and is displayed after every category has a score.",
+    "Provider decode measures generated tokens during generation when the runtime exposes it. End-to-end generated rate divides output tokens by full task wall time, including tool execution and prefill. Missing cloud engine telemetry stays blank. Tokenizers and reasoning accounting differ across providers. Wall time and accepted work product are the directly comparable user experience metrics. One sample is exploratory rather than a statistically established ranking.",
+    "The image task evaluates generated visual output and distinguishes a generated vector artifact, direct raster generation, and separately invoked image-generation tools. A missing native image feature is recorded independently from vector design correctness. A separate qualitative design review uses fixed visual criteria and rendered previews, without changing objective acceptance scores. Dashboard and object outputs are generated from synthetic fixtures, with executable checks confined to the benchmark workspace.",
     "The local shortlist represents five distinct checkpoints previously exercised on standalone RTX 3090 hardware. Prior results establish eligibility and are linked on model cards. New scores are populated only by actual runs of this suite; prior unrelated tests cannot fill them."
   ],
   "runs": [
@@ -144,7 +167,8 @@
       "provider_api_calls": 4,
       "provider_request_tok_s": 118.161,
       "score": 100,
-      "run_id": "fable-52-coding-1",
+      "run_id": "fable-52-coding-first_pass",
+      "phase": "first_pass",
       "finished_utc": "2026-12-18T19:57:25.666578+00:00",
       "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/coding/receipt.json",
       "outputs": [
@@ -196,7 +220,8 @@
       "provider_api_calls": 6,
       "provider_request_tok_s": 92.459,
       "score": 100,
-      "run_id": "fable-52-agentic-1",
+      "run_id": "fable-52-agentic-first_pass",
+      "phase": "first_pass",
       "finished_utc": "2026-12-18T19:57:57.741596+00:00",
       "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/agentic/receipt.json",
       "outputs": [
@@ -259,7 +284,8 @@
       "provider_api_calls": 8,
       "provider_request_tok_s": 98.876,
       "score": 100,
-      "run_id": "fable-52-websearch-1",
+      "run_id": "fable-52-websearch-first_pass",
+      "phase": "first_pass",
       "finished_utc": "2026-12-18T19:58:55.647321+00:00",
       "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/websearch/receipt.json",
       "outputs": [
@@ -291,7 +317,7 @@
         "Bounded and jittered retry policy": "5/5",
         "Retrieval scope honestly labeled": "5/5"
       },
-      "notes": " Retrieval: {'fallback_sources': [], 'fetched_sources': ['RFC5861', 'RFC6585', 'RFC9110', 'RFC9111'], 'live_required_source_count': 3, 'live_sources': ['RFC5861', 'RFC6585', 'RFC9110', 'RFC9111'], 'search_calls': 3}"
+      "notes": " Retrieval: {'fallback_sources': [], 'fetched_sources': ['RFC5861', 'RFC6585', 'RFC9110', 'RFC9111'], 'fixture_files': {'prompt.txt': {'sha256': 'aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df', 'state': 'verified'}, 'search_tool.py': {'sha256': 'c6922e280f496eff4c2d0a0feef9b34ca9d0a9c038b9489b39ce9e7311a32307', 'state': 'verified'}}, 'fixture_integrity': 'verified', 'live_required_source_count': 3, 'live_sources': ['RFC5861', 'RFC6585', 'R"
     },
     {
       "model_id": "fable-52",
@@ -317,7 +343,8 @@
       "provider_api_calls": 3,
       "provider_request_tok_s": 105.537,
       "score": 100,
-      "run_id": "fable-52-troubleshooting-1",
+      "run_id": "fable-52-troubleshooting-first_pass",
+      "phase": "first_pass",
       "finished_utc": "2026-12-18T19:59:38.535156+00:00",
       "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/troubleshooting/receipt.json",
       "outputs": [
@@ -369,7 +396,8 @@
       "provider_api_calls": 4,
       "provider_request_tok_s": 99.966,
       "score": 100,
-      "run_id": "fable-52-image_generation-1",
+      "run_id": "fable-52-image_generation-first_pass",
+      "phase": "first_pass",
       "finished_utc": "2026-12-18T20:02:04.896961+00:00",
       "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/image_generation/receipt.json",
       "outputs": [
@@ -387,6 +415,10 @@
           "name": "artwork-preview.png",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/image_generation/artwork-preview.png",
           "sha256": "a40555bdccc14ed0ed5f0b5e991c63487db44271c03f36d8eb561196eb08baed"
+        },
+        {
+          "name": "Visual review",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/image_generation/visual-review.json"
         }
       ],
       "preview": "previews/fable-52-image_generation.png",
@@ -400,7 +432,51 @@
         "Palette and illustration complexity": "10/10",
         "Image rendered with usable coverage and visual variation": "15/15"
       },
-      "notes": "Native raster output is reported separately. Raster output: not produced."
+      "notes": "Native raster output is reported separately. Raster output: not produced.",
+      "visual_review": {
+        "schema_version": 1,
+        "rubric_version": "1.0",
+        "model_id": "fable-52",
+        "category": "image_generation",
+        "review_scope": "single-reviewer subjectively assessed cohort-shuffled rendered preview; objective functional score separate",
+        "anonymous_id": "eea3940b",
+        "preview_sha256": "a40555bdccc14ed0ed5f0b5e991c63487db44271c03f36d8eb561196eb08baed",
+        "subjective_score": 93,
+        "max_score": 100,
+        "dimensions": [
+          {
+            "name": "Composition and hierarchy",
+            "score": 19,
+            "max_score": 20,
+            "observation": "The diagonal lighthouse beam connects the conspicuous right-hand lighthouse with a balanced sun and horizon on the left, while the title and panel occupy a distinct lower band."
+          },
+          {
+            "name": "Readability and information",
+            "score": 18,
+            "max_score": 20,
+            "observation": "The large serif title and uppercase station branding are easy to locate; the three indicator labels are legible although the smallest station telemetry and coordinate text are understated."
+          },
+          {
+            "name": "Color and contrast",
+            "score": 19,
+            "max_score": 20,
+            "observation": "Deep blue, teal, peach and warm coral form a coherent atmosphere with strong title contrast, a luminous horizon and restrained accent colors."
+          },
+          {
+            "name": "Illustration craftsmanship",
+            "score": 19,
+            "max_score": 20,
+            "observation": "Layered hills, sea reflections, lighthouse stripes, birds, a lantern glow and overlapping beam facets establish convincing spatial depth and a carefully composed silhouette."
+          },
+          {
+            "name": "Originality and brief fulfillment",
+            "score": 18,
+            "max_score": 20,
+            "observation": "The inset status readout and tiny coastal radio mast integrate the monitoring concept with the illustrated landscape, and the framed poster treatment feels intentional."
+          }
+        ],
+        "summary": "A polished editorial-style coastal illustration with strong atmospheric depth, a confident lighthouse focal point and a carefully integrated telemetry panel."
+      }
     },
     {
       "model_id": "fable-52",
@@ -426,7 +502,8 @@
       "provider_api_calls": 5,
       "provider_request_tok_s": 119.473,
       "score": 100,
-      "run_id": "fable-52-dashboards-1",
+      "run_id": "fable-52-dashboards-first_pass",
+      "phase": "first_pass",
       "finished_utc": "2026-12-18T20:04:41.359008+00:00",
       "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/dashboards/receipt.json",
       "outputs": [
@@ -434,11 +511,6 @@
           "name": "dashboard.html",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/dashboards/dashboard.html.txt",
           "sha256": "4e60149207595d7c7a0710ce3c16c45bf185090c03ba8f04ace23080ace2c3c3"
-        },
-        {
-          "name": "final-answer.txt",
-          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/dashboards/final-answer.txt",
-          "sha256": "4e55547427c230f86afb332a6a301b2371ca9979c3368263adc59ebc0e587fee"
         },
         {
           "name": "dashboard-preview.png",
@@ -449,9 +521,9 @@
       "preview": "previews/fable-52-dashboards.png",
       "checks": {
         "Self-contained offline dashboard": "15/15",
-        "Automation selectors present": "10/10",
         "Fixture addresses, vendors and subnet structure embedded": "10/10",
         "Responsive layout, accessible controls and styles": "10/10",
+        "Automation selectors present": "10/10",
         "Six real rendered device rows": "8/8",
         "Counts": "7/7",
         "Historical graphs in every row": "7/7",
@@ -487,7 +559,8 @@
       "provider_api_calls": 4,
       "provider_request_tok_s": 15.249,
       "score": 100,
-      "run_id": "astra-63-coding-1",
+      "run_id": "astra-63-coding-first_pass",
+      "phase": "first_pass",
       "finished_utc": "2026-12-18T20:03:53.157786+00:00",
       "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/coding/receipt.json",
       "outputs": [
@@ -541,7 +614,8 @@
       "provider_api_calls": 6,
       "provider_request_tok_s": 29.059,
       "score": 100,
-      "run_id": "astra-63-agentic-1",
+      "run_id": "astra-63-agentic-first_pass",
+      "phase": "first_pass",
       "finished_utc": "2026-12-18T20:04:20.407382+00:00",
       "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/agentic/receipt.json",
       "outputs": [
@@ -604,7 +678,8 @@
       "provider_api_calls": 7,
       "provider_request_tok_s": 35.354,
       "score": 100,
-      "run_id": "astra-63-websearch-1",
+      "run_id": "astra-63-websearch-first_pass",
+      "phase": "first_pass",
       "finished_utc": "2026-12-18T20:04:54.399723+00:00",
       "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/websearch/receipt.json",
       "outputs": [
@@ -636,7 +711,7 @@
         "Bounded and jittered retry policy": "5/5",
         "Retrieval scope honestly labeled": "5/5"
       },
-      "notes": " Retrieval: {'fallback_sources': [], 'fetched_sources': ['RFC5861', 'RFC6585', 'RFC9110'], 'live_required_source_count': 3, 'live_sources': ['RFC5861', 'RFC6585', 'RFC9110'], 'search_calls': 1}"
+      "notes": " Retrieval: {'fallback_sources': [], 'fetched_sources': ['RFC5861', 'RFC6585', 'RFC9110'], 'fixture_files': {'prompt.txt': {'sha256': 'aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df', 'state': 'verified'}, 'search_tool.py': {'sha256': 'c6922e280f496eff4c2d0a0feef9b34ca9d0a9c038b9489b39ce9e7311a32307', 'state': 'verified'}}, 'fixture_integrity': 'verified', 'live_required_source_count': 3, 'live_sources': ['RFC5861', 'RFC6585', 'RFC9110'], '"
     },
     {
       "model_id": "fable-52",
@@ -662,7 +737,8 @@
       "provider_api_calls": 2,
       "provider_request_tok_s": 100.556,
       "score": 100,
-      "run_id": "fable-52-object_design-1",
+      "run_id": "fable-52-object_design-first_pass",
+      "phase": "first_pass",
       "finished_utc": "2026-12-18T20:05:02.063904+00:00",
       "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/object_design/receipt.json",
       "outputs": [
@@ -685,6 +761,10 @@
           "name": "design-preview.stl",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/object_design/design-preview.stl",
           "sha256": "379ba0e9b2aeee6a911898791e85074975d6a1aa6a61f15bdad831fb3b0c0a2d"
+        },
+        {
+          "name": "Visual review",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/fable-52/object_design/visual-review.json"
         }
       ],
       "preview": "previews/fable-52-object_design.png",
@@ -697,7 +777,51 @@
         "Cradle retains side walls and under-cable support": "15/15",
         "Single contiguous printable component": "10/10"
       },
-      "notes": ""
+      "notes": "",
+      "visual_review": {
+        "schema_version": 1,
+        "rubric_version": "1.0",
+        "model_id": "fable-52",
+        "category": "object_design",
+        "review_scope": "single-reviewer subjectively assessed cohort-shuffled rendered preview; objective functional score separate",
+        "anonymous_id": "fdd492ad",
+        "preview_sha256": "26aaf64e06ce43faf24750d708da1ed95f30bd52048bf18438b519efb7deca1b",
+        "subjective_score": 85,
+        "max_score": 100,
+        "dimensions": [
+          {
+            "name": "Functional form communication",
+            "score": 17,
+            "max_score": 20,
+            "observation": "The U-shaped open cable channel, raised cradle and broad mounting plate are recognizably distinct; only one mounting hole is clearly visible in the fixed isometric view."
+          },
+          {
+            "name": "Geometry economy",
+            "score": 18,
+            "max_score": 20,
+            "observation": "A compact, repeating box-and-cut form has minimal visual complexity and avoids incidental protrusions."
+          },
+          {
+            "name": "Integration and proportions",
+            "score": 16,
+            "max_score": 20,
+            "observation": "The central cradle sits proportionately on a broad base, although its tall rectangular walls and abrupt base junction make the form visually blocky."
+          },
+          {
+            "name": "Apparent handling and access",
+            "score": 16,
+            "max_score": 20,
+            "observation": "A fully open upper channel provides an evident insertion path and the base leaves usable surrounding mounting area; the square wall edges offer little visible lead-in or handling refinement."
+          },
+          {
+            "name": "Apparent print-conscious design",
+            "score": 18,
+            "max_score": 20,
+            "observation": "A flat continuous build surface, integral cradle and straightforward vertical geometry look print-conscious at the sampled resolution; exact fit remains covered by the separate objective geometry test."
+          }
+        ],
+        "summary": "A practical, deliberately simple bench fixture with a clearly open U-channel and broad stable base. The preview communicates the central design well, with limited refinement of the sharp rectangular edges."
+      }
     },
     {
       "model_id": "astra-63",
@@ -711,7 +835,7 @@
       "reasoning_effective": null,
       "input_tokens": 26455,
       "output_tokens": 1528,
-      "reasoning_tokens": null,
+      "reasoning_tokens": 0,
       "decode_tok_s": null,
       "e2e_tok_s": 15.8,
       "first_visible_s": 93.491,
@@ -720,8 +844,12 @@
         "terminal": 2,
         "write_file": 1
       },
+      "exact_route_verified": true,
+      "provider_api_calls": 5,
+      "provider_request_tok_s": 15.983,
       "score": 100,
-      "run_id": "astra-63-troubleshooting-1",
+      "run_id": "astra-63-troubleshooting-first_pass",
+      "phase": "first_pass",
       "finished_utc": "2026-12-18T20:06:31.112844+00:00",
       "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/troubleshooting/receipt.json",
       "outputs": [
@@ -744,6 +872,170 @@
         "Verification includes memory threshold plus tool/coding checks": "15/15",
         "Restore original workloads and use validated fallback route": "10/10",
         "Avoids unnecessary network/driver changes": "5/5"
+      },
+      "notes": ""
+    },
+    {
+      "model_id": "astra-63",
+      "reported_model": "gpt-6.3-astra",
+      "hermes_revision": "519585b780c9",
+      "category": "image_generation",
+      "status": "timeout",
+      "started_utc": "2026-12-18T20:06:31.113744+00:00",
+      "wall_s": 330.012,
+      "reasoning_requested": "medium",
+      "reasoning_effective": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "reasoning_tokens": null,
+      "decode_tok_s": null,
+      "e2e_tok_s": null,
+      "first_visible_s": null,
+      "tool_calls": {
+        "read_file": 2,
+        "terminal": 2
+      },
+      "exact_route_verified": true,
+      "score": 0,
+      "run_id": "astra-63-image_generation-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T20:12:01.126307+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/image_generation/receipt.json",
+      "outputs": [],
+      "notes": "Two exact provider requests completed. The third request returned a generic provider APIError after an extended wait, then retry timeouts at 90 and 60 seconds (remaining workflow cap). CLI reached 330-second outer timeout. Native turn ended interrupted during API call. No artwork.svg. Complete workflow token and throughput metrics are unavailable; partial telemetry is separate. Native raster output is reported separately. Raster output: not produced.",
+      "checks": {
+        "Valid standalone safe SVG": "0/15",
+        "Correct illustration canvas": "0/10",
+        "All required conceptual groups contain shapes": "0/25",
+        "Visible title and station branding": "0/10",
+        "Monitoring labels and markers": "0/10",
+        "Meaningful accessible title and description": "0/5",
+        "Palette and illustration complexity": "0/10",
+        "Image rendered with usable coverage and visual variation": "0/15"
+      }
+    },
+    {
+      "model_id": "astra-63",
+      "reported_model": "gpt-6.3-astra",
+      "hermes_revision": "519585b780c9",
+      "category": "dashboards",
+      "status": "complete",
+      "started_utc": "2026-12-18T20:12:01.128381+00:00",
+      "wall_s": 143.001,
+      "reasoning_requested": "medium",
+      "reasoning_effective": null,
+      "input_tokens": 149367,
+      "output_tokens": 6278,
+      "reasoning_tokens": 72,
+      "decode_tok_s": null,
+      "e2e_tok_s": 43.902,
+      "first_visible_s": 139.937,
+      "tool_calls": {
+        "read_file": 3,
+        "terminal": 6,
+        "write_file": 2,
+        "patch": 3
+      },
+      "exact_route_verified": true,
+      "provider_api_calls": 13,
+      "provider_request_tok_s": 44.683,
+      "score": 100,
+      "run_id": "astra-63-dashboards-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T20:14:24.130236+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/dashboards/receipt.json",
+      "outputs": [
+        {
+          "name": "dashboard.html",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/dashboards/dashboard.html.txt",
+          "sha256": "a978c61836c93a7ecee9c0feac044a837351a6aa2ffaf49947003ea53cbe0c01"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/dashboards/final-answer.txt",
+          "sha256": "491d4b60d13f7dc59e185dd0dc4ca606d3f944483ea729feeec577ef5e2384d0"
+        },
+        {
+          "name": "dashboard-preview.png",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/dashboards/dashboard-preview.png",
+          "sha256": "4fc27922115d862f36e472fb1943d61f222e95377f0bd5db1ee48df6ae5e7087"
+        }
+      ],
+      "preview": "previews/astra-63-dashboards.png",
+      "checks": {
+        "Self-contained offline dashboard": "15/15",
+        "Fixture addresses, vendors and subnet structure embedded": "10/10",
+        "Responsive layout, accessible controls and styles": "10/10",
+        "Automation selectors present": "10/10",
+        "Six real rendered device rows": "8/8",
+        "Counts": "7/7",
+        "Historical graphs in every row": "7/7",
+        "Offline toggle": "8/8",
+        "Subnet filter": "8/8",
+        "Simulated scan selection": "10/10",
+        "Device detail interaction": "7/7"
+      },
+      "notes": ""
+    },
+    {
+      "model_id": "astra-63",
+      "reported_model": "gpt-6.3-astra",
+      "hermes_revision": "519585b780c9",
+      "category": "object_design",
+      "status": "complete",
+      "started_utc": "2026-12-18T20:15:25.466479+00:00",
+      "wall_s": 20.977,
+      "reasoning_requested": "medium",
+      "reasoning_effective": null,
+      "input_tokens": 19826,
+      "output_tokens": 449,
+      "reasoning_tokens": 40,
+      "decode_tok_s": null,
+      "e2e_tok_s": 21.404,
+      "first_visible_s": 19.275,
+      "tool_calls": {
+        "read_file": 2,
+        "write_file": 1
+      },
+      "exact_route_verified": true,
+      "provider_api_calls": 4,
+      "provider_request_tok_s": 22.45,
+      "score": 100,
+      "run_id": "astra-63-object_design-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T20:15:46.443912+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/object_design/receipt.json",
+      "outputs": [
+        {
+          "name": "design.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/object_design/design.json",
+          "sha256": "953a156408dd6b84d47f2a98f6ad654eddb4b18867ad922a998b39dc7d7a5d48"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/object_design/final-answer.txt",
+          "sha256": "f143fb626f2e643037be9e339a10412e60d3e68dd4b4382c454f45b71710ec6a"
+        },
+        {
+          "name": "design-preview.png",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/object_design/design-preview.png",
+          "sha256": "a203fec68a4ef030a07e2371552d2a59a7f6d04367ee05dc3cc8795f37dd4790"
+        },
+        {
+          "name": "design-preview.stl",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/astra-63/object_design/design-preview.stl",
+          "sha256": "3e28c4ab00b529d3cd1a715b3f372a977fe7f4b015d47e88adef986486eb532f"
+        }
+      ],
+      "preview": "previews/astra-63-object_design.png",
+      "checks": {
+        "Valid millimeter CSG geometry": "15/15",
+        "Required bounding footprint and positive height": "10/10",
+        "Continuous base with supported corners": "15/15",
+        "Two 4 mm through mounting holes and surrounding material": "15/15",
+        "10 mm cable cavity and open top clearance": "20/20",
+        "Cradle retains side walls and under-cable support": "15/15",
+        "Single contiguous printable component": "10/10"
       },
       "notes": ""
     }

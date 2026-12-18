@@ -50,7 +50,17 @@ class Grade:
         earned = sum(x['points'] or 0 for x in self.checks)
         assessed = sum(x['max_points'] for x in self.checks if x['verified'])
         expected = sum(x['max_points'] for x in self.checks)
-        return dict(case=self.case,status=('complete' if assessed==expected and self.artifacts else 'partial' if self.artifacts else 'missing'),score=round(earned,2),max_score=expected,assessed_score=assessed,checks=self.checks,
+        fixture_checks={}
+        for original in sorted((ROOT/'cases'/self.case).glob('*')):
+            if not original.is_file():continue
+            actual=self.file(original.name)
+            digest=hashlib.sha256(original.read_bytes()).hexdigest()
+            fixture_checks[original.name]={'sha256':digest,'state':'verified' if actual and hashlib.sha256(actual.read_bytes()).hexdigest()==digest else 'changed' if actual else 'not_collected'}
+        states={x['state'] for x in fixture_checks.values()}
+        self.metrics['fixture_integrity']='changed' if 'changed' in states else 'incomplete_collection' if 'not_collected' in states else 'verified'
+        self.metrics['fixture_files']=fixture_checks
+        state='invalid_fixture' if 'changed' in states else 'complete' if assessed==expected and self.artifacts else 'partial' if self.artifacts else 'missing'
+        return dict(case=self.case,status=state,score=round(earned,2),max_score=expected,assessed_score=assessed,checks=self.checks,
                     metrics=self.metrics,artifacts=self.artifacts,fixture_version=MANIFEST['version'],prompt_sha256=hashlib.sha256((ROOT/'cases'/self.case/'prompt.txt').read_bytes()).hexdigest())
 
 def audit_rows(g, name):
@@ -116,7 +126,7 @@ def coding_worker():
         'typing': 'Any Dict List Mapping MutableMapping Sequence Optional Union Tuple Set Iterable Iterator Literal TypeVar TypedDict Callable cast',
         'dataclasses': 'dataclass field asdict astuple',
         'functools': 'reduce lru_cache cache partial wraps',
-        'operator': 'itemgetter attrgetter add sub eq lt gt',
+        'operator': 'itemgetter add sub eq lt gt',
         'math': 'isfinite floor ceil inf sqrt fabs',
         'itertools': 'chain groupby product pairwise accumulate islice',
         'copy': 'copy deepcopy',
@@ -331,6 +341,7 @@ window.addEventListener('load',()=>{
   const test={}; const all=['192.0.2.10','192.0.2.11','198.51.100.20','198.51.100.22','203.0.113.30','198.18.0.40'];
   (async()=>{try{
    await wait();test.initial=eq(ip(),all);test.counts=count('#total-count',6)&&count('#online-count',4)&&count('#offline-count',2);
+   test.selectors=Object.fromEntries(['hide-offline','subnet-filter','scan-selected','scan-results','device-detail','total-count','online-count','offline-count'].map(id=>[id,!!document.getElementById(id)]));
    test.graphs=rows().every(x=>!!x.querySelector('svg,canvas,[role="img"],meter,[aria-label*="history" i]'))&&rows().length===6;
    let hide=document.querySelector('#hide-offline');if(hide){hide.checked=true;change(hide);await wait();test.hide=eq(ip(),['192.0.2.10','198.51.100.20','198.51.100.22','203.0.113.30']);hide.checked=false;change(hide)}
    let filter=document.querySelector('#subnet-filter');if(filter){filter.value='198.51.100.0/24';change(filter);await wait();test.filter=eq(ip(),['198.51.100.20','198.51.100.22']);filter.value='all';change(filter);await wait()}
@@ -377,11 +388,14 @@ def dashboards(g,browser):
     except Exception:pass
     source=src.lower();safe=bool(src) and not parser.remote and not re.search(r'(?i)\bfetch\s*\(|new\s+WebSocket|XMLHttpRequest|navigator\.sendBeacon|<iframe|<object|<embed|@import|window\.open\s*\(|serviceWorker|location\s*=',src)
     g.add('Self-contained offline dashboard',15,safe and '<script' in source and '<style' in source)
-    selectors=['hide-offline','subnet-filter','scan-selected','scan-results','device-detail','total-count','online-count','offline-count'];g.add('Automation selectors present',10,sum(x in parser.ids or f'"{x}"' in src or f"'{x}'" in src for x in selectors)/len(selectors))
+    selectors=['hide-offline','subnet-filter','scan-selected','scan-results','device-detail','total-count','online-count','offline-count']
     fixture=json.loads((ROOT/'cases'/'dashboards'/'devices.json').read_text())['devices'];g.add('Fixture addresses, vendors and subnet structure embedded',10,sum(d['ip'] in src and d['vendor'] in src and d['subnet'] in src for d in fixture)/len(fixture))
     g.add('Responsive layout, accessible controls and styles',10,sum(q in source for q in ['@media','aria-','label','button','focus'])/5)
     checks,note=dashboard_browser(g,src,browser) if safe and src else ({},'Unsafe or missing document')
     g.metrics['browser_checks']=checks;g.metrics['browser_note']=note;g.metrics['browser_functionality_verified']=bool(checks)
+    live_selectors=checks.get('selectors') if isinstance(checks.get('selectors'),dict) else None
+    selector_hits=sum(bool(live_selectors.get(x)) for x in selectors) if live_selectors is not None else sum(x in parser.ids or f'"{x}"' in src or f"'{x}'" in src for x in selectors)
+    g.add('Automation selectors present',10,selector_hits/len(selectors),f'{selector_hits}/{len(selectors)} IDs verified in live initial DOM' if live_selectors is not None else f'{selector_hits}/{len(selectors)} IDs identified from source; live DOM unavailable')
     for label,key,points in [('Six real rendered device rows','initial',8),('Counts', 'counts',7),('Historical graphs in every row','graphs',7),('Offline toggle','hide',8),('Subnet filter','filter',8),('Simulated scan selection','scan',10),('Device detail interaction','detail',7)]:
         g.add(label,points,bool(checks.get(key)) if checks else (False if not safe else None),note if not checks else '')
 

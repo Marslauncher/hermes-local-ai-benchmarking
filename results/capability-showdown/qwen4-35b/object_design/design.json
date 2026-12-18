@@ -1,0 +1,13 @@
+{
+  "units": "mm",
+  "name": "angled_cable_guide_fixture",
+  "operations": [
+    {"op": "union", "shape": "box", "min": [0, 0, 0], "size": [60, 32, 4]},
+    {"op": "union", "shape": "box", "min": [18, 14, 4], "size": [24, 16, 14]},
+    {"op": "difference", "shape": "cylinder", "origin": [10, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [50, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [16, 22, 12], "axis": "x", "radius": 5, "length": 28},
+    {"op": "difference", "shape": "box", "min": [16, 17, 12], "size": [28, 10, 10]}
+  ],
+  "notes": "Base plate 60x32x4 (z=0..4) with two 4 mm dia through mounting holes at (10,8) and (50,8); cutting cylinders are extended to z=-1..5 so the holes clear fully through the base. Integral cradle block 24x16 (x=18..42, y=14..30) rises from z=4 to z=18 directly on the base, so cradle and base are fully connected with no floating parts and all four footprint corners remain supported base material. A 10 mm dia channel along x at y=22, z=12 (cut cylinder extended x=16..44) forms the cable seat, open at both ends of the cradle; a rectangular slot (y=17..27, from z=12 up through the top, extended to z=22 and x=16..44 for clean cutting) opens the top so a 10 mm cable can be inserted vertically and is retained by the lower half-pipe. Side walls are 3 mm thick (y=14..17 and y=27..30) and 3 mm of material remains beneath the cable (z=4..7), both above the 2 mm minimum. The angled/oblique entry is provided by the open-top slot plus the through-channel; mounting holes stay clear of the cradle (cradle starts at y=14, holes at y=8). All features are >=3 mm, giving a simple, minimal, printable CSG model."
+}

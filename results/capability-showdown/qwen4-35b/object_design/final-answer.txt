@@ -1,0 +1,17 @@
+All 22 checks pass. The deliverable is complete and validated.
+
+**Deliverable:** `<case>\design.json`
+
+**Design (6 CSG ops, all mm):**
+1. `union` base box 60×32×4 at z=0..4
+2. `union` cradle box 24×16×14 at x=18..42, y=14..30, z=4..18 (sits directly on the base → continuous connection, footprint corners untouched)
+3. `difference` Ø4 cylinder at (10,8), extended z=−1..5 → through-hole
+4. `difference` Ø4 cylinder at (50,8), extended z=−1..5 → through-hole
+5. `difference` Ø10 x-axis channel at y=22, z=12, extended x=16..44 → cable seat, open at both cradle ends
+6. `difference` top slot y=17..27 from z=12 up through the top (extended to z=22) → open top for vertical cable insertion
+
+The cable is retained by the lower half-pipe; side walls measure **3.0 mm** each and **3.0 mm** of material sits beneath the cable (all ≥ 2 mm required). Mounting holes stay clear of the cradle (cradle starts at y=14, holes at y=8).
+
+**Validation** (voxelized at 0.25 mm, 676 096 solid voxels): bounding target respected (bbox 0..60 × 0..32 × 0..18), base plate solid to z=4, both mounting holes clear through with ~2 mm radius, 10 mm channel clear along its full length and open at both ends, open-top insertion path clear, walls ≥ 2 mm along the whole cradle, ≥ 2 mm beneath the cable, single connected component (no floating parts or tiny fragments), and all four footprint corners supported.
+
+One note on interpretation: the explicit geometry spec calls for a straight channel along the x-axis, so I built that; the "angled" entry is provided by the open-top slot + through-channel (mentioned in `notes`). If you intended a literally tilted cable axis, tell me the angle and I'll rework the channel op.

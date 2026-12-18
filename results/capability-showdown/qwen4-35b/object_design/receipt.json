@@ -2,17 +2,183 @@
   "model_id": "qwen4-35b",
   "model": "qwen4-35b",
   "provider": "custom local",
+  "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
   "harness": "native Hermes Agent CLI",
   "category": "object_design",
   "host": "Windows 3090 A",
-  "status": "blocked",
+  "status": "complete",
+  "started_utc": "2026-12-18T21:08:05.406265+00:00",
+  "wall_s": 221.319,
   "reasoning_requested": "Medium",
+  "reasoning_effective": "High alias of requested Medium (bridge)",
+  "input_tokens": 231851,
+  "output_tokens": 47601,
+  "cache_read_tokens": 0,
+  "reasoning_tokens": 0,
+  "decode_tok_s": 350.776,
+  "e2e_tok_s": 215.079,
   "tokens_source": "Hermes session aggregate usage",
-  "final_answer_present": false,
+  "tool_calls": {
+    "read_file": 2,
+    "write_file": 2,
+    "terminal": 4,
+    "patch": 3
+  },
+  "tool_errors": 3,
+  "final_answer_present": true,
   "output": "design.json",
-  "output_present": false,
-  "blocker": "disk I/O error",
-  "score": null,
+  "output_present": true,
+  "runtime": "qwen4_fast v0.4.1 hybrid DFlash2",
+  "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+  "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+  "quant": "packed UD-IQ4_XS",
+  "context_tokens": 65536,
+  "placement": "CUDA experts + host PLE/embedding/codebooks",
+  "notes": "Fresh first actual primary trial after unattempted infrastructure-blocked placeholder; same 300s/20-turn settings.",
   "phase": "first_pass",
-  "artifacts": []
+  "initial_attempt_status": "blocked",
+  "initial_attempt_blocker": "disk I/O error",
+  "recovery_run_id": "firstpass-recovery-qwen",
+  "api_call_count": 13,
+  "provider_decode_requests": 13,
+  "run_budget_s": 300,
+  "hermes_python": "3.14.9",
+  "hermes_openai_sdk": "2.54.0",
+  "hermes_overlay": true,
+  "kv": "INT8",
+  "server_still_ready": true,
+  "generated_artifacts": [
+    "design.json"
+  ],
+  "final_event_exit_code": 0,
+  "cli_exit_code": 0,
+  "grade": {
+    "artifacts": [
+      {
+        "bytes": 1768,
+        "file": "design.json",
+        "sha256": "46da5d1b4121ac93ae7bc210798406e71e0a87253c12c5f888eecd4c872db61e"
+      },
+      {
+        "bytes": 610484,
+        "file": "design-preview.stl",
+        "sha256": "379ba0e9b2aeee6a911898791e85074975d6a1aa6a61f15bdad831fb3b0c0a2d"
+      },
+      {
+        "bytes": 24826,
+        "file": "design-preview.png",
+        "sha256": "26aaf64e06ce43faf24750d708da1ed95f30bd52048bf18438b519efb7deca1b"
+      }
+    ],
+    "assessed_score": 100,
+    "case": "object_design",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Valid millimeter CSG geometry",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "voxel bounds [60, 32, 18] mm",
+        "max_points": 10,
+        "name": "Required bounding footprint and positive height",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "100.0% sampled base points occupied",
+        "max_points": 15,
+        "name": "Continuous base with supported corners",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Two 4 mm through mounting holes and surrounding material",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "cavity 100.0%, insertion 100.0%",
+        "max_points": 20,
+        "name": "10 mm cable cavity and open top clearance",
+        "points": 20,
+        "verified": true
+      },
+      {
+        "detail": "100.0% sampled material retained",
+        "max_points": 15,
+        "name": "Cradle retains side walls and under-cable support",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "1 connected components",
+        "max_points": 10,
+        "name": "Single contiguous printable component",
+        "points": 10,
+        "verified": true
+      }
+    ],
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "metrics": {
+      "bounding_dimensions_mm": [
+        60,
+        32,
+        18
+      ],
+      "connected_components": 1,
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "largest_component_fraction": 1.0,
+      "solid_voxels": 10560,
+      "stl_triangles": 12208,
+      "voxel_resolution_mm": 1
+    },
+    "prompt_sha256": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+    "score": 100,
+    "status": "complete"
+  },
+  "score": 100,
+  "artifacts": [
+    {
+      "name": "design.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/object_design/design.json",
+      "sha256": "46da5d1b4121ac93ae7bc210798406e71e0a87253c12c5f888eecd4c872db61e",
+      "source_sha256": "46da5d1b4121ac93ae7bc210798406e71e0a87253c12c5f888eecd4c872db61e"
+    },
+    {
+      "name": "receipt.blocked-original.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/object_design/receipt.blocked-original.json",
+      "sha256": "02cfb2c1d67859f0e818ecf744e3615bb06d5fae197c4402e39274a3424cb5c0",
+      "source_sha256": "02cfb2c1d67859f0e818ecf744e3615bb06d5fae197c4402e39274a3424cb5c0"
+    },
+    {
+      "name": "final-answer.txt",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/object_design/final-answer.txt",
+      "sha256": "9e96e0df710068134c1dc011ce2e328a85354eef3efde7c639adeb6d2ec23abe",
+      "source_sha256": "9e96e0df710068134c1dc011ce2e328a85354eef3efde7c639adeb6d2ec23abe"
+    },
+    {
+      "name": "design-preview.png",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/object_design/design-preview.png",
+      "sha256": "26aaf64e06ce43faf24750d708da1ed95f30bd52048bf18438b519efb7deca1b",
+      "source_sha256": "26aaf64e06ce43faf24750d708da1ed95f30bd52048bf18438b519efb7deca1b"
+    },
+    {
+      "name": "design-preview.stl",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/object_design/design-preview.stl",
+      "sha256": "379ba0e9b2aeee6a911898791e85074975d6a1aa6a61f15bdad831fb3b0c0a2d",
+      "source_sha256": "379ba0e9b2aeee6a911898791e85074975d6a1aa6a61f15bdad831fb3b0c0a2d"
+    }
+  ]
 }

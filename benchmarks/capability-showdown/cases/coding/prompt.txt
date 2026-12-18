@@ -1,0 +1,11 @@
+You are running a synthetic capability evaluation in an isolated case directory. Read only the supplied case files, use the native Hermes tools as necessary, and write the requested output files in this directory. Avoid external side effects, except the explicitly permitted public WebSearch requests in that case. Do not modify input fixtures or the provided tools. Do not access real fleet addresses, credentials, production services, or other users’ files. Conclude with a short summary after writing and, where appropriate, validating your deliverable.
+
+A warehouse edge service receives out-of-order inventory events and occasionally sends duplicates. Build the core reconciliation component in Python 3. Write `reconcile.py` with a function `reconcile(initial, events)` returning a JSON-serializable dict. No third-party dependencies.
+
+- `initial` is a mapping of SKU strings to non-negative integer stock. Never mutate input.
+- An event is a mapping with `id`, `ts`, `sku`, and `delta`. A valid id/sku is a nonempty string, ts is a nonnegative integer, and delta is a nonzero integer. Booleans are not integers here. Unrecognized extra fields are harmless. Empty, malformed, or missing values are invalid.
+- Process events in ascending timestamp then ascending id (lexicographically). A malformed event is invalid and is never applied. A well-formed id that appears more than once among valid events is applied at most once, with the earliest `(ts, id)` entry chosen and original input order breaking identical timestamp/id ties. Repeated well-formed ids are duplicates even if the earlier event was rejected for negative stock. Count invalid rows before deduplication.
+- Start unseen SKUs at zero. Reject any event that would make a SKU negative; do not add an unseen SKU to the stock result on rejection. Applying a valid event records its id and updates stock, preserving zero quantities.
+- Return exactly these keys: `stock` (mapping), `applied` (ids in processing order), `rejected` (ids in processing order), `duplicate_count` (integer), and `invalid_count` (integer).
+
+Use `example.json` to understand the contract. Write at least two meaningful unit tests to `test_reconcile.py`. Ensure your implementation handles hidden adversarial edge cases and does not modify input. Deliver the files and run your tests if possible.

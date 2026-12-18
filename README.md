@@ -1,5 +1,7 @@
 # Local coding models for Hermes on Apple Silicon
 
+[Seven-category Hermes capability comparison](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/) · Frontier cloud and standalone RTX 3090 models, matched task scores and timing.
+
 Benchmark results and reproducible setup for two M5 Pro MacBook Pros with 48 GiB of unified memory each, tested independently and over Thunderbolt 5 RDMA.
 
 [Browse the sortable benchmark tables on GitHub Pages](https://marslauncher.github.io/mac-hermes-local-ai/) · [Master context comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison) · [Model catalog](https://marslauncher.github.io/mac-hermes-local-ai/#models)

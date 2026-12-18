@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Assemble only sanitized, scored or explicitly blocked Hermes benchmark receipts for Pages."""
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+METHODOLOGY = [
+    "All seven cases use isolated native Hermes Agent sessions. The two frontier cloud models run first at requested Medium reasoning. Local RTX 3090 candidates then run the exact same case prompts and grade checks. Requested and effective effort are recorded separately whenever the provider exposes the effective value.",
+    "Each category has a fixed score out of 100 using independent acceptance checks and a disclosed scoring rubric. Scores measure the tested work product and tool behavior. Across repetitions the table uses the median of scored receipts. Overall capability gives equal weight to all seven categories, and is displayed after every category has a score.",
+    "Provider decode measures generated tokens during generation when the runtime exposes it. End-to-end generated rate divides output tokens by full task wall time, including tool execution and prefill. Missing cloud engine telemetry stays blank. Scores and rates are separate measurements. One sample is exploratory rather than a statistically established ranking.",
+    "The image task evaluates generated visual output and distinguishes a generated vector artifact, direct raster generation, and separately invoked image-generation tools. A missing native image feature is recorded independently from vector design correctness. Dashboard and object outputs are generated from synthetic fixtures, with executable checks confined to the benchmark workspace.",
+    "The local shortlist represents five distinct checkpoints previously exercised on standalone RTX 3090 hardware. Prior results establish eligibility and are linked on model cards. New scores are populated only by actual runs of this suite; prior unrelated tests cannot fill them."
+]
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--receipts', type=Path, default=ROOT/'receipts')
+    p.add_argument('--output', type=Path, default=ROOT/'site'/'data.json')
+    args = p.parse_args()
+    models = json.loads((ROOT/'models.json').read_text())
+    categories = json.loads((ROOT/'categories.json').read_text())
+    model_ids = {m['id'] for m in models}; category_ids = {c['id'] for c in categories}
+    records = []
+    permitted = {'model_id','category','status','score','checks','host','wall_s','input_tokens','output_tokens','decode_tok_s','e2e_tok_s','reasoning_requested','reasoning_effective','notes','evidence','outputs','preview','run_id','started_utc','finished_utc'}
+    seen = set()
+    for path in sorted(args.receipts.glob('*.json')):
+        raw = json.loads(path.read_text())
+        if not isinstance(raw,dict) or raw.get('model_id') not in model_ids or raw.get('category') not in category_ids:
+            raise ValueError(f'Unrecognized public receipt identity: {path.name}')
+        receipt = {key:value for key,value in raw.items() if key in permitted}
+        key = (receipt['model_id'],receipt['category'],receipt.get('run_id',path.stem))
+        if key in seen: raise ValueError(f'Duplicate run {key}')
+        seen.add(key)
+        score = receipt.get('score')
+        if score is not None and (type(score) not in (int,float) or not 0<=score<=100):
+            raise ValueError(f'Invalid score in {path.name}')
+        for field in ('wall_s','input_tokens','output_tokens','decode_tok_s','e2e_tok_s'):
+            value=receipt.get(field)
+            if value is not None and (type(value) not in (int,float) or value<0):raise ValueError(f'Invalid metric {field} from {path.name}')
+        records.append(receipt)
+    records.sort(key=lambda r:(r.get('started_utc',''),r.get('run_id',''),r['model_id'],r['category']))
+    data = {'schema_version':1,'updated_utc':datetime.now(timezone.utc).isoformat(),'models':models,'categories':categories,'methodology':METHODOLOGY,'runs':records}
+    args.output.parent.mkdir(parents=True,exist_ok=True)
+    tmp=args.output.with_suffix('.tmp');tmp.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n');tmp.replace(args.output)
+    print(f'{len(records)} receipts; {sum(r.get("score") is not None for r in records)} scored; {len(models)} models × {len(categories)} categories')
+
+if __name__ == '__main__': main()

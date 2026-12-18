@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "updated_utc": "2026-12-18T19:54:58.365167+00:00",
+  "models": [
+    {
+      "id": "astra-63",
+      "name": "GPT-6.3 Astra",
+      "kind": "Cloud",
+      "host": "OpenAI",
+      "route": "Hermes · OpenAI Codex subscription",
+      "quant": "Provider managed",
+      "reasoning": "Medium requested",
+      "source": "https://developers.openai.com/api/docs/models/gpt-6.3-astra"
+    },
+    {
+      "id": "fable-52",
+      "name": "Claude Fable 5.2",
+      "kind": "Cloud",
+      "host": "Anthropic",
+      "route": "Hermes · Claude subscription",
+      "quant": "Provider managed",
+      "reasoning": "Medium requested",
+      "source": "https://platform.claude.com/docs/en/models/fable-5-2/overview"
+    },
+    {
+      "id": "qwen4-35b",
+      "name": "Qwen4-35B-A3B",
+      "kind": "Local",
+      "host": "RTX 3090 A / B",
+      "route": "qwen4_fast v0.4.1 · hybrid DFlash 2",
+      "quant": "UD-IQ4_XS · INT8 KV",
+      "reasoning": "Medium requested",
+      "source": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e",
+      "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep/native-matched-control-at-64-000-context"
+    },
+    {
+      "id": "self-forge-35b",
+      "name": "SelfForge-35B Gen3.2",
+      "kind": "Local",
+      "host": "RTX 3090 A",
+      "route": "llama.cpp CUDA · actual placement in receipt",
+      "quant": "Q4_K_M",
+      "reasoning": "Medium requested",
+      "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep"
+    },
+    {
+      "id": "minicpm5-15b",
+      "name": "MiniCPM5-15B-A2.5B",
+      "kind": "Local",
+      "host": "RTX 3090 A",
+      "route": "CUDA · actual runtime in receipt",
+      "quant": "Q8_0",
+      "reasoning": "Medium requested",
+      "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep"
+    },
+    {
+      "id": "lfm25-24b",
+      "name": "LFM2.5-24B-A2B QAD",
+      "kind": "Local",
+      "host": "RTX 3090 B",
+      "route": "CUDA · actual runtime in receipt",
+      "quant": "Q4_0",
+      "reasoning": "Medium requested",
+      "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep"
+    },
+    {
+      "id": "deepseek-1214",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "kind": "Local",
+      "host": "RTX 3090 B",
+      "route": "Abyss · GPU + RAM/SSD where verified",
+      "quant": "UD quant · actual revision in receipt",
+      "reasoning": "Medium requested",
+      "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#standalone/deepseek-native-hermes-completion-with-bounded-low-reasoning"
+    }
+  ],
+  "categories": [
+    {
+      "id": "coding",
+      "label": "Coding",
+      "description": "Implement and verify a realistic software change against fixed independent tests."
+    },
+    {
+      "id": "agentic",
+      "label": "Agentic",
+      "description": "Complete a multi-step simulated operations workflow with tool evidence and state verification."
+    },
+    {
+      "id": "websearch",
+      "label": "WebSearch",
+      "description": "Find, cross-check, cite and answer using a fixed source set and observable retrieval."
+    },
+    {
+      "id": "troubleshooting",
+      "label": "Troubleshooting",
+      "description": "Diagnose a synthetic system incident from logs and supply evidence-backed remediation and mitigation."
+    },
+    {
+      "id": "image_generation",
+      "label": "Image generation",
+      "description": "Produce and validate a visual artifact. Direct raster generation and external image-tool availability are reported separately."
+    },
+    {
+      "id": "dashboards",
+      "label": "Dashboards",
+      "description": "Build an interactive monitoring dashboard using deterministic synthetic data."
+    },
+    {
+      "id": "object_design",
+      "label": "Object design",
+      "description": "Produce a manufacturable parametric object design with dimensional and functional checks."
+    }
+  ],
+  "methodology": [
+    "All seven cases use isolated native Hermes Agent sessions. The two frontier cloud models run first at requested Medium reasoning. Local RTX 3090 candidates then run the exact same case prompts and grade checks. Requested and effective effort are recorded separately whenever the provider exposes the effective value.",
+    "Each category has a fixed score out of 100 using independent acceptance checks and a disclosed scoring rubric. Scores measure the tested work product and tool behavior. Across repetitions the table uses the median of scored receipts. Overall capability gives equal weight to all seven categories, and is displayed after every category has a score.",
+    "Provider decode measures generated tokens during generation when the runtime exposes it. End-to-end generated rate divides output tokens by full task wall time, including tool execution and prefill. Missing cloud engine telemetry stays blank. Scores and rates are separate measurements. One sample is exploratory rather than a statistically established ranking.",
+    "The image task evaluates generated visual output and distinguishes a generated vector artifact, direct raster generation, and separately invoked image-generation tools. A missing native image feature is recorded independently from vector design correctness. Dashboard and object outputs are generated from synthetic fixtures, with executable checks confined to the benchmark workspace.",
+    "The local shortlist represents five distinct checkpoints previously exercised on standalone RTX 3090 hardware. Prior results establish eligibility and are linked on model cards. New scores are populated only by actual runs of this suite; prior unrelated tests cannot fill them."
+  ],
+  "runs": []
+}

@@ -1,0 +1,51 @@
+{
+  "initial": {
+    "A": 4
+  },
+  "events": [
+    {
+      "id": "x",
+      "ts": 3,
+      "sku": "A",
+      "delta": -3
+    },
+    {
+      "id": "z",
+      "ts": 1,
+      "sku": "A",
+      "delta": 2
+    },
+    {
+      "id": "x",
+      "ts": 4,
+      "sku": "A",
+      "delta": -3
+    },
+    {
+      "id": "y",
+      "ts": 2,
+      "sku": "B",
+      "delta": -2
+    },
+    {
+      "id": "bad",
+      "ts": false,
+      "sku": "A",
+      "delta": 3
+    }
+  ],
+  "expected": {
+    "stock": {
+      "A": 3
+    },
+    "applied": [
+      "z",
+      "x"
+    ],
+    "rejected": [
+      "y"
+    ],
+    "duplicate_count": 1,
+    "invalid_count": 1
+  }
+}

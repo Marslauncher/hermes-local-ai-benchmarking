@@ -23,7 +23,7 @@ def main():
     categories = json.loads((ROOT/'categories.json').read_text())
     model_ids = {m['id'] for m in models}; category_ids = {c['id'] for c in categories}
     records = []
-    permitted = {'model_id','category','status','score','checks','host','wall_s','input_tokens','output_tokens','decode_tok_s','e2e_tok_s','reasoning_requested','reasoning_effective','notes','evidence','outputs','preview','run_id','started_utc','finished_utc'}
+    permitted = {'model_id','category','status','score','checks','host','wall_s','input_tokens','output_tokens','decode_tok_s','e2e_tok_s','reasoning_requested','reasoning_effective','notes','evidence','outputs','preview','run_id','started_utc','finished_utc','reported_model','hermes_revision','reasoning_tokens','provider_api_calls','provider_request_tok_s','first_visible_s','tool_calls','exact_route_verified'}
     seen = set()
     for path in sorted(args.receipts.glob('*.json')):
         raw = json.loads(path.read_text())

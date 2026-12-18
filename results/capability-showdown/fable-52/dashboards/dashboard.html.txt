@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Network Operations Dashboard</title>
+<style>
+  :root {
+    --bg: #f3f5f9; --panel: #ffffff; --panel-2: #f7f9fc; --ink: #17202e; --muted: #5a6779;
+    --line: #d9dfe8; --accent: #1f5fd1; --accent-ink: #ffffff;
+    --ok: #12703f; --ok-bg: #dff5e8; --bad: #b3261e; --bad-bg: #fde4e1; --warn: #8a5a00; --warn-bg: #fff1cf;
+    --s1: #1f5fd1; --s2: #0e8a7d; --s3: #8a46c9; --s4: #c2620a;
+    --shadow: 0 1px 2px rgba(20,30,50,.06), 0 4px 14px rgba(20,30,50,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e131b; --panel: #171e29; --panel-2: #1d2532; --ink: #e8edf5; --muted: #9eabbf;
+      --line: #2c3748; --accent: #7fb0ff; --accent-ink: #0b1320;
+      --ok: #6fdc9f; --ok-bg: #133524; --bad: #ff9a90; --bad-bg: #451b18; --warn: #ffd27a; --warn-bg: #3d2f0c;
+      --s1: #7fb0ff; --s2: #4fd3c4; --s3: #c59bff; --s4: #ffab5e;
+      --shadow: 0 1px 2px rgba(0,0,0,.4);
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: var(--panel); padding: 8px 12px; border-radius: 6px; z-index: 10; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 20px clamp(12px, 3vw, 28px) 40px; }
+
+  header.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; margin-bottom: 16px; }
+  h1 { font-size: clamp(1.25rem, 2.4vw, 1.7rem); margin: 0; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 4px 0 0; }
+  .badge-sim { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); font-size: .8rem; font-weight: 600; border: 1px solid currentColor; }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 16px; padding: 0; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; box-shadow: var(--shadow); }
+  .kpi dt { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .kpi dd { margin: 2px 0 0; font-size: 1.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi.on dd { color: var(--ok); } .kpi.off dd { color: var(--bad); }
+  .kpi small { display: block; color: var(--muted); font-size: .78rem; font-weight: 400; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .controls label { font-weight: 600; }
+  .controls .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; min-height: 36px; }
+  .controls .spacer { flex: 1 1 auto; }
+  .controls .status { color: var(--muted); font-size: .88rem; flex-basis: 100%; }
+  input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; cursor: pointer; }
+  select, button { font: inherit; color: inherit; }
+  select { background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; min-height: 36px; margin-left: 6px; }
+  button { background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; padding: 7px 12px; min-height: 36px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 16px; align-items: start; }
+  @media (max-width: 1020px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  .side { display: grid; gap: 16px; position: sticky; top: 12px; }
+  @media (max-width: 1020px) { .side { position: static; } }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+  .panel > h2 { font-size: 1rem; margin: 0; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .panel .body { padding: 14px 16px; }
+  .empty { color: var(--muted); margin: 0; }
+
+  .subnet { margin-bottom: 16px; border-left: 5px solid var(--sc); overflow: hidden; }
+  .subnet[data-subnet="192.0.2.0/24"] { --sc: var(--s1); }
+  .subnet[data-subnet="198.51.100.0/24"] { --sc: var(--s2); }
+  .subnet[data-subnet="203.0.113.0/24"] { --sc: var(--s3); }
+  .subnet[data-subnet="198.18.0.0/24"] { --sc: var(--s4); }
+  .subnet-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+  .subnet-head h2 { margin: 0; font-size: 1.05rem; color: var(--sc); }
+  .subnet-head .meta { color: var(--muted); font-size: .86rem; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  th:first-child, td:first-child { padding-left: 16px; width: 40px; }
+  .device-row.is-offline { background: color-mix(in srgb, var(--bad-bg) 45%, transparent); }
+  .device-row.is-active { box-shadow: inset 3px 0 0 var(--accent); }
+  .dev-name { font-weight: 600; }
+  .dev-ip { color: var(--muted); font-size: .88rem; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; white-space: nowrap; border: 1px solid currentColor; }
+  .pill.on { background: var(--ok-bg); color: var(--ok); }
+  .pill.off { background: var(--bad-bg); color: var(--bad); }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .pill.off .dot { border-radius: 1px; transform: rotate(45deg); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { display: inline-block; padding: 1px 8px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line); font-size: .82rem; }
+  .none { color: var(--muted); font-size: .86rem; }
+  .spark { display: block; }
+  .spark-cap { color: var(--muted); font-size: .76rem; }
+  svg .ln { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  svg .pt { fill: var(--accent); }
+  svg .miss { stroke: var(--bad); stroke-width: 2; stroke-linecap: round; }
+  svg .axis { stroke: var(--line); stroke-width: 1; }
+  svg text { fill: var(--muted); font-size: 10px; font-family: inherit; }
+
+  @media (max-width: 720px) {
+    thead { position: absolute; left: -9999px; }
+    table, tbody { display: block; }
+    .device-row { display: grid; grid-template-columns: 34px 1fr 1fr; gap: 8px 10px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--line); align-items: center; }
+    .device-row:last-child { border-bottom: 0; }
+    .device-row td { display: block; padding: 0; border: 0; width: auto; }
+    .device-row td[data-l]::before { content: attr(data-l); display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .device-row .c-dev { grid-column: 2 / 3; } .device-row .c-status { grid-column: 3 / 4; justify-self: end; }
+    .device-row .c-vendor, .device-row .c-ports, .device-row .c-lat, .device-row .c-loss { grid-column: span 1; }
+    .device-row .c-vendor { grid-column: 2 / 3; }
+    .device-row .c-hist { grid-column: 2 / 4; }
+    .device-row .c-act { grid-column: 2 / 4; }
+    .device-row .c-act button { width: 100%; }
+  }
+
+  .detail-grid { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0 0 12px; }
+  .detail-grid dt { color: var(--muted); } .detail-grid dd { margin: 0; font-weight: 600; }
+  #device-detail h3 { margin: 0 0 8px; font-size: 1.1rem; }
+  #device-detail h4, #scan-results h3 { margin: 12px 0 6px; font-size: .9rem; }
+  #device-detail table td, #device-detail table th { padding: 5px 8px; }
+  #device-detail table th:first-child, #device-detail table td:first-child { padding-left: 8px; width: auto; }
+  .scan-item { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 10px; background: var(--panel-2); }
+  .scan-item h3 { margin: 0 0 6px !important; font-size: .95rem; }
+  .scan-note { color: var(--muted); font-size: .84rem; margin: 0; }
+  footer { color: var(--muted); font-size: .82rem; margin-top: 20px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#inventory">Skip to device inventory</a>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Lab Network Operations</h1>
+      <p class="sub">Fictional /22 lab &middot; 4 &times; /24 subnets &middot; embedded synthetic fixture, 6 latency samples per device</p>
+    </div>
+    <span class="badge-sim">Offline demo &middot; all scans simulated</span>
+  </header>
+
+  <dl class="kpis" aria-label="Global device counts (not affected by filters)">
+    <div class="kpi"><dt>Total devices</dt><dd id="total-count">0</dd><small>all fixture devices</small></div>
+    <div class="kpi on"><dt>Online</dt><dd id="online-count">0</dd><small>responding</small></div>
+    <div class="kpi off"><dt>Offline</dt><dd id="offline-count">0</dd><small>not responding</small></div>
+    <div class="kpi"><dt>Subnets</dt><dd id="subnet-count">0</dd><small>/24 segments</small></div>
+    <div class="kpi"><dt>Avg latency</dt><dd><span id="avg-latency">0</span><span style="font-size:1rem"> ms</span></dd><small>online devices, all samples</small></div>
+  </dl>
+
+  <form class="controls" aria-label="Display filters and actions" onsubmit="return false">
+    <label class="check" for="hide-offline"><input type="checkbox" id="hide-offline"> Hide offline devices</label>
+    <span>
+      <label for="subnet-filter">Subnet</label>
+      <select id="subnet-filter">
+        <option value="all">All subnets</option>
+        <option value="192.0.2.0/24">192.0.2.0/24</option>
+        <option value="198.51.100.0/24">198.51.100.0/24</option>
+        <option value="203.0.113.0/24">203.0.113.0/24</option>
+        <option value="198.18.0.0/24">198.18.0.0/24</option>
+      </select>
+    </span>
+    <span class="spacer"></span>
+    <button type="button" id="select-visible">Select all visible</button>
+    <button type="button" id="clear-selection">Clear selection</button>
+    <button type="button" id="scan-selected" class="primary">Scan selected (simulated)</button>
+    <span class="status" id="view-status" role="status" aria-live="polite"></span>
+  </form>
+
+  <div class="layout">
+    <main id="inventory" aria-label="Device inventory by subnet"></main>
+
+    <aside class="side" aria-label="Details and scan results">
+      <section class="panel" aria-labelledby="detail-h">
+        <h2 id="detail-h">Device detail</h2>
+        <div class="body" id="device-detail" tabindex="-1" aria-live="polite">
+          <p class="empty">Choose "Details" on a device to see its latency history and ports.</p>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="scan-h">
+        <h2 id="scan-h">Simulated scan results</h2>
+        <div class="body" id="scan-results" tabindex="-1" aria-live="polite">
+          <p class="empty">Select devices and choose "Scan selected". Results are replayed from the fixture; no packets are sent.</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <footer>Synthetic data on documentation/benchmark address ranges. This page makes no network requests and loads no external assets.</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  // Fixture embedded verbatim from devices.json
+  var FIXTURE = {"devices":[
+    {"ip":"192.0.2.10","subnet":"192.0.2.0/24","name":"Gateway","online":true,"vendor":"Acme Labs","latency_ms":[2,3,2,5,2,3],"loss_pct":0,"ports":[22,443]},
+    {"ip":"192.0.2.11","subnet":"192.0.2.0/24","name":"Camera","online":false,"vendor":"Nimbus Imaging","latency_ms":[8,10,14,null,null,null],"loss_pct":100,"ports":[]},
+    {"ip":"198.51.100.20","subnet":"198.51.100.0/24","name":"File service","online":true,"vendor":"Acme Labs","latency_ms":[6,9,7,6,8,6],"loss_pct":1.2,"ports":[445,443]},
+    {"ip":"198.51.100.22","subnet":"198.51.100.0/24","name":"Workstation","online":true,"vendor":"Octant Compute","latency_ms":[12,10,8,9,10,11],"loss_pct":0,"ports":[3389]},
+    {"ip":"203.0.113.30","subnet":"203.0.113.0/24","name":"Laboratory node","online":true,"vendor":"Octant Compute","latency_ms":[34,29,28,31,29,30],"loss_pct":2.1,"ports":[22,8080]},
+    {"ip":"198.18.0.40","subnet":"198.18.0.0/24","name":"Bench sensor","online":false,"vendor":"Nimbus Imaging","latency_ms":[9,12,null,null,null,null],"loss_pct":100,"ports":[]}
+  ]};
+  var SUBNETS = ["192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24", "198.18.0.0/24"];
+  var SERVICES = {22: "SSH", 443: "HTTPS", 445: "SMB", 3389: "RDP", 8080: "HTTP-alt"};
+  var devices = FIXTURE.devices;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(v) {
+    return String(v).replace(/[&<>"']/g, function (c) {
+      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+    });
+  }
+  function valid(d) { return d.latency_ms.filter(function (v) { return v !== null; }); }
+  function avg(a) { return a.length ? a.reduce(function (s, v) { return s + v; }, 0) / a.length : null; }
+  function fmt(v) { return v === null ? "–" : (Math.round(v * 10) / 10) + " ms"; }
+  function lastSample(d) { var v = d.latency_ms[d.latency_ms.length - 1]; return v === null ? "timeout" : v + " ms"; }
+  function ports(d) { return d.ports.slice().sort(function (a, b) { return a - b; }); }
+  function histText(d) {
+    return d.latency_ms.map(function (v) { return v === null ? "timeout" : v + " ms"; }).join(", ");
+  }
+
+  // Latency chart: line for answered samples, red crosses for timeouts.
+  function chart(d, w, h, big) {
+    var vals = d.latency_ms, ok = valid(d), max = Math.max.apply(null, ok.concat([1]));
+    var padL = big ? 30 : 4, padR = big ? 10 : 4, padT = big ? 10 : 5, padB = big ? 20 : 5;
+    var iw = w - padL - padR, ih = h - padT - padB, n = vals.length;
+    var x = function (i) { return padL + (n > 1 ? i * iw / (n - 1) : iw / 2); };
+    var y = function (v) { return padT + ih - (v / max) * ih; };
+    var out = '<svg class="spark" role="img" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '"' +
+      (big ? ' style="width:100%;height:auto"' : '') +
+      ' aria-label="Latency history for ' + esc(d.ip) + ', oldest to newest: ' + esc(histText(d)) + '">';
+    out += '<line class="axis" x1="' + padL + '" y1="' + (padT + ih) + '" x2="' + (w - padR) + '" y2="' + (padT + ih) + '"/>';
+    if (big) {
+      out += '<line class="axis" x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + ih) + '"/>' +
+        '<text x="' + (padL - 4) + '" y="' + (padT + 4) + '" text-anchor="end">' + max + '</text>' +
+        '<text x="' + (padL - 4) + '" y="' + (padT + ih + 3) + '" text-anchor="end">0</text>';
+    }
+    var seg = [];
+    var flush = function () {
+      if (seg.length > 1) out += '<polyline class="ln" points="' + seg.join(" ") + '"/>';
+      seg = [];
+    };
+    vals.forEach(function (v, i) {
+      var cx = x(i).toFixed(1);
+      if (v === null) {
+        flush();
+        var cy = padT + ih - 5, r = big ? 4 : 3;
+        out += '<path class="miss" d="M' + (cx - r) + ' ' + (cy - r) + 'L' + (+cx + r) + ' ' + (cy + r) +
+               'M' + (cx - r) + ' ' + (cy + r) + 'L' + (+cx + r) + ' ' + (cy - r) + '"/>';
+      } else {
+        seg.push(cx + "," + y(v).toFixed(1));
+        out += '<circle class="pt" cx="' + cx + '" cy="' + y(v).toFixed(1) + '" r="' + (big ? 3 : 2) + '"/>';
+      }
+      if (big) out += '<text x="' + cx + '" y="' + (h - 5) + '" text-anchor="middle">#' + (i + 1) + '</text>';
+    });
+    flush();
+    return out + "</svg>";
+  }
+
+  function statusPill(d) {
+    return d.online
+      ? '<span class="pill on"><span class="dot" aria-hidden="true"></span>Online</span>'
+      : '<span class="pill off offline-indicator" role="img" aria-label="Offline: ' + esc(d.ip) + ' is not responding"><span class="dot" aria-hidden="true"></span>Offline</span>';
+  }
+  function portChips(d) {
+    var p = ports(d);
+    if (!p.length) return '<span class="none">No open ports</span>';
+    return '<span class="chips">' + p.map(function (n) {
+      return '<span class="chip mono" title="' + esc(SERVICES[n] || "unknown service") + '">' + n + '</span>';
+    }).join("") + '</span>';
+  }
+
+  function rowHtml(d) {
+    var label = esc(d.name) + " (" + esc(d.ip) + ")";
+    return '<tr class="device-row ' + (d.online ? "is-online" : "is-offline") + '" data-ip="' + esc(d.ip) + '" data-subnet="' + esc(d.subnet) +
+      '" data-online="' + d.online + '" data-status="' + (d.online ? "online" : "offline") + '">' +
+      '<td class="c-sel"><input type="checkbox" class="device-select" value="' + esc(d.ip) + '" aria-label="Select ' + label + ' for simulated scan"></td>' +
+      '<td class="c-dev"><div class="dev-name">' + esc(d.name) + '</div><div class="dev-ip mono">' + esc(d.ip) + '</div></td>' +
+      '<td class="c-status">' + statusPill(d) + '</td>' +
+      '<td class="c-vendor" data-l="Manufacturer">' + esc(d.vendor) + '</td>' +
+      '<td class="c-ports" data-l="Open ports">' + portChips(d) + '</td>' +
+      '<td class="c-lat mono" data-l="Avg / last">' + fmt(avg(valid(d))) + ' / ' + lastSample(d) + '</td>' +
+      '<td class="c-loss mono" data-l="Loss">' + d.loss_pct + '%</td>' +
+      '<td class="c-hist" data-l="Latency history">' + chart(d, 120, 34, false) + '</td>' +
+      '<td class="c-act"><button type="button" class="details-button" aria-controls="device-detail" aria-label="Show details for ' + label + '">Details</button></td>' +
+      '</tr>';
+  }
+
+  function renderInventory() {
+    $("inventory").innerHTML = SUBNETS.map(function (sn, i) {
+      var list = devices.filter(function (d) { return d.subnet === sn; });
+      var on = list.filter(function (d) { return d.online; }).length;
+      return '<section class="panel subnet" data-subnet="' + sn + '" aria-labelledby="sn-h-' + i + '">' +
+        '<div class="subnet-head"><h2 id="sn-h-' + i + '" class="mono">' + sn + '</h2>' +
+        '<span class="meta">' + list.length + ' device' + (list.length === 1 ? '' : 's') + ' &middot; ' + on + ' online &middot; ' + (list.length - on) + ' offline</span></div>' +
+        '<table><caption class="sr-only">Devices in subnet ' + sn + '</caption><thead><tr>' +
+        '<th scope="col"><span class="sr-only">Select</span></th><th scope="col">Device</th><th scope="col">Status</th>' +
+        '<th scope="col">Manufacturer</th><th scope="col">Open ports</th><th scope="col">Avg / last</th><th scope="col">Loss</th>' +
+        '<th scope="col">Latency history</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>' +
+        '<tbody>' + list.map(rowHtml).join("") + '</tbody></table>' +
+        '<p class="empty subnet-empty" style="padding:12px 16px" hidden>All devices in this subnet are hidden by the current filters.</p>' +
+        '</section>';
+    }).join("");
+  }
+
+  function rows() { return Array.prototype.slice.call(document.querySelectorAll(".device-row")); }
+  function byIp(ip) { return devices.filter(function (d) { return d.ip === ip; })[0]; }
+
+  function applyFilters() {
+    var hideOff = $("hide-offline").checked, sn = $("subnet-filter").value, shown = 0;
+    rows().forEach(function (r) {
+      var hide = (hideOff && r.dataset.online === "false") || (sn !== "all" && r.dataset.subnet !== sn);
+      r.hidden = hide;
+      if (!hide) shown++;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".subnet"), function (s) {
+      s.hidden = sn !== "all" && s.dataset.subnet !== sn;
+      var any = s.querySelectorAll(".device-row:not([hidden])").length > 0;
+      s.querySelector("table").hidden = !any;
+      s.querySelector(".subnet-empty").hidden = any;
+    });
+    $("view-status").textContent = "Showing " + shown + " of " + devices.length + " devices" +
+      (sn !== "all" ? " in " + sn : "") + (hideOff ? ", offline hidden" : "") + ".";
+  }
+
+  function showDetail(ip) {
+    var d = byIp(ip); if (!d) return;
+    var ok = valid(d);
+    rows().forEach(function (r) { r.classList.toggle("is-active", r.dataset.ip === ip); });
+    var el = $("device-detail");
+    el.setAttribute("data-ip", d.ip);
+    el.innerHTML =
+      '<h3>' + esc(d.name) + ' <span class="mono dev-ip">' + esc(d.ip) + '</span></h3>' +
+      '<dl class="detail-grid">' +
+      '<dt>Status</dt><dd>' + statusPill(d) + '</dd>' +
+      '<dt>Subnet</dt><dd class="mono">' + esc(d.subnet) + '</dd>' +
+      '<dt>Manufacturer</dt><dd>' + esc(d.vendor) + '</dd>' +
+      '<dt>Open ports</dt><dd>' + (ports(d).length ? ports(d).map(function (p) { return '<span class="mono">' + p + '</span>' + (SERVICES[p] ? ' (' + SERVICES[p] + ')' : ''); }).join(", ") : 'None') + '</dd>' +
+      '<dt>Packet loss</dt><dd class="mono">' + d.loss_pct + '%</dd>' +
+      '<dt>Latency</dt><dd class="mono">' + (ok.length ? 'min ' + Math.min.apply(null, ok) + ' / avg ' + fmt(avg(ok)) + ' / max ' + Math.max.apply(null, ok) + ' ms' : 'no samples') + '</dd>' +
+      '</dl>' +
+      '<h4>Latency history (ms, oldest to newest)</h4>' + chart(d, 340, 130, true) +
+      '<table class="latency-history"><caption class="sr-only">Latency samples for ' + esc(d.ip) + '</caption>' +
+      '<thead><tr><th scope="col">Sample</th><th scope="col">Latency</th></tr></thead><tbody>' +
+      d.latency_ms.map(function (v, i) {
+        return '<tr><td>#' + (i + 1) + '</td><td class="mono">' + (v === null ? '<span style="color:var(--bad)">timeout</span>' : v + ' ms') + '</td></tr>';
+      }).join("") + '</tbody></table>';
+    el.focus({preventScroll: false});
+  }
+
+  function scanSelected() {
+    var picked = rows().filter(function (r) { return !r.hidden && r.querySelector(".device-select").checked; });
+    var el = $("scan-results");
+    if (!picked.length) {
+      el.innerHTML = '<p class="empty">No visible devices are selected. Tick the checkbox on one or more rows first.</p>';
+      el.focus(); return;
+    }
+    el.innerHTML = '<p class="scan-note"><strong>Simulated scan</strong> of ' + picked.length + ' device' + (picked.length === 1 ? '' : 's') +
+      ' &mdash; replayed from fixture data, no network traffic.</p>' +
+      picked.map(function (r) {
+        var d = byIp(r.dataset.ip), p = ports(d);
+        return '<div class="scan-item" data-ip="' + esc(d.ip) + '"><h3><span class="mono scan-ip">' + esc(d.ip) + '</span> &middot; ' + esc(d.name) + ' ' + statusPill(d) + '</h3>' +
+          (p.length
+            ? '<div>Open ports: ' + p.map(function (n) { return '<span class="chip mono scan-port">' + n + '</span>' + (SERVICES[n] ? ' <span class="none">' + SERVICES[n] + '</span>' : ''); }).join(" ") + '</div>'
+            : '<div class="none">No open ports found' + (d.online ? '' : ' (host offline)') + '.</div>') +
+          '</div>';
+      }).join("");
+    el.focus();
+  }
+
+  // Init
+  renderInventory();
+  var online = devices.filter(function (d) { return d.online; });
+  $("total-count").textContent = devices.length;
+  $("online-count").textContent = online.length;
+  $("offline-count").textContent = devices.length - online.length;
+  $("subnet-count").textContent = SUBNETS.length;
+  $("avg-latency").textContent = Math.round(avg([].concat.apply([], online.map(valid))) * 10) / 10;
+  $("hide-offline").checked = false;
+  $("subnet-filter").value = "all";
+  applyFilters();
+
+  $("hide-offline").addEventListener("change", applyFilters);
+  $("subnet-filter").addEventListener("change", applyFilters);
+  $("scan-selected").addEventListener("click", scanSelected);
+  $("select-visible").addEventListener("click", function () {
+    rows().forEach(function (r) { if (!r.hidden) r.querySelector(".device-select").checked = true; });
+  });
+  $("clear-selection").addEventListener("click", function () {
+    rows().forEach(function (r) { r.querySelector(".device-select").checked = false; });
+  });
+  $("inventory").addEventListener("click", function (e) {
+    var b = e.target.closest(".details-button");
+    if (b) showDetail(b.closest(".device-row").dataset.ip);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "units": "mm",
+  "name": "bench-cable-guide-u-cradle",
+  "operations": [
+    {"op": "union", "shape": "box", "min": [0, 0, 0], "size": [60, 32, 4]},
+    {"op": "union", "shape": "box", "min": [18, 14, 4], "size": [24, 16, 14]},
+    {"op": "difference", "shape": "cylinder", "origin": [17, 22, 12], "axis": "x", "radius": 5, "length": 26},
+    {"op": "difference", "shape": "box", "min": [17, 17, 12], "size": [26, 10, 7]},
+    {"op": "difference", "shape": "cylinder", "origin": [10, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [50, 8, -1], "axis": "z", "radius": 2, "length": 6}
+  ],
+  "notes": "Full 60x32x4 base plate (z=0..4) keeps all four footprint corners supported. A solid cradle block x=18..42, y=14..30, z=4..18 sits directly on the base (shared face at z=4, so the part is one connected solid). A 10 mm diameter channel along x, centered y=22 z=12, is cut through the block, and a 10 mm wide slot (y=17..27) from z=12 upward opens the top for cable insertion, giving a U-shaped cradle. Side walls are 3 mm thick each (y=14..17 and y=27..30) and rise to z=18, 1 mm above the cable top, to retain it laterally. Channel bottom is at z=7: 3 mm of cradle material beneath the cable plus the 4 mm base. Mounting holes of diameter 4 mm at (10,8) and (50,8) pass fully through the base; they lie at y=6..10, clear of the cradle (y>=14), with 6 mm edge distance. Cutting primitives extend 1 mm past the solid faces to avoid coplanar skins. No overhangs: prints flat on the base without supports."
+}

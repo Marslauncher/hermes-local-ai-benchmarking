@@ -1,0 +1,56 @@
+"""Deterministic inventory reconciliation."""
+
+from collections.abc import Mapping
+
+
+def _integer(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def reconcile(initial, events):
+    """Apply the earliest valid row per id without changing either input."""
+    stock = dict(initial)
+    earliest = {}
+    invalid = duplicates = 0
+
+    for row in events:
+        if not isinstance(row, Mapping):
+            invalid += 1
+            continue
+
+        event_id = row.get('id')
+        ts = row.get('ts')
+        sku = row.get('sku')
+        delta = row.get('delta')
+        if not (isinstance(event_id, str) and event_id
+                and isinstance(sku, str) and sku
+                and _integer(ts) and ts >= 0
+                and _integer(delta) and delta != 0):
+            invalid += 1
+            continue
+
+        # Count the extra row even when it replaces a later timestamp.
+        if event_id in earliest:
+            duplicates += 1
+            if ts >= earliest[event_id][0]:
+                continue
+        earliest[event_id] = (ts, event_id, sku, delta)
+
+    applied = []
+    rejected = []
+    # Unique ids ensure tuple ordering is decided by timestamp and id alone.
+    for _, event_id, sku, delta in sorted(earliest.values()):
+        quantity = stock.get(sku, 0) + delta
+        if quantity < 0:
+            rejected.append(event_id)
+        else:
+            stock[sku] = quantity
+            applied.append(event_id)
+
+    return {
+        'stock': stock,
+        'applied': applied,
+        'rejected': rejected,
+        'duplicate_count': duplicates,
+        'invalid_count': invalid,
+    }

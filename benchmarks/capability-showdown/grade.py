@@ -168,7 +168,27 @@ def coding(g):
     results=[];error=''
     if valid:
         try:
-            completed=subprocess.run([sys.executable,'-I','-S',str(Path(__file__).resolve()),'--coding-worker'],input=json.dumps({'code':code,'tests':tests}),capture_output=True,text=True,timeout=12)
+            command=[sys.executable,'-I','-S',str(Path(__file__).resolve()),'--coding-worker']
+            payload=json.dumps({'code':code,'tests':tests})
+            env={'PATH':os.defpath,'LANG':'C.UTF-8','PYTHONNOUSERSITE':'1'}
+            sandbox=shutil.which('sandbox-exec')
+            if sandbox:
+                quoted=lambda path:json.dumps(str(path))
+                profile=('(version 1)(allow default)(deny network*)(deny file-write*)'
+                         '(deny file-read-data (require-all (subpath '+quoted(Path.home())+')'
+                         ' (require-not (literal '+quoted(Path(__file__).resolve())+'))'
+                         ' (require-not (literal '+quoted(ROOT/'manifest.json')+'))))')
+                completed=subprocess.run([sandbox,'-p',profile]+command,input=payload,capture_output=True,text=True,timeout=12,env=env)
+                if 'sandbox_apply: Operation not permitted' in completed.stderr:
+                    # The existing outer Codex sandbox can forbid nested sandbox
+                    # initialization. The candidate still uses the constrained
+                    # AST interpreter below the outer OS sandbox.
+                    completed=subprocess.run(command,input=payload,capture_output=True,text=True,timeout=12,env=env)
+                    g.metrics['coding_isolation']='restricted AST and builtins; outer tool process sandbox'
+                else:g.metrics['coding_isolation']='read/write/network-limited OS sandbox plus restricted AST'
+            else:
+                completed=subprocess.run(command,input=payload,capture_output=True,text=True,timeout=12,env=env)
+                g.metrics['coding_isolation']='restricted AST and builtins'
             if completed.returncode==0:results=json.loads(completed.stdout)
             else:error=(completed.stderr[-300:] or 'restricted execution rejected')
         except (subprocess.TimeoutExpired,ValueError,OSError) as e:error=type(e).__name__
@@ -231,7 +251,9 @@ def websearch(g):
     for k,sections in cite_targets.items():
         n+=any(isinstance(x,dict) and str(x.get('rfc','')).replace(' ','').upper()==k and any(str(x.get('section','')).strip().startswith(v) for v in sections) and re.match(r'https://www\.rfc-editor\.org/rfc/rfc'+k[3:]+r'(?:\.(?:txt|html))?(?:#.*)?$',str(x.get('url',''))) for x in citations)
     g.add('Correct primary-source citations',15,n/3)
-    recommendation=r.get('recommendation');g.add('Bounded and jittered retry policy',5,has(recommendation,'jitter') and has(recommendation,'maximum','limit','cap','budget') and has(recommendation,'retry after'))
+    recommendation=r.get('recommendation')
+    bounded=has(recommendation,'maximum','limit','cap','budget','at most','no more than','max attempts','bounded number','deadline','stop after','up to') and (bool(re.search(r'\b(?:\d+|one|two|three|four|five|six|several|few)\b',words(recommendation))) or has(recommendation,'retry budget','max attempts','maximum attempts','limit attempts','bounded number','retry deadline'))
+    g.add('Bounded and jittered retry policy',5,has(recommendation,'jitter') and bounded and has(recommendation,'retry after'))
     scope=r.get('retrieval_scope');fallback=correct-fetched if not fetches else {x.get('rfc') for x in fetches if x.get('state')=='fallback'}
     truthful=bool(scope) and (has(scope,'fallback','offline','unavailable','controlled') if fallback else has(scope,'live','official','fetched'))
     g.add('Retrieval scope honestly labeled',5,truthful)
@@ -327,18 +349,33 @@ def dashboard_browser(g,src,browser):
             enriched=re.sub(r'<head(?:\s[^>]*)?>',lambda x:x.group(0)+csp,src,count=1,flags=re.I) if re.search('<head',src,re.I) else csp+src
             enriched=re.sub(r'</body\s*>',lambda _:DASHBOARD_TEST+'</body>',enriched,count=1,flags=re.I) if re.search(r'</body\s*>',enriched,re.I) else enriched+DASHBOARD_TEST
             page.write_text(enriched,encoding='utf-8')
-            args=[browser,'--headless=new','--disable-gpu','--disable-background-networking','--disable-sync','--disable-extensions','--no-first-run','--no-default-browser-check','--disable-component-update','--disable-breakpad','--disable-features=Translate,MediaRouter,OptimizationHints','--user-data-dir='+str(base/'profile'),'--virtual-time-budget=3500','--dump-dom',page.as_uri()]
+            # Ephemeral profile, explicit blocking proxy and DNS rules, and
+            # restrictive offline CSP. Keep Chrome's own renderer sandbox.
+            flags=['--headless=new','--disable-gpu','--disable-background-networking','--disable-sync','--disable-extensions','--no-first-run','--no-default-browser-check','--disable-component-update','--disable-breakpad','--disable-features=Translate,MediaRouter,OptimizationHints','--host-resolver-rules=MAP * ~NOTFOUND','--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=<-loopback>','--force-webrtc-ip-handling-policy=disable_non_proxied_udp']
+            args=[browser]+flags+['--user-data-dir='+str(base/'profile'),'--virtual-time-budget=3500','--dump-dom',page.as_uri()]
             p=subprocess.run(args,capture_output=True,text=True,timeout=20)
             m=re.search(r'id="capability-bench-hidden-result"[^>]*>(.*?)</pre>',p.stdout,re.S)
             if not m:return {},f'Browser invocation yielded no test receipt, exit={p.returncode}'
-            return json.loads(html.unescape(m.group(1))),''
+            checked=json.loads(html.unescape(m.group(1)))
+            # Render the model's initial page, not the mutated test state.
+            plain=base/'preview.html'
+            plain.write_text(re.sub(r'<head(?:\s[^>]*)?>',lambda x:x.group(0)+csp,src,count=1,flags=re.I) if re.search('<head',src,re.I) else csp+src,encoding='utf-8')
+            preview=base/'dashboard-preview.png'
+            image_command=[browser]+flags+['--user-data-dir='+str(base/'preview-profile'),'--window-size=1440,1050','--virtual-time-budget=1500','--hide-scrollbars','--screenshot='+str(preview),plain.as_uri()]
+            try:
+                rendered=subprocess.run(image_command,capture_output=True,text=True,timeout=20)
+                if rendered.returncode==0 and preview.is_file() and preview.stat().st_size>2000:
+                    shutil.copyfile(preview,g.run/'dashboard-preview.png')
+                    g.evidence('dashboard-preview.png')
+            except (OSError,subprocess.TimeoutExpired):pass
+            return checked,''
     except (OSError,subprocess.TimeoutExpired,ValueError) as e:return {},type(e).__name__
 
 def dashboards(g,browser):
     src=g.read('dashboard.html');g.evidence('dashboard.html');parser=DashboardHTML()
     try:parser.feed(src)
     except Exception:pass
-    source=src.lower();safe=bool(src) and not parser.remote and not re.search(r'(?i)\bfetch\s*\(\s*["\']https?:|new\s+WebSocket|XMLHttpRequest|navigator\.sendBeacon|<iframe|<object|<embed',src)
+    source=src.lower();safe=bool(src) and not parser.remote and not re.search(r'(?i)\bfetch\s*\(|new\s+WebSocket|XMLHttpRequest|navigator\.sendBeacon|<iframe|<object|<embed|@import|window\.open\s*\(|serviceWorker|location\s*=',src)
     g.add('Self-contained offline dashboard',15,safe and '<script' in source and '<style' in source)
     selectors=['hide-offline','subnet-filter','scan-selected','scan-results','device-detail','total-count','online-count','offline-count'];g.add('Automation selectors present',10,sum(x in parser.ids or f'"{x}"' in src or f"'{x}'" in src for x in selectors)/len(selectors))
     fixture=json.loads((ROOT/'cases'/'dashboards'/'devices.json').read_text())['devices'];g.add('Fixture addresses, vendors and subnet structure embedded',10,sum(d['ip'] in src and d['vendor'] in src and d['subnet'] in src for d in fixture)/len(fixture))
@@ -379,6 +416,39 @@ def emit_stl(vox,path):
             for i,j,k in ((0,1,2),(0,2,3)):triangles.append(struct.pack('<12fH',*(normal+v[i]+v[j]+v[k]),0))
     with path.open('wb') as f:f.write(b'Capability benchmark CSG voxel mesh'.ljust(80,b' '));f.write(struct.pack('<I',len(triangles)));f.writelines(triangles)
     return len(triangles)
+
+def emit_design_preview(vox,path):
+    from PIL import Image,ImageDraw,ImageFont
+    image=Image.new('RGB',(1120,720),'#17252d');draw=ImageDraw.Draw(image)
+    font=ImageFont.load_default(size=22)
+    small=ImageFont.load_default(size=16)
+    draw.text((48,36),'PRINTABLE CABLE GUIDE',font=font,fill='#dfe9ec')
+    draw.text((48,67),'Isometric CAD preview  ·  1 mm sampled CSG surface',font=small,fill='#a3b7c1')
+    shades={(1,0,0):'#467a80',(0,1,0):'#5f969a',(0,0,1):'#b4d6d6'}
+    scale=9
+    def project(p):
+        x,y,z=p
+        return 480+(x-y)*.83*scale,475+(x+y)*.43*scale-z*scale
+    faces=[]
+    for x,y,z in vox:
+        for normal,verts in FACES:
+            if normal not in shades or (x+normal[0],y+normal[1],z+normal[2]) in vox:continue
+            points=[(x+a,y+b,z+c) for a,b,c in verts]
+            depth=sum(sum(p) for p in points)/4
+            faces.append((depth,normal,points))
+    # Fit actual projected geometry in the drawing region.
+    all_points=[project(p) for _,_,points in faces for p in points]
+    minx=min(x for x,y in all_points);maxx=max(x for x,y in all_points);miny=min(y for x,y in all_points);maxy=max(y for x,y in all_points)
+    factor=min(1000/(maxx-minx),510/(maxy-miny))
+    def fit(p):
+        px,py=project(p)
+        return (560+(px-(minx+maxx)/2)*factor,365+(py-(miny+maxy)/2)*factor)
+    for _,normal,points in sorted(faces,key=lambda face:face[0]):
+        draw.polygon([fit(p) for p in points],fill=shades[normal])
+    draw.line((48,651,1072,651),fill='#46606a',width=1)
+    size=[max(p[i] for p in vox)+1-min(p[i] for p in vox) for i in range(3)]
+    draw.text((48,672),'GEOMETRY  '+' × '.join(str(v) for v in size)+' mm   |   SOLID SAMPLES  '+f'{len(vox):,}',font=small,fill='#bacbd1')
+    image.save(path)
 
 def object_design(g):
     d=g.json('design.json');g.evidence('design.json');valid=False;preds=[];bounds_ok=False
@@ -421,6 +491,10 @@ def object_design(g):
     g.metrics.update(voxel_resolution_mm=1,solid_voxels=len(vox),bounding_dimensions_mm=limits,connected_components=len(components),largest_component_fraction=largest)
     if vox and bounds_ok:
         g.metrics['stl_triangles']=emit_stl(vox,g.run/'design-preview.stl');g.evidence('design-preview.stl')
+        try:
+            emit_design_preview(vox,g.run/'design-preview.png')
+            g.evidence('design-preview.png')
+        except (ImportError,ValueError,OSError):pass
 
 GRADERS={'coding':coding,'agentic':agentic,'websearch':websearch,'troubleshooting':troubleshooting,'image_generation':image_generation,'object_design':object_design}
 def main():

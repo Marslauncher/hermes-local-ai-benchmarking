@@ -18,7 +18,7 @@ FILES={
  'dashboards':('dashboard.html',),
  'object_design':('design.json',),
 }
-METRICS=('model_id','model','provider','reported_model','hermes_revision','harness','category','host','status','started_utc','ended_utc','exit_code','wall_s','reasoning_requested','reasoning_effective','input_tokens','output_tokens','cache_read_tokens','cache_write_tokens','reasoning_tokens','decode_tok_s','e2e_tok_s','first_visible_s','tokens_source','tool_calls','tool_errors','prompt_sha256','final_answer_present','output','output_present','runtime','runtime_revision','model_revision','quant','context_tokens','placement','notes')
+METRICS=('model_id','model','provider','reported_model','hermes_revision','harness','category','host','status','started_utc','ended_utc','exit_code','wall_s','reasoning_requested','reasoning_effective','input_tokens','output_tokens','cache_read_tokens','cache_write_tokens','reasoning_tokens','decode_tok_s','e2e_tok_s','first_visible_s','tokens_source','tool_calls','tool_errors','prompt_sha256','final_answer_present','output','output_present','runtime','runtime_revision','model_revision','quant','context_tokens','placement','notes','exact_route_verified','provider_api_calls','provider_request_tok_s','provider_request_scope','provider_requests','reasoning_tokens_scope','delegated_output_tokens','delegated_reasoning_tokens','transport_idle_watchdog_s','provider_routes')
 PRIVATE_PATTERNS=[re.compile(p,re.I) for p in [r'(?m)-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----',r'(?<![a-z0-9])(?:sk-proj-|sk-ant-|ghp_|gho_|github_pat_)[a-z0-9_-]{20,}',r'(?i)["\']?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|authorization)["\']?\s*[:=]\s*["\']?[A-Za-z0-9_./+-]{25,}']]
 
 def safe_text(source):
@@ -53,8 +53,7 @@ def main():
     for source in sorted(args.runs.glob('*/*/receipt.json')):
         rec=json.loads(source.read_text()); mid=rec.get('model_id'); cid=rec.get('category')
         if mid not in model_set or cid not in FILES or (args.model and mid!=args.model):continue
-        run=source.parent; grade=rec.get('grade')
-        if not grade and (run/'grade.json').exists():grade=json.loads((run/'grade.json').read_text())
+        run=source.parent; grade=json.loads((run/'grade.json').read_text()) if (run/'grade.json').exists() else rec.get('grade')
         if args.require_grade and not grade:continue
         if grade is not None and not isinstance(grade,dict):raise ValueError('Grade must be a dict')
         out=public/mid/cid;out.mkdir(parents=True,exist_ok=True);public_rel=f'{mid}/{cid}'
@@ -91,7 +90,7 @@ def main():
         if any(p.search(raw) for p in PRIVATE_PATTERNS):raise ValueError(f'Secret-like text in {mid}/{cid} receipt')
         raw=re.sub(r'/Users/[^/\s"\']+/Documents/Codex/[^\s"\']+', '<benchmark-workspace>', raw)
         receipt_path=out/'receipt.json';receipt_path.write_text(raw+'\n')
-        cell=dict((k,v) for k,v in sanitized.items() if k!='grade' and k in ('model_id','category','status','score','host','wall_s','input_tokens','output_tokens','decode_tok_s','e2e_tok_s','reasoning_requested','reasoning_effective','notes','started_utc'))
+        cell=dict((k,v) for k,v in sanitized.items() if k!='grade' and k in ('model_id','category','status','score','host','wall_s','input_tokens','output_tokens','decode_tok_s','e2e_tok_s','reasoning_requested','reasoning_effective','notes','started_utc','reported_model','hermes_revision','reasoning_tokens','provider_api_calls','provider_request_tok_s','first_visible_s','tool_calls','exact_route_verified'))
         cell['run_id']=f'{mid}-{cid}-1';cell['finished_utc']=rec.get('ended_utc');cell['evidence']=BASE_URL+public_rel+'/receipt.json';cell['outputs']=artifacts
         if preview:cell['preview']=preview
         if grade:

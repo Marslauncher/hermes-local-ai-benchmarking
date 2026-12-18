@@ -1,0 +1,24 @@
+The dashboard is written to `dashboard.html` in the case directory and passed all 16 headless-Chrome behaviour checks against a scratch copy; the layout itself was never visually inspected.
+
+Absolute path: <benchmark-workspace>
+
+What was checked:
+- Required selectors and behaviours: the three global counts read 6 / 4 / 2 and stay fixed under filters; `#hide-offline` starts unchecked and hides the two offline rows; `#subnet-filter` has the five exact values and filters correctly.
+- `#scan-selected` reports only rows that are both selected and visible, with their fixture ports.
+- `.details-button` fills `#device-detail` with the IP, manufacturer and latency history.
+- Every row has `.device-select`, `.details-button` and an SVG graph.
+- Every input has a label and every button has a name.
+- The embedded data is identical to `devices.json`, and the file contains no remote references or fetch/XHR calls.
+
+Not checked: the visual result. The tests exercised the DOM only, so the responsive card layout below 720px, the dark-mode colours and keyboard focus order are untested in a rendered browser.
+
+Behaviours you might not assume:
+- A device that is selected but then hidden by a filter stays ticked, and is left out of the scan until it is visible again.
+- Scanning an offline device lists it with "No open ports found (host offline)", since the fixture has no ports for it.
+- Lost latency samples (nulls) are drawn as red crosses in the graphs and shown as "timeout" in the detail table.
+- Ports are shown in ascending order, so File service reads 443, 445 rather than the fixture's 445, 443.
+- Service names next to ports (SSH, HTTPS, SMB, RDP, HTTP-alt) are my own labels, not from the fixture.
+
+Beyond the brief I added "Select all visible" and "Clear selection" buttons, a subnet count and an average-latency figure.
+
+The input files are untouched, and no network scans or external requests were made. The test harness lives only in the scratch directory.

@@ -1,0 +1,57 @@
+import json
+import unittest
+from copy import deepcopy
+from pathlib import Path
+from types import MappingProxyType
+
+from reconcile import reconcile
+
+
+class ReconcileTests(unittest.TestCase):
+    def test_example_and_input_integrity(self):
+        case = json.loads(Path(__file__).with_name('example.json').read_text())
+        original = deepcopy(case)
+        result = reconcile(case['initial'], case['events'])
+        self.assertEqual(json.loads(json.dumps(result)), original['expected'])
+        result['stock']['A'] = 99
+        self.assertEqual(case, original)
+
+    def test_earliest_rejection_consumes_id_and_ties_keep_first_row(self):
+        rows = [
+            dict(id='x', ts=5, sku='B', delta=10),
+            dict(id='x', ts=0, sku='B', delta=-1),
+            dict(id='x', ts=0, sku='A', delta=7),
+            dict(id='y', ts=1, sku='A', delta=2),
+            dict(id='y', ts=1, sku='A', delta=1),
+        ]
+        self.assertEqual(reconcile({}, rows), {
+            'stock': {'A': 2}, 'applied': ['y'], 'rejected': ['x'],
+            'duplicate_count': 3, 'invalid_count': 0,
+        })
+
+    def test_lexical_order_zero_stock_and_rejection_order(self):
+        rows = [dict(id=i, ts=0, sku='A', delta=d) for i, d in
+                [('4', -1), ('2', -2), ('10', 2), ('3', -2)]]
+        self.assertEqual(reconcile({'Z': 0}, rows), {
+            'stock': {'Z': 0, 'A': 0}, 'applied': ['10', '2'],
+            'rejected': ['3', '4'], 'duplicate_count': 0, 'invalid_count': 0,
+        })
+
+    def test_invalid_rows_never_reserve_ids_or_count_as_duplicates(self):
+        valid = dict(id='a', ts=1, sku='X', delta=1, extra=['ignored'])
+        bad = [None, [], 'event', {}, {'id': 'a'}]
+        for key, values in {
+            'id': ['', [], 1], 'sku': ['', {}, None],
+            'ts': [True, False, -1, 1.0, '1'],
+            'delta': [True, False, 0, -1.0, '2'],
+        }.items():
+            bad.extend({**valid, key: value} for value in values)
+        rows = bad + [MappingProxyType(valid), dict(valid, delta=0)]
+        self.assertEqual(reconcile(MappingProxyType({}), iter(rows)), {
+            'stock': {'X': 1}, 'applied': ['a'], 'rejected': [],
+            'duplicate_count': 0, 'invalid_count': len(bad) + 1,
+        })
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,46 @@
+{
+  "primary_cause": "The nightly VM worker left too little free VRAM for the packed checkpoint. Preflight rejected it before decoding: 6950 MiB free versus 23186 MiB required including reserve.",
+  "cause_code": "admission_memory",
+  "stage": "preflight",
+  "evidence": [
+    {
+      "reference": "incident.log 08:00:00Z SCHED-42 and 08:03:09Z SCHED-44",
+      "explanation": "The nightly VM worker started with 7050 MiB of VRAM free. Its estimated reclaimable 16500 MiB points to workload contention. The 29 GiB of free system RAM is not free GPU memory."
+    },
+    {
+      "reference": "incident.log 08:01:02Z ADM-17; environment.json",
+      "explanation": "Weights and KV require 22418 MiB plus a 768 MiB minimum reserve. That fits the 24576 MiB GPU in isolation, but admission was 16236 MiB short at the observed free memory."
+    },
+    {
+      "reference": "incident.log 08:01:03Z ADM-18 and 08:02:50Z TOOL-7; connections.csv decoder_request and tool_calls",
+      "explanation": "No decoder request started and no tools ran. Missing tokens and tool results follow from rejection, not a generation failure or tool loop."
+    },
+    {
+      "reference": "incident.log NET-2, TLS-4, CLIENT-9, CLIENT-10; connections.csv 08:00:13 and 08:00:14",
+      "explanation": "DNS succeeded in 2 ms and TLS succeeded with 72 days of certificate validity. The gateway displayed its generic timeout at 08:01:08Z after denial and retried again at 08:01:22Z."
+    },
+    {
+      "reference": "incident.log 08:01:54Z THERM-5",
+      "explanation": "The driver was healthy with no hardware faults. A 34 C GPU at 1% utilization can still have VRAM allocated; low compute activity does not imply free memory."
+    },
+    {
+      "reference": "incident.log 08:02:08Z SCHED-43 and 08:03:50Z ALT-2; environment.json",
+      "explanation": "The previous route remained healthy and passed the 3/3 recall and tools gate at 16384 tokens. Its 5120 MiB requirement plus reserve totals 5888 MiB, within the observed 6950 MiB."
+    }
+  ],
+  "red_herring": "CLIENT-9's network timeout was a generic gateway mapping of the earlier admission failure, not evidence of DNS, TLS or firewall trouble.",
+  "mitigation": [
+    "Pause candidate promotion and automatic rollout retries. Keep production on the validated previous 16K route with the VM running and no network or firewall changes.",
+    "For an isolated candidate test only, obtain approval and acknowledge the maintenance window with the VM owner. Record the original route, VM state and job progress. Defer if production cannot stay available or the worker cannot be safely interrupted.",
+    "Use only the approved graceful VM save control. Confirm the state is saved and GPU allocations are released. Expected free VRAM is 23450 MiB, only 264 MiB above the gate; measure rather than assume recovery.",
+    "Run one isolated candidate canary only if free VRAM is at least 23186 MiB with production protected. Otherwise skip it. Unload the candidate and restore the VM after the test regardless of outcome."
+  ],
+  "verification": [
+    "Before testing, confirm the previous route serves requests at 16384 tokens and passes the 3/3 recall and tools gate under normal VM load. Check for at least 5888 MiB free before any fresh load of that route.",
+    "For the canary, record actual preflight free VRAM, require explicit admission success and at least 768 MiB remaining after allocation. Stop on denial, reserve breach or production degradation.",
+    "Confirm a decoder request starts, a first token arrives, and the recall and tools suite passes 3/3 with expected tool calls and no gateway retries.",
+    "After candidate unload and VM resume, verify job progress from saved state and repeat the previous route's 3/3 gate. Do not promote based on an isolated pass: require the same candidate memory and functional gates under normal concurrent workloads or use separate capacity."
+  ],
+  "rollback": "On any failed gate or at test end, stop canary traffic, keep all production on the previous 16K route, unload only the candidate and confirm VRAM release. Resume any saved VM through approved controls, verify the nightly job continues and confirm production health. Leave rollout paused if either check fails and notify the workload owner.",
+  "avoidance": "Gate deployments on measured free VRAM including reserve and account for scheduled VM overlap. Report admission denials explicitly instead of retrying as network timeouts. Do not force-stop workloads, reduce the reserve, or change DNS, firewall, network or driver settings."
+}

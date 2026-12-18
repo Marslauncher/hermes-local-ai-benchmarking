@@ -1,0 +1,21 @@
+design.json is written and passes the JSON syntax check; I did not voxelize it or run any geometric check, so the dimensions below are from the arithmetic of the primitives only.
+
+File: <benchmark-workspace>
+
+The design is six operations:
+
+- Base: a 60 × 32 × 4 box at z=0..4, left whole apart from the two holes, so all four corners stay supported.
+- Cradle: a solid block x=18..42, y=14..30, z=4..18 sitting directly on the base, so the part is one connected solid.
+- Cable channel: a 10 mm diameter cylinder along x, centred at y=22, z=12, cut through the block.
+- Open top: a 10 mm wide slot (y=17..27) from z=12 upward, making a U-shaped cradle.
+- Mounting holes: two 4 mm diameter through-holes at (10,8) and (50,8), clear of the cradle.
+
+Resulting clearances:
+
+- Side walls: 3 mm each (y=14..17 and y=27..30), rising to z=18, which is 1 mm above the cable top.
+- Under the cable: 3 mm of cradle material (z=4..7) plus the 4 mm base.
+- Envelope: all solid material stays within 60 × 32 × 18.
+
+The cutting primitives extend 1 mm past the solid faces (the holes run z=-1..5, the channel x=17..43, the slot up to z=19), which the brief allows for subtractions.
+
+One judgment call: the top slot is the full 10 mm cable width, so the cable drops in freely and is held laterally by the walls, not by a snap-fit lip. If "retain" is meant to require a narrower opening than the cable, the slot would need to be narrowed.

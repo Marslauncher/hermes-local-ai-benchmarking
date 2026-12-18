@@ -524,14 +524,14 @@ Same Xylolabs Qwen4 checkpoint and draft, llamAmpere v0.9.1, Q8 KV, 32,768-token
 
 ## Current fleet model selection
 
-Selection reflects prior verified production or qualified native routes. Measured screening candidates require repeated native and long-context quality qualification; no route is automatically promoted from the new data. Decode rates describe the linked workload, not a common cross-host task.
+Selection includes prior verified production and the strongest recently measured candidates. Windows qwen4_fast has repeated native fixture acceptance and actual near-60K recall. Broader fleet coverage and an exact 64,000-token comparator remain pending before promotion. Decode rates describe the linked workload and cannot serve as a common cross-host task measurement.
 
 | Host | Selected or candidate checkpoint/runtime | Selected configured context (tokens) | Representative native decode (tok/s) | Scope and evidence | Next action |
 |---|---|---|---|---|---|
 | Mac A · M5 Pro 48 GiB | Production stock Qwen4 UD-Q4_K_XL · Splash 1.8.2 DFlash2 | 524288 | 95.38 | Median of three prior native Low diagnostics with 12 GiB expert budget and a 65,536-token benchmark cap; verified production history across both Macs. [Native receipt](../results/fleet/mac-a-splash-182-native-v106-12g-low-20261218.json) | Continue scheduled quality/context controls; keep production choice. |
 | Mac B · M5 Pro 48 GiB | Candidate Ora 3.5bpw · Splash 1.8.2 DFlash2 (stock verified production until selection) | 524288 | 186.14 (3 native engine samples, 512K cap) | Matched 512K-cap versions and actual large repository prompt. [mac-b-ora-splash512k-matrix](../results/architecture-sweep/mac-b-ora-splash512k-matrix.json) | Review repeated native acceptance, actual recall, and matched performance before changing production. |
-| Windows 3090 A · 64 GiB DDR5 | Previously qualified Xylolabs Qwen4 full CUDA · llama.cpp b13373 MTP3 Q4 KV | 64000 | 147.859 | Median native provider decode over three completed native trials, all accepted. [Matched receipt](../results/inference-watch/2026-12-18-windows-a-xylolabs-native-64k-mtp3-ab.json) | Check new Q8/32K runtime and placement arms on same workload. |
-| Windows 3090 B · 128 GiB DDR4 | Previously qualified Xylolabs Qwen4 full CUDA · llama.cpp b13373 MTP3 Q4 KV | 64000 | 137.125 | Median native provider decode over three completed native trials, all accepted. [Matched receipt](../results/inference-watch/2026-12-18-windows-b-xylolabs-native-64k-mtp3-ab.json) | Preserve genuine guard blocks and compare the new Q8 baseline against matched scope. |
+| Windows 3090 A · 64 GiB DDR5 | Candidate packed Qwen4 UD-IQ4_XS · qwen4_fast v0.4.1 hybrid INT8 (prior Xylolabs remains qualified) | 65536 | 398.801 | Median of three new native Low dependency-stages trials, all accepted; host-mapped PLE/input/draft codebooks. [New receipt](../results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json). Prior Xylolabs full GPU 147.859 tok/s at 64,000. [Prior receipt](../results/inference-watch/2026-12-18-windows-a-xylolabs-native-64k-mtp3-ab.json) | Complete exact 64,000 native control and broader reasoning/fleet qualification. |
+| Windows 3090 B · 128 GiB DDR4 | Candidate packed Qwen4 UD-IQ4_XS · qwen4_fast v0.4.1 hybrid INT8 (prior Xylolabs remains qualified) | 65536 | 379.464 | Median of three new native Low dependency-stages trials, all accepted; host-mapped PLE/input/draft codebooks. [New receipt](../results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json). Prior Xylolabs full GPU 137.125 tok/s at 64,000. [Prior receipt](../results/inference-watch/2026-12-18-windows-b-xylolabs-native-64k-mtp3-ab.json) | Complete exact 64,000 native control and broader reasoning/fleet qualification. |
 | Mac C · M2 Pro 32 GiB | Prior Qwen4 UD-IQ3_XXS · Splash 1.8.0-m1 DFlash2 | 65536 | 42.26 | Completed native Low diagnostics with six tool calls. [Native receipt](../results/fleet/mac-c-splash-180m1-dflash2-64k-native-low.json) | Coding qualification remains pending; no new Mac C measurement this sweep. |
 
 After the final benchmark, Windows A restored all 17 original container identities and all six health-checked services healthy; zero owned benchmark processes, GPU free memory 6,923 MiB versus 6,925 MiB before testing. Windows B retained its four original VM workers, zero owned benchmark processes and 23,798 MiB free GPU memory. Both Mac production routes returned ready/idle with normal memory pressure. [Windows A teardown receipt](../results/architecture-sweep/windows-a-llamampere-v091-q8-32k.json) · [Windows B teardown receipt](../results/architecture-sweep/windows-b-llamampere-v091-q8-32k.json).
@@ -542,3 +542,157 @@ Mac B Splash was the fastest measured path in this cohort. The auto-fit native M
 
 
 [Executable candidate queue (JSON)](../benchmarks/architecture-sweep/candidate-queue.json) lists every model/configuration arm, immutable target and runtime revision, admission condition, recorded receipts and next tests.
+
+## December 18 morning Apple follow-up
+
+This round preserves completed direct decode tiers separately from native quality and admission failures. The MLX framework comparison holds the official MiniCPM5 4-bit checkpoint, MLX-VLM 0.8.5, pinned older Hermes harness, selected KV, sampler and workload controls fixed; 0.33.0 and 0.32.5 are the changing dependency sets. The oMLX 0.8.6 bundled application uses MLX 0.32.5, mlx-lm 0.32.3.dev8 and MLX-VLM 0.8.1 with a vendored MiniCPM5 patch. Later native-only retries remain separate configurations. The pinned newer Hermes source tag is 1.0.7 even if its internal package metadata reports 1.0.6. Swift GGUF revision changed only in its card, with identical weight bytes. The initial MLX 0.33.0 run completed both direct repository tiers but stopped after three consecutive warning-pressure samples; the native groups were blocked before provider inference. Later recovery trials remain independent.
+
+[Morning configuration and verified source changes](dec18-source-scan.md) · [Apple follow-up runner](../benchmarks/architecture-sweep/run-apple-followup.py) · [MLX dependency A/B plan](../benchmarks/architecture-sweep/dec18-minicpm-mlx-ab.json) · [oMLX 0.8.6 plans](../benchmarks/architecture-sweep/dec18-omlx086-plans.json)
+
+### Shared-code direct API throughput
+
+| Host | Checkpoint | Runtime | Slot (tokens) | Input tier | Completed samples | Median input (tokens) | Median decode (tok/s) | Median TTFT (s) | Median wall (s) | Run status | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mac A | MiniCPM5-15B-A2.5B official MLX 4-bit | MLX-VLM 0.8.5 / MLX 0.33.0 | 65536 | short | 3 | 402 | 88.23 | 0.27 | 1.71 | complete | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlx0330-fresh-native-recovery.json) |
+| Mac A | MiniCPM5-15B-A2.5B official MLX 4-bit | MLX-VLM 0.8.5 / MLX 0.33.0 | 65536 | medium | 3 | 2741 | 80.28 | 1.69 | 3.26 | complete | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlx0330-fresh-native-recovery.json) |
+| Mac A | MiniCPM5-15B-A2.5B official MLX 4-bit | MLX-VLM 0.8.5 / MLX 0.33.0 | 65536 | long | 3 | 9504 | 65.40 | 7.79 | 9.74 | complete | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlx0330-fresh-native-recovery.json) |
+| Mac A | MiniCPM5-15B-A2.5B official MLX 4-bit | MLX-VLM 0.8.5 / MLX 0.32.5 | 65536 | short | 3 | 403 | 86.60 | 0.28 | 1.75 | complete | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0325-matched.json) |
+| Mac A | MiniCPM5-15B-A2.5B official MLX 4-bit | MLX-VLM 0.8.5 / MLX 0.32.5 | 65536 | medium | 3 | 2740 | 80.87 | 1.72 | 3.29 | complete | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0325-matched.json) |
+| Mac A | MiniCPM5-15B-A2.5B official MLX 4-bit | MLX-VLM 0.8.5 / MLX 0.32.5 | 65536 | long | 3 | 9505 | 66.78 | 7.91 | 9.82 | complete | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0325-matched.json) |
+| Mac A | MiniCPM5-15B-A2.5B official MLX 4-bit | MLX-VLM 0.8.5 / MLX 0.33.0 | 65536 | short | 3 | 401 | 85.71 | 0.28 | 1.76 | blocked | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0330-matched.json) |
+| Mac A | MiniCPM5-15B-A2.5B official MLX 4-bit | MLX-VLM 0.8.5 / MLX 0.33.0 | 65536 | medium | 3 | 2739 | 78.86 | 1.71 | 3.32 | blocked | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0330-matched.json) |
+| Mac A | MiniCPM5-15B-A2.5B official MLX 4-bit | MLX-VLM 0.8.5 / MLX 0.33.0 | 65536 | long | 3 | 9506 | 63.72 | 8.18 | 10.14 | blocked | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0330-matched.json) |
+| Mac B | Swift Qwen4-35B-A3B Q4_K_M | Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2 | 65536 | short | 3 | 430 | 156.21 | 0.50 | 1.31 | partial after admission | [Receipt](../results/architecture-sweep/mac-b-swift-unsloth-new-safe-dflash-partial.json) |
+| Mac B | Swift Qwen4-35B-A3B Q4_K_M | Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2 | 65536 | medium | 3 | 2823 | 144.17 | 3.10 | 4.00 | partial after admission | [Receipt](../results/architecture-sweep/mac-b-swift-unsloth-new-safe-dflash-partial.json) |
+| Mac B | Swift Qwen4-35B-A3B Q4_K_M | Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2 | 65536 | long | 3 | 9754 | 146.60 | 10.82 | 11.65 | partial after admission | [Receipt](../results/architecture-sweep/mac-b-swift-unsloth-new-safe-dflash-partial.json) |
+| Mac B | Swift Qwen4-35B-A3B Q4_K_M | Splash 1.8.2 · Inco DFlash2 | 65536 | short | 3 | 432 | 225.64 | 0.27 | 0.83 | complete | [Receipt](../results/architecture-sweep/mac-b-swift-unsloth-new-explicit-partial.json) |
+| Mac B | Swift Qwen4-35B-A3B Q4_K_M | Splash 1.8.2 · Inco DFlash2 | 65536 | medium | 3 | 2825 | 233.81 | 1.15 | 1.70 | complete | [Receipt](../results/architecture-sweep/mac-b-swift-unsloth-new-explicit-partial.json) |
+| Mac B | Swift Qwen4-35B-A3B Q4_K_M | Splash 1.8.2 · Inco DFlash2 | 65536 | long | 3 | 9752 | 214.90 | 3.98 | 4.58 | complete | [Receipt](../results/architecture-sweep/mac-b-swift-unsloth-new-explicit-partial.json) |
+| Mac B | Swift Qwen4-35B-A3B Q4_K_M | Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2 | 65536 | short | 3 | 431 | 153.02 | 0.44 | 1.25 | partial after admission | [Receipt](../results/architecture-sweep/mac-b-swift-unsloth-new-explicit-partial.json) |
+| Mac B | Swift Qwen4-35B-A3B Q4_K_M | Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2 | 65536 | medium | 3 | 2824 | 157.06 | 2.68 | 3.49 | partial after admission | [Receipt](../results/architecture-sweep/mac-b-swift-unsloth-new-explicit-partial.json) |
+| Mac B | Swift Qwen4-35B-A3B Q4_K_M | Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2 | 65536 | long | 3 | 9755 | 153.67 | 9.37 | 10.22 | partial after admission | [Receipt](../results/architecture-sweep/mac-b-swift-unsloth-new-explicit-partial.json) |
+
+### Fresh repository scaling
+
+| Host | Runtime | Slot (tokens) | Nominal input tier (tokens) | Actual input (tokens) | Cached input (tokens) | Decode (tok/s) | First token (s) | Wall (s) | Exact recall (IDs) | Parseable Python | Required signature | Status | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mac A | MLX-VLM 0.8.5 / MLX 0.32.5 | 65536 | 16384 | 14800 | 0 | 59.40 | 14.48 | 20.24 | 3/3 | Pass | Pass | measured | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0325-matched.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.32.5 | 65536 | 65536 | 59102 | 0 | 25.76 | 160.48 | 174.30 | 3/3 | Pass | Pass | measured | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0325-matched.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.33.0 | 65536 | 16384 | 14734 | 0 | 54.76 | 15.11 | 21.34 | 3/3 | Pass | Pass | measured | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0330-matched.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.33.0 | 65536 | 65536 | 58900 | 0 | 25.63 | 161.98 | 174.82 | 3/3 | Pass | Pass | measured | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0330-matched.json) |
+| Mac B | Splash 1.8.2 · Inco DFlash2 | 65536 | 65536 | 58965 | 0 | 158.43 | 26.33 | 28.74 | 3/3 | Pass | Pass | measured | [Receipt](../results/architecture-sweep/mac-b-swift-unsloth-new-explicit-partial.json) |
+
+### Native and typed quality outcomes
+
+Run status is a runtime-level completion flag. Native trial quality, preflight blocks and unavailable telemetry are distinct.
+
+| Host | Runtime | Exact recall | Typed call | Typed final | Native trials planned | Native passed | Native scored failed | Native blocked after start | Native blocked preflight | Run status | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mac A | MLX-VLM 0.8.5 / MLX 0.33.0 | Pass | Pass | Pass | 7 | 3 | 4 | 0 | 0 | complete | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlx0330-fresh-native-recovery.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.32.5 | Pass | Pass | Pass | 7 | 4 | 2 | 1 | 0 | complete | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0325-matched.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.33.0 | Pass | Pass | Pass | 7 | 0 | 0 | 0 | 7 | blocked | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0330-matched.json) |
+
+### Measured native reasoning and function
+
+Provider engine decode is included when reported. First generated and first visible text latency are separate. A blank effective label or reasoning token count means the provider did not verify it. Preflight-blocked groups have zero native result rows.
+
+| Host | Runtime | Hermes source | Requested reasoning | Sent reasoning | Resolved reasoning | Case | Repeat or preflight | Status | Engine decode (tok/s) | Wall (s) | First generated (s) | First visible (s) | Reasoning (tokens) | Reasoning observed | Accuracy (/1) | Function (/1) | Blocker | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mac A | MLX-VLM 0.8.5 / MLX 0.33.0 | 1.0.6 | off | off | — | inference_diagnostics | 1 | passed | 78.88 | 25.57 | 1.33 | 1.33 | — | Fail | 1.00 | 1.00 | — | [Fleet receipt](../results/fleet/mac-a-dec18-minicpm5-mlx0330-fresh-native-recovery-native-off-diagnostics.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.33.0 | 1.0.6 | off | off | — | inference_diagnostics | 2 | passed | 77.72 | 32.63 | 0.98 | 0.98 | — | Fail | 1.00 | 1.00 | — | [Fleet receipt](../results/fleet/mac-a-dec18-minicpm5-mlx0330-fresh-native-recovery-native-off-diagnostics.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.33.0 | 1.0.6 | off | off | — | inference_diagnostics | 3 | failed | 80.36 | 20.67 | 1.01 | 1.01 | — | Fail | 0.67 | 0.25 | — | [Fleet receipt](../results/fleet/mac-a-dec18-minicpm5-mlx0330-fresh-native-recovery-native-off-diagnostics.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.33.0 | 1.0.6 | low | low | — | inference_diagnostics | 1 | failed | 78.21 | 37.30 | 1.00 | 4.43 | — | Pass | 0.67 | 0.25 | — | [Fleet receipt](../results/fleet/mac-a-dec18-minicpm5-mlx0330-fresh-native-recovery-native-low-diagnostics.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.33.0 | 1.0.6 | low | low | — | inference_diagnostics | 2 | failed | 79.11 | 31.37 | 0.99 | 19.75 | — | Pass | 0.33 | 0.25 | — | [Fleet receipt](../results/fleet/mac-a-dec18-minicpm5-mlx0330-fresh-native-recovery-native-low-diagnostics.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.33.0 | 1.0.6 | low | low | — | inference_diagnostics | 3 | failed | 79.19 | 30.82 | 0.99 | 4.50 | — | Pass | 0.67 | 0.25 | — | [Fleet receipt](../results/fleet/mac-a-dec18-minicpm5-mlx0330-fresh-native-recovery-native-low-diagnostics.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.33.0 | 1.0.6 | low | low | — | retry_classifier | 1 | passed | 79.12 | 37.20 | 1.01 | 25.85 | — | Pass | 1.00 | 1.00 | — | [Fleet receipt](../results/fleet/mac-a-dec18-minicpm5-mlx0330-fresh-native-recovery-native-low-code.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.32.5 | 1.0.6 | off | off | — | inference_diagnostics | 1 | passed | 77.31 | 42.12 | 1.14 | 1.14 | — | Fail | 1.00 | 1.00 | — | [Fleet receipt](../results/fleet/mac-a-dec18-minicpm5-mlxlm-0325-matched-native-off-diagnostics.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.32.5 | 1.0.6 | off | off | — | inference_diagnostics | 2 | failed | 78.95 | 18.87 | 1.19 | 1.19 | — | Fail | 0.67 | 0.25 | — | [Fleet receipt](../results/fleet/mac-a-dec18-minicpm5-mlxlm-0325-matched-native-off-diagnostics.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.32.5 | 1.0.6 | off | off | — | inference_diagnostics | 3 | passed | 77.60 | 31.70 | 1.12 | 1.12 | — | Fail | 1.00 | 1.00 | — | [Fleet receipt](../results/fleet/mac-a-dec18-minicpm5-mlxlm-0325-matched-native-off-diagnostics.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.32.5 | 1.0.6 | low | low | — | inference_diagnostics | 1 | failed | 78.54 | 43.13 | 1.11 | 4.88 | — | Pass | 0.67 | 0.25 | — | [Fleet receipt](../results/fleet/mac-a-dec18-minicpm5-mlxlm-0325-matched-native-low-diagnostics.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.32.5 | 1.0.6 | low | low | — | inference_diagnostics | 2 | passed | 77.95 | 42.70 | 1.07 | 30.52 | — | Pass | 1.00 | 1.00 | — | [Fleet receipt](../results/fleet/mac-a-dec18-minicpm5-mlxlm-0325-matched-native-low-diagnostics.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.32.5 | 1.0.6 | low | — | — | inference_diagnostics | 3 | blocked | — | 48.32 | — | — | — | — | — | — | OSError | [Fleet receipt](../results/fleet/mac-a-dec18-minicpm5-mlxlm-0325-matched-native-low-diagnostics.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.32.5 | 1.0.6 | low | low | — | retry_classifier | 1 | passed | 78.74 | 31.07 | 1.11 | 15.99 | — | Pass | 1.00 | 1.00 | — | [Fleet receipt](../results/fleet/mac-a-dec18-minicpm5-mlxlm-0325-matched-native-low-code.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.33.0 | 1.0.6 | off | — | — | native-off-diagnostics | 0/3 started | Blocked before provider trial | — | — | — | — | — | — | — | — | URLError | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0330-matched.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.33.0 | 1.0.6 | low | — | — | native-low-diagnostics | 0/3 started | Blocked before provider trial | — | — | — | — | — | — | — | — | URLError | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0330-matched.json) |
+| Mac A | MLX-VLM 0.8.5 / MLX 0.33.0 | 1.0.6 | low | — | — | native-low-code | 0/1 started | Blocked before provider trial | — | — | — | — | — | — | — | — | URLError | [Receipt](../results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0330-matched.json) |
+
+### Swift native harness version checks
+
+Each harness pair runs the same synthetic dependency-stage task. Single pairs are diagnostic rather than a reproduced speed gain.
+
+| Host | Runtime | Harness arm | Hermes | Requested reasoning | Acceptance | Delegation | Independent coding | Wall (s) | Engine decode (tok/s) | Reasoning (tokens) | Generated (tokens) | Draft acceptance (%) | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mac B | Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2 | native | 1.0.7 pinned source | low | Pass | Pass | Pass | 69.15 | — | 0 | 2991 | — | [Receipt](../results/architecture-sweep/mac-b-swift-unsloth-new-safe-dflash-partial.json) |
+| Mac B | Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2 | native_harness_control | 1.0.6 control | low | Blocked | — | — | — | — | — | — | — | [Receipt](../results/architecture-sweep/mac-b-swift-unsloth-new-safe-dflash-partial.json) |
+| Mac B | Splash 1.8.2 · Inco DFlash2 | native | 1.0.7 pinned source | low | Pass | Pass | Pass | 40.22 | 131.46 | 1404 | 3341 | 60.45 | [Receipt](../results/architecture-sweep/mac-b-swift-unsloth-new-explicit-partial.json) |
+| Mac B | Splash 1.8.2 · Inco DFlash2 | native_harness_control | 1.0.6 control | low | Pass | Pass | Pass | 52.65 | 144.72 | 1711 | 3717 | 63.48 | [Receipt](../results/architecture-sweep/mac-b-swift-unsloth-new-explicit-partial.json) |
+| Mac B | Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2 | native | 1.0.7 pinned source | low | Blocked | — | — | — | — | — | — | — | [Receipt](../results/architecture-sweep/mac-b-swift-unsloth-new-explicit-partial.json) |
+
+## RTX 3090 qwen4_fast native workflow and prefix-cache results
+
+The same checksum-pinned packed UD-IQ4_XS checkpoint and DFlash2 head, qwen4_fast v0.4.1, INT8 KV, 65,536-token context, four prefix checkpoints, one process per trial, and requested Low effort were held within each host. Three no-speculation and three hybrid trials per host completed with native Hermes dependency-stages, independent coding and delegation acceptance, direct typed tools, and exact API recall. The bridge caps thinking at 2,048 tokens and outputs at 8,192 tokens. Requested Low is recorded; native provider usage records do not establish an independently verified reasoning-token count.
+
+All experts stayed in CUDA VRAM, while the PLE, input embeddings and draft codebooks were host-mapped. This is GPU plus host RAM inference, and differs from the previous strict full-GPU Xylolabs result. The previous current-best native Xylolabs medians were 147.859 tok/s (A) and 137.125 tok/s (B), with a 64,000-token slot, Q4 KV, MTP3 and a different checkpoint. Same workflow and harness pins support a practical comparison; the context, placement and sampler/budget differences require a distinct matched follow-up before a threshold alert.
+
+[qwen4_fast reproduction method](../benchmarks/architecture-sweep/qwen4-fast-reproduction.md) · [Prior Windows A native baseline](../results/inference-watch/2026-12-18-windows-a-xylolabs-native-64k-mtp3-ab.json) · [Prior Windows B native baseline](../results/inference-watch/2026-12-18-windows-b-xylolabs-native-64k-mtp3-ab.json) · [qwen4_fast v0.4.1 pin](https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.1) · [Exact checkpoint](https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e)
+
+### Native Hermes matched no-speculation versus hybrid
+
+| Host | Decode mode | Context (tokens) | Requested reasoning | Native repeats | Native accepted | Direct typed passed | Direct recall passed | Median provider decode (tok/s) | Median end-to-end (tok/s) | Median wall (s) | Median generated (tokens) | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Windows 3090 A | nospec | 65536 | low | 3 | 3 | 3 | 3 | 172.60 | 71.03 | 62.05 | 4386 | [Receipt](../results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 A | hybrid | 65536 | low | 3 | 3 | 3 | 3 | 398.80 | 84.25 | 43.06 | 3628 | [Receipt](../results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 B | nospec | 65536 | low | 3 | 3 | 3 | 3 | 173.41 | 63.55 | 71.16 | 4522 | [Receipt](../results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 B | hybrid | 65536 | low | 3 | 3 | 3 | 3 | 379.46 | 82.36 | 55.92 | 4698 | [Receipt](../results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json) |
+
+### Matched native changes
+
+| Host | Provider decode change (%) | End-to-end generated-rate change (%) | Wall time change (%) | Evidence |
+|---|---|---|---|---|
+| Windows 3090 A | 131.05 | 18.61 | -30.60 | [Receipt](../results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 B | 118.82 | 29.60 | -21.41 | [Receipt](../results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json) |
+
+### Shared-code direct API throughput
+
+These 128-token Off responses are independent from the Low native task. Draft acceptance is average tokens advanced per decode step, not a percentage. The 60K ledger uses a different 192-token output budget.
+
+| Host | Mode | Input tier | Repeats | Median input (tokens) | Median generated (tokens) | Median decode (tok/s) | Median prefill (tok/s) | Median TTFT (s) | Median wall (s) | Mean draft advance (tokens/step) | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Windows 3090 A | nospec | short | 3 | 417 | 128 | 184.00 | 4020.50 | 0.12 | 0.81 | 1.00 | [Receipt](../results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 A | nospec | medium | 3 | 2811 | 128 | 172.50 | 5925.30 | 0.49 | 1.24 | 1.00 | [Receipt](../results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 A | nospec | long | 3 | 9741 | 128 | 171.20 | 5986.60 | 1.67 | 2.42 | 1.00 | [Receipt](../results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 A | hybrid | short | 3 | 417 | 128 | 660.60 | 4000.20 | 0.13 | 0.32 | 7.44 | [Receipt](../results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 A | hybrid | medium | 3 | 2811 | 128 | 667.70 | 5907.70 | 0.49 | 0.68 | 7.71 | [Receipt](../results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 A | hybrid | long | 3 | 9741 | 128 | 628.20 | 5986.60 | 1.66 | 1.86 | 6.84 | [Receipt](../results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 B | nospec | short | 3 | 417 | 128 | 185.00 | 3748.90 | 0.12 | 0.80 | 1.00 | [Receipt](../results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 B | nospec | medium | 3 | 2811 | 128 | 173.00 | 5722.80 | 0.50 | 1.24 | 1.00 | [Receipt](../results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 B | nospec | long | 3 | 9741 | 128 | 172.90 | 5868.60 | 1.69 | 2.43 | 1.00 | [Receipt](../results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 B | hybrid | short | 3 | 417 | 128 | 648.80 | 3815.50 | 0.12 | 0.31 | 7.44 | [Receipt](../results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 B | hybrid | medium | 3 | 2811 | 128 | 655.00 | 5757.10 | 0.50 | 0.69 | 7.71 | [Receipt](../results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 B | hybrid | long | 3 | 9741 | 128 | 617.00 | 5859.00 | 1.71 | 1.92 | 6.84 | [Receipt](../results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json) |
+
+### Long-prefix exact recall and TTFT
+
+The first repeat per host/mode includes one fresh ledger and one edited warm follow-up near 60K input. Cache counts come from engine evidence. Each sample reached its fixed 192-token budget and recalled all three expected IDs.
+
+| Host | Mode | Cache state | Actual input (tokens) | Cached (tokens) | Prefilled (tokens) | Decode (tok/s) | TTFT (s) | Wall (s) | Exact recall (IDs) | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Windows 3090 A | nospec | cold | 59997 | 0 | 59997 | 170.50 | 10.38 | 11.50 | 3/3 | [Receipt](../results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 A | nospec | warm | 59996 | 59392 | 604 | 170.10 | 0.30 | 1.43 | 3/3 | [Receipt](../results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 A | hybrid | cold | 59997 | 0 | 59997 | 333.90 | 10.44 | 11.01 | 3/3 | [Receipt](../results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 A | hybrid | warm | 59996 | 59392 | 604 | 323.90 | 0.29 | 0.89 | 3/3 | [Receipt](../results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 B | nospec | cold | 59997 | 0 | 59997 | 169.80 | 10.65 | 11.77 | 3/3 | [Receipt](../results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 B | nospec | warm | 59996 | 59392 | 604 | 170.30 | 0.33 | 1.46 | 3/3 | [Receipt](../results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 B | hybrid | cold | 59997 | 0 | 59997 | 325.60 | 10.64 | 11.23 | 3/3 | [Receipt](../results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 B | hybrid | warm | 59996 | 59392 | 604 | 319.50 | 0.32 | 0.92 | 3/3 | [Receipt](../results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json) |
+
+### Verified GPU and host placement
+
+| Host | Mode | GPU-resident experts (count) | Expert VRAM (GiB) | PLE (GiB) | Input embedding (GiB) | Draft placement | Prefix cache | Min free VRAM (GiB) | Evidence |
+|---|---|---|---|---|---|---|---|---|---|
+| Windows 3090 A | nospec | 10,240 / 10,240 | 16.25 | 10.73 host mapped | 0.95 host mapped | 159 MiB CUDA + host codebooks | 4 × ~73 MiB pinned RAM | 2.31 | [Receipt](../results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 A | hybrid | 10,240 / 10,240 | 16.25 | 10.73 host mapped | 0.95 host mapped | 159 MiB CUDA + host codebooks | 4 × ~73 MiB pinned RAM | 2.30 | [Receipt](../results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 B | nospec | 10,240 / 10,240 | 16.25 | 10.73 host mapped | 0.95 host mapped | 159 MiB CUDA + host codebooks | 4 × ~73 MiB pinned RAM | 2.37 | [Receipt](../results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json) |
+| Windows 3090 B | hybrid | 10,240 / 10,240 | 16.25 | 10.73 host mapped | 0.95 host mapped | 159 MiB CUDA + host codebooks | 4 × ~73 MiB pinned RAM | 2.36 | [Receipt](../results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json) |
+
+Different host CPU, driver, RAM generation and clock profiles accompany Windows A/B. The small cross-host difference cannot be attributed to DDR generation alone. The pinned engine has no CPU-only backend and its explicit direct PLE file path is Linux-only; full GPU, Windows SSD streaming and CPU-only remain unsupported for this exact route. Alternative runtimes and placements remain separately documented.

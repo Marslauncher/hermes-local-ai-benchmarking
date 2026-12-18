@@ -414,6 +414,56 @@
       "description": "Fresh actual ~59K and ~472K repository prompts per runtime. Native trials separately reported in architecture source."
     },
     {
+      "id": "architecture-dec18-minicpm-mlx-direct",
+      "label": "December 18 Mac A framework and runtime follow-up · MiniCPM5",
+      "description": "Same checkpoint, shared-code prompts, three requests per tier and fixed 128 output cap. Runtime/dependency arms are separately pinned. Completed direct observations survive a subsequent native or pressure block."
+    },
+    {
+      "id": "architecture-dec18-minicpm-mlx-repo",
+      "label": "December 18 fresh repository · MiniCPM5 Mac A",
+      "description": "One fresh request per nominal context tier with 384 output cap; exact recall and code signature gates are in the raw result. Context cap and actual input are separate."
+    },
+    {
+      "id": "architecture-dec18-swift-code",
+      "label": "December 18 Swift Qwen4 runtime follow-up on Mac B",
+      "description": "Same verified Swift Q4_K_M weights and 65,536-token slot. Direct shared-code three repeats per tier. Native and repository admission remain separate; partial runs preserved."
+    },
+    {
+      "id": "architecture-dec18-swift-repo",
+      "label": "December 18 Swift repository on Mac B",
+      "description": "One fresh near-59K repository sample per admitted runtime."
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-a-direct",
+      "label": "qwen4_fast shared-code direct A/B · Windows 3090 A",
+      "description": "65,536-token INT8 KV, same packed weights, host PLE and loaded draft. Three fresh 128-output-token Off samples per tier; hybrid versus no-spec directly matched on this host."
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-a-native",
+      "label": "qwen4_fast native Hermes A/B · Windows 3090 A",
+      "description": "Three native dependency-stages repeats per arm, requested Low, same pinned harness and runtime, same 65,536-token context with host mapped PLE. Median weighted provider decode; actual tool loops vary."
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-a-ledger",
+      "label": "qwen4_fast 60K prefix reuse · Windows 3090 A",
+      "description": "One cold and one edited warm ledger per arm, 192 output tokens. Exact recall and engine cache counts reported. Separate cache state rows."
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-b-direct",
+      "label": "qwen4_fast shared-code direct A/B · Windows 3090 B",
+      "description": "65,536-token INT8 KV, same packed weights, host PLE and loaded draft. Three fresh 128-output-token Off samples per tier; hybrid versus no-spec directly matched on this host."
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-b-native",
+      "label": "qwen4_fast native Hermes A/B · Windows 3090 B",
+      "description": "Three native dependency-stages repeats per arm, requested Low, same pinned harness and runtime, same 65,536-token context with host mapped PLE. Median weighted provider decode; actual tool loops vary."
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-b-ledger",
+      "label": "qwen4_fast 60K prefix reuse · Windows 3090 B",
+      "description": "One cold and one edited warm ledger per arm, 192 output tokens. Exact recall and engine cache counts reported. Separate cache state rows."
+    },
+    {
       "id": "splash-sweep",
       "label": "Splash context sweep",
       "description": "Same growing project ledger and edited follow-up on both Macs. Context limit 1,048,576 tokens, thinking off, up to 192 output tokens. The short control is cold. Longer cells are medians over a growing request and warm follow-up. Recall counts matter at 1M."
@@ -6362,6 +6412,746 @@
       "method": {
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#ora-512k-configured-repository-and-native-acceptance"
+      }
+    },
+    {
+      "id": "architecture-dec18-minicpm-mlx-minicpm5-mlx0330-fresh-native-recovery",
+      "model": "MiniCPM5-15B-A2.5B · official 4-bit MLX",
+      "modelId": "minicpm5-15b-mlx",
+      "run": "MLX-VLM 0.8.5 / MLX 0.33.0 · 65,536-token slot",
+      "host": "Mac A",
+      "cohort": "architecture-dec18-minicpm-mlx-direct",
+      "results": {
+        "1k": {
+          "decode": 88.23,
+          "input": "400–403",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 80.28,
+          "input": "2,739–2,742",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 65.4,
+          "input": "9,502–9,508",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-dec18-minicpm5-mlx0330-fresh-native-recovery.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-minicpm-mlx-minicpm5-mlxlm-0325-matched",
+      "model": "MiniCPM5-15B-A2.5B · official 4-bit MLX",
+      "modelId": "minicpm5-15b-mlx",
+      "run": "MLX-VLM 0.8.5 / MLX 0.32.5 · 65,536-token slot",
+      "host": "Mac A",
+      "cohort": "architecture-dec18-minicpm-mlx-direct",
+      "results": {
+        "1k": {
+          "decode": 86.6,
+          "input": "402–406",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 80.87,
+          "input": "2,737–2,741",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 66.78,
+          "input": "9,503–9,507",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0325-matched.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-minicpm-mlx-repo-minicpm5-mlxlm-0325-matched",
+      "model": "MiniCPM5-15B-A2.5B · official 4-bit MLX",
+      "modelId": "minicpm5-15b-mlx",
+      "run": "MLX-VLM 0.8.5 / MLX 0.32.5 · 65,536-token slot",
+      "host": "Mac A",
+      "cohort": "architecture-dec18-minicpm-mlx-repo",
+      "results": {
+        "16k": {
+          "decode": 59.4,
+          "input": "14,800",
+          "samples": 1,
+          "cache": "0 cached"
+        },
+        "64k": {
+          "decode": 25.76,
+          "input": "59,102",
+          "samples": 1,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0325-matched.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-minicpm-mlx-minicpm5-mlxlm-0330-matched",
+      "model": "MiniCPM5-15B-A2.5B · official 4-bit MLX",
+      "modelId": "minicpm5-15b-mlx",
+      "run": "MLX-VLM 0.8.5 / MLX 0.33.0 · 65,536-token slot",
+      "host": "Mac A",
+      "cohort": "architecture-dec18-minicpm-mlx-direct",
+      "results": {
+        "1k": {
+          "decode": 85.71,
+          "input": "400–404",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "3k": {
+          "decode": 78.86,
+          "input": "2,738–2,741",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "10k": {
+          "decode": 63.72,
+          "input": "9,505–9,506",
+          "samples": 3,
+          "cache": "0 cached",
+          "note": "Arm later blocked; completed tier only."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0330-matched.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-minicpm-mlx-repo-minicpm5-mlxlm-0330-matched",
+      "model": "MiniCPM5-15B-A2.5B · official 4-bit MLX",
+      "modelId": "minicpm5-15b-mlx",
+      "run": "MLX-VLM 0.8.5 / MLX 0.33.0 · 65,536-token slot",
+      "host": "Mac A",
+      "cohort": "architecture-dec18-minicpm-mlx-repo",
+      "results": {
+        "16k": {
+          "decode": 54.76,
+          "input": "14,734",
+          "samples": 1,
+          "cache": "0 cached"
+        },
+        "64k": {
+          "decode": 25.63,
+          "input": "58,900",
+          "samples": 1,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-dec18-minicpm5-mlxlm-0330-matched.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-swift-unsloth-safe-auto-dflash2",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-code",
+      "results": {
+        "1k": {
+          "decode": 156.21,
+          "input": "429–431",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "3k": {
+          "decode": 144.17,
+          "input": "2,822–2,824",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "10k": {
+          "decode": 146.6,
+          "input": "9,752–9,756",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-unsloth-new-safe-dflash-partial.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      },
+      "note": "partial after admission"
+    },
+    {
+      "id": "architecture-dec18-swift-splash-dflash2",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "Splash 1.8.2 · Inco DFlash2",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-code",
+      "results": {
+        "1k": {
+          "decode": 225.64,
+          "input": "430–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 233.81,
+          "input": "2,825–2,826",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 214.9,
+          "input": "9,752",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-unsloth-new-explicit-partial.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      },
+      "note": "complete"
+    },
+    {
+      "id": "architecture-dec18-swift-repo-splash-dflash2",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "Splash 1.8.2 · Inco DFlash2",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-repo",
+      "results": {
+        "64k": {
+          "decode": 158.43,
+          "input": "58,965",
+          "samples": 1,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-unsloth-new-explicit-partial.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-swift-unsloth-fit-dflash2",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-code",
+      "results": {
+        "1k": {
+          "decode": 153.02,
+          "input": "429–432",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "3k": {
+          "decode": 157.06,
+          "input": "2,822–2,826",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "10k": {
+          "decode": 153.67,
+          "input": "9,754–9,756",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-unsloth-new-explicit-partial.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      },
+      "note": "partial after admission"
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-a-direct-nospec",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · INT8 KV · nospec",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-dec18-qwen4-fast-a-direct",
+      "results": {
+        "1k": {
+          "decode": 184.0,
+          "input": "417",
+          "samples": 3
+        },
+        "3k": {
+          "decode": 172.5,
+          "input": "2,811",
+          "samples": 3
+        },
+        "10k": {
+          "decode": 171.2,
+          "input": "9,741",
+          "samples": 3
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-a-native-nospec",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · INT8 KV · nospec · Hermes Low",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-dec18-qwen4-fast-a-native",
+      "results": {
+        "variable": {
+          "decode": 172.603,
+          "input": "Varied multi-turn input",
+          "samples": 3,
+          "note": "3/3 native accepted; weighted provider decode."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-a-ledger-nospec-cold",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · INT8 KV · nospec · cold",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-dec18-qwen4-fast-a-ledger",
+      "results": {
+        "64k": {
+          "decode": 170.5,
+          "input": "59,997",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-a-ledger-nospec-warm",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · INT8 KV · nospec · warm",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-dec18-qwen4-fast-a-ledger",
+      "results": {
+        "64k": {
+          "decode": 170.1,
+          "input": "59,996",
+          "samples": 1,
+          "cache": "59,392 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-a-direct-hybrid",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · INT8 KV · hybrid",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-dec18-qwen4-fast-a-direct",
+      "results": {
+        "1k": {
+          "decode": 660.6,
+          "input": "417",
+          "samples": 3
+        },
+        "3k": {
+          "decode": 667.7,
+          "input": "2,811",
+          "samples": 3
+        },
+        "10k": {
+          "decode": 628.2,
+          "input": "9,741",
+          "samples": 3
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-a-native-hybrid",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · INT8 KV · hybrid · Hermes Low",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-dec18-qwen4-fast-a-native",
+      "results": {
+        "variable": {
+          "decode": 398.801,
+          "input": "Varied multi-turn input",
+          "samples": 3,
+          "note": "3/3 native accepted; weighted provider decode."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-a-ledger-hybrid-cold",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · INT8 KV · hybrid · cold",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-dec18-qwen4-fast-a-ledger",
+      "results": {
+        "64k": {
+          "decode": 333.9,
+          "input": "59,997",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-a-ledger-hybrid-warm",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · INT8 KV · hybrid · warm",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-dec18-qwen4-fast-a-ledger",
+      "results": {
+        "64k": {
+          "decode": 323.9,
+          "input": "59,996",
+          "samples": 1,
+          "cache": "59,392 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-b-direct-nospec",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · INT8 KV · nospec",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-dec18-qwen4-fast-b-direct",
+      "results": {
+        "1k": {
+          "decode": 185.0,
+          "input": "417",
+          "samples": 3
+        },
+        "3k": {
+          "decode": 173.0,
+          "input": "2,811",
+          "samples": 3
+        },
+        "10k": {
+          "decode": 172.9,
+          "input": "9,741",
+          "samples": 3
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-b-native-nospec",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · INT8 KV · nospec · Hermes Low",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-dec18-qwen4-fast-b-native",
+      "results": {
+        "variable": {
+          "decode": 173.413,
+          "input": "Varied multi-turn input",
+          "samples": 3,
+          "note": "3/3 native accepted; weighted provider decode."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-b-ledger-nospec-cold",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · INT8 KV · nospec · cold",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-dec18-qwen4-fast-b-ledger",
+      "results": {
+        "64k": {
+          "decode": 169.8,
+          "input": "59,997",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-b-ledger-nospec-warm",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · INT8 KV · nospec · warm",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-dec18-qwen4-fast-b-ledger",
+      "results": {
+        "64k": {
+          "decode": 170.3,
+          "input": "59,996",
+          "samples": 1,
+          "cache": "59,392 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-b-direct-hybrid",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · INT8 KV · hybrid",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-dec18-qwen4-fast-b-direct",
+      "results": {
+        "1k": {
+          "decode": 648.8,
+          "input": "417",
+          "samples": 3
+        },
+        "3k": {
+          "decode": 655.0,
+          "input": "2,811",
+          "samples": 3
+        },
+        "10k": {
+          "decode": 617.0,
+          "input": "9,741",
+          "samples": 3
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-b-native-hybrid",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · INT8 KV · hybrid · Hermes Low",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-dec18-qwen4-fast-b-native",
+      "results": {
+        "variable": {
+          "decode": 379.464,
+          "input": "Varied multi-turn input",
+          "samples": 3,
+          "note": "3/3 native accepted; weighted provider decode."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-b-ledger-hybrid-cold",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · INT8 KV · hybrid · cold",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-dec18-qwen4-fast-b-ledger",
+      "results": {
+        "64k": {
+          "decode": 325.6,
+          "input": "59,997",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-fast-b-ledger-hybrid-warm",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · INT8 KV · hybrid · warm",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-dec18-qwen4-fast-b-ledger",
+      "results": {
+        "64k": {
+          "decode": 319.5,
+          "input": "59,996",
+          "samples": 1,
+          "cache": "59,392 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
       }
     },
     {

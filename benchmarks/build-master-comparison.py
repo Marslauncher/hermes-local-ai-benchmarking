@@ -1253,6 +1253,103 @@ def architecture_sweep_rows():
                 level=sample.get("level_tokens");tier=REPOSITORY_WINDOWS.get(level)
                 if tier and sample.get("decode_tok_s") is not None:cells[tier]=from_samples([sample],input_key="input_tokens",rate_key="decode_tok_s",engine_cache_key="cached_input_tokens")
             rows.append(comparison_row(f"architecture-ora-512k-repo-{key}",QWEN_ORA,key+" · 512K cap","Mac B",cap_repo[0],cells,ora512,"docs/architecture-sweep.md#ora-512k-configured-repository-and-native-acceptance"))
+    # December 18 follow-up cohorts preserve matched host and workload scopes.
+    for path in sorted((ROOT / "results/architecture-sweep").glob("mac-a-dec18-*.json")):
+        report = result_file(path.relative_to(ROOT / "results").as_posix())
+        filename = path.relative_to(ROOT / "results").as_posix()
+        key = path.stem.removeprefix("mac-a-dec18-")
+        is_mini = "minicpm5" in key
+        target = mini_mlx if is_mini else model
+        label = report["runtime"] + " · 65,536-token slot"
+        stem = "architecture-dec18-minicpm-mlx" if is_mini else "architecture-dec18-qwen4-omlx086"
+        method = "docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+        work = report.get("shared_code", {}).get("workloads", {})
+        if work:
+            cohort = (stem + "-direct", "December 18 Mac A framework and runtime follow-up · " + ("MiniCPM5" if is_mini else "Qwen4"),
+                      "Same checkpoint, shared-code prompts, three requests per tier and fixed 128 output cap. Runtime/dependency arms are separately pinned. Completed direct observations survive a subsequent native or pressure block.")
+            if not any(c[0] == cohort[0] for c in cohorts):
+                cohorts.append(cohort)
+            rows.append(comparison_row(stem + "-" + key, target, label, "Mac A", cohort[0],
+                                       work_cells(work, report.get("status") == "blocked"), filename, method))
+        samples = report.get("repository_context", {}).get("samples", [])
+        cells = {}
+        for sample in samples:
+            tier = REPOSITORY_WINDOWS.get(sample.get("level_tokens"))
+            if tier and sample.get("decode_tok_s") is not None and sample.get("input_tokens") is not None:
+                cells[tier] = from_samples([sample], input_key="input_tokens", rate_key="decode_tok_s", engine_cache_key="cached_input_tokens")
+        if cells:
+            cohort = (stem + "-repo", "December 18 fresh repository · " + ("MiniCPM5" if is_mini else "Qwen4") + " Mac A",
+                      "One fresh request per nominal context tier with 384 output cap; exact recall and code signature gates are in the raw result. Context cap and actual input are separate.")
+            if not any(c[0] == cohort[0] for c in cohorts):
+                cohorts.append(cohort)
+            rows.append(comparison_row(stem + "-repo-" + key, target, label, "Mac A", cohort[0], cells, filename, method))
+
+    swift_sources = ("mac-b-swift-runtime-matrix.json", "mac-b-swift-unsloth-new-safe-dflash-partial.json", "mac-b-swift-unsloth-new-explicit-partial.json", "mac-b-swift-splash182-64k.json")
+    swift_seen = set()
+    for swift_name in swift_sources:
+        swift_filename = "architecture-sweep/" + swift_name
+        if not (ROOT / "results" / swift_filename).is_file():
+            continue
+        report = result_file(swift_filename)
+        cohort = ("architecture-dec18-swift-code", "December 18 Swift Qwen4 runtime follow-up on Mac B", "Same verified Swift Q4_K_M weights and 65,536-token slot. Direct shared-code three repeats per tier. Native and repository admission remain separate; partial runs preserved.")
+        repo_cohort = ("architecture-dec18-swift-repo", "December 18 Swift repository on Mac B", "One fresh near-59K repository sample per admitted runtime.")
+        if not any(c[0] == cohort[0] for c in cohorts):
+            cohorts.extend((cohort, repo_cohort))
+        for key, arm in report.get("arms", {}).items():
+            if key in swift_seen:
+                continue
+            swift_seen.add(key)
+            config = arm.get("effective_configuration") or arm.get("runtime_configuration") or {}
+            label = str(config.get("runtime", key)) + " · " + str(config.get("requested_draft", config.get("draft", "draft setting")))
+            rows.append(comparison_row("architecture-dec18-swift-" + key, SWIFT, label, "Mac B", cohort[0],
+                                       work_cells(arm.get("workloads", {}), arm.get("status") != "complete"), swift_filename,
+                                       "docs/architecture-sweep.md#december-18-morning-apple-follow-up", note=arm.get("status")))
+            cells = {}
+            for sample in arm.get("repo_context", {}).get("samples", []):
+                tier = REPOSITORY_WINDOWS.get(sample.get("level_tokens"))
+                if tier and sample.get("decode_tok_s") is not None and sample.get("input_tokens") is not None:
+                    cells[tier] = from_samples([sample], input_key="input_tokens", rate_key="decode_tok_s", engine_cache_key="cached_input_tokens")
+            if cells:
+                rows.append(comparison_row("architecture-dec18-swift-repo-" + key, SWIFT, label, "Mac B", repo_cohort[0], cells,
+                                           swift_filename, "docs/architecture-sweep.md#december-18-morning-apple-follow-up"))
+
+    packed_qwen = ("Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS", "qwen4-fast-ud-iq4xs")
+    qwen_method = "docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+    for host in ("a", "b"):
+        filename = f"architecture-sweep/windows-{host}-qwen4-fast-v041-64k-ud-iq4.json"
+        if not (ROOT / "results" / filename).is_file():
+            continue
+        report = result_file(filename)
+        system = report["host"]
+        prefix = "architecture-dec18-qwen4-fast-" + host
+        direct_cohort = (prefix + "-direct", f"qwen4_fast shared-code direct A/B · {system}", "65,536-token INT8 KV, same packed weights, host PLE and loaded draft. Three fresh 128-output-token Off samples per tier; hybrid versus no-spec directly matched on this host.")
+        native_cohort = (prefix + "-native", f"qwen4_fast native Hermes A/B · {system}", "Three native dependency-stages repeats per arm, requested Low, same pinned harness and runtime, same 65,536-token context with host mapped PLE. Median weighted provider decode; actual tool loops vary.")
+        ledger_cohort = (prefix + "-ledger", f"qwen4_fast 60K prefix reuse · {system}", "One cold and one edited warm ledger per arm, 192 output tokens. Exact recall and engine cache counts reported. Separate cache state rows.")
+        cohorts.extend((direct_cohort, native_cohort, ledger_cohort))
+        for mode, summary in report["summary"].items():
+            label = "qwen4_fast v0.4.1 · INT8 KV · " + mode
+            attempts = [trial for trial in report["trials"] if trial["mode"] == mode]
+            cells = {}
+            for workload, tier in CODE_TIERS.items():
+                samples = [trial["direct"][workload] for trial in attempts if workload in trial.get("direct", {}) and trial["direct"][workload].get("decode_tokens_per_second") is not None]
+                if len(samples) == 3:
+                    cells[tier] = from_samples(samples, input_key="prompt_tokens", rate_key="decode_tokens_per_second")
+            rows.append(comparison_row(prefix + "-direct-" + mode, packed_qwen, label, system, direct_cohort[0], cells, filename, qwen_method))
+            info = summary.get("native_weighted_decode_tok_s", {})
+            if info.get("median") is not None:
+                notes = f"{summary['native_quality_passed']}/{summary['attempted']} native accepted; weighted provider decode."
+                cells = {"variable": cell(info["median"], "Varied multi-turn input", info.get("sample_count", 0), note=notes)}
+                rows.append(comparison_row(prefix + "-native-" + mode, packed_qwen, label + " · Hermes Low", system, native_cohort[0], cells, filename, qwen_method))
+            for trial in attempts:
+                for phase, sample in (trial.get("ledger_60k") or {}).items():
+                    if sample.get("decode_tokens_per_second") is None:
+                        continue
+                    cache = (sample.get("engine_cache_evidence") or {}).get("cached_tokens")
+                    cells = {"64k": cell(sample["decode_tokens_per_second"], [sample["prompt_tokens"]], 1,
+                                        cache=[cache] if cache is not None else None,
+                                        note=f"Exact recall {sample['recall_correct']}/{sample['recall_total']}.")}
+                    rows.append(comparison_row(prefix + "-ledger-" + mode + "-" + phase, packed_qwen, label + " · " + phase, system,
+                                               ledger_cohort[0], cells, filename, qwen_method))
     return rows, cohorts
 
 

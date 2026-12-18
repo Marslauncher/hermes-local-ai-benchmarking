@@ -4163,6 +4163,461 @@
       "evidence": "Checkpoint exceeds full VRAM. CPU-only feasible only within verified host memory.",
       "receipts": [],
       "next_test": "Set zero GPU inference offload, verify actual resident memory/threads/no paging. Use same fixture, quant, context, output budget and effort. For 64 GiB host, MXFP4 likely constrained; preserve admission failure if insufficient."
+    },
+    {
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+      "priority": 1,
+      "runtime": "qwen4_fast v0.4.1",
+      "runtime_source": "https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.1",
+      "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+      "artifact_key": "qwen4-fast-ud-iq4xs",
+      "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+      "model_source": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e",
+      "weight_bytes": 32103591424,
+      "id": "windows-a-qwen4-fast-v041-gpu-ram",
+      "placement": "GPU + host PLE, input embeddings and draft codebooks",
+      "status": "measured_partial_suite",
+      "evidence": "Three no-spec and three hybrid 65,536-token INT8 trials all passed direct and native acceptance. Additional exact 64,000 native and broader fleet/effort tests pending.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "nospec",
+          "status": "measured_partial_suite",
+          "receipt": "windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+        },
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "hybrid",
+          "status": "measured_partial_suite",
+          "receipt": "windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+        }
+      ],
+      "next_test": "Run separate native-only 64,000 matched control and current runtime; compare supported efforts, full fleet tasks and context tiers. Preserve quality/failure and thermal telemetry."
+    },
+    {
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+      "priority": 1,
+      "runtime": "qwen4_fast v0.4.1",
+      "runtime_source": "https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.1",
+      "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+      "artifact_key": "qwen4-fast-ud-iq4xs",
+      "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+      "model_source": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e",
+      "weight_bytes": 32103591424,
+      "id": "windows-a-qwen4-fast-v041-full-gpu",
+      "placement": "Strict full GPU",
+      "status": "unsupported",
+      "evidence": "PLE/input embedding/codebooks use mapped host buffers and no all-GPU PLE option.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "nospec",
+          "status": "measured_partial_suite",
+          "receipt": "windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+        },
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "hybrid",
+          "status": "measured_partial_suite",
+          "receipt": "windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+        }
+      ],
+      "next_test": "Preserve this unsupported cell until a verified compatible runtime explicitly implements the requested placement."
+    },
+    {
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+      "priority": 1,
+      "runtime": "qwen4_fast v0.4.1",
+      "runtime_source": "https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.1",
+      "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+      "artifact_key": "qwen4-fast-ud-iq4xs",
+      "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+      "model_source": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e",
+      "weight_bytes": 32103591424,
+      "id": "windows-a-qwen4-fast-v041-gpu-ram-ssd",
+      "placement": "GPU + RAM + explicit SSD weight streaming",
+      "status": "unsupported",
+      "evidence": "Pinned engine Windows direct-I/O PLE is unsupported; host mapping alone does not establish SSD streaming.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "nospec",
+          "status": "measured_partial_suite",
+          "receipt": "windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+        },
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "hybrid",
+          "status": "measured_partial_suite",
+          "receipt": "windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+        }
+      ],
+      "next_test": "Preserve this unsupported cell until a verified compatible runtime explicitly implements the requested placement."
+    },
+    {
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+      "priority": 1,
+      "runtime": "qwen4_fast v0.4.1",
+      "runtime_source": "https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.1",
+      "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+      "artifact_key": "qwen4-fast-ud-iq4xs",
+      "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+      "model_source": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e",
+      "weight_bytes": 32103591424,
+      "id": "windows-a-qwen4-fast-v041-cpu-ram",
+      "placement": "CPU-only resident RAM",
+      "status": "unsupported",
+      "evidence": "CUDA executable has no CPU-only backend.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "nospec",
+          "status": "measured_partial_suite",
+          "receipt": "windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+        },
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "hybrid",
+          "status": "measured_partial_suite",
+          "receipt": "windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+        }
+      ],
+      "next_test": "Preserve this unsupported cell until a verified compatible runtime explicitly implements the requested placement."
+    },
+    {
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+      "priority": 1,
+      "runtime": "qwen4_fast v0.4.1",
+      "runtime_source": "https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.1",
+      "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+      "artifact_key": "qwen4-fast-ud-iq4xs",
+      "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+      "model_source": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e",
+      "weight_bytes": 32103591424,
+      "id": "windows-b-qwen4-fast-v041-gpu-ram",
+      "placement": "GPU + host PLE, input embeddings and draft codebooks",
+      "status": "measured_partial_suite",
+      "evidence": "Three no-spec and three hybrid 65,536-token INT8 trials all passed direct and native acceptance. Additional exact 64,000 native and broader fleet/effort tests pending.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 B",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "nospec",
+          "status": "measured_partial_suite",
+          "receipt": "windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+        },
+        {
+          "platform": "windows",
+          "host": "Windows 3090 B",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "hybrid",
+          "status": "measured_partial_suite",
+          "receipt": "windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+        }
+      ],
+      "next_test": "Run separate native-only 64,000 matched control and current runtime; compare supported efforts, full fleet tasks and context tiers. Preserve quality/failure and thermal telemetry."
+    },
+    {
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+      "priority": 1,
+      "runtime": "qwen4_fast v0.4.1",
+      "runtime_source": "https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.1",
+      "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+      "artifact_key": "qwen4-fast-ud-iq4xs",
+      "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+      "model_source": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e",
+      "weight_bytes": 32103591424,
+      "id": "windows-b-qwen4-fast-v041-full-gpu",
+      "placement": "Strict full GPU",
+      "status": "unsupported",
+      "evidence": "PLE/input embedding/codebooks use mapped host buffers and no all-GPU PLE option.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 B",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "nospec",
+          "status": "measured_partial_suite",
+          "receipt": "windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+        },
+        {
+          "platform": "windows",
+          "host": "Windows 3090 B",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "hybrid",
+          "status": "measured_partial_suite",
+          "receipt": "windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+        }
+      ],
+      "next_test": "Preserve this unsupported cell until a verified compatible runtime explicitly implements the requested placement."
+    },
+    {
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+      "priority": 1,
+      "runtime": "qwen4_fast v0.4.1",
+      "runtime_source": "https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.1",
+      "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+      "artifact_key": "qwen4-fast-ud-iq4xs",
+      "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+      "model_source": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e",
+      "weight_bytes": 32103591424,
+      "id": "windows-b-qwen4-fast-v041-gpu-ram-ssd",
+      "placement": "GPU + RAM + explicit SSD weight streaming",
+      "status": "unsupported",
+      "evidence": "Pinned engine Windows direct-I/O PLE is unsupported; host mapping alone does not establish SSD streaming.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 B",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "nospec",
+          "status": "measured_partial_suite",
+          "receipt": "windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+        },
+        {
+          "platform": "windows",
+          "host": "Windows 3090 B",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "hybrid",
+          "status": "measured_partial_suite",
+          "receipt": "windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+        }
+      ],
+      "next_test": "Preserve this unsupported cell until a verified compatible runtime explicitly implements the requested placement."
+    },
+    {
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+      "priority": 1,
+      "runtime": "qwen4_fast v0.4.1",
+      "runtime_source": "https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.1",
+      "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+      "artifact_key": "qwen4-fast-ud-iq4xs",
+      "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+      "model_source": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e",
+      "weight_bytes": 32103591424,
+      "id": "windows-b-qwen4-fast-v041-cpu-ram",
+      "placement": "CPU-only resident RAM",
+      "status": "unsupported",
+      "evidence": "CUDA executable has no CPU-only backend.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 B",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "nospec",
+          "status": "measured_partial_suite",
+          "receipt": "windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+        },
+        {
+          "platform": "windows",
+          "host": "Windows 3090 B",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "hybrid",
+          "status": "measured_partial_suite",
+          "receipt": "windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+        }
+      ],
+      "next_test": "Preserve this unsupported cell until a verified compatible runtime explicitly implements the requested placement."
+    },
+    {
+      "id": "apple-dec18-minicpm5-mlxlm-0325-matched",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
+      "priority": 2,
+      "runtime": "MLX-VLM 0.8.5 / MLX 0.32.5",
+      "runtime_source": "https://github.com/Blaizzy/mlx-vlm/releases/tag/v0.8.5",
+      "runtime_revision": "17b6dd1de772062a1255798e1d6f811c54fae1bd",
+      "artifact_key": "minicpm-mlx",
+      "model_revision": "233b013dd0f63b6797f6df964957da157bc35287",
+      "model_source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-MLX/tree/233b013dd0f63b6797f6df964957da157bc35287",
+      "weight_bytes": 9220689496,
+      "status": "measured_native_quality_failed",
+      "evidence": "Direct recall True, typed call/final True/True; native result rows passed 4, failed 2, blocked 1; preflight blocked 0. Run status complete.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
+          "path": "MLX-VLM 0.8.5 / MLX 0.32.5",
+          "mode": "dec18-minicpm5-mlxlm-0325-matched",
+          "status": "measured_native_quality_failed",
+          "receipt": "mac-a-dec18-minicpm5-mlxlm-0325-matched.json"
+        }
+      ],
+      "next_test": "Resume eligible native and long-context tiers on matched immutable checkpoint/runtime/harness; keep memory guard and explicit requested/effective reasoning settings."
+    },
+    {
+      "id": "apple-dec18-minicpm5-mlxlm-0330-matched",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
+      "priority": 2,
+      "runtime": "MLX-VLM 0.8.5 / MLX 0.33.0",
+      "runtime_source": "https://github.com/Blaizzy/mlx-vlm/releases/tag/v0.8.5",
+      "runtime_revision": "17b6dd1de772062a1255798e1d6f811c54fae1bd",
+      "artifact_key": "minicpm-mlx",
+      "model_revision": "233b013dd0f63b6797f6df964957da157bc35287",
+      "model_source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-MLX/tree/233b013dd0f63b6797f6df964957da157bc35287",
+      "weight_bytes": 9220689496,
+      "status": "measured_partial_suite",
+      "evidence": "Direct recall True, typed call/final True/True; native result rows passed 0, failed 0, blocked 0; preflight blocked 7. Run status blocked.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
+          "path": "MLX-VLM 0.8.5 / MLX 0.33.0",
+          "mode": "dec18-minicpm5-mlxlm-0330-matched",
+          "status": "measured_partial_suite",
+          "receipt": "mac-a-dec18-minicpm5-mlxlm-0330-matched.json"
+        }
+      ],
+      "next_test": "Resume eligible native and long-context tiers on matched immutable checkpoint/runtime/harness; keep memory guard and explicit requested/effective reasoning settings."
+    },
+    {
+      "id": "apple-dec18-swift-splash-dflash2",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "priority": 1,
+      "runtime": "Splash 1.8.2",
+      "runtime_source": "https://github.com/incoai/splash/releases/tag/1.8.2",
+      "runtime_revision": "dc47951c3e2b778f3acae00dfd598eaa1be59c1b",
+      "artifact_key": "swift-q4-gguf",
+      "model_revision": "13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "status": "measured_partial_suite",
+      "evidence": "complete",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac B",
+          "model": "Swift Qwen4-35B-A3B Q4_K_M",
+          "path": "Splash 1.8.2",
+          "mode": "splash-dflash2",
+          "status": "measured_partial_suite",
+          "receipt": "mac-b-swift-splash182-64k.json"
+        }
+      ],
+      "next_test": "Complete matched official/Unsloth runtime and 1.0.7/1.0.6 harness controls at 65,536; carry pressure-blocked arms separately and verify quality."
+    },
+    {
+      "id": "apple-dec18-swift-unsloth-fit-dflash2",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "priority": 1,
+      "runtime": "Unsloth llama.cpp b13171-mix-8dc11a8",
+      "runtime_source": "https://github.com/unslothai/llama.cpp/releases/tag/b13171-mix-8dc11a8",
+      "runtime_revision": "7b19923030f35ff7477bb87a054f8c7c5f871bf1",
+      "artifact_key": "swift-q4-gguf",
+      "model_revision": "13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "status": "blocked_partial",
+      "evidence": "partial after admission",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac B",
+          "model": "Swift Qwen4-35B-A3B Q4_K_M",
+          "path": "Unsloth llama.cpp b13171-mix-8dc11a8",
+          "mode": "unsloth-fit-dflash2",
+          "status": "blocked_partial",
+          "receipt": "mac-b-swift-unsloth-new-explicit-partial.json"
+        }
+      ],
+      "next_test": "Complete matched official/Unsloth runtime and 1.0.7/1.0.6 harness controls at 65,536; carry pressure-blocked arms separately and verify quality."
+    },
+    {
+      "id": "apple-dec18-swift-unsloth-safe-auto-dflash2",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "priority": 1,
+      "runtime": "Unsloth current mix",
+      "runtime_source": "https://github.com/unslothai/llama.cpp/releases/tag/b13171-mix-8dc11a8",
+      "runtime_revision": "7b19923030f35ff7477bb87a054f8c7c5f871bf1",
+      "artifact_key": "swift-q4-gguf",
+      "model_revision": "13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "status": "measured_partial_suite",
+      "evidence": "partial after admission",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac B",
+          "model": "Swift Qwen4-35B-A3B Q4_K_M",
+          "path": "Unsloth current mix",
+          "mode": "unsloth-safe-auto-dflash2",
+          "status": "measured_partial_suite",
+          "receipt": "mac-b-swift-unsloth-new-safe-dflash-partial.json"
+        }
+      ],
+      "next_test": "New Hermes native pass, old harness and long repository blocked on memory; isolate each native run and retain safer fit control."
+    },
+    {
+      "id": "apple-dec18-minicpm5-mlx0330-fresh-native-recovery",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
+      "priority": 2,
+      "runtime": "MLX-VLM 0.8.5 / MLX 0.33.0",
+      "runtime_source": "https://github.com/Blaizzy/mlx-vlm/releases/tag/v0.8.5",
+      "runtime_revision": "17b6dd1de772062a1255798e1d6f811c54fae1bd",
+      "artifact_key": "minicpm-mlx",
+      "model_revision": "233b013dd0f63b6797f6df964957da157bc35287",
+      "model_source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-MLX/tree/233b013dd0f63b6797f6df964957da157bc35287",
+      "weight_bytes": 9220689496,
+      "status": "measured_native_quality_failed",
+      "evidence": "Fresh native recovery completed; 3 passed, 4 failed and 0 blocked. Exact direct recall/typed passed.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
+          "path": "MLX-VLM 0.8.5 / MLX 0.33.0",
+          "mode": "dec18-minicpm5-mlx0330-fresh-native-recovery",
+          "status": "measured_native_quality_failed",
+          "receipt": "mac-a-dec18-minicpm5-mlx0330-fresh-native-recovery.json"
+        }
+      ],
+      "next_test": "Keep qualification outcome and evaluate reproducible improved parser/agent controls with matched stock under memory guard."
     }
   ],
   "current_receipts": [
@@ -4633,6 +5088,105 @@
       "mode": "splash-182-dflash2-512k",
       "status": "measured_screening",
       "receipt": "mac-b-ora-splash512k-matrix.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+      "path": "qwen4_fast",
+      "mode": "nospec",
+      "status": "measured_partial_suite",
+      "receipt": "windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+      "path": "qwen4_fast",
+      "mode": "hybrid",
+      "status": "measured_partial_suite",
+      "receipt": "windows-a-qwen4-fast-v041-64k-ud-iq4.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+      "path": "qwen4_fast",
+      "mode": "nospec",
+      "status": "measured_partial_suite",
+      "receipt": "windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+      "path": "qwen4_fast",
+      "mode": "hybrid",
+      "status": "measured_partial_suite",
+      "receipt": "windows-b-qwen4-fast-v041-64k-ud-iq4.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
+      "path": "MLX-VLM 0.8.5 / MLX 0.32.5",
+      "mode": "dec18-minicpm5-mlxlm-0325-matched",
+      "status": "measured_native_quality_failed",
+      "receipt": "mac-a-dec18-minicpm5-mlxlm-0325-matched.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
+      "path": "MLX-VLM 0.8.5 / MLX 0.33.0",
+      "mode": "dec18-minicpm5-mlxlm-0330-matched",
+      "status": "measured_partial_suite",
+      "receipt": "mac-a-dec18-minicpm5-mlxlm-0330-matched.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "path": "Splash 1.8.2",
+      "mode": "splash-dflash2",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-swift-splash182-64k.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "path": "Splash 1.8.2",
+      "mode": "splash-dflash2",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-swift-unsloth-new-explicit-partial.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "path": "Unsloth llama.cpp b13171-mix-8dc11a8",
+      "mode": "unsloth-fit-dflash2",
+      "status": "blocked_partial",
+      "receipt": "mac-b-swift-unsloth-new-explicit-partial.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "path": "Unsloth current mix",
+      "mode": "unsloth-safe-auto-dflash2",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-swift-unsloth-new-safe-dflash-partial.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
+      "path": "MLX-VLM 0.8.5 / MLX 0.33.0",
+      "mode": "dec18-minicpm5-mlx0330-fresh-native-recovery",
+      "status": "measured_native_quality_failed",
+      "receipt": "mac-a-dec18-minicpm5-mlx0330-fresh-native-recovery.json"
     }
   ]
 }

@@ -1,0 +1,178 @@
+[
+  {
+    "id": "dec18-minicpm5-mlxlm-0325-matched",
+    "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
+    "model_revision": "233b013dd0f63b6797f6df964957da157bc35287",
+    "runtime": "MLX-VLM 0.8.5 / MLX 0.32.5",
+    "runtime_revision": "17b6dd1de772062a1255798e1d6f811c54fae1bd",
+    "settings": {
+      "reasoning": "off",
+      "response_budget": 128,
+      "recall_budget": 256,
+      "typed_budget": 512,
+      "single_sequence": true,
+      "requested_slot_tokens": 65536,
+      "kv": "8-bit uniform requested",
+      "draft": "off",
+      "tool_parser": "auto native registry",
+      "prefix_cache": "off via APC environment",
+      "python": "3.15.3",
+      "off_effort": null,
+      "readiness": "health.model_ready",
+      "mlx_version": "0.32.5",
+      "mlx_revision": "cfc675e9e59cb6ee29a647cf8fe87ef844eff879",
+      "dependency_lock_sha256": "573f903e7808cec71933607fb9fe7c4347a344f640d7d2b3fae8bac9bd348f25",
+      "fixture": "shared-code 3x, repository 16K/64K, native diagnostics and coding requested off/low"
+    },
+    "executable_sha256": "4a07916e821a2d166a745de6edc2af948db6dde383dfa5aa8d11ef8966ca6f7b",
+    "command": [
+      "<STAGE>/mlx-vlm-venv/bin/mlx_vlm.server",
+      "--model",
+      "<STAGE>/assets/models/MiniCPM5-15B-A2.5B-MLX",
+      "--model-dir",
+      "<STAGE>/assets/models/MiniCPM5-15B-A2.5B-MLX",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "{port}",
+      "--max-kv-size",
+      "65536",
+      "--max-num-seqs",
+      "1",
+      "--kv-bits",
+      "8",
+      "--kv-quant-scheme",
+      "uniform",
+      "--vision-cache-size",
+      "0",
+      "--max-tokens",
+      "3072"
+    ],
+    "env": {
+      "HF_HUB_CACHE": "<STAGE>/assets/hf-empty-vlm",
+      "APC_ENABLED": "0",
+      "APC_DISK_ENABLED": "0"
+    },
+    "health_path": "/health",
+    "preload_required": true,
+    "repository_levels": [
+      16384,
+      65536
+    ],
+    "repository_repeats": 1,
+    "reasoning_trials": [
+      {
+        "id": "native-off-diagnostics",
+        "effort": "off",
+        "cases": [
+          "inference_diagnostics"
+        ],
+        "repeats": 3
+      },
+      {
+        "id": "native-low-diagnostics",
+        "effort": "low",
+        "cases": [
+          "inference_diagnostics"
+        ],
+        "repeats": 3
+      },
+      {
+        "id": "native-low-code",
+        "effort": "low",
+        "cases": [
+          "retry_classifier"
+        ],
+        "repeats": 1
+      }
+    ]
+  },
+  {
+    "id": "dec18-minicpm5-mlxlm-0330-matched",
+    "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
+    "model_revision": "233b013dd0f63b6797f6df964957da157bc35287",
+    "runtime": "MLX-VLM 0.8.5 / MLX 0.33.0",
+    "runtime_revision": "17b6dd1de772062a1255798e1d6f811c54fae1bd",
+    "settings": {
+      "reasoning": "off",
+      "response_budget": 128,
+      "recall_budget": 256,
+      "typed_budget": 512,
+      "single_sequence": true,
+      "requested_slot_tokens": 65536,
+      "kv": "8-bit uniform requested",
+      "draft": "off",
+      "tool_parser": "auto native registry",
+      "prefix_cache": "off via APC environment",
+      "python": "3.15.3",
+      "off_effort": null,
+      "readiness": "health.model_ready",
+      "mlx_version": "0.33.0",
+      "mlx_revision": "e3bfb83227c593f289824ee011d1e13e1f44ceb7",
+      "dependency_lock_sha256": "21c7039e8ad9ab921164467c1f6a3bc092bb22e5a1459c62ad36e22d64723779",
+      "fixture": "shared-code 3x, repository 16K/64K, native diagnostics and coding requested off/low"
+    },
+    "executable_sha256": "8b50559bfd6ff2b3298fd9ff60559cf9a5ac6cb29b2256377878d6eaf02967b1",
+    "command": [
+      "<STAGE>/mlx-vlm-033-venv/bin/mlx_vlm.server",
+      "--model",
+      "<STAGE>/assets/models/MiniCPM5-15B-A2.5B-MLX",
+      "--model-dir",
+      "<STAGE>/assets/models/MiniCPM5-15B-A2.5B-MLX",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "{port}",
+      "--max-kv-size",
+      "65536",
+      "--max-num-seqs",
+      "1",
+      "--kv-bits",
+      "8",
+      "--kv-quant-scheme",
+      "uniform",
+      "--vision-cache-size",
+      "0",
+      "--max-tokens",
+      "3072"
+    ],
+    "env": {
+      "HF_HUB_CACHE": "<STAGE>/assets/hf-empty-vlm",
+      "APC_ENABLED": "0",
+      "APC_DISK_ENABLED": "0"
+    },
+    "health_path": "/health",
+    "preload_required": true,
+    "repository_levels": [
+      16384,
+      65536
+    ],
+    "repository_repeats": 1,
+    "reasoning_trials": [
+      {
+        "id": "native-off-diagnostics",
+        "effort": "off",
+        "cases": [
+          "inference_diagnostics"
+        ],
+        "repeats": 3
+      },
+      {
+        "id": "native-low-diagnostics",
+        "effort": "low",
+        "cases": [
+          "inference_diagnostics"
+        ],
+        "repeats": 3
+      },
+      {
+        "id": "native-low-code",
+        "effort": "low",
+        "cases": [
+          "retry_classifier"
+        ],
+        "repeats": 1
+      }
+    ]
+  }
+]

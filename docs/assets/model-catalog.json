@@ -2199,6 +2199,81 @@
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#corrected-rapid-and-mlx-vlm-standalone-trials"
         }
       ]
+    },
+    {
+      "id": "qwen4-fast-ud-iq4xs",
+      "name": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "role": "Inference target",
+      "type": "Sparse MoE with n-gram embedding table",
+      "format": "q4iq packed target + GGUF PLE",
+      "quantization": "UD-IQ4_XS target, IQ4_NL PLE",
+      "description": "Matched Windows CUDA expert-resident inference with host-mapped PLE/input embeddings and INT8 KV. Hybrid draft or no-speculation with the same loaded draft.",
+      "sizeBasis": "Packed inference weights plus host PLE file. Separate draft, tokenizer and metadata excluded.",
+      "revision": "19470ce0e2f23c891123b288879d9396980a437e",
+      "diskBytes": 32103591424,
+      "files": [
+        {
+          "label": "ud_iq4_xs/qwen4_ud_iq4xs.q4iq",
+          "url": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/blob/19470ce0e2f23c891123b288879d9396980a437e/ud_iq4_xs/qwen4_ud_iq4xs.q4iq",
+          "bytes": 20583333184
+        },
+        {
+          "label": "iq3_xxs/Qwen4-35B-A3B-ngram-IQ4_NL.gguf",
+          "url": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/blob/19470ce0e2f23c891123b288879d9396980a437e/iq3_xxs/Qwen4-35B-A3B-ngram-IQ4_NL.gguf",
+          "bytes": 11520258240
+        }
+      ],
+      "parameters": "35B backbone, 3B active, 20B n-gram table",
+      "context": "65,536 verified serving slot, near-60K actual ledger measured",
+      "sources": [
+        {
+          "label": "Pinned model source",
+          "url": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e"
+        },
+        {
+          "label": "Pinned qwen4_fast runtime",
+          "url": "https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.1"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Matched native and direct results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-fast-dflash2-q4iq",
+      "name": "Qwen4 · qwen4_fast packed DFlash2 draft",
+      "role": "Speculative draft",
+      "type": "DFlash2 draft model",
+      "format": "q4iq",
+      "quantization": "Q4 packed",
+      "description": "Exact draft loaded in both no-speculation and hybrid controls; hybrid uses additional suffix lookup.",
+      "sizeBasis": "Separate draft file, excluding target and PLE weights.",
+      "revision": "19470ce0e2f23c891123b288879d9396980a437e",
+      "diskBytes": 421546496,
+      "files": [
+        {
+          "label": "iq3_xxs/dflash2_q4.q4iq",
+          "url": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/blob/19470ce0e2f23c891123b288879d9396980a437e/iq3_xxs/dflash2_q4.q4iq",
+          "bytes": 421546496
+        }
+      ],
+      "parameters": "Draft head; parameter count not independently verified",
+      "context": "Matched 65,536-token target slot",
+      "sources": [
+        {
+          "label": "Pinned model source",
+          "url": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Matched native and direct results",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,220 @@
+{
+  "model_id": "minicpm5-15b",
+  "model": "minicpm5-15b",
+  "provider": "custom local",
+  "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
+  "harness": "native Hermes Agent CLI",
+  "category": "object_design",
+  "host": "Windows 3090 A",
+  "status": "complete",
+  "started_utc": "2026-12-18T20:45:54.731691+00:00",
+  "wall_s": 138.45,
+  "reasoning_requested": "Medium",
+  "reasoning_effective": "Medium requested, provider effective effort unverified",
+  "input_tokens": 8936,
+  "output_tokens": 11663,
+  "cache_read_tokens": 260458,
+  "reasoning_tokens": 0,
+  "decode_tok_s": 130.234,
+  "e2e_tok_s": 84.24,
+  "tokens_source": "Hermes session aggregate usage",
+  "tool_calls": {
+    "terminal": 11,
+    "read_file": 2,
+    "write_file": 2,
+    "patch": 3
+  },
+  "tool_errors": 7,
+  "final_answer_present": true,
+  "output": "design.json",
+  "output_present": true,
+  "runtime": "llama.cpp b13435 CUDA 12.4",
+  "runtime_revision": "0c93da0d76cbbb62489684e048407cfeff73bd31",
+  "model_revision": "b88a7997e986940c7c55bb6f584ff73d2322ae66",
+  "quant": "Q8_0",
+  "context_tokens": 65536,
+  "placement": "full CUDA requested",
+  "api_call_count": 18,
+  "provider_decode_requests": 18,
+  "run_budget_s": 300,
+  "hermes_python": "3.14.9",
+  "hermes_openai_sdk": "2.54.0",
+  "hermes_overlay": true,
+  "runtime_exe_sha256": "5112dd775d8689f0fb4383c5353db9ac1e652ef98639b82b508fc306df721c4e",
+  "kv": "Q8_0",
+  "server_still_ready": true,
+  "generated_artifacts": [
+    "design.json"
+  ],
+  "final_event_exit_code": 0,
+  "cli_exit_code": 0,
+  "grade": {
+    "artifacts": [
+      {
+        "bytes": 1146,
+        "file": "design.json",
+        "sha256": "13cafd0ca89906aa50a3630c3acdfc96d07fdae354acd213ca91213a464a0068"
+      },
+      {
+        "bytes": 657684,
+        "file": "design-preview.stl",
+        "sha256": "27da922596b4cdfbd12117527175a08c6c440ccde55ca133c0ca6f63090c8e57"
+      },
+      {
+        "bytes": 23652,
+        "file": "design-preview.png",
+        "sha256": "22ea685ac3ea140c0113119299c0d0718e3a282aee8724d241ab2a740e502949"
+      }
+    ],
+    "assessed_score": 100,
+    "case": "object_design",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Valid millimeter CSG geometry",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "voxel bounds [60, 32, 18] mm",
+        "max_points": 10,
+        "name": "Required bounding footprint and positive height",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "100.0% sampled base points occupied",
+        "max_points": 15,
+        "name": "Continuous base with supported corners",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Two 4 mm through mounting holes and surrounding material",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "cavity 100.0%, insertion 66.7%",
+        "max_points": 20,
+        "name": "10 mm cable cavity and open top clearance",
+        "points": 13.33,
+        "verified": true
+      },
+      {
+        "detail": "100.0% sampled material retained",
+        "max_points": 15,
+        "name": "Cradle retains side walls and under-cable support",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "1 connected components",
+        "max_points": 10,
+        "name": "Single contiguous printable component",
+        "points": 10,
+        "verified": true
+      }
+    ],
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "metrics": {
+      "bounding_dimensions_mm": [
+        60,
+        32,
+        18
+      ],
+      "connected_components": 1,
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "largest_component_fraction": 1.0,
+      "solid_voxels": 11040,
+      "stl_triangles": 13152,
+      "voxel_resolution_mm": 1
+    },
+    "prompt_sha256": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+    "score": 93.33,
+    "status": "complete"
+  },
+  "score": 93.33,
+  "visual_review": {
+    "schema_version": 1,
+    "rubric_version": "1.0",
+    "model_id": "minicpm5-15b",
+    "category": "object_design",
+    "review_scope": "single-reviewer subjectively assessed cohort-shuffled rendered preview; objective functional score separate",
+    "anonymous_id": "6b83feba",
+    "preview_sha256": "22ea685ac3ea140c0113119299c0d0718e3a282aee8724d241ab2a740e502949",
+    "subjective_score": 69,
+    "max_score": 100,
+    "dimensions": [
+      {
+        "name": "Functional form communication",
+        "score": 14,
+        "max_score": 20,
+        "observation": "The mounting plate and clearly visible round-ish passage through the raised fixture communicate a cable-guiding purpose. The solid roof closes the intended open-top cradle and changes how the part must be used."
+      },
+      {
+        "name": "Geometry economy",
+        "score": 15,
+        "max_score": 20,
+        "observation": "The form is a purposeful base and raised guide with straightforward geometry. Material above the cable passage is unnecessary for the specified open-channel design."
+      },
+      {
+        "name": "Integration and proportions",
+        "score": 16,
+        "max_score": 20,
+        "observation": "The relatively broad base and centrally placed 18-mm rise are proportionate, with the cable passage contained within a coherent block; base mounting area remains apparent."
+      },
+      {
+        "name": "Apparent handling and access",
+        "score": 11,
+        "max_score": 20,
+        "observation": "The front passage is visually accessible for threading an unconnected cable, but the closed upper surface prevents the intended top-down insertion and is a major handling limitation."
+      },
+      {
+        "name": "Apparent print-conscious design",
+        "score": 13,
+        "max_score": 20,
+        "observation": "The connected flat base and simple outer shape are practical. The enclosed passage roof introduces an internal overhang which may require bridging or support depending on orientation, unlike the open-top brief."
+      }
+    ],
+    "summary": "A coherent cable-through-hole fixture with clearly readable passage and correct overall proportions. Its closed roof makes it a less convenient design for the requested drop-in cable cradle."
+  },
+  "phase": "first_pass",
+  "artifacts": [
+    {
+      "name": "design.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/object_design/design.json",
+      "sha256": "13cafd0ca89906aa50a3630c3acdfc96d07fdae354acd213ca91213a464a0068"
+    },
+    {
+      "name": "final-answer.txt",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/object_design/final-answer.txt",
+      "sha256": "eb96b682b46164842334322c04faa8bf71376ac87240bed60832236c5219127e"
+    },
+    {
+      "name": "design-preview.png",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/object_design/design-preview.png",
+      "sha256": "22ea685ac3ea140c0113119299c0d0718e3a282aee8724d241ab2a740e502949"
+    },
+    {
+      "name": "design-preview.stl",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/object_design/design-preview.stl",
+      "sha256": "27da922596b4cdfbd12117527175a08c6c440ccde55ca133c0ca6f63090c8e57"
+    },
+    {
+      "name": "visual-review.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/object_design/visual-review.json",
+      "sha256": "086f0038458434970216457fcfb14edb1f23f382b75b8e43ea51eaa8fda4f228"
+    }
+  ]
+}

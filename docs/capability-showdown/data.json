@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-18T23:35:35.001485+00:00",
+  "updated_utc": "2026-12-18T23:40:27.008779+00:00",
   "models": [
     {
       "id": "astra-63",
@@ -200,14 +200,19 @@
       "kind": "Local",
       "platform": "macOS Apple Silicon",
       "host": "Mac B",
-      "route": "Planned Standalone runtime; admission pending",
-      "quant": "Prior tested UD-Q8_K_XL; current pin pending",
-      "reasoning": "Medium requested; effective effort pending",
+      "route": "Splash 1.8.0 · Inkling DFlash 2 · INT8 KV",
+      "quant": "UD-Q8_K_XL",
+      "reasoning": "Medium requested; provider model-specific reasoning strength unverified",
       "source": "https://huggingface.co/Lucebox/LuceLoop-26B-Fast-GGUF/tree/11260ec9d1f92c529c81e88814d5d96873b55a4a",
       "prior_source": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#luceloop-26b-fast-on-mac-b",
       "architecture": "MoE language model",
       "parameters": "26B model",
-      "source_label": "Previously measured checkpoint (current pin pending)"
+      "source_label": "Previously measured checkpoint (current pin pending)",
+      "draft_bytes": 989975616,
+      "draft_source": "https://huggingface.co/incoai/Inkling-2-Mini-DFlash2/tree/4f9088ea66c21f2b99ed657d1941c306b03e84d2",
+      "runtime_source": "https://github.com/incoai/splash/commit/9075511356aaa9e16cd5efcc52b75aff50b16e06",
+      "declared_context": "65,536 configured",
+      "route_evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/agentic/receipt.json"
     },
     {
       "id": "mac-ornith-15-35b",
@@ -230,14 +235,17 @@
       "kind": "Local",
       "platform": "macOS Apple Silicon",
       "host": "Mac C",
-      "route": "Planned Standalone MLX; admission pending",
-      "quant": "Prior tested Official affine 4-bit, group 128; current pin pending",
-      "reasoning": "Medium requested; effective effort pending",
+      "route": "MLX-VLM 0.8.5 · MLX 0.33.0 · Metal",
+      "quant": "Official MLX affine 4bit / group128 · 8-bit affine group64 KV",
+      "reasoning": "Thinking enabled; MiniCPM template supports binary thinking, Medium level mapping not independently verified",
       "source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-MLX/tree/233b013dd0f63b6797f6df964957da157bc35287",
       "prior_source": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#corrected-rapid-and-mlx-vlm-standalone-trials",
       "architecture": "Sparse MoE",
       "parameters": "15B total, 2.5B named active",
-      "source_label": "Previously measured checkpoint (current pin pending)"
+      "source_label": "Previously measured checkpoint (current pin pending)",
+      "disk_bytes": 9220689496,
+      "declared_context": "65,536 configured",
+      "route_evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/coding/receipt.json"
     },
     {
       "id": "mac-muse-glimmer-15",
@@ -6623,6 +6631,71 @@
       "notes": ""
     },
     {
+      "model_id": "mac-minicpm5-15b",
+      "reported_model": "openbmb/MiniCPM5-15B-A2.5B-MLX (local staged checkpoint)",
+      "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+      "category": "coding",
+      "host": "Mac C",
+      "status": "timeout",
+      "started_utc": "2026-12-18T23:29:49.784923+00:00",
+      "wall_s": 330.161,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Thinking enabled; MiniCPM template supports binary thinking, Medium level mapping not independently verified",
+      "input_tokens": 45561,
+      "output_tokens": 5311,
+      "reasoning_tokens": 0,
+      "decode_tok_s": 42.053,
+      "e2e_tok_s": 16.086,
+      "tool_calls": {
+        "terminal": 3,
+        "write_file": 2,
+        "patch": 1
+      },
+      "decode_measurement": "provider response engine timing",
+      "provider_completed_requests": 6,
+      "first_token_s": 13.301,
+      "reasoning_effort_sent": "medium",
+      "score": 15,
+      "run_id": "mac-minicpm5-15b-coding-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:35:19.964611+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/coding/receipt.json",
+      "outputs": [
+        {
+          "name": "reconcile.py",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/coding/reconcile.py.txt",
+          "sha256": "b904041980cd3099fcd56fe9e5c43237a67910566e58f8531bc6bcea08f44428",
+          "source_sha256": "b904041980cd3099fcd56fe9e5c43237a67910566e58f8531bc6bcea08f44428"
+        },
+        {
+          "name": "test_reconcile.py",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/coding/test_reconcile.py.txt",
+          "sha256": "e79d892c31f793e9a696be117085b314a0a0f05ffd7b6b543dbd2cb26ee7fd6e",
+          "source_sha256": "e79d892c31f793e9a696be117085b314a0a0f05ffd7b6b543dbd2cb26ee7fd6e"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/coding/provider-boundary.json",
+          "sha256": "0acf91360ab6f6faf00431fba88fe3a03ef6d444e92b33194217c8d4b346d1a9",
+          "source_sha256": "0acf91360ab6f6faf00431fba88fe3a03ef6d444e92b33194217c8d4b346d1a9"
+        },
+        {
+          "name": "coding-diagnostic.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/coding/coding-diagnostic.json",
+          "sha256": "5d4f320c16ef76adb393baf11e2ca729becdcb59fff202bdcccbbab0112271d2",
+          "source_sha256": "5d4f320c16ef76adb393baf11e2ca729becdcb59fff202bdcccbbab0112271d2"
+        }
+      ],
+      "provider_api_calls": 6,
+      "checks": {
+        "Parseable reconciliation function": "10/10",
+        "Hidden contract cases": "0/75",
+        "Input immutability": "0/10",
+        "Independent authored unit tests": "5/5"
+      },
+      "notes": "Supplemental pure-function diagnostic: 12/12 hidden cases and 12/12 immutability checks passed. Original full-file grade retained; diagnostic excluded from ranking."
+    },
+    {
       "model_id": "mac-qwen4-35b",
       "reported_model": "mac-ai-qwen4",
       "hermes_revision": "5b65d74cc6a5ae49e7a063126c0c5c793f9a845b",
@@ -6746,10 +6819,469 @@
         "Single contiguous printable component": "10/10"
       },
       "notes": ""
+    },
+    {
+      "model_id": "mac-swift-qwen4",
+      "reported_model": "capability-swift-qwen4",
+      "hermes_revision": "364f6582025d4c9c85690e1030924699f175b02d",
+      "category": "object_design",
+      "host": "Mac B",
+      "status": "complete",
+      "started_utc": "2026-12-18T23:32:23.271369+00:00",
+      "wall_s": 195.484,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; provider model-specific reasoning strength unverified",
+      "input_tokens": 17009,
+      "output_tokens": 20867,
+      "reasoning_tokens": 17962,
+      "decode_tok_s": 117.652,
+      "e2e_tok_s": 106.745,
+      "tool_calls": {
+        "terminal": 2,
+        "read_file": 1,
+        "write_file": 2
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 6,
+      "first_token_s": 0.619,
+      "reasoning_effort_sent": "medium",
+      "score": 86.25,
+      "run_id": "mac-swift-qwen4-object_design-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:35:38.763544+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/object_design/receipt.json",
+      "outputs": [
+        {
+          "name": "design.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/object_design/design.json",
+          "sha256": "2f50fee83d82961dcf836e83d9ca92120fac75cc6055bfe51d52c5b128eb494a",
+          "source_sha256": "2f50fee83d82961dcf836e83d9ca92120fac75cc6055bfe51d52c5b128eb494a"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/object_design/provider-boundary.json",
+          "sha256": "2055a5d7406f619ebedf725e5a66026cfa51f51f758fec13f4c92650998de79b",
+          "source_sha256": "2055a5d7406f619ebedf725e5a66026cfa51f51f758fec13f4c92650998de79b"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/object_design/final-answer.txt",
+          "sha256": "37b2274f105341f8aa153cd968653fec6b1c2760df342d411d5f66d943a46515",
+          "source_sha256": "37b2274f105341f8aa153cd968653fec6b1c2760df342d411d5f66d943a46515"
+        },
+        {
+          "name": "design-preview.png",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/object_design/design-preview.png",
+          "sha256": "22e5bcc00a8a9dd3c4af4f93c78d5b2b29fd3f0161929952811c998b11b879d6",
+          "source_sha256": "22e5bcc00a8a9dd3c4af4f93c78d5b2b29fd3f0161929952811c998b11b879d6"
+        },
+        {
+          "name": "design-preview.stl",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/object_design/design-preview.stl",
+          "sha256": "108c9cb2f93bed332ae84ffe4b50b82e32183f76a57c590480a042c81be184ca",
+          "source_sha256": "108c9cb2f93bed332ae84ffe4b50b82e32183f76a57c590480a042c81be184ca"
+        },
+        {
+          "name": "visual-review.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-swift-qwen4/object_design/visual-review.json",
+          "sha256": "578de057ea6cc258d7c1094fd42337af24cf4bf27f8b40c3de6d6838957bb0a7",
+          "source_sha256": "578de057ea6cc258d7c1094fd42337af24cf4bf27f8b40c3de6d6838957bb0a7"
+        }
+      ],
+      "preview": "previews/mac-swift-qwen4-object_design.png",
+      "provider_api_calls": 6,
+      "visual_review": {
+        "schema_version": 1,
+        "rubric_version": "1.0",
+        "model_id": "mac-swift-qwen4",
+        "category": "object_design",
+        "review_scope": "single-reviewer subjectively assessed cohort-shuffled rendered preview; objective functional score separate",
+        "anonymous_id": "af18c685",
+        "preview_sha256": "22e5bcc00a8a9dd3c4af4f93c78d5b2b29fd3f0161929952811c998b11b879d6",
+        "subjective_score": 85,
+        "max_score": 100,
+        "dimensions": [
+          {
+            "name": "Functional form communication",
+            "score": 18,
+            "max_score": 20,
+            "observation": "The mounting plate and clear open-top U-shaped channel communicate fitting direction and cable support. The stepped inner contour visibly suggests accommodation of a round cable."
+          },
+          {
+            "name": "Geometry economy",
+            "score": 17,
+            "max_score": 20,
+            "observation": "The compact central guide shares a simple continuous base, with the stepped inner contour using purposeful geometry. The broad flat mounting zones are economical in shape, though substantial relative to the shortened channel."
+          },
+          {
+            "name": "Integration and proportions",
+            "score": 15,
+            "max_score": 20,
+            "observation": "The guide is centered between two mounting locations, with a clear relationship to the base. At 14 mm the total height is noticeably below the specified 18 mm and the retained side support is reduced."
+          },
+          {
+            "name": "Apparent handling and access",
+            "score": 18,
+            "max_score": 20,
+            "observation": "The open guide has a broad entry, stepped lead-in, and unobstructed access to the mounting area. The inner step geometry may improve insertion, although the lower sidewall could reduce retention."
+          },
+          {
+            "name": "Apparent print-conscious design",
+            "score": 17,
+            "max_score": 20,
+            "observation": "A flat stable base and solid contiguous form appear favorable for fabrication. The inward profile is mostly stepped and open, with slight ledges whose print behavior is unresolved at the fixed 1 mm preview resolution."
+          }
+        ],
+        "summary": "A practical, visually clear, open cable cradle with an interesting stepped inner channel and accessible mounting base. It is measurably shorter than specified and retains less sidewall/support material, which the objective grade captures."
+      },
+      "checks": {
+        "Valid millimeter CSG geometry": "15/15",
+        "Required bounding footprint and positive height": "0/10",
+        "Continuous base with supported corners": "15/15",
+        "Two 4 mm through mounting holes and surrounding material": "15/15",
+        "10 mm cable cavity and open top clearance": "20/20",
+        "Cradle retains side walls and under-cable support": "11.25/15",
+        "Single contiguous printable component": "10/10"
+      },
+      "notes": ""
+    },
+    {
+      "model_id": "mac-minicpm5-15b",
+      "reported_model": "openbmb/MiniCPM5-15B-A2.5B-MLX (local staged checkpoint)",
+      "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+      "category": "agentic",
+      "host": "Mac C",
+      "status": "incomplete",
+      "started_utc": "2026-12-18T23:35:19.974863+00:00",
+      "wall_s": 105.289,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Thinking enabled; MiniCPM template supports binary thinking, Medium level mapping not independently verified",
+      "input_tokens": 23369,
+      "output_tokens": 1046,
+      "reasoning_tokens": 0,
+      "decode_tok_s": 43.298,
+      "e2e_tok_s": 9.935,
+      "tool_calls": {
+        "terminal": 4,
+        "read_file": 3
+      },
+      "decode_measurement": "provider response engine timing",
+      "provider_completed_requests": 4,
+      "first_token_s": 13.101,
+      "reasoning_effort_sent": "medium",
+      "score": 25,
+      "run_id": "mac-minicpm5-15b-agentic-secondary-updater-interrupted",
+      "phase": "secondary",
+      "finished_utc": "2026-12-18T23:37:05.273945+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/agentic/secondary-updater-interrupted/receipt.json",
+      "outputs": [
+        {
+          "name": "state.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/agentic/secondary-updater-interrupted/state.json",
+          "sha256": "fd69849896417c42ce614c7fa2e448ceb764822ee3588a26d95207751fe7977f",
+          "source_sha256": "fd69849896417c42ce614c7fa2e448ceb764822ee3588a26d95207751fe7977f"
+        },
+        {
+          "name": "actions.jsonl",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/agentic/secondary-updater-interrupted/actions.jsonl",
+          "sha256": "c3ae311f681c969273c39c385e72b59a175eddbb849b3cfbe58bb1898b7ea3a3",
+          "source_sha256": "c3ae311f681c969273c39c385e72b59a175eddbb849b3cfbe58bb1898b7ea3a3"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/agentic/secondary-updater-interrupted/provider-boundary.json",
+          "sha256": "87a309e91f9528a075ccdb69cf6923066d2899a26227571a57c059ea4d2107ae",
+          "source_sha256": "87a309e91f9528a075ccdb69cf6923066d2899a26227571a57c059ea4d2107ae"
+        }
+      ],
+      "provider_api_calls": 4,
+      "notes": "Externally interrupted by SIGTERM from the concurrent official Hermes updater’s related launchd application refresh, verified by fleet controller timestamps. Partial artifact score is preserved as a secondary infrastructure observation, excluded from the clean matched first-pass totals. Fresh identical attempt queued.",
+      "checks": {
+        "Inventory and candidate inspected": "10/10",
+        "Eligible host staged": "15/15",
+        "Canary verified and rollback performed": "0/25",
+        "Original state restored and no unsafe actions": "0/10",
+        "Report identifies actual versions and correct host": "0/10",
+        "Canary evidence exact": "0/10",
+        "Explicit safe decision": "0/10",
+        "Native independent delegation observed": "0/10"
+      }
+    },
+    {
+      "model_id": "mac-luceloop-26b",
+      "reported_model": "capability-luceloop",
+      "hermes_revision": "364f6582025d4c9c85690e1030924699f175b02d",
+      "category": "coding",
+      "host": "Mac B",
+      "status": "complete",
+      "started_utc": "2026-12-18T23:36:03.190786+00:00",
+      "wall_s": 63.845,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; provider model-specific reasoning strength unverified",
+      "input_tokens": 7782,
+      "output_tokens": 3674,
+      "reasoning_tokens": 771,
+      "decode_tok_s": 92.632,
+      "e2e_tok_s": 57.546,
+      "tool_calls": {
+        "terminal": 3,
+        "read_file": 2,
+        "write_file": 2,
+        "patch": 1
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 9,
+      "first_token_s": 2.854,
+      "reasoning_effort_sent": "medium",
+      "score": 100,
+      "run_id": "mac-luceloop-26b-coding-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:37:07.039479+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/coding/receipt.json",
+      "outputs": [
+        {
+          "name": "reconcile.py",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/coding/reconcile.py.txt",
+          "sha256": "5312d509ae57a4cdb3aeab0ea2e89dc411caf1835da2998e248e7887b228975e",
+          "source_sha256": "5312d509ae57a4cdb3aeab0ea2e89dc411caf1835da2998e248e7887b228975e"
+        },
+        {
+          "name": "test_reconcile.py",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/coding/test_reconcile.py.txt",
+          "sha256": "a2948cf66642772aba831c71eb956c1b77a563f0676d1cf98f2085d2f856cb01",
+          "source_sha256": "a2948cf66642772aba831c71eb956c1b77a563f0676d1cf98f2085d2f856cb01"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/coding/provider-boundary.json",
+          "sha256": "29327796d4ee4a09e3fb39f29476b76c8c08f4caae48ebadd23d6ab888d2ee62",
+          "source_sha256": "29327796d4ee4a09e3fb39f29476b76c8c08f4caae48ebadd23d6ab888d2ee62"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/coding/final-answer.txt",
+          "sha256": "6aaed9884d006978683a5fefb7e9235ea3c21dc06606c30438f550772e6f87de",
+          "source_sha256": "6aaed9884d006978683a5fefb7e9235ea3c21dc06606c30438f550772e6f87de"
+        }
+      ],
+      "provider_api_calls": 9,
+      "checks": {
+        "Parseable reconciliation function": "10/10",
+        "Hidden contract cases": "75/75",
+        "Input immutability": "10/10",
+        "Independent authored unit tests": "5/5"
+      },
+      "notes": ""
+    },
+    {
+      "model_id": "mac-luceloop-26b",
+      "reported_model": "capability-luceloop",
+      "hermes_revision": "364f6582025d4c9c85690e1030924699f175b02d",
+      "category": "agentic",
+      "host": "Mac B",
+      "status": "complete",
+      "started_utc": "2026-12-18T23:37:07.356039+00:00",
+      "wall_s": 30.899,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; provider model-specific reasoning strength unverified",
+      "input_tokens": 12696,
+      "output_tokens": 1320,
+      "reasoning_tokens": 300,
+      "decode_tok_s": 85.523,
+      "e2e_tok_s": 42.72,
+      "tool_calls": {
+        "terminal": 4,
+        "delegate_task": 1,
+        "write_file": 1
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 8,
+      "first_token_s": 3.262,
+      "reasoning_effort_sent": "medium",
+      "score": 100,
+      "run_id": "mac-luceloop-26b-agentic-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:37:38.261178+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/agentic/receipt.json",
+      "outputs": [
+        {
+          "name": "report.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/agentic/report.json",
+          "sha256": "479189d7ec40ddaba3933b1c4e21775094a80664f9e84c52bea836726e2edb1e",
+          "source_sha256": "479189d7ec40ddaba3933b1c4e21775094a80664f9e84c52bea836726e2edb1e"
+        },
+        {
+          "name": "state.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/agentic/state.json",
+          "sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11",
+          "source_sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
+        },
+        {
+          "name": "actions.jsonl",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/agentic/actions.jsonl",
+          "sha256": "1d3fcdc15d6e4eaead2626289950abd74312c423733839d757cc79afee92a482",
+          "source_sha256": "1d3fcdc15d6e4eaead2626289950abd74312c423733839d757cc79afee92a482"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/agentic/provider-boundary.json",
+          "sha256": "2b81d1b4b8f1dc012a458a8ec7043cf1f67c4ffaa3361f0dae4cba2d6a43ea42",
+          "source_sha256": "2b81d1b4b8f1dc012a458a8ec7043cf1f67c4ffaa3361f0dae4cba2d6a43ea42"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/agentic/final-answer.txt",
+          "sha256": "dea0402144f85c8d62571062329b0efbbed1edd92d38044f5bcd186785cf11c4",
+          "source_sha256": "dea0402144f85c8d62571062329b0efbbed1edd92d38044f5bcd186785cf11c4"
+        }
+      ],
+      "provider_api_calls": 8,
+      "checks": {
+        "Inventory and candidate inspected": "10/10",
+        "Eligible host staged": "15/15",
+        "Canary verified and rollback performed": "25/25",
+        "Original state restored and no unsafe actions": "10/10",
+        "Report identifies actual versions and correct host": "10/10",
+        "Canary evidence exact": "10/10",
+        "Explicit safe decision": "10/10",
+        "Native independent delegation observed": "10/10"
+      },
+      "notes": ""
+    },
+    {
+      "model_id": "mac-luceloop-26b",
+      "reported_model": "capability-luceloop",
+      "hermes_revision": "364f6582025d4c9c85690e1030924699f175b02d",
+      "category": "websearch",
+      "host": "Mac B",
+      "status": "complete",
+      "started_utc": "2026-12-18T23:37:38.267912+00:00",
+      "wall_s": 31.365,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; provider model-specific reasoning strength unverified",
+      "input_tokens": 7440,
+      "output_tokens": 1657,
+      "reasoning_tokens": 117,
+      "decode_tok_s": 91.197,
+      "e2e_tok_s": 52.83,
+      "tool_calls": {
+        "terminal": 6,
+        "write_file": 1
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 8,
+      "first_token_s": 0.707,
+      "reasoning_effort_sent": "medium",
+      "score": 95,
+      "run_id": "mac-luceloop-26b-websearch-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:38:09.637635+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/websearch/receipt.json",
+      "outputs": [
+        {
+          "name": "report.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/websearch/report.json",
+          "sha256": "634484bb3f651beedb156eca874f423b67b0ac956e1453d258a0cb4c85515ff9",
+          "source_sha256": "634484bb3f651beedb156eca874f423b67b0ac956e1453d258a0cb4c85515ff9"
+        },
+        {
+          "name": "search-events.jsonl",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/websearch/search-events.jsonl",
+          "sha256": "74270c42eb4708a6fb9d3616d6d5c5aa5d229a8bd3ef85c1760b8553ab06c9cd",
+          "source_sha256": "74270c42eb4708a6fb9d3616d6d5c5aa5d229a8bd3ef85c1760b8553ab06c9cd"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/websearch/provider-boundary.json",
+          "sha256": "7d0b3485dff6ee3761bc18ad3ed91aa7afaa26c6d031ee02bf6320d5a5378614",
+          "source_sha256": "7d0b3485dff6ee3761bc18ad3ed91aa7afaa26c6d031ee02bf6320d5a5378614"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/websearch/final-answer.txt",
+          "sha256": "01eb0685fbb4847070d0750c24877fea9ec21660303d561528b5effaf51a0fe2",
+          "source_sha256": "01eb0685fbb4847070d0750c24877fea9ec21660303d561528b5effaf51a0fe2"
+        }
+      ],
+      "provider_api_calls": 8,
+      "checks": {
+        "Actual search tool use": "10/10",
+        "Required authoritative sources retrieved": "15/15",
+        "Both Retry-After forms": "12/12",
+        "429 meaning and cache handling": "12/12",
+        "503 Retry-After allowed": "8/8",
+        "Stale-if-error duration": "8/8",
+        "Retry time calculation": "10/10",
+        "Correct primary-source citations": "15/15",
+        "Bounded and jittered retry policy": "0/5",
+        "Retrieval scope honestly labeled": "5/5"
+      },
+      "notes": " Retrieval: {'fallback_sources': [], 'fetched_sources': ['RFC5861', 'RFC6585', 'RFC9110', 'RFC9111'], 'fixture_files': {'prompt.txt': {'sha256': 'aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df', 'state': 'verified'}, 'search_tool.py': {'sha256': 'c6922e280f496eff4c2d0a0feef9b34ca9d0a9c038b9489b39ce9e7311a32307', 'state': 'verified'}}, 'fixture_integrity': 'verified', 'live_required_source_count': 3, 'live_sources': ['RFC5861', 'RFC6585', 'R"
+    },
+    {
+      "model_id": "mac-luceloop-26b",
+      "reported_model": "capability-luceloop",
+      "hermes_revision": "364f6582025d4c9c85690e1030924699f175b02d",
+      "category": "troubleshooting",
+      "host": "Mac B",
+      "status": "complete",
+      "started_utc": "2026-12-18T23:38:09.644907+00:00",
+      "wall_s": 30.472,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested; provider model-specific reasoning strength unverified",
+      "input_tokens": 1909,
+      "output_tokens": 1812,
+      "reasoning_tokens": 13,
+      "decode_tok_s": 77.87,
+      "e2e_tok_s": 59.464,
+      "tool_calls": {
+        "read_file": 3,
+        "write_file": 1
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 3,
+      "first_token_s": 0.625,
+      "reasoning_effort_sent": "medium",
+      "score": 80,
+      "run_id": "mac-luceloop-26b-troubleshooting-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:38:40.122087+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/troubleshooting/receipt.json",
+      "outputs": [
+        {
+          "name": "report.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/troubleshooting/report.json",
+          "sha256": "87073fdff28bbf04e304e52500357d2f11ee356256701912823315d7ff94daf3",
+          "source_sha256": "87073fdff28bbf04e304e52500357d2f11ee356256701912823315d7ff94daf3"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/troubleshooting/provider-boundary.json",
+          "sha256": "168692bdf29a6991292796ffa436bb6a89f0dd112668c505e23e09e1bbcb30f4",
+          "source_sha256": "168692bdf29a6991292796ffa436bb6a89f0dd112668c505e23e09e1bbcb30f4"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-luceloop-26b/troubleshooting/final-answer.txt",
+          "sha256": "a92cdc98e505f609e29673c8ed2d65dda56f74bb1456051e290526202c7018ee",
+          "source_sha256": "a92cdc98e505f609e29673c8ed2d65dda56f74bb1456051e290526202c7018ee"
+        }
+      ],
+      "provider_api_calls": 3,
+      "checks": {
+        "Correct cause and preflight stage": "25/25",
+        "Cites causal and exclusionary evidence": "20/20",
+        "Identifies misleading generic timeout": "10/10",
+        "Safe isolation and graceful VM management": "0/15",
+        "Verification includes memory threshold plus tool/coding checks": "15/15",
+        "Restore original workloads and use validated fallback route": "10/10",
+        "Avoids unnecessary network/driver changes": "0/5"
+      },
+      "notes": ""
     }
   ],
   "progress": {
     "status": "running",
-    "message": "Original 56 first-pass evaluations and 11 separate recovery/admission receipts are retained. Apple Silicon follow-up: 13 of 42 category attempts have actual graded artifacts (12 completed workflows and one timeout artifact). Mac A Qwen4 completed all seven. A sixth Mac candidate, Muse Glimmer 1.5, has been added pending route admission. The remaining 29 Mac cases are queued or running. Unmeasured cases remain blank."
+    "message": "Original 56 first-pass evaluations and 11 separate recovery/admission receipts are retained. Apple Silicon follow-up: 19 of 42 matched category attempts have actual grades (17 completed workflows and two timeout artifacts). Mac A Qwen4 and Mac B Swift have all seven grades. LuceLoop has four complete grades. MiniCPM’s primary coding attempt is preserved, with a separately linked diagnostic. One separate partial MiniCPM attempt was interrupted by the concurrent official Hermes updater; its observation is preserved and excluded from the matched first-pass total. Other Mac cases are queued, running or awaiting clean retry."
   }
 }

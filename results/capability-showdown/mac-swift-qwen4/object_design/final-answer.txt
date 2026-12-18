@@ -1,0 +1,17 @@
+Done. `design.json` is written and validated.
+
+**Design** (6 primitives, all mm):
+1. `union` box 60×32×4 at z=0 — full-footprint base, corners supported
+2. `union` box x=18..42, y=14..30, z=3..14 — cradle block, overlapping the base 1 mm for a guaranteed fused connection
+3. `difference` cylinder r=5.5, axis x at (y=22, z=12), extended x=16..44 — semicircular channel, open at both ends
+4. `difference` box 11 mm wide (y=16.5..27.5) from z=12 up, extended past z=18 — opens the top for insertion
+5–6. `difference` cylinders r=2 at (10,8) and (50,8), extended z=-1..5 — clean 4 mm through mounting holes
+
+**Verified by an independent 1 mm voxel check** (script in scratch dir, case dir untouched except `design.json`):
+- Solid bbox exactly x=0..60, y=0..32, z=0..14 — inside the 60×32×18 target
+- Single connected component (9888 voxels), no floating parts
+- Cable (r=5 at y=22, z=12): min clearance to solid 5.52 mm from axis → 0.5 mm gap to the r=5.5 channel; vertical insertion path through the 11 mm top opening is clear
+- Both mounting holes open z=0..4 with solid base material around them, well clear of the cradle
+- Side walls 2.5 mm min (≥2 required); solid material beneath the channel (bottom z=6.5) down to z=0; all four footprint corners supported
+
+File: <case>/design.json

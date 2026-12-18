@@ -99,6 +99,12 @@ def main():
             review=json.loads(review_path.read_text());sanitized['visual_review']=review
             item=stage_artifact(review_path,out,public_rel)
             if item:artifacts.append(item)
+        diagnostic_path=run/'coding-diagnostic.json'
+        if cid=='coding' and diagnostic_path.is_file():
+            diagnostic=json.loads(diagnostic_path.read_text())
+            sanitized['supplemental_diagnostic']=diagnostic
+            item=stage_artifact(diagnostic_path,out,public_rel)
+            if item:artifacts.append(item)
         if args.phase!='first_pass' and rec.get('api_call_count')==0 and rec.get('cli_exit_code')==3:
             sanitized['status']='blocked';sanitized['score']=None
             sanitized['notes']='Native continuation encountered a lost-turn admission fence before any provider request. Grade snapshot describes the original unchanged artifact; no new capability score.'
@@ -138,6 +144,9 @@ def main():
                 cell['notes'] += ' Raster output: '+('present' if (run/'case'/'native-image.png').exists() else 'not produced')+'.'
             if cid=='websearch' and grade.get('metrics'):
                 cell['notes']+=' Retrieval: '+str(grade['metrics'])[:450]
+        if sanitized.get('supplemental_diagnostic'):
+            diagnostic=sanitized['supplemental_diagnostic']
+            cell['notes']=(cell.get('notes','')+' Supplemental pure-function diagnostic: '+str(diagnostic['hidden_tests_passed'])+'/'+str(diagnostic['total_tests'])+' hidden cases and '+str(diagnostic['immutability_tests_passed'])+'/'+str(diagnostic['total_tests'])+' immutability checks passed. Original full-file grade retained; diagnostic excluded from ranking.').strip()
         write_json(recs/f'{mid}-{cid}{"-"+suffix if args.phase!="first_pass" else ""}.json',cell)
         print(mid,cid,cell.get('status'),cell.get('score'))
 

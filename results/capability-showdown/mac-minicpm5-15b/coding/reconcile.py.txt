@@ -1,0 +1,98 @@
+"""Core reconciliation component for out-of-order/duplicate inventory events.
+
+No third-party dependencies. Pure functions; input mappings/sequences are never
+mutated.
+"""
+
+import json
+
+
+def _is_int(value):
+    """True for int, but not bool (bools are not integers here)."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_valid_event(event):
+    """A valid event is a mapping with nonempty-string id/sku, nonnegative-int ts,
+    and nonzero-int delta. Extra fields are harmless; missing/malformed values are
+    invalid."""
+    if not isinstance(event, dict):
+        return False
+    if "id" not in event or "ts" not in event or "sku" not in event or "delta" not in event:
+        return False
+    event_id = event["id"]
+    ts = event["ts"]
+    sku = event["sku"]
+    delta = event["delta"]
+    if not isinstance(event_id, str) or len(event_id) == 0:
+        return False
+    if not isinstance(sku, str) or len(sku) == 0:
+        return False
+    if not _is_int(ts) or ts < 0:
+        return False
+    if not _is_int(delta) or delta == 0:
+        return False
+    return True
+
+
+def reconcile(initial, events):
+    """Reconcile inventory events against an initial stock state.
+
+    Returns a JSON-serializable dict with keys:
+      stock       -> mapping SKU -> non-negative int stock
+      applied     -> ids in processing order (ascending ts, then lexicographic id)
+      rejected    -> ids in processing order that were rejected (negative stock)
+      duplicate_count -> number of valid events that were duplicates (same id seen
+                        before among valid events)
+      invalid_count -> number of events that were malformed/missing
+    """
+    # Copy initial so we never mutate the caller's mapping.
+    stock = dict(initial)
+
+    # Count invalid events and collect valid ones (input not mutated).
+    valid = []
+    invalid_count = 0
+    for event in events:
+        if _is_valid_event(event):
+            valid.append(event)
+        else:
+            invalid_count += 1
+
+    # Stable sort: ascending ts, then lexicographic id; original order breaks ties.
+    valid.sort(key=lambda e: (e["ts"], e["id"]))
+
+    applied = []
+    rejected = []
+    seen_ids = set()
+    duplicate_count = 0
+
+    for event in valid:
+        event_id = event["id"]
+        if event_id in seen_ids:
+            # Well-formed duplicate id: apply at most once; count as duplicate.
+            duplicate_count += 1
+            continue
+        seen_ids.add(event_id)
+
+        sku = event["sku"]
+        new_qty = stock.get(sku, 0) + event["delta"]
+        if new_qty < 0:
+            rejected.append(event_id)
+        else:
+            stock[sku] = new_qty
+            applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }
+
+
+if __name__ == "__main__":
+    with open("example.json") as f:
+        case = json.load(f)
+    result = reconcile(case["initial"], case["events"])
+    print(json.dumps(result, indent=2, sort_keys=True))

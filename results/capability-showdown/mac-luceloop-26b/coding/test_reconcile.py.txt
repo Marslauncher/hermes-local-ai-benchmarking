@@ -1,0 +1,55 @@
+import copy
+import json
+import os
+import unittest
+
+from reconcile import reconcile
+
+
+class TestReconcile(unittest.TestCase):
+    def test_example(self):
+        with open(os.path.join(os.path.dirname(__file__), "example.json")) as f:
+            ex = json.load(f)
+        got = reconcile(ex["initial"], ex["events"])
+        self.assertEqual(got, ex["expected"])
+
+    def test_ordering_dedup_and_negative(self):
+        initial = {"A": 2, "B": 0}
+        events = [
+            {"id": "b", "ts": 1, "sku": "A", "delta": -5},   # rejected (insufficient)
+            {"id": "a", "ts": 1, "sku": "A", "delta": 1},    # applied
+            {"id": "a", "ts": 1, "sku": "A", "delta": 1},    # duplicate (same ts/id, later order)
+            {"id": "c", "ts": 0, "sku": "C", "delta": -1},   # rejected, unseen sku
+            {"id": "d", "ts": 2, "sku": "B", "delta": 0},    # invalid (delta 0)
+            {"id": "e", "ts": True, "sku": "A", "delta": 1},  # invalid (bool ts)
+            {"id": "", "ts": 0, "sku": "A", "delta": 1},      # invalid (empty id)
+        ]
+        got = reconcile(initial, events)
+        self.assertEqual(got["stock"], {"A": 3, "B": 0})
+        self.assertEqual(got["applied"], ["a"])
+        self.assertEqual(got["rejected"], ["c", "b"])
+        self.assertEqual(got["duplicate_count"], 1)
+        self.assertEqual(got["invalid_count"], 3)
+
+    def test_input_not_mutated_and_zero_preserved(self):
+        initial = {"A": 1}
+        events = [{"id": "x", "ts": 0, "sku": "A", "delta": -1}]
+        snapshot = copy.deepcopy((initial, events))
+        got = reconcile(initial, events)
+        self.assertEqual((initial, events), snapshot)
+        self.assertEqual(got["stock"], {"A": 0})  # zero preserved
+        self.assertEqual(got["applied"], ["x"])
+
+    def test_same_ts_id_tiebreak_by_input_order(self):
+        events = [
+            {"id": "x", "ts": 1, "sku": "A", "delta": 5, "extra": "ignored"},
+            {"id": "x", "ts": 1, "sku": "A", "delta": 99},
+        ]
+        got = reconcile({"A": 1}, events)
+        self.assertEqual(got["applied"], ["x"])
+        self.assertEqual(got["stock"], {"A": 6})
+        self.assertEqual(got["duplicate_count"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

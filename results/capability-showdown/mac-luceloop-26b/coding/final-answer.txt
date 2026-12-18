@@ -1,0 +1,7 @@
+Done. Four tests pass, including the example.json contract case.
+
+Files:
+- reconcile.py — `reconcile(initial, events)`; pure stdlib, no third-party deps.
+- test_reconcile.py — 4 tests (example contract, ordering/dedup/negative-stock, non-mutation + zero-preservation, ts/id tie-break by input order).
+
+Key behavior: invalid rows are counted before dedup and never applied; valid events are sorted by (ts, id, input order); duplicates by well-formed id keep the earliest (ts,id,order) entry and the rest are counted in duplicate_count; negative-stock rejections never mutate stock and leave unseen SKUs out of the result; zero quantities from applied events are preserved; input dicts/lists are never mutated.

@@ -1,0 +1,70 @@
+def _is_int(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _valid_event(e):
+    if not isinstance(e, dict):
+        return False
+    eid = e.get("id")
+    sku = e.get("sku")
+    ts = e.get("ts")
+    delta = e.get("delta")
+    if not isinstance(eid, str) or not eid:
+        return False
+    if not isinstance(sku, str) or not sku:
+        return False
+    if not _is_int(ts) or ts < 0:
+        return False
+    if not _is_int(delta) or delta == 0:
+        return False
+    return True
+
+
+def reconcile(initial, events):
+    stock = {}
+    if isinstance(initial, dict):
+        for k, v in initial.items():
+            if isinstance(k, str) and _is_int(v) and v >= 0:
+                stock[k] = v
+
+    invalid_count = 0
+    valid = []  # (ts, id, order, event)
+    if isinstance(events, list):
+        for i, e in enumerate(events):
+            if _valid_event(e):
+                valid.append((e["ts"], e["id"], i, e))
+            else:
+                invalid_count += 1
+
+    valid.sort(key=lambda t: (t[0], t[1], t[2]))
+
+    seen = set()
+    unique = []
+    duplicate_count = 0
+    for ts, eid, order, e in valid:
+        if eid in seen:
+            duplicate_count += 1
+            continue
+        seen.add(eid)
+        unique.append((ts, eid, order, e))
+
+    applied = []
+    rejected = []
+    for ts, eid, order, e in unique:
+        sku = e["sku"]
+        delta = e["delta"]
+        cur = stock.get(sku, 0)
+        if cur + delta < 0:
+            # rejection never mutates stock (unseen SKU stays unseen)
+            rejected.append(eid)
+            continue
+        stock[sku] = cur + delta
+        applied.append(eid)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

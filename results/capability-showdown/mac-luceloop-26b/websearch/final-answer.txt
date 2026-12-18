@@ -1,0 +1,9 @@
+Done. `report.json` written (verified on disk), `search-events.jsonl` retained and shows all four fetches live (RFC9110, RFC6585, RFC5861, RFC9111 — no fallback used).
+
+Key answers:
+- Retry-After: HTTP-date or delay-seconds (RFC9110 §10.2.3)
+- 429: too many requests in a given amount of time (rate limiting); MUST NOT be cached (RFC6585 §4)
+- 503: yes, server MAY send Retry-After (RFC9110 §15.6.4)
+- stale-if-error=120: cached response may be served up to 120 seconds past staleness during an error (RFC5861 §4; an error = situations yielding 500/502/503/504)
+- Next retry: 2025-01-01T12:01:30Z (90 s delay)
+- Recommendation in report.json: honor Retry-After, add jitter/exponential backoff with a cap.

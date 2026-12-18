@@ -36,3 +36,17 @@ The `--meta` file is the actual route receipt, including checkpoint/runtime/draf
 The runner emits synthetic outputs under `runs/<id>/<case>/case`, a native receipt, count-only `provider-boundary.json` and private log/profile state. Publish only the declared synthetic output artifacts and sanitized receipts. Retain private raw logs, profiles, credentials and absolute paths locally. A provider log token-weighted decode metric is preferred when exposed, followed by provider response engine timing or the measured client streaming decode window with TTFT excluded. All those scopes are distinct from end-to-end output tokens per full workflow wall time. Timeout and incomplete workflows remain labeled, and unsupported metrics are blank. An implementation-level generation rate can differ from task completion speed because prefill, native tools, delegation and output length matter.
 
 Use the shared independent grader and visual-review rubric at `benchmarks/capability-showdown/`. Full dashboard verification requires the isolated offline Chrome browser checker. Preserve the original artifact, score and any recovery separately. Restore the host's original production services and workloads after each isolated model block.
+
+### Observed workload and version caveats
+
+Mac B’s downloads of public candidate checkpoint files overlapped portions of the earlier Swift Qwen4 measured block. There was still one model inference workload at a time, but separate disk I/O may affect elapsed time and decoding comparisons. The official native Hermes updates differed by host because the existing update channels differed; the exact per-case Hermes revision is in every native receipt. Mac C retained its preexisting local gateway-ticket patch when its core updater advanced main. See `hermes-update-provenance.json` for the verified update status.
+
+### Supplemental MiniCPM coding check
+
+The fixed full-file coding score remains 15/100 because the candidate included `json` and a file-opening `__main__` demonstration. To reproduce the separately labeled pure-function diagnostic, run the included script with the original MiniCPM case and frozen grader. It preserves the source segments for all three authored functions and uses the same restricted test worker, with the existing twelve hidden cases. Its result is explicitly excluded from the main comparison scores.
+
+```sh
+python3 methods/macos/coding-diagnostic.py \
+  --run-dir "$RUN_DIR/runs/mac-minicpm5-15b/coding" \
+  --grader "$RUN_DIR/suite/grade.py"
+```

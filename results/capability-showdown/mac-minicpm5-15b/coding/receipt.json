@@ -1,0 +1,222 @@
+{
+  "model_id": "mac-minicpm5-15b",
+  "provider": "custom",
+  "reported_model": "openbmb/MiniCPM5-15B-A2.5B-MLX (local staged checkpoint)",
+  "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+  "harness": "native Hermes CLI",
+  "category": "coding",
+  "host": "Mac C",
+  "status": "timeout",
+  "started_utc": "2026-12-18T23:29:49.784923+00:00",
+  "ended_utc": "2026-12-18T23:35:19.964611+00:00",
+  "wall_s": 330.161,
+  "reasoning_requested": "Medium",
+  "reasoning_effective": "Thinking enabled; MiniCPM template supports binary thinking, Medium level mapping not independently verified",
+  "input_tokens": 45561,
+  "output_tokens": 5311,
+  "cache_read_tokens": 0,
+  "cache_write_tokens": 0,
+  "reasoning_tokens": 0,
+  "decode_tok_s": 42.053,
+  "e2e_tok_s": 16.086,
+  "tool_calls": {
+    "terminal": 3,
+    "write_file": 2,
+    "patch": 1
+  },
+  "tool_errors": 0,
+  "runtime": "MLX-VLM 0.8.5 · MLX 0.33.0 · Metal",
+  "runtime_revision": "PyPI mlx-vlm 0.8.5",
+  "model_revision": "233b013dd0f63b6797f6df964957da157bc35287",
+  "quant": "Official MLX affine 4bit / group128",
+  "context_tokens": 65536,
+  "placement": "standalone Apple M2 Pro Metal unified memory",
+  "provider_requests": 7,
+  "api_call_count": 6,
+  "provider_decode_requests": 6,
+  "run_budget_s": 300,
+  "hermes_python": "3.11.15",
+  "hermes_openai_sdk": "2.24.0",
+  "kv": "8-bit affine group64",
+  "generated_artifacts": [
+    "reconcile.py",
+    "test_reconcile.py"
+  ],
+  "cli_exit_code": null,
+  "decode_measurement": "provider response engine timing",
+  "provider_completed_requests": 6,
+  "first_token_s": 13.301,
+  "reasoning_effort_sent": "medium",
+  "model_bytes": 9220689496,
+  "visible_final_answer": false,
+  "hermes_aiohttp": "3.14.3",
+  "grade": {
+    "artifacts": [
+      {
+        "bytes": 3108,
+        "file": "reconcile.py",
+        "sha256": "b904041980cd3099fcd56fe9e5c43237a67910566e58f8531bc6bcea08f44428"
+      },
+      {
+        "bytes": 4657,
+        "file": "test_reconcile.py",
+        "sha256": "e79d892c31f793e9a696be117085b314a0a0f05ffd7b6b543dbd2cb26ee7fd6e"
+      }
+    ],
+    "assessed_score": 100,
+    "case": "coding",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Parseable reconciliation function",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "py\", line 137, in coding_worker\n    if isinstance(n,ast.Import) and any(a.name not in approved for a in n.names):raise ValueError('unapproved import')\n                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: unapproved import\n",
+        "max_points": 75,
+        "name": "Hidden contract cases",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Input immutability",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "9 test functions, 25 assertions; static inspection",
+        "max_points": 5,
+        "name": "Independent authored unit tests",
+        "points": 5,
+        "verified": true
+      }
+    ],
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "metrics": {
+      "coding_isolation": "restricted AST and builtins; outer tool process sandbox",
+      "fixture_files": {
+        "example.json": {
+          "sha256": "ff33149c17ff225f9afad70216ab5455217f1f64120f4f001e9247146e856796",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "hidden_tests": []
+    },
+    "prompt_sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+    "score": 15,
+    "status": "complete"
+  },
+  "score": 15,
+  "supplemental_diagnostic": {
+    "schema_version": 1,
+    "scope": "Supplemental diagnostic excluded from original objective score and rankings",
+    "method": "AST extraction preserves all three original top-level function source segments unchanged. Removed only module docstring, unused json import and __main__ demonstration (which opens example.json). The frozen coding worker ran original 12 hidden tests with its existing restricted AST/builtins and OS read/write/network restrictions.",
+    "source_sha256": "b904041980cd3099fcd56fe9e5c43237a67910566e58f8531bc6bcea08f44428",
+    "extracted_functions_sha256": "b2e17bf02a3ac96afda54ae9309cd61d4be448baaacba683dd3f0796652adb08",
+    "grader_sha256": "a28e1ba467467629d2e19d6479edc08a22dde0f5cb43d02fb059ea0a3ff42379",
+    "original_score": 15,
+    "tests": [
+      {
+        "name": "empty",
+        "correct": true,
+        "immutable": true
+      },
+      {
+        "name": "new SKU",
+        "correct": true,
+        "immutable": true
+      },
+      {
+        "name": "ordered and sorted",
+        "correct": true,
+        "immutable": true
+      },
+      {
+        "name": "duplicates and rejected events",
+        "correct": true,
+        "immutable": true
+      },
+      {
+        "name": "identical timestamp ID stable",
+        "correct": true,
+        "immutable": true
+      },
+      {
+        "name": "same timestamp ID input tie",
+        "correct": true,
+        "immutable": true
+      },
+      {
+        "name": "invalid fields and types",
+        "correct": true,
+        "immutable": true
+      },
+      {
+        "name": "malformed duplicate",
+        "correct": true,
+        "immutable": true
+      },
+      {
+        "name": "unseen rejection no key",
+        "correct": true,
+        "immutable": true
+      },
+      {
+        "name": "preserve zero and independent keys",
+        "correct": true,
+        "immutable": true
+      },
+      {
+        "name": "large integers",
+        "correct": true,
+        "immutable": true
+      },
+      {
+        "name": "many out-of-order events",
+        "correct": true,
+        "immutable": true
+      }
+    ],
+    "hidden_tests_passed": 12,
+    "immutability_tests_passed": 12,
+    "total_tests": 12,
+    "explanation": "Original full-file artifact remains rejected by the fixed coding grader due to disallowed import and file I/O in the standalone demonstration. This diagnostic isolates pure reconciliation behavior and does not replace any first-pass grade."
+  },
+  "phase": "first_pass",
+  "artifacts": [
+    {
+      "name": "reconcile.py",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/coding/reconcile.py.txt",
+      "sha256": "b904041980cd3099fcd56fe9e5c43237a67910566e58f8531bc6bcea08f44428",
+      "source_sha256": "b904041980cd3099fcd56fe9e5c43237a67910566e58f8531bc6bcea08f44428"
+    },
+    {
+      "name": "test_reconcile.py",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/coding/test_reconcile.py.txt",
+      "sha256": "e79d892c31f793e9a696be117085b314a0a0f05ffd7b6b543dbd2cb26ee7fd6e",
+      "source_sha256": "e79d892c31f793e9a696be117085b314a0a0f05ffd7b6b543dbd2cb26ee7fd6e"
+    },
+    {
+      "name": "provider-boundary.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/coding/provider-boundary.json",
+      "sha256": "0acf91360ab6f6faf00431fba88fe3a03ef6d444e92b33194217c8d4b346d1a9",
+      "source_sha256": "0acf91360ab6f6faf00431fba88fe3a03ef6d444e92b33194217c8d4b346d1a9"
+    },
+    {
+      "name": "coding-diagnostic.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/coding/coding-diagnostic.json",
+      "sha256": "5d4f320c16ef76adb393baf11e2ca729becdcb59fff202bdcccbbab0112271d2",
+      "source_sha256": "5d4f320c16ef76adb393baf11e2ca729becdcb59fff202bdcccbbab0112271d2"
+    }
+  ]
+}

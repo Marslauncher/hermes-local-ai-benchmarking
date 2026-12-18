@@ -1,0 +1,37 @@
+{
+  "retry_after_formats": ["HTTP-date", "delay-seconds"],
+  "http_429_meaning": "The user has sent too many requests in a given amount of time (rate limiting). The response SHOULD include details and MAY include a Retry-After header.",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30Z",
+  "recommendation": "Honor the Retry-After header exactly (use the delay-seconds value or convert the HTTP-date to an absolute retry time). Wait at least the indicated delay before retrying, and add bounded jitter plus exponential backoff with a retry cap across attempts to avoid retry storms; keep total elapsed retry time and attempt count within an operational budget, and respect overall circuit-breaker limits. Do not retry immediately or on every error.",
+  "citations": [
+    {
+      "rfc": "RFC9110",
+      "section": "10.2.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC9110",
+      "section": "15.6.4",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC6585",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.txt"
+    },
+    {
+      "rfc": "RFC5861",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861.txt"
+    },
+    {
+      "rfc": "RFC9111",
+      "section": "4.2",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.txt"
+    }
+  ],
+  "retrieval_scope": "Live retrieval: all four fetched documents (RFC9110, RFC6585, RFC5861, RFC9111) were retrieved live from https://www.rfc-editor.org/rfc/rfcNNNN.txt via the supplied search_tool.py; search-events.jsonl records state=live for each fetch. No fallback summaries were used."
+}

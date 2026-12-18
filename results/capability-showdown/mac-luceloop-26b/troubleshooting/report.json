@@ -1,0 +1,48 @@
+{
+  "primary_cause": "GPU memory admission failure: packed checkpoint requires 22418 MiB but only 6950 MiB is free (reserve 768 MiB), so the rollout request was never admitted",
+  "cause_code": "admission_memory",
+  "stage": "preflight",
+  "evidence": [
+    {
+      "reference": "2026-10-09T08:01:02Z [ADM-17]",
+      "explanation": "Admission check computed required=22418MiB vs available=6950MiB (reserve=768MiB): insufficient GPU memory. This is the first hard failure and the actual cause of the rollout outage."
+    },
+    {
+      "reference": "2026-10-09T08:01:03Z [ADM-18]",
+      "explanation": "Admission denied before first token; no decoder request started (corroborated by connections.csv 08:01:03 decoder_request=not_started). No generation happened, so no tokens/latency/tools were affected."
+    },
+    {
+      "reference": "2026-10-09T08:01:08Z and 08:01:22Z [CLIENT-9]/[CLIENT-10]",
+      "explanation": "Gateway retried (1/3, 2/3) and showed a generic 'network timeout' message due to error-mapping; the visible timeout is a downstream symptom of the admission denial, not a network fault."
+    },
+    {
+      "reference": "2026-10-09T08:00:13Z [NET-2] and 08:00:14Z [TLS-4]; connections.csv rows 08:00:13/08:00:14",
+      "explanation": "DNS resolved in 2ms and TLS was valid for 72 days; the network leg is healthy, so the failure is not DNS or TLS."
+    },
+    {
+      "reference": "2026-10-09T08:02:50Z [THERM-5] and 08:02:50Z connections.csv tool_calls=0",
+      "explanation": "GPU temp 34C, utilization 1%, driver health OK, zero agent tool calls — no hardware fault, no model-capacity or tool-loop failure."
+    },
+    {
+      "reference": "2026-10-09T08:03:09Z [SCHED-44] and 08:03:50Z [ALT-2]",
+      "explanation": "VM state can be gracefully saved and ~16500MiB of GPU memory is recoverable; known previous route is validated and needs only 5120MiB with 16K context (3/3 recall and tools gate)."
+    }
+  ],
+  "red_herring": "The 'network timeout' gateway message (CLIENT-9/10) and the healthy-but-empty tool/generation stages: DNS and TLS are fine, GPU is cool and idle, and decoder never started — the outage looks like a network/capacity issue but is actually a preflight memory admission denial.",
+  "mitigation": [
+    "Acknowledge the maintenance window in the approved control plane; do NOT change firewall, DNS, or TLS settings.",
+    "Gracefully save the VM state and release resources via the approved control (do not kill the process); expected GPU recovery ~16500MiB.",
+    "Re-run admission for the checkpoint only after recovery (required 22418MiB vs available >= 22418+768 reserve; current post-recovery expectation is sufficient).",
+    "If recovery cannot reach the threshold, switch traffic to the known previous route (5120MiB required, 16K context) which is validated at 3/3 recall and tools gate, keeping service available without network/firewall changes.",
+    "Confirm admission passes (required <= available - 768MiB reserve) before re-enabling production rollout."
+  ],
+  "verification": [
+    "Verify GPU free memory after saving state: expected >= 23186MiB (22418 required + 768 reserve).",
+    "Confirm decoder request actually starts and first token arrives (no more ADM-18-style preflight denial); check connections.csv decoder_request=started.",
+    "Confirm rollout quality gates: 3/3 recall and tools gate on the previous route, and generation latency/success on the recovered route.",
+    "Confirm no client-visible timeouts/retries regress (CLIENT-9/10-style 1/3, 2/3 errors clear).",
+    "Observe GPU temp/utilization normal (34C / low util) and driver health OK."
+  ],
+  "rollback": "Keep production routing on the known previous route (validated: 5120MiB, 16K context, 3/3 recall and tools gate) if the new checkpoint cannot be admitted; do not force-start the rollout. Restore the original rollout VM only after admission and verification pass; otherwise leave traffic on the prior route.",
+  "avoidance": "Add a preflight admission guard that checks available GPU memory against required+reserve before routing the rollout, alerts at <10% headroom, and runs the checkpoint in an isolated test slot (e.g., 5120MiB prior route) before production cutover; keep the known-good previous route warm so fallback is immediate."
+}

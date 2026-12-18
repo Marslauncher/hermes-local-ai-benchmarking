@@ -1,0 +1,3 @@
+report.json written and validated (JSON parses, lint ok).
+
+Summary: primary cause is preflight GPU-memory admission failure (ADM-17: 22418 MiB required vs 6950 MiB free, 768 MiB reserve) — the decoder never started. The misleading symptoms are the "network timeout" gateway retries and idle/healthy GPU — DNS (08:00:13) and TLS (08:00:14) succeeded, GPU is cool with driver OK, and zero tool calls. Red herring: network/capacity/TLS-style failure. Safe mitigation: gracefully save VM state (~16500 MiB recovery), re-admit or fall back to the validated previous route (5120 MiB, 16K context, 3/3 recall + tools gate) — no firewall/DNS/TLS changes. Verification: free memory >= 23186 MiB, decoder starts, quality gates pass, low retry/timeout counts, normal thermals.

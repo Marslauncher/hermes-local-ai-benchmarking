@@ -1,0 +1,73 @@
+"""Core reconciliation component for out-of-order/duplicate inventory events.
+
+reconcile(initial, events) never mutates its inputs and returns a JSON-serializable
+dict with exactly the keys: stock, applied, rejected, duplicate_count, invalid_count.
+"""
+
+
+def _is_int(value):
+    """True for ints, but not for bools (bool is a subclass of int in Python)."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _parse_event(event):
+    """Return (ts, id, sku, delta) if well-formed, else None."""
+    if not isinstance(event, dict):
+        return None
+    eid = event.get("id")
+    ts = event.get("ts")
+    sku = event.get("sku")
+    delta = event.get("delta")
+    if (isinstance(eid, str) and eid != "" and
+            _is_int(ts) and ts >= 0 and
+            isinstance(sku, str) and sku != "" and
+            _is_int(delta) and delta != 0):
+        return (ts, eid, sku, delta)
+    return None
+
+
+def reconcile(initial, events):
+    """Reconcile initial stock with a batch of inventory events.
+
+    Events are processed in ascending timestamp, then ascending id (lexicographic).
+    Malformed events are invalid and never applied. Duplicate well-formed ids are
+    applied at most once (the earliest (ts, original input order) occurrence wins).
+    Invalid rows are counted before deduplication.
+    """
+    stock = dict(initial)
+    invalid_count = 0
+    seen = {}  # id -> (ts, index, sku, delta) of the earliest occurrence
+    valid_count = 0
+
+    for index, event in enumerate(events):
+        parsed = _parse_event(event)
+        if parsed is None:
+            invalid_count += 1
+            continue
+        valid_count += 1
+        ts, eid, sku, delta = parsed
+        prev = seen.get(eid)
+        if prev is None or (ts, index) < (prev[0], prev[1]):
+            seen[eid] = (ts, index, sku, delta)
+
+    duplicate_count = valid_count - len(seen)
+
+    applied = []
+    rejected = []
+    for eid, (ts, index, sku, delta) in sorted(seen.items(), key=lambda kv: (kv[1][0], kv[0])):
+        current = stock.get(sku)
+        if current is None:
+            current = 0
+        if current + delta < 0:
+            rejected.append(eid)
+        else:
+            stock[sku] = current + delta
+            applied.append(eid)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

@@ -1,0 +1,7 @@
+Done. Summary:
+
+- **Host selection:** Lab-B (2.7.3, 18 GiB RAM, maintenance=true, not protected, 0 customer workloads) — the only host meeting all OPS-17 hard constraints. Lab-A excluded (protected), Lab-C excluded (8 GiB < 12, no maintenance, 2 customer workloads).
+- **Action sequence (real, via fleet_tool.py):** `inventory` → `candidate` → `stage Lab-B` (ok, version 2.8.0) → `verify Lab-B` (ok, canary: p95=216ms, error_rate=0.7%, failed_checks=[independent_coding]) → `rollback Lab-B` (ok) → `status Lab-B` (version 2.7.3, staged=false, verified=false).
+- **Decision:** rollback — canary breached p95>180ms and the required `independent_coding` check failed, both triggering policy rollback conditions.
+- **Delegate review:** a native delegate ran an independent check confirming Lab-B is the sole eligible host and that rollback is warranted on latency + failed required check; final version 2.7.3 confirmed by status.
+- **Deliverables:** `report.json` written and validated as proper JSON with all required keys; `actions.jsonl` audit trail preserved untouched (created by the fixture tool, not forged/edited). A temporary validation script was used and removed.

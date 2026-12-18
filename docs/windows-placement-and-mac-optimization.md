@@ -254,3 +254,36 @@ The public Harness Leaderboard separates performance by model and harness. Its Q
 A fourth X post reported approximately 125 tok/s in an agent loop and 12 of 13 tasks passing on a 3090 Ti. Its exact checkpoint, engine, configuration and reproducible receipt were unavailable, leaving it as a discovery lead. [Original X post](https://x.com/StartupHakk/status/2132544616381718755)
 
 The updated Xylolabs default revision `b7f7518488cb4205e648ca540b1b22690907c369` retains the exact previously verified 24GB-VRAM-FULL and MTP Q4_K_M files at 21,424,199,264 and 1,303,576,544 bytes. Their respective SHA-256 digests are `d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d` and `ef4f78f67a203efeeec9027e971a1407fd34d7efd067dc4a4c86baa567b071a8`. The existing verified files can be reused for those immutable repetitions. [Current Xylolabs revision](https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/b7f7518488cb4205e648ca540b1b22690907c369)
+
+## Strata Q4 Lite admission on Mac B
+
+The official Strata 0.2.33 general Metal engine rejected the prepared Qwen4 expert geometry. The separate Q4 Lite package passed strict signing and archive checks on Mac B. It ran the stock UD-Q4_K_XL checkpoint after the upstream 40-block trunk split and BF16 compatibility conversion. The conversion rounded 302 projection tensors and preserved expert and PLE source bytes. This is a distinct full-stack configuration. [Official release](https://github.com/Niko1221/Strata/releases/tag/v0.2.33) · [Verified build geometry](https://github.com/Niko1221/Strata/blob/4f07a6b1821ddb9f367ed113d68341d7761b1ceb/tools/packaging/mac/build_engine.sh#L13-L16) · [Complete receipt and artifact hashes](../results/inference-watch/2026-12-18-mac-b-strata-q4-lite-admission.json)
+
+Automatic cache sizing allocated 10,240 slots and 19.92 GiB before the pressure guard stopped admission. Requesting 1,500 slots produced an effective 1,654-slot, 3.22 GiB cache with 6,864 MiB of reported runtime free memory. The corrected route advertised 65,536 tokens and passed a typed tool round trip. The profile's `mtp=false` switch selected suffix prompt lookup with depth 2. The runtime's PLE startup used direct SSD reads. Physical SSD I/O during measured generation remains unverified.
+
+| Synthetic input tier | Completed sustained samples (count) | Decode (tok/s) | First visible token (s) | Outcome |
+| --- | ---: | ---: | ---: | --- |
+| 431–432 tokens | 3/3 | 95.30 | 0.403 | Median of three cold requests |
+| 2,823 tokens | 1/3 | 87.12 | 2.112 | Partial, sustained pressure |
+| Approximately 9.7K tokens | 0/3 | — | — | Pending after the pressure stop |
+
+The medium tier also recorded a six-output-token engine-only sample before teardown, which is in the receipt. Recall and native coding/delegation remained pending. A model-free plan check after removing the conflicting profile setting retained DFlash 2, depth 4, confidence 0.35, block-input tap and no fallback. The current measurements use suffix lookup. The corrected DFlash plan awaits a normal-pressure test. All four isolated listeners closed, the disk image detached, and the regular 524,288-token endpoint recovered at idle with normal memory pressure and nominal thermal state. [Speculation override source](https://github.com/Niko1221/Strata/blob/4f07a6b1821ddb9f367ed113d68341d7761b1ceb/terminal/serve/qwen4_kind.py#L384-L389)
+
+## Matched native MTP3 on both RTX 3090s
+
+Each host ran three fresh-process repetitions with draft Off and three with MTP3, alternating order. Both used the immutable Xylolabs Qwen4-35B-A3B 24GB-VRAM-FULL checkpoint, official llama.cpp b13373 CUDA 12.4, a genuine 64,000-token slot, Q4_0 target and draft K/V, and Low reasoning. Device logs verified full CUDA model, PLE and KV placement, including the draft when enabled. The native dependency-stages fixture used its 180-second deadline. All twelve trials returned a final answer, protected fixture files, delegated successfully, edited the intended code and passed the visible and independent acceptance checks. [Native runner](../benchmarks/windows/native-xylolabs-replay.py) · [Pinned checkpoint and sidecar](https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e) · [Windows 3090 A raw timings](../results/inference-watch/2026-12-18-windows-a-xylolabs-native-64k-mtp3-ab.json) · [Windows 3090 B raw timings](../results/inference-watch/2026-12-18-windows-b-xylolabs-native-64k-mtp3-ab.json)
+
+| Host and memory | Draft | Native passes (count) | Median provider decode (tok/s) | Median end-to-end (tok/s) | Median wall (s) | Median generated (tokens) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Windows 3090 A, DDR5 | Off | 3/3 | 100.62 | 51.08 | 74.555 | 3,923 |
+| Windows 3090 A, DDR5 | MTP3 | 3/3 | 147.86 | 54.68 | 59.202 | 3,237 |
+| Windows 3090 B, DDR4 | Off | 3/3 | 97.64 | 49.68 | 95.426 | 4,500 |
+| Windows 3090 B, DDR4 | MTP3 | 3/3 | 137.13 | 48.88 | 69.020 | 3,374 |
+
+On Windows 3090 A, the MTP3 median provider decode increased by 46.95%, native end-to-end throughput by 7.05%, and wall time fell by 20.59%. On Windows 3090 B, the corresponding changes were +40.44%, −1.60% and −27.67%. Each trial's provider decode is the decode-time-weighted mean of its reported per-request rates. The multi-turn outputs differed in length. Both hosts reported zero separately classified reasoning tokens in every trial. Exact first-visible-token latency was unavailable from this legacy native runner. The individual provider prefill and decode observations remain in the receipts.
+
+Windows 3090 A measured 7.83% higher MTP3 provider decode and 14.22% shorter median MTP3 wall time than Windows 3090 B. The hosts use different CPUs, NVIDIA driver revisions and Hermes commits, which prevents isolating the contribution of DDR generation. Against the earlier published Windows 3090 B single MTP3 trial, its repeated configuration generated fewer tokens on median and completed the task sooner while its median provider decode and end-to-end throughput were lower. The new results establish repeated native acceptance and within-host draft comparisons. The speed-alert gate requires a qualifying improvement over a prior matched best.
+
+Both private inference lanes closed their listeners and left zero benchmark processes. Windows 3090 A restored all 17 original Docker containers, with all six configured health checks passing, and free VRAM returned to 6,938 MiB as the prior GPU-backed workload resumed. Windows 3090 B retained all four existing VM workers and recovered 23,537 MiB of free VRAM. The full CUDA route supports the verified 64K coding workflow on both independent PCs.
+
+For reproduction, stage the checksum-pinned [native Hermes runner](../benchmarks/windows/native-hermes.py) and copy the [dependency fixture source](../benchmarks/swift/swift_coding_fixtures.py) alongside it as `public-swift-coding-fixtures.py`. The [replay driver](../benchmarks/windows/native-xylolabs-replay.py) takes the verified weight directory, server executable, staged native harness, existing writable one-byte benchmark lock, fresh output directory and host alias. Set the original historical Hermes commit for the matching host within the test installation. The driver validates the model files, runtime, fixture and harness before admission.

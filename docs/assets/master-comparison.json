@@ -254,6 +254,16 @@
       "description": "One long ledger at a 65,536-token slot with the model and Q8 KV on CUDA."
     },
     {
+      "id": "windows-a-xylolabs-native-64k",
+      "label": "Qwen4 full-CUDA native Hermes on Windows 3090 A",
+      "description": "Three fresh-process dependency-stages trials per arm at a 64,000-token cap using Q4_0 KV and Low reasoning. Rates are median provider decode over each complete multi-request native trial. Generated lengths vary."
+    },
+    {
+      "id": "windows-b-xylolabs-native-64k",
+      "label": "Qwen4 full-CUDA native Hermes on Windows 3090 B",
+      "description": "Three fresh-process dependency-stages trials per arm at a 64,000-token cap using Q4_0 KV and Low reasoning. Rates are median provider decode over each complete multi-request native trial. Generated lengths vary."
+    },
+    {
       "id": "windows-gguf-16k",
       "label": "Qwen4 and SelfForge GGUF on RTX 3090 at 16K",
       "description": "Three code samples per tier on Windows 3090 A. Both use llama.cpp CUDA, Q8 KV, and 26 CPU-expert layers with the remaining layers on CUDA."
@@ -277,6 +287,11 @@
       "id": "windows-strata-16k",
       "label": "Strata checkpoint stacks on RTX 3090 at 16K",
       "description": "Three fresh code samples per tier on Windows 3090 B with the official SM86 build. The two stacks use different checkpoint layouts and native engine paths."
+    },
+    {
+      "id": "mac-b-strata-q4-lite-64k",
+      "label": "Strata Q4 Lite suffix qualification on Mac B",
+      "description": "Unsloth UD-Q4_K_XL converted trunk, Strata 0.1.83 Metal Q4 Lite geometry, 65,536-token slot, bounded expert cache and suffix speculation 2. The guard stopped the medium tier before recall or native trials."
     },
     {
       "id": "splash-sweep",
@@ -3548,6 +3563,102 @@
       }
     },
     {
+      "id": "windows-a-native-64k-baseline",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "b13373 · Full CUDA · Q4 KV · Draft Off · Hermes Low",
+      "host": "Windows 3090 A",
+      "cohort": "windows-a-xylolabs-native-64k",
+      "results": {
+        "variable": {
+          "decode": 100.619,
+          "input": "Varied multi-turn input",
+          "samples": 3,
+          "note": "Native acceptance 3/3. Median wall 74.56 s. End-to-end 51.08 tok/s."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-18-windows-a-xylolabs-native-64k-mtp3-ab.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#matched-native-mtp3-on-both-rtx-3090s"
+      }
+    },
+    {
+      "id": "windows-a-native-64k-mtp3",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "b13373 · Full CUDA · Q4 KV · MTP3 · Hermes Low",
+      "host": "Windows 3090 A",
+      "cohort": "windows-a-xylolabs-native-64k",
+      "results": {
+        "variable": {
+          "decode": 147.859,
+          "input": "Varied multi-turn input",
+          "samples": 3,
+          "note": "Native acceptance 3/3. Median wall 59.20 s. End-to-end 54.68 tok/s."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-18-windows-a-xylolabs-native-64k-mtp3-ab.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#matched-native-mtp3-on-both-rtx-3090s"
+      }
+    },
+    {
+      "id": "windows-b-native-64k-baseline",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "b13373 · Full CUDA · Q4 KV · Draft Off · Hermes Low",
+      "host": "Windows 3090 B",
+      "cohort": "windows-b-xylolabs-native-64k",
+      "results": {
+        "variable": {
+          "decode": 97.641,
+          "input": "Varied multi-turn input",
+          "samples": 3,
+          "note": "Native acceptance 3/3. Median wall 95.43 s. End-to-end 49.68 tok/s."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-18-windows-b-xylolabs-native-64k-mtp3-ab.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#matched-native-mtp3-on-both-rtx-3090s"
+      }
+    },
+    {
+      "id": "windows-b-native-64k-mtp3",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "b13373 · Full CUDA · Q4 KV · MTP3 · Hermes Low",
+      "host": "Windows 3090 B",
+      "cohort": "windows-b-xylolabs-native-64k",
+      "results": {
+        "variable": {
+          "decode": 137.125,
+          "input": "Varied multi-turn input",
+          "samples": 3,
+          "note": "Native acceptance 3/3. Median wall 69.02 s. End-to-end 48.88 tok/s."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-18-windows-b-xylolabs-native-64k-mtp3-ab.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#matched-native-mtp3-on-both-rtx-3090s"
+      }
+    },
+    {
       "id": "windows-gguf-16k-qwen",
       "model": "Qwen4-35B-A3B · GGML GGUF",
       "modelId": "qwen4-ggml-gguf",
@@ -4007,6 +4118,43 @@
       "method": {
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#windows-3090-b-cuda-graph-recovery"
+      }
+    },
+    {
+      "id": "mac-b-strata-q4-lite-64k",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Strata 0.1.83 Metal · suffix 2 · bounded experts",
+      "host": "Mac B",
+      "cohort": "mac-b-strata-q4-lite-64k",
+      "results": {
+        "1k": {
+          "decode": 95.3,
+          "input": "431–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 87.12,
+          "input": "2,823",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "partial; sustained memory pressure"
+        },
+        "10k": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "Memory guard stopped the preceding tier."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/2026-12-18-mac-b-strata-q4-lite-admission.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/windows-placement-and-mac-optimization.md#strata-q4-lite-admission-on-mac-b"
       }
     },
     {

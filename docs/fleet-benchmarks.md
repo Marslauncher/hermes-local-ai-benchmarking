@@ -102,3 +102,22 @@ Using an engine-verified 256-token thinking budget, the DeepSeek 1214 native Low
 ## Update checks
 
 Before each scheduled benchmark, refresh the source inventory and resolve the latest relevant release, model revision, or linked development head. The source table records previous and current checked versions and the time of the check. Green indicates a detected update. Newly resolved artifacts are pinned and tested in isolation. Compatibility failures and blocked updates stay in the report, and earlier pins remain available for matched controls. [Source inventory and checker](../benchmarks/source-watch/) · [Live update table](https://marslauncher.github.io/mac-hermes-local-ai/source-watch/)
+
+## Hermes v1.0.6 native reasoning diagnostics on Mac A
+
+The pinned Hermes v1.0.6 environment and Splash 1.8.2 served stock Qwen4 with the Inco DFlash 2 draft, INT8 KV, a genuine 65,536-token slot, one request lane, a 1,024-token thinking budget and a 3,072-token per-request output budget. Each native diagnostics trial had a fresh Hermes profile with the synthetic MCP fixture and distinct session ID. The matching fixture digest was `6b2f2d9ad9f2ae12d43d58a0f9b36f9b676bd41fb56408d7a20aa8a5adcb4d19`. The initial base environment stopped before reaching the provider on five attempted trials. Installing the pinned MCP extra (`mcp` 2.3.0) recovered the native route. [Pinned Hermes](https://github.com/NousResearch/hermes-agent/tree/bfc3c81caa2837c53baa6930c3c9a458b1c0acc0) · [Pinned Splash](https://github.com/incoai/splash/releases/tag/1.8.2) · [Admission and recovery evidence](../results/inference-watch/2026-12-18-mac-a-native-fleet-reasoning-recovery.json)
+
+| Expert budget (GiB) | Run | Requested effort | Effective effort | Passed / planned (count) | Reasoning (tokens, median) | Decode (tok/s, median) | First generated (s, median) | First visible (s, median) | Wall (s, median) | End-to-end (tok/s, median) |
+| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16 | [Initial sequence](../results/fleet/mac-a-splash-182-native-v106-16g-off-20261218.json) | Off | Off | 3/3 | 0 | 126.18 | 1.18 | 1.18 | 14.79 | 33.33 |
+| 16 | [Initial sequence](../results/fleet/mac-a-splash-182-native-v106-16g-low-20261218.json) | Low | Low | 1/3 | 365 | 129.49 | 1.20 | 6.86 | 17.80 | 50.73 |
+| 12 | [Initial sequence](../results/fleet/mac-a-splash-182-native-v106-12g-off-20261218.json) | Off | Off | 3/3 | 0 | 100.67 | 1.27 | 1.27 | 16.71 | 28.37 |
+| 12 | [Initial sequence](../results/fleet/mac-a-splash-182-native-v106-12g-low-20261218.json) | Low | Low | 3/3 | 506 | 95.38 | 1.28 | 7.69 | 23.38 | 47.69 |
+| 12 | [Initial sequence](../results/fleet/mac-a-splash-182-native-v106-12g-medium-20261218.json) | Medium | High | 3/3 | 556 | 96.37 | 1.28 | 8.10 | 24.82 | 50.26 |
+| 12 | [Initial sequence](../results/fleet/mac-a-splash-182-native-v106-12g-high-20261218.json) | High | High | 1/3 | 521 | 102.76 | 1.28 | 6.91 | 23.60 | 52.12 |
+| 12 | [Fresh restart](../results/fleet/mac-a-splash-182-native-v106-12g-high-restart-20261218.json) | High | High | 3/3 | 683 | 95.45 | 1.29 | 9.14 | 26.16 | 51.83 |
+| 12 | [Fresh restart](../results/fleet/mac-a-splash-182-native-v106-12g-xhigh-restart-20261218.json) | XHigh | XHigh | 3/3 | 979 | 95.52 | 1.31 | 9.98 | 31.05 | 56.75 |
+
+All 20 completed native trials passed every accuracy and functionality check. The 16 GiB sequence stopped during its second Low attempt at the pressure guard. The 12 GiB sequence completed Off, Low and Medium three times each and one High trial before the next pressure stop. Restarting the bounded 12 GiB server completed three High and three XHigh attempts. Both the backend alias and identical template digests verify that requested Medium resolves to High. The restart forms a separate cohort because the server cache was newly initialized.
+
+With the 12 GiB budget, the initial sequence completed the diagnostic fastest at Off. Low and Medium took longer and generated more reasoning tokens. The resumed XHigh trials used a median 979 reasoning tokens in 31.05 seconds. End-to-end token rates include reasoning output, so total task wall time also matters. The fixture scores did not vary across completed runs. More complex tasks are needed to establish a reasoning-related accuracy improvement. The regular production endpoint recovered its 524,288-token context with normal pressure, nominal thermals, and zero active or waiting requests.

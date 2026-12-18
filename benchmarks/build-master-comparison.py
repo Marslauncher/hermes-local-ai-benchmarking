@@ -162,6 +162,12 @@ WINDOWS_XYLOLABS_COHORTS = (
     ("windows-a-xylolabs-64k-ledger", "Qwen4 fit preset at 64K on Windows 3090 A",
      "One long ledger at a 65,536-token slot with the model and Q8 KV on CUDA."),
 )
+WINDOWS_NATIVE_MTP_COHORTS = tuple(
+    (f"windows-{host.lower()}-xylolabs-native-64k", f"Qwen4 full-CUDA native Hermes on Windows 3090 {host}",
+     "Three fresh-process dependency-stages trials per arm at a 64,000-token cap using Q4_0 KV and Low reasoning. "
+     "Rates are median provider decode over each complete multi-request native trial. Generated lengths vary.")
+    for host in ("A", "B")
+)
 WINDOWS_GGUF_COHORT = (
     "windows-gguf-16k", "Qwen4 and SelfForge GGUF on RTX 3090 at 16K",
     "Three code samples per tier on Windows 3090 A. Both use llama.cpp CUDA, Q8 KV, "
@@ -186,6 +192,11 @@ WINDOWS_STRATA_COHORT = (
     "windows-strata-16k", "Strata checkpoint stacks on RTX 3090 at 16K",
     "Three fresh code samples per tier on Windows 3090 B with the official SM86 build. "
     "The two stacks use different checkpoint layouts and native engine paths.",
+)
+MAC_STRATA_Q4_LITE_COHORT = (
+    "mac-b-strata-q4-lite-64k", "Strata Q4 Lite suffix qualification on Mac B",
+    "Unsloth UD-Q4_K_XL converted trunk, Strata 0.1.83 Metal Q4 Lite geometry, 65,536-token slot, "
+    "bounded expert cache and suffix speculation 2. The guard stopped the medium tier before recall or native trials.",
 )
 
 QWEN = ("Qwen4-35B-A3B · Unsloth GGUF", "qwen4-unsloth-gguf")
@@ -590,6 +601,45 @@ def windows_xylolabs_rows():
         yield comparison_row("windows-a-xylolabs-64k-ledger", QWEN_XYLOLABS, "b13373 · Full CUDA · Q8 KV",
                              "Windows 3090 A", WINDOWS_XYLOLABS_COHORTS[2][0], results, ledger_file,
                              "docs/windows-placement-and-mac-optimization.md#windows-3090-a-full-vram-64k-retrieval")
+
+
+def windows_native_mtp_rows():
+    method = "docs/windows-placement-and-mac-optimization.md#matched-native-mtp3-on-both-rtx-3090s"
+    for host, cohort in zip(("A", "B"), WINDOWS_NATIVE_MTP_COHORTS):
+        filename = f"inference-watch/2026-12-18-windows-{host.lower()}-xylolabs-native-64k-mtp3-ab.json"
+        if not (ROOT / "results" / filename).is_file():
+            continue
+        report = result_file(filename)
+        for arm, label in (("baseline", "Draft Off"), ("mtp3", "MTP3")):
+            summary = report["summary"][arm]
+            completed = [trial for trial in report["trials"] if trial["mode"] == arm and trial["status"] == "complete"]
+            passed = sum(bool(trial["native"]["passed"]) for trial in completed)
+            notes = [f"Native acceptance {passed}/{summary['attempted']}."]
+            if summary["completed"]:
+                notes.append(f"Median wall {summary['wall_s']['median']:.2f} s.")
+                notes.append(f"End-to-end {summary['end_to_end_tok_s']['median']:.2f} tok/s.")
+            rate = summary.get("provider_decode_tok_s", {}).get("median") if summary["completed"] == summary["attempted"] else None
+            results = {"variable": cell(rate, "Varied multi-turn input", len(completed), note=" ".join(notes))}
+            yield comparison_row(f"windows-{host.lower()}-native-64k-{arm}", QWEN_XYLOLABS,
+                                 f"b13373 · Full CUDA · Q4 KV · {label} · Hermes Low", f"Windows 3090 {host}",
+                                 cohort[0], results, filename, method)
+
+
+def mac_strata_q4_lite_rows():
+    filename = "inference-watch/2026-12-18-mac-b-strata-q4-lite-admission.json"
+    if not (ROOT / "results" / filename).is_file():
+        return
+    work = result_file(filename)["measurement"]["workloads"]
+    results = {}
+    for workload, tier in CODE_TIERS.items():
+        samples = work[workload]["samples"]
+        if samples:
+            results[tier] = api_cell(samples, note=work[workload].get("status"))
+        else:
+            results[tier] = cell(None, "Unrecorded", 0, note="Memory guard stopped the preceding tier.")
+    yield comparison_row("mac-b-strata-q4-lite-64k", QWEN, "Strata 0.1.83 Metal · suffix 2 · bounded experts",
+                         "Mac B", MAC_STRATA_Q4_LITE_COHORT[0], results, filename,
+                         "docs/windows-placement-and-mac-optimization.md#strata-q4-lite-admission-on-mac-b")
 
 
 def windows_strata_rows():
@@ -1055,6 +1105,9 @@ def build():
     windows_seppia_placement = list(windows_seppia_placement_rows())
     windows_xylolabs = list(windows_xylolabs_rows())
     xylolabs_cohorts = {row["cohort"] for row in windows_xylolabs}
+    windows_native_mtp = list(windows_native_mtp_rows())
+    native_mtp_cohorts = {row["cohort"] for row in windows_native_mtp}
+    mac_strata_q4_lite = list(mac_strata_q4_lite_rows())
     windows_repository = list(windows_repository_rows("64k", WINDOWS_REPOSITORY_COHORT))
     windows_repository_128k = list(windows_repository_rows("128k", WINDOWS_REPOSITORY_128K_COHORT))
     windows_strata = list(windows_strata_rows())
@@ -1071,8 +1124,8 @@ def build():
         *repository, *ora_quant, *flint_qualification, *gmlx, *splash_release, *splash_release_worker, *splash_release_context,
         *splash_release_long_context, *splash_expert16, *splash_expert16_128k, *splash_expert16_256k,
         *qwegn, *qwegn_ledger, *qwegn_0542_ledger, *qwegn_draft_coding, *qwegn_draft_ledger, *luceloop,
-        *windows_exl3, *windows_exl3_placement, *windows_seppia_placement, *windows_xylolabs, *windows_gguf, *windows_repository,
-        *windows_repository_128k, *windows_strata, *windows_cuda_graphs,
+        *windows_exl3, *windows_exl3_placement, *windows_seppia_placement, *windows_xylolabs, *windows_native_mtp, *windows_gguf, *windows_repository,
+        *windows_repository_128k, *windows_strata, *windows_cuda_graphs, *mac_strata_q4_lite,
         *splash_rows(), *standard_api_rows(),
         *stack_rows(), *mtp_depth_rows(), *rpc_rows(),
         *ornith_prefix_rows(), *special_runtime_rows(),
@@ -1099,11 +1152,13 @@ def build():
         *((WINDOWS_EXL3_PLACEMENT_COHORT,) if windows_exl3_placement else ()),
         *((WINDOWS_SEPPIA_PLACEMENT_COHORT,) if windows_seppia_placement else ()),
         *(cohort for cohort in WINDOWS_XYLOLABS_COHORTS if cohort[0] in xylolabs_cohorts),
+        *(cohort for cohort in WINDOWS_NATIVE_MTP_COHORTS if cohort[0] in native_mtp_cohorts),
         *((WINDOWS_GGUF_COHORT,) if windows_gguf else ()),
         *((WINDOWS_CUDA_GRAPHS_COHORT,) if windows_cuda_graphs else ()),
         *((WINDOWS_REPOSITORY_COHORT,) if windows_repository else ()),
         *((WINDOWS_REPOSITORY_128K_COHORT,) if windows_repository_128k else ()),
         *((WINDOWS_STRATA_COHORT,) if windows_strata else ()),
+        *((MAC_STRATA_Q4_LITE_COHORT,) if mac_strata_q4_lite else ()),
         *COHORTS,
     )
     used_tiers = {tier for row in rows for tier in row["results"]}

@@ -11,7 +11,7 @@ import re
 import shutil
 import subprocess
 import sys
-from tempfile import NamedTemporaryFile, gettempdir
+from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -155,89 +155,113 @@ def fetch_json(url, token):
         return None, url, "API request did not complete"
 
 
-def git_refs(url, tracking, all_tags=True):
-    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
-    env.pop("GIT_CONFIG_COUNT", None)
-    env.pop("GIT_CONFIG_PARAMETERS", None)
-    query = ["HEAD", "refs/tags/*"] if all_tags else ["HEAD"]
-    for ref in tracking:
-        candidates = [ref] if ref.startswith("refs/") else [f"refs/heads/{ref}", f"refs/tags/{ref}"]
-        query.extend(candidates + [item + "^{}" for item in candidates if item.startswith("refs/tags/")])
-    try:
-        result = subprocess.run(
-            ["git", "-c", "credential.helper=", "-c", "protocol.allow=never", "-c", "protocol.https.allow=always",
-             "ls-remote", "--symref", "--sort=-version:refname", url, *query],
-            env=env, cwd=gettempdir(), capture_output=True, text=True, timeout=28)
-    except (OSError, subprocess.TimeoutExpired):
-        return {}, {}, "Git reference lookup timed out or was unavailable"
-    if result.returncode:
-        return {}, {}, f"Git reference lookup failed (exit {result.returncode})"
-    refs = {}
-    aliases = {}
-    for line in result.stdout.splitlines():
-        value, _, key = line.partition("\t")
-        if value.startswith("ref: "):
-            aliases[key] = value[5:]
-        elif REVISION.fullmatch(value):
-            refs[key] = value
-    if "HEAD" not in refs:
-        return refs, aliases, "Default branch revision unavailable"
-    return refs, aliases, None
+def version_key(tag):
+    return tuple((1, int(part)) if part.isdigit() else (0, part)
+                 for part in re.split(r"(\d+)", tag))
 
 
-def git_snapshot(entry, token):
-    release_api = f"https://api.github.com/repos/{entry['name']}/releases?per_page=8"
-    releases, final_url, issue = fetch_json(release_api, token)
-    errors = [f"Releases: {issue}"] if issue else []
-    final_parts = urlsplit(final_url).path.split("/")
-    canonical = (f"https://github.com/{final_parts[2]}/{final_parts[3]}"
-                 if final_parts[:2] == ["", "repos"] and len(final_parts) >= 5 else entry["url"])
-    if final_parts[:2] == ["", "repositories"] and len(final_parts) >= 3 and final_parts[2].isdigit():
-        metadata, _, problem = fetch_json(f"https://api.github.com/repositories/{final_parts[2]}", token)
-        if metadata and metadata.get("full_name"):
-            canonical = f"https://github.com/{metadata['full_name']}"
-        elif problem:
-            errors.append(f"Canonical source: {problem}")
-    published = [r for r in releases or [] if r.get("tag_name") and r.get("published_at") and not r.get("draft")]
-    published.sort(key=lambda item: item["published_at"], reverse=True)
-    stable = next((r for r in published if not r["prerelease"]), None)
+def git_snapshot(entry, token, previous=None):
+    """Resolve public GitHub releases and refs using only authenticated REST API reads."""
+    if not token:
+        return {}, ["Authenticated GitHub API token unavailable"]
+    name = entry["name"]
+    api = f"https://api.github.com/repos/{name}"
+    errors = []
+
+    def get(suffix, expected=()):
+        data, _, error = fetch_json(api + suffix, token)
+        if error and error not in expected:
+            errors.append(f'{suffix.split("?")[0] or "Repository"}: {error}')
+        return data
+
+    metadata = get("") or {}
+    if not metadata:
+        return {}, errors
+    if metadata.get("private"):
+        return {}, ["Repository is no longer public"]
+    name = metadata.get("full_name") or name
+    api = f"https://api.github.com/repos/{name}"
+    branch = metadata.get("default_branch")
+    head_info = get("/commits/" + quote(branch, safe="")) if branch else None
+    head = (head_info or {}).get("sha")
+    if not head:
+        errors.append("Default branch revision unavailable")
+
+    tag_rows = get("/tags?per_page=100") or []
+    tags = {row["name"]: row["commit"]["sha"] for row in tag_rows
+            if row.get("name") and row.get("commit", {}).get("sha")}
+    missing_tags = set()
+
+    def tag_sha(tag):
+        if tag in tags:
+            return tags[tag]
+        if tag in missing_tags:
+            return None
+        ref = get("/git/ref/tags/" + quote(tag, safe=""), ("HTTP 404", "HTTP 422")) or {}
+        target = ref.get("object") or {}
+        # Exact ref names avoid branch/tag collisions. Peel annotated tags to a commit.
+        visited = set()
+        while target.get("type") == "tag" and target.get("sha") not in visited:
+            sha = target.get("sha")
+            visited.add(sha)
+            target = (get("/git/tags/" + quote(sha, safe="")) or {}).get("object") or {}
+        if target.get("type") == "commit" and target.get("sha"):
+            tags[tag] = target["sha"]
+            return target["sha"]
+        missing_tags.add(tag)
+        return None
+
+    releases = get("/releases?per_page=8") or []
+    published = sorted((release for release in releases if release.get("tag_name") and
+                        release.get("published_at") and not release.get("draft")),
+                       key=lambda release: release["published_at"], reverse=True)
+    stable = next((release for release in published if not release.get("prerelease")), None)
     if published and stable is None:
-        stable, _, problem = fetch_json(f"https://api.github.com/repos/{entry['name']}/releases/latest", token)
-        if problem not in (None, "HTTP 404"):
-            errors.append(f"Stable release: {problem}")
-    refs, aliases, issue = git_refs(canonical, entry["tracking_refs"])
-    tag = next((key.removeprefix("refs/tags/") for key in refs
-                if key.startswith("refs/tags/") and not key.endswith("^{}")), None)
-    if issue:
-        needed = [f"refs/tags/{r['tag_name']}" for r in (published[:1] + ([stable] if stable else []))]
-        refs, aliases, retry_issue = git_refs(canonical, entry["tracking_refs"] + needed, all_tags=False)
-        errors.append(retry_issue or "Full tag listing unavailable; targeted revision checks passed")
-
-    def tag_sha(name):
-        return refs.get(f"refs/tags/{name}^{{}}") or refs.get(f"refs/tags/{name}")
+        stable = get("/releases/latest", ("HTTP 404",))
 
     def release_info(release):
-        name = release["tag_name"]
-        return {"version": name, "revision": tag_sha(name), "published_at": release["published_at"],
+        if not release:
+            return None
+        tag = release["tag_name"]
+        revision = tag_sha(tag)
+        if not revision:
+            errors.append(f"Release tag revision unavailable: {tag}")
+        return {"version": tag, "revision": revision, "published_at": release["published_at"],
                 "prerelease": bool(release.get("prerelease"))}
+
+    latest = release_info(published[0]) if published else None
+    stable = release_info(stable)
+    previous_tag = ((previous or {}).get("latest_tag") or {}).get("version")
+    if previous_tag:
+        tag_sha(previous_tag)
+
+    def branch_sha(target):
+        if target == branch:
+            return head
+        data = get("/git/ref/heads/" + quote(target, safe=""), ("HTTP 404", "HTTP 422")) or {}
+        ref = data.get("object") or {}
+        return ref.get("sha") if ref.get("type") == "commit" else None
 
     picked = {}
     for ref in entry["tracking_refs"]:
-        candidates = [ref] if ref.startswith("refs/") else [f"refs/heads/{ref}", f"refs/tags/{ref}"]
-        resolved = next((refs.get(key + "^{}") or refs[key] for key in candidates if key in refs), None)
-        if resolved:
-            picked[ref] = resolved
-    data = {
-        "canonical_url": canonical,
-        "head": refs.get("HEAD"),
-        "head_branch": aliases.get("HEAD", "").removeprefix("refs/heads/"),
-        "latest_tag": {"version": tag, "revision": tag_sha(tag)} if tag else None,
-        "latest_release": release_info(published[0]) if published else None,
-        "stable_release": release_info(stable) if stable else None,
-        "tracked_refs": picked,
-        "unresolved_refs": sorted(set(entry["tracking_refs"]) - picked.keys()) if not issue else [],
-    }
-    return data, errors
+        pull = re.fullmatch(r"refs/pull/(\d+)/head", ref)
+        if pull:
+            data = get("/pulls/" + pull.group(1), ("HTTP 404", "HTTP 410")) or {}
+            value = data.get("head", {}).get("sha")
+        elif ref.startswith("refs/tags/"):
+            value = tag_sha(ref.removeprefix("refs/tags/"))
+        elif ref.startswith("refs/heads/"):
+            value = branch_sha(ref.removeprefix("refs/heads/"))
+        else:
+            value = branch_sha(ref) or tag_sha(ref)
+        if value:
+            picked[ref] = value
+
+    tag = max(tags, key=version_key) if tags else None
+    return {"canonical_url": f"https://github.com/{name}", "head": head, "head_branch": branch,
+            "latest_tag": {"version": tag, "revision": tags[tag]} if tag else None,
+            "latest_release": latest, "stable_release": stable, "tracked_refs": picked,
+            "unresolved_refs": sorted(set(entry["tracking_refs"]) - picked.keys()) if not errors else []}, errors
 
 
 def hub_snapshot(entry):
@@ -292,14 +316,16 @@ def differences(previous, current):
 
 
 def checked(entry, previous, token):
-    data, errors = git_snapshot(entry, token) if entry["kind"] == "github" else hub_snapshot(entry)
     old_head = previous.get("current") or {}
+    data, errors = git_snapshot(entry, token, old_head) if entry["kind"] == "github" else hub_snapshot(entry)
     observed = bool(data.get("head") or data.get("latest_release") or data.get("latest_tag"))
     if errors:
         for key in ("latest_release", "stable_release", "latest_tag"):
             old_value, new_value = old_head.get(key), data.get(key)
             if old_value and new_value and equivalent(old_value, new_value) and not new_value.get("revision"):
                 data[key] = {**new_value, "revision": old_value.get("revision")}
+        if data.get("tracked_refs"):
+            data["tracked_refs"] = {**old_head.get("tracked_refs", {}), **data["tracked_refs"]}
         data = {**old_head, **{key: value for key, value in data.items() if value}}
     stamp = now()
     changes = differences(old_head, data) if observed else []
@@ -382,7 +408,15 @@ def main():
     args = parser.parse_args()
     previous = json.loads(args.output.read_text()) if args.output.exists() else {}
     old_entries = {key: row for row in previous.get("entries", []) for key in (row["key"], *row.get("aliases", []))}
-    entries = discover(ROOT, json.loads(CURATED.read_text(encoding="utf-8")))
+    discovered = discover(ROOT, json.loads(CURATED.read_text(encoding="utf-8")))
+    inventory = {}
+    for row in [*previous.get("entries", []), *discovered]:
+        entry = inventory.setdefault(row["key"], {field: row[field] for field in ("key", "kind", "name", "url")})
+        for field in ("references", "referenced_in", "tracking_refs", "pins"):
+            entry[field] = sorted(set(entry.get(field, [])) | set(row.get(field, [])))
+        if row.get("aliases"):
+            entry["aliases"] = sorted(set(entry.get("aliases", [])) | set(row["aliases"]))
+    entries = [inventory[key] for key in sorted(inventory)]
     if args.inventory_only:
         rows = [{**old_entries.get(entry["key"], {"status": "Unchecked"}), **entry} for entry in entries]
     else:

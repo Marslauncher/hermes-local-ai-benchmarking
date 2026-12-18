@@ -1,5 +1,7 @@
 # Standalone fleet architecture and optimization research
 
+[December 18 follow-up research, verified new releases and exact candidate pins](dec18-source-scan.md). The candidate queue includes NemoChonk Nano 95B-A7B standalone admission and placement arms.
+
 Research snapshot **December 17, 2026 Central / December 18 UTC**. Two 48 GiB M5 Pro Macs and two independent 24 GiB RTX 3090 systems (Windows A, 64 GiB DDR5-5600; Windows B, 128 GiB DDR4-3600 rated, 3568 measured). Each ranking describes test priority on its hardware. Publisher claims, prior fleet measurements, and fit estimates are distinguished. A model download size alone cannot establish resident-memory feasibility or supported context.
 
 [Apple artifact-level JSON](../benchmarks/architecture-sweep/apple-model-ranking.json) · [Windows artifact-level JSON](../benchmarks/architecture-sweep/windows-ranked-research.json) · [Source version tracker](https://marslauncher.github.io/mac-hermes-local-ai/source-watch/) · [Fleet workload methods](fleet-benchmarks.md) · [Windows reproduction scripts](../benchmarks/architecture-sweep/windows-reproduction.md) · [Mac runtime reproduction](../benchmarks/top-runtime-sweep/README.md) · [Runtime and placement methods](windows-placement-and-mac-optimization.md)

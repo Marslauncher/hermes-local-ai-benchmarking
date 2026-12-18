@@ -21,6 +21,56 @@ class SourceWatchTests(TestCase):
         self.assertEqual(pull["ref"], "refs/pull/477/head")
         self.assertEqual(raw["pin"], "abc1234")
 
+    def test_github_uses_authenticated_api_for_branch_tag_and_pull(self):
+        base = "https://api.github.com/repos/Owner/Repo"
+        entry = {"name": "Owner/Repo", "tracking_refs": ["refs/pull/10/head", "refs/tags/v2.0", "refs/heads/feature/x", "release-branch", "removed"]}
+        responses = {
+            "": {"full_name": "Owner/Repo", "private": False, "default_branch": "main"},
+            "/commits/main": {"sha": "main-sha"},
+            "/tags?per_page=100": [{"name": "v1.9", "commit": {"sha": "old-sha"}}],
+            "/releases?per_page=8": [{"tag_name": "v2.0", "published_at": "2026-12-18T00:00:00Z", "prerelease": False}],
+            "/git/ref/tags/v2.0": {"object": {"type": "tag", "sha": "tag-object"}},
+            "/git/tags/tag-object": {"object": {"type": "commit", "sha": "release-sha"}},
+            "/pulls/10": {"head": {"sha": "pull-sha"}},
+            "/git/ref/heads/feature%2Fx": {"object": {"type": "commit", "sha": "feature-sha"}},
+            "/git/ref/heads/release-branch": {"object": {"type": "commit", "sha": "branch-sha"}},
+        }
+
+        def fetch(url, token):
+            self.assertEqual(token, "authenticated")
+            self.assertTrue(url.startswith(base))
+            value = responses.get(url.removeprefix(base))
+            return value, url, None if value is not None else "HTTP 404"
+
+        with mock.patch.object(WATCH, "fetch_json", side_effect=fetch):
+            snapshot, errors = WATCH.git_snapshot(entry, "authenticated")
+        self.assertEqual(errors, [])
+        self.assertEqual(snapshot["head"], "main-sha")
+        self.assertEqual(snapshot["stable_release"]["revision"], "release-sha")
+        self.assertEqual(snapshot["latest_tag"], {"version": "v2.0", "revision": "release-sha"})
+        self.assertEqual(snapshot["tracked_refs"], {"refs/pull/10/head": "pull-sha", "refs/tags/v2.0": "release-sha",
+                                                      "refs/heads/feature/x": "feature-sha", "release-branch": "branch-sha"})
+        self.assertEqual(snapshot["unresolved_refs"], ["removed"])
+
+    def test_github_requires_token_and_public_metadata(self):
+        entry = {"name": "Owner/Repo", "tracking_refs": []}
+        with mock.patch.object(WATCH, "fetch_json") as fetch:
+            self.assertEqual(WATCH.git_snapshot(entry, None)[0], {})
+            fetch.assert_not_called()
+        with mock.patch.object(WATCH, "fetch_json", return_value=({"private": True}, "", None)) as fetch:
+            snapshot, errors = WATCH.git_snapshot(entry, "authenticated")
+            self.assertEqual(snapshot, {})
+            self.assertEqual(errors, ["Repository is no longer public"])
+            fetch.assert_called_once()
+
+    def test_partial_ref_outage_keeps_previously_verified_refs(self):
+        earlier = {"current": {"head": "old", "tracked_refs": {"branch": "branch-old", "pull": "pull-old"}}}
+        partial = {"head": "new", "tracked_refs": {"branch": "branch-new"}}
+        with mock.patch.object(WATCH, "git_snapshot", return_value=(partial, ["API rate limit"])):
+            row = WATCH.checked({"kind": "github"}, earlier, "authenticated")
+        self.assertEqual(row["status"], "Partial")
+        self.assertEqual(row["current"]["tracked_refs"], {"branch": "branch-new", "pull": "pull-old"})
+
     def test_tracks_hub_repository_types_and_named_revisions(self):
         space = WATCH.normalize("https://huggingface.co/spaces/Owner/Demo/tree/dev")
         self.assertEqual(space["key"], "space:Owner/Demo")

@@ -1,0 +1,19 @@
+The dashboard has been delivered. Here's a summary of what was built:
+
+**Deliverable:** `dashboard.html` (15,184 bytes) — a single self-contained HTML file that works offline by opening in any browser.
+
+**Fixture data embedded inline** from `devices.json`: all 6 devices across the four /24 subnets with latency history, ports, vendor/manufacturer, and online/offline status.
+
+**Implemented selectors and behavior:**
+- **`#hide-offline`** checkbox — unchecked on first load; when checked, hides offline devices (Camera, Bench sensor)
+- **`#subnet-filter`** select — values: `all`, `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`, `198.18.0.0/24`
+- **`.device-row`** rows — each with `data-ip` attribute, `.device-select` checkbox, and `.details-button`
+- **`#scan-selected`** button — simulates a scan from fixture ports; renders selected IPs and open port numbers in `#scan-results`
+- **`.details-button`** per row — reveals per-IP details and latency history inside `#device-detail`
+- **SVG historical graphs** — miniature bar charts of the 6-sample latency history for each device
+- **Global counts** — `#total-count` (6), `#online-count` (4), `#offline-count` (2)
+- **Offline indicator** — red left border and red badge on offline devices
+
+**Design:** Four subnets visually separated with colored section headers (blue, green, orange, purple). All controls have labels and accessible button names. No external scripts or assets; no live network scans or API requests.
+
+**Verification:** Static elements confirmed present in the file; fixture data verified embedded; page is self-contained and offline-capable.

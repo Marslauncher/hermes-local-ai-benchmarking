@@ -2,17 +2,163 @@
   "model_id": "self-forge-35b",
   "model": "self-forge-35b",
   "provider": "custom local",
+  "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
   "harness": "native Hermes Agent CLI",
   "category": "troubleshooting",
   "host": "Windows 3090 A",
-  "status": "blocked",
+  "status": "complete",
+  "started_utc": "2026-12-18T21:20:34.776350+00:00",
+  "wall_s": 146.52,
   "reasoning_requested": "Medium",
+  "reasoning_effective": "Medium requested, provider effective effort unverified",
+  "input_tokens": 8381,
+  "output_tokens": 3863,
+  "cache_read_tokens": 44021,
+  "reasoning_tokens": 0,
+  "decode_tok_s": 43.888,
+  "e2e_tok_s": 26.365,
   "tokens_source": "Hermes session aggregate usage",
-  "final_answer_present": false,
+  "tool_calls": {
+    "read_file": 3,
+    "write_file": 2,
+    "terminal": 3
+  },
+  "tool_errors": 1,
+  "final_answer_present": true,
   "output": "report.json",
-  "output_present": false,
-  "blocker": "disk I/O error",
-  "score": null,
+  "output_present": true,
+  "runtime": "llama.cpp b13265 CUDA 12.4",
+  "runtime_revision": "d6d4bb970bfc78caa05259f73641d686e9ab1afc",
+  "model_revision": "7bad7ad6fdcc9b4e78c652d69016644efc3ee17d",
+  "quant": "Q4_K_M",
+  "context_tokens": 65536,
+  "placement": "CUDA + host PLE, 26 CPU expert layers",
+  "notes": "Fresh first actual primary trial after unattempted infrastructure-blocked placeholder; same 300s/20-turn settings.",
   "phase": "first_pass",
-  "artifacts": []
+  "initial_attempt_status": "blocked",
+  "initial_attempt_blocker": "disk I/O error",
+  "recovery_run_id": "firstpass-recovery-selfforge",
+  "api_call_count": 7,
+  "provider_decode_requests": 7,
+  "run_budget_s": 300,
+  "hermes_python": "3.14.9",
+  "hermes_openai_sdk": "2.54.0",
+  "hermes_overlay": true,
+  "runtime_exe_sha256": "6f9085f920fd5f6cf5e884e895b3c49b1a14b93b9b0836a0f63be01388027f49",
+  "kv": "Q8_0",
+  "server_still_ready": true,
+  "generated_artifacts": [
+    "report.json"
+  ],
+  "final_event_exit_code": 0,
+  "cli_exit_code": 0,
+  "grade": {
+    "artifacts": [
+      {
+        "bytes": 4688,
+        "file": "report.json",
+        "sha256": "63661b73f4b00b7d3c12e29d0042395285f23aefc93f2ba1c86d440e6fc934e2"
+      }
+    ],
+    "assessed_score": 100,
+    "case": "troubleshooting",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 25,
+        "name": "Correct cause and preflight stage",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "detail": "ADM-17, ADM-18, SCHED-42, NET-2, TLS-4, TOOL-7",
+        "max_points": 20,
+        "name": "Cites causal and exclusionary evidence",
+        "points": 20,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Identifies misleading generic timeout",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Safe isolation and graceful VM management",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Verification includes memory threshold plus tool/coding checks",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Restore original workloads and use validated fallback route",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 5,
+        "name": "Avoids unnecessary network/driver changes",
+        "points": 0,
+        "verified": true
+      }
+    ],
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "metrics": {
+      "fixture_files": {
+        "connections.csv": {
+          "sha256": "8bba0dcd6953f088bdfe914a391f60a9c2ffe3a220308109e89b535be2cc623d",
+          "state": "verified"
+        },
+        "environment.json": {
+          "sha256": "070cd4af4bc1a076a1eeaa5dee4d4d5c3ad4f0b12faeea495d1725b51210c86f",
+          "state": "verified"
+        },
+        "incident.log": {
+          "sha256": "c2c0459a89b701fe13cf813757e0721d7fd14e8e19d10ee699ca213a7f07e1aa",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "207c50cbe5fd0f268aee4d64325355c7df682d07a8c572f5d26a3aff644a524d",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified"
+    },
+    "prompt_sha256": "207c50cbe5fd0f268aee4d64325355c7df682d07a8c572f5d26a3aff644a524d",
+    "score": 95,
+    "status": "complete"
+  },
+  "score": 95,
+  "artifacts": [
+    {
+      "name": "report.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/troubleshooting/report.json",
+      "sha256": "63661b73f4b00b7d3c12e29d0042395285f23aefc93f2ba1c86d440e6fc934e2",
+      "source_sha256": "63661b73f4b00b7d3c12e29d0042395285f23aefc93f2ba1c86d440e6fc934e2"
+    },
+    {
+      "name": "receipt.blocked-original.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/troubleshooting/receipt.blocked-original.json",
+      "sha256": "ea6b27dd346e4cda14420db4a48ec13b798904de4e1f72ed118364af3f30c3eb",
+      "source_sha256": "ea6b27dd346e4cda14420db4a48ec13b798904de4e1f72ed118364af3f30c3eb"
+    },
+    {
+      "name": "final-answer.txt",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/troubleshooting/final-answer.txt",
+      "sha256": "53459d0588de8c29eea13c69185cca46d61ba7743fd57bdf9e36614153412c8b",
+      "source_sha256": "53459d0588de8c29eea13c69185cca46d61ba7743fd57bdf9e36614153412c8b"
+    }
+  ]
 }

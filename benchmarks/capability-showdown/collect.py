@@ -18,7 +18,7 @@ FILES={
  'dashboards':('dashboard.html',),
  'object_design':('design.json',),
 }
-METRICS=('model_id','model','provider','reported_model','hermes_revision','harness','category','host','status','started_utc','ended_utc','exit_code','wall_s','reasoning_requested','reasoning_effective','input_tokens','output_tokens','cache_read_tokens','cache_write_tokens','reasoning_tokens','decode_tok_s','e2e_tok_s','first_visible_s','tokens_source','tool_calls','tool_errors','prompt_sha256','final_answer_present','output','output_present','runtime','runtime_revision','model_revision','quant','context_tokens','placement','notes','budget_s','phase','blocker','infrastructure_note','shared_workflow_budget_s','outer_timeout_s','observed_partial_output_tokens','observed_partial_input_tokens','observed_partial_provider_calls','partial_provider_request_s','partial_provider_request_tok_s','reasoning_route_mapped','reasoning_scope','exact_route_verified','provider_api_calls','provider_request_tok_s','provider_request_scope','provider_requests','reasoning_tokens_scope','delegated_output_tokens','delegated_reasoning_tokens','transport_idle_watchdog_s','provider_routes','initial_attempt_status','initial_attempt_blocker','recovery_run_id','cumulative_wall_s','cumulative_output_tokens','continuation_wall_s','continuation_output_tokens','continuation_scope','run_id','api_call_count','provider_decode_requests','run_budget_s','hermes_python','hermes_openai_sdk','hermes_overlay','runtime_exe_sha256','kv','server_still_ready','generated_artifacts','final_event_exit_code','cli_exit_code')
+METRICS=('model_id','model','provider','reported_model','hermes_revision','harness','category','host','status','started_utc','ended_utc','exit_code','wall_s','reasoning_requested','reasoning_effective','input_tokens','output_tokens','cache_read_tokens','cache_write_tokens','reasoning_tokens','decode_tok_s','e2e_tok_s','first_visible_s','tokens_source','tool_calls','tool_errors','prompt_sha256','final_answer_present','output','output_present','runtime','runtime_revision','model_revision','quant','context_tokens','placement','notes','budget_s','phase','blocker','infrastructure_note','shared_workflow_budget_s','outer_timeout_s','observed_partial_output_tokens','observed_partial_input_tokens','observed_partial_provider_calls','partial_provider_request_s','partial_provider_request_tok_s','reasoning_route_mapped','reasoning_scope','exact_route_verified','provider_api_calls','provider_request_tok_s','provider_request_scope','provider_requests','reasoning_tokens_scope','delegated_output_tokens','delegated_reasoning_tokens','transport_idle_watchdog_s','provider_routes','initial_attempt_status','initial_attempt_blocker','recovery_run_id','cumulative_wall_s','cumulative_output_tokens','continuation_wall_s','continuation_output_tokens','continuation_scope','run_scope','continuation_from','additional_budget_s','continuation_outer_timeout_s','frozen_policy_retained','additional_tool_calls','cumulative_api_call_count','cumulative_input_tokens','cumulative_e2e_tok_s','prior_session_usage','continuation_prompt_sha256','run_id','api_call_count','provider_decode_requests','run_budget_s','hermes_python','hermes_openai_sdk','hermes_overlay','runtime_exe_sha256','kv','server_still_ready','generated_artifacts','final_event_exit_code','cli_exit_code')
 PRIVATE_PATTERNS=[re.compile(p,re.I) for p in [r'(?m)-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----',r'(?<![a-z0-9])(?:sk-proj-|sk-ant-|ghp_|gho_|github_pat_)[a-z0-9_-]{20,}',r'(?i)["\']?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|authorization)["\']?\s*[:=]\s*["\']?[A-Za-z0-9_./+-]{25,}']]
 
 def safe_text(source):
@@ -98,6 +98,10 @@ def main():
             review=json.loads(review_path.read_text());sanitized['visual_review']=review
             item=stage_artifact(review_path,out,public_rel)
             if item:artifacts.append(item)
+        if args.phase!='first_pass' and rec.get('api_call_count')==0 and rec.get('cli_exit_code')==3:
+            sanitized['status']='blocked';sanitized['score']=None
+            sanitized['notes']='Native continuation encountered a lost-turn admission fence before any provider request. Grade snapshot describes the original unchanged artifact; no new capability score.'
+            sanitized['grade_scope']='prior artifact snapshot only'
         sanitized['phase']=args.phase
         sanitized['artifacts']=artifacts
         # Audit the receipt text before writing public files. Private absolute paths are replaced.
@@ -112,6 +116,8 @@ def main():
         if not cell.get('provider_api_calls') and sanitized.get('api_call_count') is not None:cell['provider_api_calls']=sanitized['api_call_count']
         if sanitized.get('initial_attempt_blocker'):
             cell['notes']='Recovered previously unattempted case after infrastructure error: '+str(sanitized['initial_attempt_blocker'])
+        if sanitized.get('run_scope') and args.phase!='first_pass' and sanitized.get('score') is not None:
+            cell['notes']=str(sanitized.get('run_scope'))+f'; cumulative wall {sanitized.get("cumulative_wall_s","unreported")}s; cumulative generated {sanitized.get("cumulative_output_tokens","unreported")} tokens.'
         if sanitized.get('infrastructure_note') or sanitized.get('blocker'):
             cell['notes']=str(sanitized.get('infrastructure_note') or sanitized.get('blocker'))
         if sanitized.get('visual_review'):

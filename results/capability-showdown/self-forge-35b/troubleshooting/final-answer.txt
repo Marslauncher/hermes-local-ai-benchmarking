@@ -1,0 +1,9 @@
+Done. `report.json` is written in the case directory and validated (JSON parses; all required fields present: 8 evidence items, 5 mitigation steps, 5 verification steps).
+
+**Diagnosis:** `admission_memory` at the `preflight` stage. The new checkpoint needs 22418 MiB weights+KV plus a 768 MiB reserve, but only 6950 MiB is free after the nightly VM worker took ~17.5 GiB (log line 5, ADM-17). Admission is denied before any decoder starts (line 6; connections.csv `decoder_request=not_started`), so the rollout never reaches generation.
+
+**Red herring:** the client-visible "network timeout" (line 7) — a generic gateway error mapping. DNS resolved in 2ms and TLS is valid for 72d (lines 3–4), so network is ruled out; tool_calls=0 and driver health OK rule out tool_loop and gpu_driver.
+
+**Mitigation highlights:** keep the validated previous route serving (ALT-2: 3/3 gate, 5120 MiB need), gracefully save/pause the nightly VM worker via the approved control to free ~16.5 GiB, re-run the preflight with threshold free ≥ 23186 MiB before retry, shrink the checkpoint or use a maintenance window if still short, and fix the error mapping. Verification covers admission acceptance, first-token/TTFT, retry storm stopping, quality gate, and sustained VRAM headroom. Rollback returns to the previous route and restores VM state via the graceful control.
+
+**Safe alternative (no network/firewall changes):** serve from the already-validated previous route while the new checkpoint's memory budget is fixed.

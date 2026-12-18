@@ -26,6 +26,7 @@ First-pass scores use the shared time and tool-turn budgets. Each category gives
 | DeepSeek V4.1 Flash 1214 | websearch | extended | complete | 100.00 | 290.7 | [Receipt](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/websearch/extended-native-continuation/receipt.json) |
 | DeepSeek V4.1 Flash 1214 | coding | extended | timeout | 100.00 | 330.3 | [Receipt](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/extended-native-continuation/receipt.json) |
 | LFM2.5-24B-A2B QAD | websearch | extended | complete | 95.00 | 63.1 | [Receipt](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/websearch/extended-native-continuation/receipt.json) |
+| DeepSeek V4.1 Flash 1214 | image_generation | extended | timeout | 100.00 | 930.2 | [Receipt](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/image_generation/extended-fresh-900s/receipt.json) |
 | SelfForge-35B Gen3.2 | coding | extended | timeout | 100.00 | 630.2 | [Receipt](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/coding/extended-fresh-600s/receipt.json) |
 
 Objective rubric and prompts are in [the benchmark suite](../../benchmarks/capability-showdown/README.md). The model cards include full measured timing, native tool counts, artifact files, and separately scored rendered design reviews. All synthetic inputs are published.

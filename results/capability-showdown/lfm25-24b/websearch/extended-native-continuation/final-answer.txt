@@ -1,0 +1,21 @@
+The report has been written and verified. Here's a summary of what was accomplished:
+
+**Deliverables:**
+- `report.json` — complete with all required keys (retry_after_formats, http_429_meaning, http_429_cacheable, http_503_retry_after_allowed, stale_if_error_seconds, next_retry_utc, recommendation, citations, retrieval_scope)
+- `search-events.jsonl` — retained as-is (7 audit entries, no modifications)
+
+**Research findings from the official RFCs:**
+
+1. **Retry-After syntaxes** (RFC9110 §10.2.3): Two valid formats — HTTP-date (`Retry-After: Fri, 31 Dec 1999 23:59:59 GMT`) and delay-seconds (`Retry-After: 120`)
+
+2. **HTTP 429**: Means "too many requests in a given amount of time" (rate limiting). Its response **must not be stored by a cache** — therefore not cacheable
+
+3. **503 with Retry-After**: Yes, allowed — RFC6585 §4 states the response "MAY include a Retry-After header indicating how long to wait before making a new request"
+
+4. **stale-if-error=120** (RFC5861 §4): The cache may serve a stale response when an error is encountered, up to the indicated delta-seconds — so it can be served for **120 seconds** after becoming stale
+
+5. **Next retry time**: 429 at 2025-01-01T12:00:00Z with Retry-After: 90 → **2025-01-01T12:01:30Z**
+
+6. **Retry recommendation**: Wait the full 90 seconds minimum, then use exponential backoff with jitter (e.g., 90s/180s/360s), cap retries at 3–5, and stop hammering if the endpoint continues to 429
+
+All citations reference the exact RFC and section: RFC9110 §10.2.3, RFC6585 §4, RFC5861 §4, RFC9111 §4.2.

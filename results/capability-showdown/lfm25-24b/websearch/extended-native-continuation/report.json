@@ -1,0 +1,35 @@
+{
+  "retry_after_formats": [
+    "HTTP-date (e.g., Retry-After: Fri, 31 Dec 1999 23:59:59 GMT)",
+    "delay-seconds (a non-negative integer number of seconds, e.g., Retry-After: 120)"
+  ],
+  "http_429_meaning": "HTTP 429 means 'too many requests in a given amount of time' (rate limiting). The response representations MAY include details explaining the condition and MAY include a Retry-After header indicating how long to wait before making a new request.",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30Z",
+  "recommendation": "When a 429 response arrives with Retry-After: 90, wait at least 90 seconds before retrying. Do not retry immediately or on a fixed short interval (retry storms). Use exponential backoff with jitter (e.g., 90s, 180s, 360s) and cap the total number of retries to a small constant (3-5). Respect the Retry-After header as the minimum wait; do not retry sooner than that. If the same endpoint continues to 429, back off further or stop retrying rather than hammering the server.",
+  "citations": [
+    {
+      "rfc": "RFC9110",
+      "section": "10.2.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC6585",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.txt"
+    },
+    {
+      "rfc": "RFC5861",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861.txt"
+    },
+    {
+      "rfc": "RFC9111",
+      "section": "4.2",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.txt"
+    }
+  ],
+  "retrieval_scope": "All data retrieved from the supplied RFC Editor URLs via search_tool.py (RFC9110, RFC6585, RFC5861, RFC9111). No external public requests were made beyond the permitted tool. Input fixtures (prompt.txt, search_tool.py, search-events.jsonl) were not modified."
+}

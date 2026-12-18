@@ -25,5 +25,6 @@ First-pass scores use the shared time and tool-turn budgets. Each category gives
 | DeepSeek V4.1 Flash 1214 | agentic | extended | complete | 100.00 | 188.7 | [Receipt](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/agentic/extended-native-continuation/receipt.json) |
 | DeepSeek V4.1 Flash 1214 | websearch | extended | complete | 100.00 | 290.7 | [Receipt](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/websearch/extended-native-continuation/receipt.json) |
 | DeepSeek V4.1 Flash 1214 | coding | extended | timeout | 100.00 | 330.3 | [Receipt](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/extended-native-continuation/receipt.json) |
+| LFM2.5-24B-A2B QAD | websearch | extended | complete | 95.00 | 63.1 | [Receipt](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/websearch/extended-native-continuation/receipt.json) |
 
 Objective rubric and prompts are in [the benchmark suite](../../benchmarks/capability-showdown/README.md). The model cards include full measured timing, native tool counts, artifact files, and separately scored rendered design reviews. All synthetic inputs are published.

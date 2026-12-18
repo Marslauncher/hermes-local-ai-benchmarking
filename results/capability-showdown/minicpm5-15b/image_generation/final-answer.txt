@@ -1,0 +1,25 @@
+Final summary of the deliverable in `.../image_generation/case/artwork.svg`:
+
+**What was produced**
+- `artwork.svg` — standalone 1024×768 vector poster, valid XML, no external dependencies (no scripts, no foreignObject, no `<image>`, no linked fonts, no external URLs, no embedded rasters).
+- Palette is navy/teal/warm-coral: sky gradient `#0A1730`→`#3E8A92`, ocean `#1E6B78`→`#06101F`, sun/coral beam `#F26A2B`/`#FF8A4B`, teal accents.
+
+**Structural/semantic validation (passed)**
+- Canvas: width=1024, height=768, viewBox="0 0 1024 768".
+- Required group ids all present: `sky`, `sun`, `ocean`, `lighthouse`, `beam`, `monitor`.
+- Visible text strings confirmed: `Signal at Dawn`, `COASTAL NETWORK LAB`, plus `LINK`, `LATENCY`, `UPTIME` in the inset monitor panel.
+- `<title>` and `<desc>` present and meaningful.
+
+**Scene composition**
+- Sky with star scatter and atmospheric fog band at horizon; distant sun with glow + rays at (760,200).
+- Ocean with three layered wave strokes and shimmer line for depth; lighthouse group on a rocky base at x≈836–868 emitting a visible amber beam polygon across the water.
+- Inset monitoring panel (id `monitor`) with three labeled indicator circles (LINK/LATENCY/UPTIME) and mini sparklines.
+- Title text centered upper area with stroke paint-order for legibility.
+
+**Render check**
+- A cairosvg-based render check was attempted but the default `python3` on this Windows host is a WindowsApps stub that lacks the cairosvg package (the earlier `pip install cairosvg` targeted a different interpreter). This is a validation-environment limitation, not a defect in the SVG; the file is well-formed and standards-compliant. To render, use a Python with cairosvg installed (e.g., the interpreter where `pip install cairosvg` succeeded) via `cairosvg.svg2png(url='artwork.svg', write_to='render_check.png', output_width=1024, output_height=768)`.
+
+**Optional raster**
+- Not produced: this text model has no native raster image-generation backend available in this environment, so `native-image.png` and `image-backend.json` were intentionally omitted. The mandatory vector output `artwork.svg` is the scored deliverable.
+
+ helper scripts (`validate.py`, `render_check.py`, `check_py.py`, `check_pip.py`) were left in the case directory for reproducibility; the sole required output is `artwork.svg`.

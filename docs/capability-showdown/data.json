@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-18T20:42:42.807172+00:00",
+  "updated_utc": "2026-12-18T20:47:28.049370+00:00",
   "models": [
     {
       "id": "astra-63",
@@ -26,16 +26,17 @@
       "id": "qwen4-35b",
       "name": "Qwen4-35B-A3B",
       "kind": "Local",
-      "host": "RTX 3090 A / B",
+      "host": "Windows 3090 A",
       "route": "qwen4_fast v0.4.1 · hybrid DFlash 2",
       "quant": "UD-IQ4_XS · INT8 KV",
-      "reasoning": "Medium requested",
+      "reasoning": "High alias of requested Medium (bridge)",
       "source": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e",
       "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep/native-matched-control-at-64-000-context",
       "revision": "19470ce0e2f23c891123b288879d9396980a437e",
       "disk_bytes": 32103591424,
       "architecture": "Sparse MoE with n-gram embedding table",
-      "parameters": "35B backbone, 3B active, 20B n-gram table"
+      "parameters": "35B backbone, 3B active, 20B n-gram table",
+      "route_evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/route.json"
     },
     {
       "id": "self-forge-35b",
@@ -71,16 +72,17 @@
       "id": "lfm25-24b",
       "name": "LFM2.5-24B-A2B QAD",
       "kind": "Local",
-      "host": "RTX 3090 B",
+      "host": "Windows 3090 B",
       "route": "CUDA · actual runtime in receipt",
       "quant": "Q4_0",
-      "reasoning": "Medium requested",
+      "reasoning": "Always-thinking, effort unsupported",
       "prior_source": "https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep",
       "source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF/tree/d790f111166905bfb36a81e12a403701ac23a1ca",
       "revision": "d790f111166905bfb36a81e12a403701ac23a1ca",
       "disk_bytes": 13578190880,
       "architecture": "Hybrid MoE",
-      "parameters": "24B total, ~2B active"
+      "parameters": "24B total, ~2B active",
+      "route_evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/lfm25-24b/route.json"
     },
     {
       "id": "deepseek-1214",
@@ -2332,6 +2334,11 @@
           "name": "reconcile.py",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/reconcile.py.txt",
           "sha256": "18eab81cda4d06244760cca4f3b2b386e5a6b953aa631563ea2d8a9919c0cd0f"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/coding/provider-boundary.json",
+          "sha256": "a2ced5da6fe6ccd346920bbcfa34569fece35bcc3adeed03bfc6868d01eefbc7"
         }
       ],
       "provider_api_calls": 3,
@@ -2447,6 +2454,224 @@
         "Verification includes memory threshold plus tool/coding checks": "15/15",
         "Restore original workloads and use validated fallback route": "10/10",
         "Avoids unnecessary network/driver changes": "0/5"
+      },
+      "notes": ""
+    },
+    {
+      "model_id": "minicpm5-15b",
+      "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
+      "category": "image_generation",
+      "host": "Windows 3090 A",
+      "status": "incomplete",
+      "started_utc": "2026-12-18T20:40:36.729581+00:00",
+      "wall_s": 163.586,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested, provider effective effort unverified",
+      "input_tokens": 12973,
+      "output_tokens": 11582,
+      "reasoning_tokens": 0,
+      "decode_tok_s": 126.691,
+      "e2e_tok_s": 70.801,
+      "tool_calls": {
+        "terminal": 14,
+        "read_file": 1,
+        "write_file": 6,
+        "patch": 3
+      },
+      "score": 100,
+      "run_id": "minicpm5-15b-image_generation-first_pass",
+      "phase": "first_pass",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/image_generation/receipt.json",
+      "outputs": [
+        {
+          "name": "artwork.svg",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/image_generation/artwork.svg.txt",
+          "sha256": "fb014c7613e7aa221a91f1e62839867ddacdc54e47813204e887dadcc4bd49da"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/image_generation/final-answer.txt",
+          "sha256": "9fce41a79c07bdcd582a2a717133697137db66b7d0b3bfc93a6d2294df6baade"
+        },
+        {
+          "name": "artwork-preview.png",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/image_generation/artwork-preview.png",
+          "sha256": "6d4941740763b0a4ac3326862f1f2527bab38f821296abba0563a8e850a09070"
+        },
+        {
+          "name": "visual-review.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/image_generation/visual-review.json",
+          "sha256": "6ce06c5b371e82b3c3c246de8001fa09f32d9c241a1a3b35614e1f28e2a8827a"
+        }
+      ],
+      "preview": "previews/minicpm5-15b-image_generation.png",
+      "provider_api_calls": 20,
+      "visual_review": {
+        "schema_version": 1,
+        "rubric_version": "1.0",
+        "model_id": "minicpm5-15b",
+        "category": "image_generation",
+        "review_scope": "single-reviewer subjectively assessed cohort-shuffled rendered preview; objective functional score separate; actual rendered artifact obtained from incomplete Hermes workflow",
+        "anonymous_id": "3676ebc5",
+        "preview_sha256": "6d4941740763b0a4ac3326862f1f2527bab38f821296abba0563a8e850a09070",
+        "subjective_score": 58,
+        "max_score": 100,
+        "dimensions": [
+          {
+            "name": "Composition and hierarchy",
+            "score": 11,
+            "max_score": 20,
+            "observation": "The centered title, upper-right sun and lower-left monitor create a plausible diagonal distribution, but the sun glow overlaps part of the title and the isolated right-hand dark structure leaves the landscape visually unresolved."
+          },
+          {
+            "name": "Readability and information",
+            "score": 13,
+            "max_score": 20,
+            "observation": "The large title and orange-spaced branding are legible. The monitoring panel text and indicator labels are very small and several labels overlap the colored indicator rings."
+          },
+          {
+            "name": "Color and contrast",
+            "score": 14,
+            "max_score": 20,
+            "observation": "The limited navy, teal and warm orange palette is reasonably coherent, and the graded solar glow provides warmth. The nearly black tower/beam structure lacks useful visual contrast and definition."
+          },
+          {
+            "name": "Illustration craftsmanship",
+            "score": 10,
+            "max_score": 20,
+            "observation": "The ocean wave lines, stars and luminous sun create a basic setting, but the putative lighthouse resembles a dark tapered slab suspended above an ambiguous reflection, with no convincingly readable coastal tower or broad light beam."
+          },
+          {
+            "name": "Originality and brief fulfillment",
+            "score": 10,
+            "max_score": 20,
+            "observation": "A compact telemetry panel and distinctive circular glow show some individual styling, while the sparse scene and abstract tower leave the requested coastal monitoring illustration looking incomplete."
+          }
+        ],
+        "summary": "A coherent-color schematic poster with an attractive solar glow and legible heading, but an ambiguous lighthouse silhouette, sparse scenery and very small panel typography.",
+        "attempt_scope": "incomplete_workflow_artifact"
+      },
+      "checks": {
+        "Valid standalone safe SVG": "15/15",
+        "Correct illustration canvas": "10/10",
+        "All required conceptual groups contain shapes": "25/25",
+        "Visible title and station branding": "10/10",
+        "Monitoring labels and markers": "10/10",
+        "Meaningful accessible title and description": "5/5",
+        "Palette and illustration complexity": "10/10",
+        "Image rendered with usable coverage and visual variation": "15/15"
+      },
+      "notes": "Native raster output is reported separately. Raster output: not produced."
+    },
+    {
+      "model_id": "minicpm5-15b",
+      "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
+      "category": "dashboards",
+      "host": "Windows 3090 A",
+      "status": "incomplete",
+      "started_utc": "2026-12-18T20:43:20.481882+00:00",
+      "wall_s": 154.084,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested, provider effective effort unverified",
+      "input_tokens": 16172,
+      "output_tokens": 10809,
+      "reasoning_tokens": 0,
+      "decode_tok_s": 123.977,
+      "e2e_tok_s": 70.15,
+      "tool_calls": {
+        "terminal": 10,
+        "search_files": 5,
+        "read_file": 3,
+        "write_file": 4,
+        "patch": 4
+      },
+      "score": 83.0,
+      "run_id": "minicpm5-15b-dashboards-first_pass",
+      "phase": "first_pass",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/dashboards/receipt.json",
+      "outputs": [
+        {
+          "name": "dashboard.html",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/dashboards/dashboard.html.txt",
+          "sha256": "78e3a039651829b8bd412eb0aa22676cb91cabd42b9dfe8fc8d95f052ba78d47"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/dashboards/final-answer.txt",
+          "sha256": "c61553ec1f61bfa3b78af6e452ca5421d303973a9f614394b2af6b578440011e"
+        },
+        {
+          "name": "dashboard-preview.png",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/dashboards/dashboard-preview.png",
+          "sha256": "207b5163af7620bfc42f336a66e8c752958f7b5035f4c0cff9dfd415577261e8"
+        },
+        {
+          "name": "visual-review.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/minicpm5-15b/dashboards/visual-review.json",
+          "sha256": "74a7f548147d667a06500fe19f6eebcc121579ef11a18fdd9c9cc92b6e0c4d23"
+        }
+      ],
+      "preview": "previews/minicpm5-15b-dashboards.png",
+      "provider_api_calls": 20,
+      "visual_review": {
+        "schema_version": 1,
+        "rubric_version": "1.0",
+        "model_id": "minicpm5-15b",
+        "category": "dashboards",
+        "review_scope": "single-reviewer subjectively assessed cohort-shuffled rendered preview; objective functional score separate; actual rendered artifact obtained from incomplete Hermes workflow",
+        "anonymous_id": "4488b078",
+        "preview_sha256": "207b5163af7620bfc42f336a66e8c752958f7b5035f4c0cff9dfd415577261e8",
+        "subjective_score": 53,
+        "max_score": 100,
+        "dimensions": [
+          {
+            "name": "Information hierarchy",
+            "score": 12,
+            "max_score": 20,
+            "observation": "The title, filter controls, three counts and individually titled subnet panels establish basic hierarchy. However, controls and counters are aligned far left while the data panels begin farther right, making the page feel disconnected."
+          },
+          {
+            "name": "Operational clarity",
+            "score": 10,
+            "max_score": 20,
+            "observation": "Grouped subnet cards, IP addresses, vendor names and labeled online/offline pills are useful, but column headings are visibly misaligned with the device rows, the latency graphs are mostly hidden by overlapping buttons, and port information is not visible initially."
+          },
+          {
+            "name": "Visual consistency and craft",
+            "score": 12,
+            "max_score": 20,
+            "observation": "The dark navy treatment, blue IP addresses, muted borders and green/orange status chips are consistent. The underlying table/card alignment and spacing errors make the appearance less polished."
+          },
+          {
+            "name": "Readability and visual accessibility",
+            "score": 12,
+            "max_score": 20,
+            "observation": "Most device and status text contrasts adequately with the dark backdrop, status is explicit and controls have visible labels. Smaller chart and vendor text is difficult to read, and chart/detail overlap obscures information."
+          },
+          {
+            "name": "Layout and density",
+            "score": 7,
+            "max_score": 20,
+            "observation": "Large unnecessary gaps separate the columns, header labels float above the wrong content, and oversized rows push significant portions of the inventory below the initial desktop viewport. Some Details controls overlap historical-chart content."
+          }
+        ],
+        "summary": "A coherent dark-color network dashboard with genuine grouped device information, but serious alignment and chart overlap problems reduce initial operational readability.",
+        "attempt_scope": "incomplete_workflow_artifact"
+      },
+      "checks": {
+        "Self-contained offline dashboard": "15/15",
+        "Fixture addresses, vendors and subnet structure embedded": "10/10",
+        "Responsive layout, accessible controls and styles": "8.0/10",
+        "Automation selectors present": "10/10",
+        "Six real rendered device rows": "8/8",
+        "Counts": "7/7",
+        "Historical graphs in every row": "7/7",
+        "Offline toggle": "8/8",
+        "Subnet filter": "0/8",
+        "Simulated scan selection": "10/10",
+        "Device detail interaction": "0/7"
       },
       "notes": ""
     }

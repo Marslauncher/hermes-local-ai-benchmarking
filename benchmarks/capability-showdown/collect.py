@@ -61,6 +61,9 @@ def main():
         for name in FILES[cid]:
             item=stage_artifact(run/'case'/name,out,public_rel)
             if item:artifacts.append(item)
+        if (run/'provider-boundary.json').is_file():
+            item=stage_artifact(run/'provider-boundary.json',out,public_rel)
+            if item:artifacts.append(item)
         if (run/'final-answer.txt').exists():
             item=stage_artifact(run/'final-answer.txt',out,public_rel)
             if item:artifacts.append(item)

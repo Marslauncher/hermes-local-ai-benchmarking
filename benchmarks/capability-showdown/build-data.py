@@ -4,6 +4,7 @@ import argparse
 import csv
 from datetime import datetime, timezone
 import json
+import statistics
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -52,6 +53,28 @@ def main():
         writer=csv.DictWriter(handle,fieldnames=headers);writer.writeheader()
         for record in records:
             row={k:record.get(k) for k in headers};row['model']=by_id[record['model_id']]['name'];row['phase']=record.get('phase','first_pass');row['visual_score']=(record.get('visual_review') or {}).get('subjective_score');writer.writerow(row)
+    report=ROOT/'public-results'/'README.md';report.parent.mkdir(exist_ok=True)
+    def med(values):
+        values=[v for v in values if isinstance(v,(int,float))]
+        return statistics.median(values) if values else None
+    def number(value,places=1):
+        return f'{value:.{places}f}' if value is not None else '—'
+    lines=['# Hermes seven-category capability scorecard','', '[Live comparison and model cards](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/)','', 'First-pass scores use the shared time and tool-turn budgets. Each category gives objective points out of 100. Extended recoveries remain separate. The status distinguishes completed workflows from artifacts recovered after an incomplete or timed-out workflow. Provider engine decode is shown only when measured. Cloud model tokenizer and reasoning usage accounting vary.','', '| Model | '+' | '.join(c['label']+' (/100)' for c in categories)+' | Mean (/100) | Completed workflows | Median measured decode (tok/s) | Median completed E2E (tok/s) |','|---|'+'---:|'*(len(categories)+4)]
+    for model in models:
+        per_case=[]; all_primary=[]
+        for category in categories:
+            rr=[r for r in records if r['model_id']==model['id'] and r['category']==category['id'] and r.get('phase','first_pass')=='first_pass'];all_primary.extend(rr)
+            score=med([r.get('score') for r in rr]);status=rr[-1].get('status') if rr else 'queued';per_case.append((score,status))
+        scores=[v for v,_ in per_case if v is not None];average=statistics.mean(scores) if len(scores)==len(categories) else None
+        row=[f"[{model['name']}](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#{model['id']})"]
+        row.extend(number(v,2)+(f' ({status})' if status!='complete' else '') for v,status in per_case)
+        completed=sum(status=='complete' for _,status in per_case);row.extend([number(average,2),f'{completed}/{len(categories)}',number(med([r.get('decode_tok_s') for r in all_primary])),number(med([r.get('e2e_tok_s') for r in all_primary if r.get('status')=='complete']))]);lines.append('| '+' | '.join(row)+' |')
+    lines.extend(['','## Extended and secondary results','', '| Model | Category | Run scope | Status | Score (/100) | Wall (s) | Evidence |','|---|---|---|---|---:|---:|---|'])
+    for r in records:
+        if r.get('phase','first_pass')=='first_pass':continue
+        lines.append('| '+' | '.join([by_id[r['model_id']]['name'],r['category'],r['phase'],r['status'],number(r.get('score'),2),number(r.get('wall_s')),f"[Receipt]({r['evidence']})"])+' |')
+    lines.extend(['','Objective rubric and prompts are in [the benchmark suite](../../benchmarks/capability-showdown/README.md). The model cards include full measured timing, native tool counts, artifact files, and separately scored rendered design reviews. All synthetic inputs are published.'])
+    report.write_text('\n'.join(lines)+'\n')
     print(f'{len(records)} receipts; {sum(r.get("score") is not None for r in records)} scored; {len(models)} models × {len(categories)} categories')
 
 if __name__ == '__main__': main()

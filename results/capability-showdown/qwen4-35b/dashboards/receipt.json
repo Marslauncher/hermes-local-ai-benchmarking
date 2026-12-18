@@ -2,17 +2,267 @@
   "model_id": "qwen4-35b",
   "model": "qwen4-35b",
   "provider": "custom local",
+  "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
   "harness": "native Hermes Agent CLI",
   "category": "dashboards",
   "host": "Windows 3090 A",
-  "status": "blocked",
+  "status": "incomplete",
+  "started_utc": "2026-12-18T21:03:35.714251+00:00",
+  "wall_s": 269.665,
   "reasoning_requested": "Medium",
+  "reasoning_effective": "High alias of requested Medium (bridge)",
+  "input_tokens": 715899,
+  "output_tokens": 57630,
+  "cache_read_tokens": 0,
+  "reasoning_tokens": 0,
+  "decode_tok_s": 387.796,
+  "e2e_tok_s": 213.71,
   "tokens_source": "Hermes session aggregate usage",
-  "final_answer_present": false,
+  "tool_calls": {
+    "read_file": 5,
+    "write_file": 4,
+    "terminal": 7,
+    "patch": 4,
+    "search_files": 3
+  },
+  "tool_errors": 4,
+  "final_answer_present": true,
   "output": "dashboard.html",
-  "output_present": false,
-  "blocker": "disk I/O error",
-  "score": null,
+  "output_present": true,
+  "runtime": "qwen4_fast v0.4.1 hybrid DFlash2",
+  "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+  "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+  "quant": "packed UD-IQ4_XS",
+  "context_tokens": 65536,
+  "placement": "CUDA experts + host PLE/embedding/codebooks",
+  "notes": "Fresh first actual primary trial after unattempted infrastructure-blocked placeholder; same 300s/20-turn settings.",
   "phase": "first_pass",
-  "artifacts": []
+  "initial_attempt_status": "blocked",
+  "initial_attempt_blocker": "disk I/O error",
+  "recovery_run_id": "firstpass-recovery-qwen",
+  "api_call_count": 20,
+  "provider_decode_requests": 23,
+  "run_budget_s": 300,
+  "hermes_python": "3.14.9",
+  "hermes_openai_sdk": "2.54.0",
+  "hermes_overlay": true,
+  "kv": "INT8",
+  "server_still_ready": true,
+  "generated_artifacts": [
+    "dashboard.html"
+  ],
+  "final_event_exit_code": 1,
+  "cli_exit_code": 1,
+  "grade": {
+    "artifacts": [
+      {
+        "bytes": 30215,
+        "file": "dashboard.html",
+        "sha256": "3b152ab38b15c5a7d2e33d01c284c9d734b8a32b2fee3411506efbd255e36a44"
+      },
+      {
+        "bytes": 206888,
+        "file": "dashboard-preview.png",
+        "sha256": "07906047b482807ef9c6b14250d094309479dcdf166d9c4bc30e6141265663a6"
+      }
+    ],
+    "assessed_score": 100,
+    "case": "dashboards",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Self-contained offline dashboard",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Fixture addresses, vendors and subnet structure embedded",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Responsive layout, accessible controls and styles",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "8/8 IDs verified in live initial DOM",
+        "max_points": 10,
+        "name": "Automation selectors present",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 8,
+        "name": "Six real rendered device rows",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 7,
+        "name": "Counts",
+        "points": 7,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 7,
+        "name": "Historical graphs in every row",
+        "points": 7,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 8,
+        "name": "Offline toggle",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 8,
+        "name": "Subnet filter",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Simulated scan selection",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 7,
+        "name": "Device detail interaction",
+        "points": 7,
+        "verified": true
+      }
+    ],
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "metrics": {
+      "browser_checks": {
+        "counts": true,
+        "detail": true,
+        "filter": true,
+        "graphs": true,
+        "hide": true,
+        "initial": true,
+        "scan": true,
+        "selectors": {
+          "device-detail": true,
+          "hide-offline": true,
+          "offline-count": true,
+          "online-count": true,
+          "scan-results": true,
+          "scan-selected": true,
+          "subnet-filter": true,
+          "total-count": true
+        }
+      },
+      "browser_functionality_verified": true,
+      "browser_note": "",
+      "fixture_files": {
+        "devices.json": {
+          "sha256": "d4f02d0957e9c7b4a3bc026c5de2a896d005141b0eaf60ea906124415d1d841c",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified"
+    },
+    "prompt_sha256": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+    "score": 100,
+    "status": "complete"
+  },
+  "score": 100,
+  "visual_review": {
+    "schema_version": 1,
+    "rubric_version": "1.0",
+    "model_id": "qwen4-35b",
+    "category": "dashboards",
+    "review_scope": "single-reviewer subjectively assessed cohort-shuffled rendered preview; objective functional score separate; actual rendered artifact from recovered previously unattempted case, native workflow incomplete",
+    "anonymous_id": "17f9aa88",
+    "preview_sha256": "07906047b482807ef9c6b14250d094309479dcdf166d9c4bc30e6141265663a6",
+    "subjective_score": 91,
+    "max_score": 100,
+    "dimensions": [
+      {
+        "name": "Information hierarchy",
+        "score": 18,
+        "max_score": 20,
+        "observation": "A distinct title, three prominent status cards and coherent filter strip introduce the device inventory well. The introductory copy is somewhat long, but the primary action and visible count are clear."
+      },
+      {
+        "name": "Operational clarity",
+        "score": 19,
+        "max_score": 20,
+        "observation": "All four groups and six devices are visible. Explicit state pills, IP, device/vendor, numeric packet loss, readable sparklines, port badges and Details affordances create an effective operator scanning path."
+      },
+      {
+        "name": "Visual consistency and craft",
+        "score": 18,
+        "max_score": 20,
+        "observation": "Dark navy panels, restrained cyan/violet/amber/green accents, consistent borders and mono IP/data styling give the page a cohesive technical identity; spacing and alignment hold cleanly across the repeated tables."
+      },
+      {
+        "name": "Readability and visual accessibility",
+        "score": 18,
+        "max_score": 20,
+        "observation": "Readable text, distinct textual status indicators and meaningful accent colors support a legible interface. Some low-emphasis captions and table labels are subdued but remain discernible."
+      },
+      {
+        "name": "Layout and density",
+        "score": 18,
+        "max_score": 20,
+        "observation": "The centered wide layout accommodates all four subnet groups and six devices without visibly clipped controls. Detail results begin below the initial viewport; moving selected detail and scan content into view could reduce scrolling."
+      }
+    ],
+    "summary": "A polished and usable dark network dashboard with strong table fit, clear device state and much better initial information density than the other local dashboard previews.",
+    "attempt_scope": "recovered_case_incomplete_workflow_artifact"
+  },
+  "artifacts": [
+    {
+      "name": "dashboard.html",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/dashboards/dashboard.html.txt",
+      "sha256": "3b152ab38b15c5a7d2e33d01c284c9d734b8a32b2fee3411506efbd255e36a44",
+      "source_sha256": "3b152ab38b15c5a7d2e33d01c284c9d734b8a32b2fee3411506efbd255e36a44"
+    },
+    {
+      "name": "receipt.blocked-original.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/dashboards/receipt.blocked-original.json",
+      "sha256": "0c2a1912416dfa824d312df5787f703e610399feafd610d23aebd6085312012b",
+      "source_sha256": "0c2a1912416dfa824d312df5787f703e610399feafd610d23aebd6085312012b"
+    },
+    {
+      "name": "final-answer.txt",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/dashboards/final-answer.txt",
+      "sha256": "c7cf3ede17ec8b1c5b456ab2148ebc53b0094433e7005f7068ca2240257a3039",
+      "source_sha256": "c7cf3ede17ec8b1c5b456ab2148ebc53b0094433e7005f7068ca2240257a3039"
+    },
+    {
+      "name": "dashboard-preview.png",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/dashboards/dashboard-preview.png",
+      "sha256": "07906047b482807ef9c6b14250d094309479dcdf166d9c4bc30e6141265663a6",
+      "source_sha256": "07906047b482807ef9c6b14250d094309479dcdf166d9c4bc30e6141265663a6"
+    },
+    {
+      "name": "visual-review.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/qwen4-35b/dashboards/visual-review.json",
+      "sha256": "3b346ede031edb017576822c6ebec42157137667ff98f88aad0ca35783118b9b",
+      "source_sha256": "3b346ede031edb017576822c6ebec42157137667ff98f88aad0ca35783118b9b"
+    }
+  ]
 }

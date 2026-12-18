@@ -1,0 +1,15 @@
+Final report — validation complete, deliverable in place, one known cosmetic issue partially fixed.
+
+**Deliverable**
+`<case>\dashboard.html` (~30 KB) — single self-contained file: inline CSS + JS, fixture embedded inline, no remote scripts/assets, dark responsive theme, four visually distinct subnet panels with per-row SVG sparklines, offline badges, keyboard-accessible controls with labels/aria attributes. Fixtures (`devices.json`, `prompt.txt`) untouched; all test scaffolding lived in the Temp/scratch dirs, not the case dir.
+
+**Validation performed (real execution, not inspection)**
+1. Static checks — 48/48 PASS: every required selector present (`#hide-offline` unchecked on load, `#subnet-filter` with exactly the 5 required values, `.device-row`/`data-ip`/`.device-select`, `#scan-selected`, `#scan-results`, `.details-button`, `#device-detail`, `#total-count`/`#online-count`/`#offline-count`); all 6 fixture IPs, vendors, and latency arrays (incl. nulls) embedded; zero external references (no `<script src>`, `<link>`, `<img>`, `fetch(`, `XMLHttpRequest`, `@import`, `url(`, or any `http(s)` string; only fragment hrefs).
+2. `node --check` on the extracted inline script — OK (after fixing a `)` / `});` typo I'd introduced in the Escape-key handler).
+3. Headless Chrome (Chrome 145, real DOM) — 27 interaction assertions, **26 PASS**: 6 rows / 4 subnet panels rendered; counts 6/4/2 set from the full fixture; `#hide-offline` hides exactly the 2 offline devices and combines correctly with subnet filters (0 / 2 / 6 visible cases); simulated scan output contains the selected IPs with fixture ports (22, 443, 8080) and a "no open ports" note for the offline device; scan respects visibility (hidden selections excluded); details button opens `#device-detail` with IP, manufacturer, chart SVG, no-response dashes, and `aria-expanded` toggles correctly on close.
+4. The single FAIL was a word-boundary regex artifact, not a functional bug: JS-built spans are concatenated with no whitespace, so `textContent` reads `"...443simulated..."` — substring checks all passed, but `/\b443\b/` failed.
+
+**Post-discovery fix (applied, not yet re-verified)**
+I changed the port-chip join in `portChips()` from `''` to `' '` so chips are space-separated in `textContent`. The broader fix (inserting whitespace between all JS-concatenated spans in scan rows / detail panels so no tokens glue) was in progress — I had just created a grid-layout probe to confirm whitespace text nodes don't create anonymous grid items — when the iteration limit hit. The change is a one-character string edit, so risk is low, but the full suite should be re-run to confirm 27/27.
+
+**Bottom line:** the dashboard is functionally complete and verified against every selector and behavior in the spec; the only outstanding item is the cosmetic textContent-whitespace hardening (partially applied) and a confirming re-run of the headless test suite.

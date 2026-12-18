@@ -1059,7 +1059,7 @@ def architecture_sweep_rows():
         cohorts.append(oxil_cohort)
 
     omlx_cohort = ("architecture-mac-a-omlx-native-vlm", "oMLX native VLM Qwen4 on Mac A",
-                   "Exact same stock affine 4-bit target, TurboQuant 4-bit VLM KV and PLE mmap. Three shared-code repeats per tier. DFlash2 attached with adaptive mode; no numerical draft acceptance telemetry. Short decode variability is retained in the raw samples.")
+                   "Exact same stock affine 4-bit target, TurboQuant 4-bit KV requested and logged, physical cache layout unverified, and PLE mmap. Three shared-code repeats per tier. DFlash2 attached with adaptive mode; no numerical draft acceptance telemetry. Short decode variability is retained in the raw samples.")
     for arm, label in (("plain", "Draft Off"), ("dflash2", "Adaptive DFlash2")):
         filename = f"architecture-sweep/mac-a-qwen4-omlx-vlm-{arm}.json"
         if not (ROOT / "results" / filename).exists():
@@ -1067,7 +1067,7 @@ def architecture_sweep_rows():
         if not any(cohort[0] == omlx_cohort[0] for cohort in cohorts):
             cohorts.append(omlx_cohort)
         report = result_file(filename)
-        rows.append(comparison_row(f"architecture-omlx-vlm-{arm}", model, f"oMLX 0.8.6rc2 · VLM · TQ4 KV · {label}", "Mac A", omlx_cohort[0],
+        rows.append(comparison_row(f"architecture-omlx-vlm-{arm}", model, f"oMLX 0.8.6rc2 · VLM · TQ4 requested · {label}", "Mac A", omlx_cohort[0],
                                    work_cells(report.get("shared_code", {}).get("workloads", {}), report.get("status") == "blocked"), filename,
                                    "docs/architecture-sweep.md#omlx-qwen4-automatic-native-vlm-recovery", note=report.get("status")))
 
@@ -1261,6 +1261,13 @@ def architecture_sweep_rows():
         is_mini = "minicpm5" in key
         target = mini_mlx if is_mini else model
         label = report["runtime"] + " · 65,536-token slot"
+        if "omlx" in report["runtime"].lower():
+            settings = report.get("settings", {})
+            label += " · " + str(settings.get("draft", "Off")) + " · " + str(report.get("effective_loader", {}).get("effective_kv") or settings.get("kv", "KV unknown"))
+        if "recovery" in key:
+            label += " · fresh native recovery"
+        elif "mlxlm-03" in key:
+            label += " · long-prefill cohort"
         stem = "architecture-dec18-minicpm-mlx" if is_mini else "architecture-dec18-qwen4-omlx086"
         method = "docs/architecture-sweep.md#december-18-morning-apple-follow-up"
         work = report.get("shared_code", {}).get("workloads", {})
@@ -1284,7 +1291,7 @@ def architecture_sweep_rows():
                 cohorts.append(cohort)
             rows.append(comparison_row(stem + "-repo-" + key, target, label, "Mac A", cohort[0], cells, filename, method))
 
-    swift_sources = ("mac-b-swift-runtime-matrix.json", "mac-b-swift-unsloth-new-safe-dflash-partial.json", "mac-b-swift-unsloth-new-explicit-partial.json", "mac-b-swift-splash182-64k.json")
+    swift_sources = ("mac-b-swift-unsloth-repo-first-recovery.json", "mac-b-swift-safe-runtime-matrix.json", "mac-b-swift-runtime-matrix.json", "mac-b-swift-unsloth-safe-mtp-pair.json", "mac-b-swift-unsloth-safe-dflash-pair.json", "mac-b-swift-unsloth-new-safe-dflash-partial.json", "mac-b-swift-unsloth-new-explicit-partial.json", "mac-b-swift-splash182-64k.json")
     swift_seen = set()
     for swift_name in swift_sources:
         swift_filename = "architecture-sweep/" + swift_name
@@ -1296,11 +1303,19 @@ def architecture_sweep_rows():
         if not any(c[0] == cohort[0] for c in cohorts):
             cohorts.extend((cohort, repo_cohort))
         for key, arm in report.get("arms", {}).items():
+            if "repo-first-recovery" in swift_name:
+                key += "-12gib-repo-first"
             if key in swift_seen:
                 continue
             swift_seen.add(key)
             config = arm.get("effective_configuration") or arm.get("runtime_configuration") or {}
             label = str(config.get("runtime", key)) + " · " + str(config.get("requested_draft", config.get("draft", "draft setting")))
+            if "12gib-repo-first" in key:
+                label += " · 12 GiB reserve, repo-first"
+            elif "safe-auto" in key:
+                label += " · auto fit, 8 GiB reserve"
+            elif "fit" in key:
+                label += " · explicit fit"
             rows.append(comparison_row("architecture-dec18-swift-" + key, SWIFT, label, "Mac B", cohort[0],
                                        work_cells(arm.get("workloads", {}), arm.get("status") != "complete"), swift_filename,
                                        "docs/architecture-sweep.md#december-18-morning-apple-follow-up", note=arm.get("status")))
@@ -1309,6 +1324,8 @@ def architecture_sweep_rows():
                 tier = REPOSITORY_WINDOWS.get(sample.get("level_tokens"))
                 if tier and sample.get("decode_tok_s") is not None and sample.get("input_tokens") is not None:
                     cells[tier] = from_samples([sample], input_key="input_tokens", rate_key="decode_tok_s", engine_cache_key="cached_input_tokens")
+            if not cells and arm.get("status") != "complete":
+                cells["64k"] = cell(None, "Unrecorded", 0, note=arm.get("64k_repository_status") or "Blocked or not reached under memory guard.")
             if cells:
                 rows.append(comparison_row("architecture-dec18-swift-repo-" + key, SWIFT, label, "Mac B", repo_cohort[0], cells,
                                            swift_filename, "docs/architecture-sweep.md#december-18-morning-apple-follow-up"))
@@ -1350,6 +1367,26 @@ def architecture_sweep_rows():
                                         note=f"Exact recall {sample['recall_correct']}/{sample['recall_total']}.")}
                     rows.append(comparison_row(prefix + "-ledger-" + mode + "-" + phase, packed_qwen, label + " · " + phase, system,
                                                ledger_cohort[0], cells, filename, qwen_method))
+    for host in ("a", "b"):
+        candidate = f"architecture-sweep/windows-{host}-qwen4-fast-v041-exact64000.json"
+        control = f"architecture-sweep/windows-{host}-xylolabs-mtp3-exact64000-minp0.json"
+        cohort = ("architecture-dec18-exact-native-" + host, f"Exact 64,000 native common sampler · Windows 3090 {host.upper()}",
+                  "Fresh three-repeat native dependency-stages comparison at actual 64,000 context, same within-host Hermes/harness/fixture and supported common sampler, requested Low. Checkpoint, KV format, draft and placement are configuration differences. Provider weighted decode and independent workflow acceptance.")
+        for filename, target, label, suffix in ((control, QWEN_XYLOLABS, "llama.cpp b13373 · MTP3 · Q4 KV · strict CUDA · min-p 0", "control"),
+                                               (candidate, packed_qwen, "qwen4_fast v0.4.1 · hybrid · INT8 KV · host PLE", "candidate")):
+            if not (ROOT / "results" / filename).is_file():
+                continue
+            report = result_file(filename)
+            summary = report["summary"]
+            info = summary.get("native_weighted_decode_tok_s", {})
+            if info.get("median") is None:
+                continue
+            if not any(c[0] == cohort[0] for c in cohorts):
+                cohorts.append(cohort)
+            cells = {"variable": cell(info["median"], "Varied multi-turn input", info.get("sample_count", 0),
+                                      note=f"{summary['quality_passed']}/{summary['attempted']} native accepted.")}
+            rows.append(comparison_row(cohort[0] + "-" + suffix, target, label, report["host"], cohort[0], cells, filename,
+                                       "docs/architecture-sweep.md#exact-64000-token-native-follow-up-against-fresh-same-host-control"))
     return rows, cohorts
 
 

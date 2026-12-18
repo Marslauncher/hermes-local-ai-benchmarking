@@ -486,10 +486,16 @@ def fleet_reasoning_coverage(records, cohorts, native_baselines):
                 counts[receipt["host"]][setting] += 1
 
     levels = FLEET_REASONING_LEVELS[:5]
-    baselines_by_host = {report["host"]: (report, source) for report, source in native_baselines}
+    baselines_by_host = {report["host"]: (report, source) for report, source in native_baselines if not report.get("workflow_category")}
+    workflow_counts = Counter()
+    workflow_passes = Counter()
+    for report, _ in native_baselines:
+        if report.get("workflow_category"):
+            workflow_counts[report["host"]] += len(report["trials"])
+            workflow_passes[report["host"]] += sum(bool(trial["passed"]) for trial in report["trials"])
     rows = []
     links = []
-    for system in dict.fromkeys((*FLEET_SYSTEMS, *all_trials, *baselines_by_host)):
+    for system in dict.fromkeys((*FLEET_SYSTEMS, *all_trials, *baselines_by_host, *workflow_counts)):
         report, source = baselines_by_host.get(system, ({}, None))
         baseline = "—"
         if trials := report.get("trials"):
@@ -498,17 +504,18 @@ def fleet_reasoning_coverage(records, cohorts, native_baselines):
             if (throughput := report.get("end_to_end_output_tokens_per_second")) is not None:
                 baseline += f" · {throughput:.2f} end-to-end tok/s"
         rows.append((system, all_trials[system], *(counts[system][level] for level in levels),
-                     sum(counts[system][level] for level in FLEET_REASONING_LEVELS[5:]), baseline))
+                     sum(counts[system][level] for level in FLEET_REASONING_LEVELS[5:]),
+                     f"{workflow_passes[system]}/{workflow_counts[system]} passed" if workflow_counts[system] else "—", baseline))
         links.append(source)
 
     table = build_table(
         "Fleet reasoning coverage",
         ("System", "Fleet fixture trials", *(fleet_reasoning_label(level) for level in levels),
-         "Other settings", "Earlier native coding"),
+         "Other settings", "Native dependency-stages workflow", "Earlier native coding"),
         rows, "results/fleet",
-        "Fleet fixture trials includes standalone baselines. Effort columns count attempted trials in matched cohorts, "
+        "Fleet fixture trials counts recorded direct and native fleet-case executions. Effort columns count attempted trials in matched cohorts, "
         "including capped attempts and aliases. "
-        "The earlier native coding suite used different fixtures. Its end-to-end rate includes the full trial wall time.",
+        "The dependency-stages workflow and earlier native coding suite use distinct fixtures and do not enter the matched fleet effort counts. The end-to-end rate includes full trial wall time.",
     )
     for row, source in zip(table["rows"], links, strict=True):
         if source:
@@ -614,9 +621,14 @@ def fleet_tables():
             rows.append((
                 receipt["host"], receipt["model"], receipt["runtime"], "native hermes",
                 receipt["context_tokens"], fleet_reasoning_label(receipt.get("reasoning_effort", "—")),
-                "—", "—", "—", "—", "Earlier coding", "Earlier native Hermes coding", item["fixture"],
-                "passed" if item["passed"] else "failed", item["repeat"], "—", "—", "—",
-                fleet_number(item.get("wall_s"), 3), "—", "—", "—", "—", "—",
+                fleet_reasoning_label(item.get("reasoning_effort_sent") or "—"), item.get("effective_reasoning") or "—",
+                item.get("reasoning_tokens") if item.get("reasoning_tokens") is not None else "—",
+                {True: "Yes", False: "No", None: "—"}[item.get("reasoning_channel_observed")],
+                (receipt.get("fixture_sha256") or "")[:12] or "Earlier coding", receipt.get("workflow_category", "Earlier native Hermes coding"), item["fixture"],
+                item.get("status") or ("passed" if item["passed"] else "failed"), item["repeat"],
+                fleet_number(item.get("provider_decode_tok_s")), "—", "—", fleet_number(item.get("wall_s"), 3),
+                fleet_number(item.get("end_to_end_tok_s")), item.get("input_tokens") if item.get("input_tokens") is not None else "—",
+                item.get("output_tokens") if item.get("output_tokens") is not None else "—", "—", "—",
             ))
     table = build_table(
         "Measured fleet trials",
@@ -627,8 +639,7 @@ def fleet_tables():
          "Accuracy (/1)", "Functionality (/1)"),
         rows, "results/fleet",
         "Requested, sent and resolved settings are recorded separately. A reasoning channel can appear even "
-        "when token counts are unavailable. Earlier native Hermes coding rows record the original suite's "
-        "acceptance result and wall time. The system link opens the receipt.",
+        "when token counts are unavailable. Native dependency-stages and earlier native coding rows preserve distinct fixture scopes, acceptance and whole-task timings. The system link opens the receipt.",
     )
     for row, (receipt, item, url) in zip(table["rows"][:len(records)], records, strict=True):
         row[0]["href"] = url

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "dec18-qwen4-omlx-rc2-native-layout-dflash2",
+    "model": "Qwen4-35B-A3B-4bit",
+    "model_revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+    "runtime": "oMLX 0.8.6-rc2",
+    "runtime_revision": "640b13b8636de7cfcf0ec0ec9ab467dc4537f99f",
+    "settings": {
+      "requested_slot_tokens": 65536,
+      "reasoning": "off",
+      "response_budget": 128,
+      "recall_budget": 48,
+      "typed_budget": 128,
+      "model_type_override": "auto (detected mlx-vlm native text)",
+      "kv": "native cache layout requested (TurboQuant disabled)",
+      "draft": "adaptive DFlash2 requested",
+      "PLE": "SSD mmap requested",
+      "prefix_cache": "SSD cache disabled",
+      "memory_guard_gb": 36,
+      "single_sequence": true,
+      "release_image_sha256": "97231668564766e58f6114a78208d1d03e46189361bf8ed0618fc03a6125c432",
+      "embedded_mlx": "0.32.5",
+      "embedded_mlx_lm": "0.32.3.dev8+g0d4d3d04f",
+      "embedded_mlx_vlm": "0.8.1",
+      "fixture": "shared-code 3x, typed/recall, native fresh Hermes 1.0.7 then actual 64K repository",
+      "cache_compatibility": "TurboQuant explicitly disabled for comparison to 0.8.6 fallback"
+    },
+    "executable_sha256": "c19718e4b03c441fb2d01c9d6e21c393130ca4508db028e74fe2246f9b64b1ff",
+    "command": [
+      "<STAGE>/engines/omlx-mount/oMLX.app/Contents/MacOS/omlx-cli",
+      "serve",
+      "--model-dir",
+      "<STAGE>/assets/qwen4-omlx-catalog",
+      "--base-path",
+      "<STAGE>/assets/dec18-qwen4-omlx-rc2-native-layout-dflash2",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "{port}",
+      "--no-cache",
+      "--max-concurrent-requests",
+      "1",
+      "--memory-guard-gb",
+      "36",
+      "--no-hf-cache",
+      "--headless"
+    ],
+    "health_path": "/health",
+    "repository_levels": [
+      65536
+    ],
+    "repository_repeats": 1
+  }
+]

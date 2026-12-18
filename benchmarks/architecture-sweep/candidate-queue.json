@@ -4178,7 +4178,7 @@
       "id": "windows-a-qwen4-fast-v041-gpu-ram",
       "placement": "GPU + host PLE, input embeddings and draft codebooks",
       "status": "measured_partial_suite",
-      "evidence": "Three no-spec and three hybrid 65,536-token INT8 trials all passed direct and native acceptance. Additional exact 64,000 native and broader fleet/effort tests pending.",
+      "evidence": "Three no-spec and three hybrid 65,536-token INT8 trials all passed direct and native acceptance. Additional exact 64,000 native and broader fleet/effort tests pending. Exact 64,000 follow-up and same-host historical runtime control completed, both 3/3 accepted. See corresponding exact-native queue entries.",
       "receipts": [
         {
           "platform": "windows",
@@ -4199,7 +4199,7 @@
           "receipt": "windows-a-qwen4-fast-v041-64k-ud-iq4.json"
         }
       ],
-      "next_test": "Run separate native-only 64,000 matched control and current runtime; compare supported efforts, full fleet tasks and context tiers. Preserve quality/failure and thermal telemetry."
+      "next_test": "Exact matched Low native 64,000 comparison completed. Compare supported efforts, full fleet tasks and context tiers. Preserve measured quality, placement and thermal telemetry."
     },
     {
       "platform": "RTX 3090 24 GiB independent",
@@ -4326,7 +4326,7 @@
       "id": "windows-b-qwen4-fast-v041-gpu-ram",
       "placement": "GPU + host PLE, input embeddings and draft codebooks",
       "status": "measured_partial_suite",
-      "evidence": "Three no-spec and three hybrid 65,536-token INT8 trials all passed direct and native acceptance. Additional exact 64,000 native and broader fleet/effort tests pending.",
+      "evidence": "Three no-spec and three hybrid 65,536-token INT8 trials all passed direct and native acceptance. Additional exact 64,000 native and broader fleet/effort tests pending. Exact 64,000 follow-up and same-host historical runtime control completed, both 3/3 accepted. See corresponding exact-native queue entries.",
       "receipts": [
         {
           "platform": "windows",
@@ -4347,7 +4347,7 @@
           "receipt": "windows-b-qwen4-fast-v041-64k-ud-iq4.json"
         }
       ],
-      "next_test": "Run separate native-only 64,000 matched control and current runtime; compare supported efforts, full fleet tasks and context tiers. Preserve quality/failure and thermal telemetry."
+      "next_test": "Exact matched Low native 64,000 comparison completed. Compare supported efforts, full fleet tasks and context tiers. Preserve measured quality, placement and thermal telemetry."
     },
     {
       "platform": "RTX 3090 24 GiB independent",
@@ -4466,14 +4466,14 @@
       "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
       "priority": 2,
       "runtime": "MLX-VLM 0.8.5 / MLX 0.32.5",
-      "runtime_source": "https://github.com/Blaizzy/mlx-vlm/releases/tag/v0.8.5",
+      "runtime_source": "https://github.com/Neywa-Labs/mlx-vlm/releases/tag/v0.8.5",
       "runtime_revision": "17b6dd1de772062a1255798e1d6f811c54fae1bd",
       "artifact_key": "minicpm-mlx",
       "model_revision": "233b013dd0f63b6797f6df964957da157bc35287",
       "model_source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-MLX/tree/233b013dd0f63b6797f6df964957da157bc35287",
       "weight_bytes": 9220689496,
       "status": "measured_native_quality_failed",
-      "evidence": "Direct recall True, typed call/final True/True; native result rows passed 4, failed 2, blocked 1; preflight blocked 0. Run status complete.",
+      "evidence": "Direct exact recall True, typed True/True; native passed 4, failed 2, blocked 1, preflight blocked 0. Run status complete.",
       "receipts": [
         {
           "platform": "apple",
@@ -4485,7 +4485,7 @@
           "receipt": "mac-a-dec18-minicpm5-mlxlm-0325-matched.json"
         }
       ],
-      "next_test": "Resume eligible native and long-context tiers on matched immutable checkpoint/runtime/harness; keep memory guard and explicit requested/effective reasoning settings."
+      "next_test": "Retain exact source, cache and harness configuration; complete eligible matched effort, quality and context tiers. Keep failures distinct and obey memory guard."
     },
     {
       "id": "apple-dec18-minicpm5-mlxlm-0330-matched",
@@ -4493,14 +4493,14 @@
       "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
       "priority": 2,
       "runtime": "MLX-VLM 0.8.5 / MLX 0.33.0",
-      "runtime_source": "https://github.com/Blaizzy/mlx-vlm/releases/tag/v0.8.5",
+      "runtime_source": "https://github.com/Neywa-Labs/mlx-vlm/releases/tag/v0.8.5",
       "runtime_revision": "17b6dd1de772062a1255798e1d6f811c54fae1bd",
       "artifact_key": "minicpm-mlx",
       "model_revision": "233b013dd0f63b6797f6df964957da157bc35287",
       "model_source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-MLX/tree/233b013dd0f63b6797f6df964957da157bc35287",
       "weight_bytes": 9220689496,
       "status": "measured_partial_suite",
-      "evidence": "Direct recall True, typed call/final True/True; native result rows passed 0, failed 0, blocked 0; preflight blocked 7. Run status blocked.",
+      "evidence": "Direct exact recall True, typed True/True; native passed 0, failed 0, blocked 0, preflight blocked 7. Run status blocked.",
       "receipts": [
         {
           "platform": "apple",
@@ -4512,7 +4512,7 @@
           "receipt": "mac-a-dec18-minicpm5-mlxlm-0330-matched.json"
         }
       ],
-      "next_test": "Resume eligible native and long-context tiers on matched immutable checkpoint/runtime/harness; keep memory guard and explicit requested/effective reasoning settings."
+      "next_test": "Retain exact source, cache and harness configuration; complete eligible matched effort, quality and context tiers. Keep failures distinct and obey memory guard."
     },
     {
       "id": "apple-dec18-swift-splash-dflash2",
@@ -4526,7 +4526,7 @@
       "model_revision": "13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
       "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
       "status": "measured_partial_suite",
-      "evidence": "complete",
+      "evidence": "complete; current native True; prior native True; direct and repository scope in receipt.",
       "receipts": [
         {
           "platform": "apple",
@@ -4535,10 +4535,10 @@
           "path": "Splash 1.8.2",
           "mode": "splash-dflash2",
           "status": "measured_partial_suite",
-          "receipt": "mac-b-swift-splash182-64k.json"
+          "receipt": "mac-b-swift-unsloth-new-explicit-partial.json"
         }
       ],
-      "next_test": "Complete matched official/Unsloth runtime and 1.0.7/1.0.6 harness controls at 65,536; carry pressure-blocked arms separately and verify quality."
+      "next_test": "Complete remaining matched runtime/effort/long context arms under same verified fit. Preserve pressure/admission failures and prior harness control."
     },
     {
       "id": "apple-dec18-swift-unsloth-fit-dflash2",
@@ -4551,8 +4551,8 @@
       "artifact_key": "swift-q4-gguf",
       "model_revision": "13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
       "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
-      "status": "blocked_partial",
-      "evidence": "partial after admission",
+      "status": "measured_partial_suite",
+      "evidence": "partial after admission; current native uncompleted due to memory guard; no model quality result; prior native None; direct and repository scope in receipt.",
       "receipts": [
         {
           "platform": "apple",
@@ -4560,37 +4560,37 @@
           "model": "Swift Qwen4-35B-A3B Q4_K_M",
           "path": "Unsloth llama.cpp b13171-mix-8dc11a8",
           "mode": "unsloth-fit-dflash2",
-          "status": "blocked_partial",
+          "status": "measured_partial_suite",
           "receipt": "mac-b-swift-unsloth-new-explicit-partial.json"
         }
       ],
-      "next_test": "Complete matched official/Unsloth runtime and 1.0.7/1.0.6 harness controls at 65,536; carry pressure-blocked arms separately and verify quality."
+      "next_test": "Complete remaining matched runtime/effort/long context arms under same verified fit. Preserve pressure/admission failures and prior harness control."
     },
     {
       "id": "apple-dec18-swift-unsloth-safe-auto-dflash2",
       "platform": "Apple M5 Pro 48 GiB",
       "model": "Swift Qwen4-35B-A3B Q4_K_M",
       "priority": 1,
-      "runtime": "Unsloth current mix",
+      "runtime": "Unsloth llama.cpp b13171-mix-8dc11a8 · 8 GiB reserve",
       "runtime_source": "https://github.com/unslothai/llama.cpp/releases/tag/b13171-mix-8dc11a8",
       "runtime_revision": "7b19923030f35ff7477bb87a054f8c7c5f871bf1",
       "artifact_key": "swift-q4-gguf",
       "model_revision": "13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
       "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
       "status": "measured_partial_suite",
-      "evidence": "partial after admission",
+      "evidence": "partial after admission; current native True; prior native uncompleted due to memory guard; direct and repository scope in receipt.",
       "receipts": [
         {
           "platform": "apple",
           "host": "Mac B",
           "model": "Swift Qwen4-35B-A3B Q4_K_M",
-          "path": "Unsloth current mix",
+          "path": "Unsloth llama.cpp b13171-mix-8dc11a8 · 8 GiB reserve",
           "mode": "unsloth-safe-auto-dflash2",
           "status": "measured_partial_suite",
-          "receipt": "mac-b-swift-unsloth-new-safe-dflash-partial.json"
+          "receipt": "mac-b-swift-safe-runtime-matrix.json"
         }
       ],
-      "next_test": "New Hermes native pass, old harness and long repository blocked on memory; isolate each native run and retain safer fit control."
+      "next_test": "Complete remaining matched runtime/effort/long context arms under same verified fit. Preserve pressure/admission failures and prior harness control."
     },
     {
       "id": "apple-dec18-minicpm5-mlx0330-fresh-native-recovery",
@@ -4598,14 +4598,14 @@
       "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
       "priority": 2,
       "runtime": "MLX-VLM 0.8.5 / MLX 0.33.0",
-      "runtime_source": "https://github.com/Blaizzy/mlx-vlm/releases/tag/v0.8.5",
+      "runtime_source": "https://github.com/Neywa-Labs/mlx-vlm/releases/tag/v0.8.5",
       "runtime_revision": "17b6dd1de772062a1255798e1d6f811c54fae1bd",
       "artifact_key": "minicpm-mlx",
       "model_revision": "233b013dd0f63b6797f6df964957da157bc35287",
       "model_source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-MLX/tree/233b013dd0f63b6797f6df964957da157bc35287",
       "weight_bytes": 9220689496,
       "status": "measured_native_quality_failed",
-      "evidence": "Fresh native recovery completed; 3 passed, 4 failed and 0 blocked. Exact direct recall/typed passed.",
+      "evidence": "Direct exact recall True, typed True/True; native passed 3, failed 4, blocked 0, preflight blocked 0. Run status complete.",
       "receipts": [
         {
           "platform": "apple",
@@ -4617,7 +4617,621 @@
           "receipt": "mac-a-dec18-minicpm5-mlx0330-fresh-native-recovery.json"
         }
       ],
-      "next_test": "Keep qualification outcome and evaluate reproducible improved parser/agent controls with matched stock under memory guard."
+      "next_test": "Retain exact source, cache and harness configuration; complete eligible matched effort, quality and context tiers. Keep failures distinct and obey memory guard."
+    },
+    {
+      "id": "apple-dec18-swift-oq4e-omlx086",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Swift Qwen4-35B-A3B oQ4e MTP",
+      "priority": 2,
+      "runtime": "oMLX 0.8.6",
+      "runtime_source": "https://github.com/jundot/omlx/releases/tag/v0.8.6",
+      "runtime_revision": "3fa9e6ef1863f34025c68d7a5afd2075d89d26cd",
+      "artifact_key": "swift-oq4e-bf16-scales",
+      "model_revision": "9e870f37c2a12ca9614cad69a071d5d2a458e824",
+      "model_source": "https://huggingface.co/mlx-community/Swift-Qwen4-35B-A3B-oQ4e-mtp/tree/9e870f37c2a12ca9614cad69a071d5d2a458e824",
+      "weight_bytes": 35244929304,
+      "status": "conditional",
+      "evidence": "Maintainer confirms community BF16-scale export avoids reported dtype mismatch in Swift official MLX quants. No local current-pin measurement.",
+      "receipts": [],
+      "next_test": "Verify checkpoint headers, model/draft fit, fused kernel logs, stock comparison same quant and xhigh, timed native and typed tool quality."
+    },
+    {
+      "id": "apple-dec18-qwen4-oq4h-omlx086",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Qwen4-35B-A3B oQ4h trellis v2",
+      "priority": 2,
+      "runtime": "omlx086",
+      "runtime_source": "https://github.com/jundot/omlx/releases/tag/v0.8.6",
+      "runtime_revision": "3fa9e6ef1863f34025c68d7a5afd2075d89d26cd",
+      "artifact_key": "qwen4-oq4h-mtp",
+      "model_revision": "6a7bde65b0cbb1ef87f0ad173a1020b7938315f3",
+      "model_source": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4h-mtp/tree/6a7bde65b0cbb1ef87f0ad173a1020b7938315f3",
+      "weight_bytes": 35206880154,
+      "status": "conditional",
+      "evidence": "Current release supports trellis v2 Qwen4. Publisher reports better fidelity and slightly slower decode. Exact oQ4h memory/quality unverified.",
+      "receipts": [],
+      "next_test": "Compare matching oQe quant on same runtime and context, verify actual format and head compatibility, native reasoning/quality and memory pressure before long context."
+    },
+    {
+      "id": "apple-dec18-qwen4-oq4h-splash182",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Qwen4-35B-A3B oQ4h trellis v2",
+      "priority": 2,
+      "runtime": "splash182",
+      "runtime_source": "https://github.com/incoai/splash/releases/tag/1.8.2",
+      "runtime_revision": "dc47951c3e2b778f3acae00dfd598eaa1be59c1b",
+      "artifact_key": "qwen4-oq4h-mtp",
+      "model_revision": "6a7bde65b0cbb1ef87f0ad173a1020b7938315f3",
+      "model_source": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4h-mtp/tree/6a7bde65b0cbb1ef87f0ad173a1020b7938315f3",
+      "weight_bytes": 35206880154,
+      "status": "conditional",
+      "evidence": "Current release supports trellis v2 Qwen4. Publisher reports better fidelity and slightly slower decode. Exact oQ4h memory/quality unverified.",
+      "receipts": [],
+      "next_test": "Compare matching oQe quant on same runtime and context, verify actual format and head compatibility, native reasoning/quality and memory pressure before long context."
+    },
+    {
+      "id": "apple-dec18-adaptive-inkling2-harmonic-rapid",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Adaptive Harmonic Inkling-2-Mini 26.4B-A5.4B",
+      "priority": 2,
+      "runtime": "Rapid-MLX 1.2.1",
+      "runtime_source": "https://github.com/raullenchai/Rapid-MLX/releases/tag/v1.2.1",
+      "runtime_revision": "d8ea383aedd6396816083b910007e554002e1566",
+      "artifact_key": "adaptive-harmonic-inkling4bit",
+      "model_revision": "24c35af05cde7f7e739b76e95b1fbd423cf88f00",
+      "model_source": "https://huggingface.co/rapid-mlx/Adaptive-Harmonic-Inkling-2-Mini-4bit-MLX/tree/24c35af05cde7f7e739b76e95b1fbd423cf88f00",
+      "weight_bytes": 17340901882,
+      "status": "conditional",
+      "evidence": "Publisher supplies frozen 4-bit weights plus adapter; reports gains from adaptive depth/second pass. Checkpoints fit conditionally on standalone host.",
+      "receipts": [],
+      "next_test": "Review/verify engine-side adapter support; A/B stock harmonic disabled vs default latch same weights, distinguish single pass from cascade, 64K native effort quality and timed completion."
+    },
+    {
+      "id": "windows-a-qwen4-cuda-q4-sparse-pr34075",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B UD-IQ4_XS",
+      "priority": 2,
+      "runtime": "llama.cpp PR #34075 source build",
+      "runtime_source": "https://github.com/ggml-org/llama.cpp/pull/34075",
+      "runtime_revision": "73603f530580e52bc651b1909aa7aacb468ed002",
+      "artifact_key": "qwen4-ud-iq4-xs-current",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "model_source": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS",
+      "weight_bytes": 32036540704,
+      "status": "conditional",
+      "evidence": "Open source PR author reports 3090 sparse Q4 KV speed improvement and unchanged Q4 PPL/KLD. Not merged.",
+      "receipts": [],
+      "next_test": "Review exact changes, build in isolated environment and pin binary. Verify actual host PLE placement and fixed Q4 KV cap, 64/128K native/recall; base commit 422534bd7 matched and Q8 control separate.",
+      "placement": "Conditional GPU plus RAM; target+PLE exceeds 24 GiB."
+    },
+    {
+      "id": "windows-a-nefon-v0428-exl3",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B Heretic EXL3 4.0bpw",
+      "priority": 2,
+      "runtime": "Nefon v0.4.28 source build",
+      "runtime_source": "https://github.com/catonooka/nefon/releases/tag/v0.4.28",
+      "runtime_revision": "1e2cca61f91c2e8260dcfa96b1ef0b60eb5bf0db",
+      "artifact_key": "nefon-exl3-4bpw",
+      "model_revision": "22f6bad1d7efde3bc9562cf63ae152f90db5f9c4",
+      "model_source": "https://huggingface.co/catonooka/Qwen4-35B-A3B-Heretic-Abliterated-EXL3-4.0bpw/tree/22f6bad1d7efde3bc9562cf63ae152f90db5f9c4",
+      "weight_bytes": 31504777784,
+      "status": "conditional",
+      "evidence": "New release fixes speculative verify corruption and malformed tools on CUDA. No prebuilt, linked Abliterated adapter unavailable; older 239.7 MB accessible adapter requires compatibility verification.",
+      "receipts": [],
+      "next_test": "Review source and CUDA dependencies; verify exact model+drafters, map PLE placement and test no-spec/DFly2 same target, native tools and coding. Do not use unavailable adapter or presume full GPU.",
+      "placement": "GPU + host PLE conditional"
+    },
+    {
+      "id": "windows-a-ninfer-v027-qwen4",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B UD-IQ4_XS",
+      "priority": 2,
+      "runtime": "NInfer v0.27.0-rtx3090",
+      "runtime_source": "https://github.com/ashalliants/ninfer-3090/releases/tag/v0.27.0-rtx3090",
+      "runtime_revision": "79e9392c51cbb23aafb0eff177e10aaecf0444ea",
+      "artifact_key": "qwen4-ud-iq4-xs-conversion",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "model_source": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS",
+      "weight_bytes": 32036540704,
+      "status": "conditional",
+      "evidence": "New Windows package and prefix reuse/copy speculation. Publisher speed numbers primarily V100; local exact conversion/draft not verified.",
+      "receipts": [],
+      "next_test": "Verify/review conversion and exact artifact compatibility; same quant no-draft/MTP/copy-DFlash controls, typed tools/delegation, context and actual all four feasible placement arms.",
+      "placement": "Verify GPU + host PLE and supported alternate placements"
+    },
+    {
+      "id": "windows-b-qwen4-cuda-q4-sparse-pr34075",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B UD-IQ4_XS",
+      "priority": 2,
+      "runtime": "llama.cpp PR #34075 source build",
+      "runtime_source": "https://github.com/ggml-org/llama.cpp/pull/34075",
+      "runtime_revision": "73603f530580e52bc651b1909aa7aacb468ed002",
+      "artifact_key": "qwen4-ud-iq4-xs-current",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "model_source": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS",
+      "weight_bytes": 32036540704,
+      "status": "conditional",
+      "evidence": "Open source PR author reports 3090 sparse Q4 KV speed improvement and unchanged Q4 PPL/KLD. Not merged.",
+      "receipts": [],
+      "next_test": "Review exact changes, build in isolated environment and pin binary. Verify actual host PLE placement and fixed Q4 KV cap, 64/128K native/recall; base commit 422534bd7 matched and Q8 control separate.",
+      "placement": "Conditional GPU plus RAM; target+PLE exceeds 24 GiB."
+    },
+    {
+      "id": "windows-b-nefon-v0428-exl3",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B Heretic EXL3 4.0bpw",
+      "priority": 2,
+      "runtime": "Nefon v0.4.28 source build",
+      "runtime_source": "https://github.com/catonooka/nefon/releases/tag/v0.4.28",
+      "runtime_revision": "1e2cca61f91c2e8260dcfa96b1ef0b60eb5bf0db",
+      "artifact_key": "nefon-exl3-4bpw",
+      "model_revision": "22f6bad1d7efde3bc9562cf63ae152f90db5f9c4",
+      "model_source": "https://huggingface.co/catonooka/Qwen4-35B-A3B-Heretic-Abliterated-EXL3-4.0bpw/tree/22f6bad1d7efde3bc9562cf63ae152f90db5f9c4",
+      "weight_bytes": 31504777784,
+      "status": "conditional",
+      "evidence": "New release fixes speculative verify corruption and malformed tools on CUDA. No prebuilt, linked Abliterated adapter unavailable; older 239.7 MB accessible adapter requires compatibility verification.",
+      "receipts": [],
+      "next_test": "Review source and CUDA dependencies; verify exact model+drafters, map PLE placement and test no-spec/DFly2 same target, native tools and coding. Do not use unavailable adapter or presume full GPU.",
+      "placement": "GPU + host PLE conditional"
+    },
+    {
+      "id": "windows-b-ninfer-v027-qwen4",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B UD-IQ4_XS",
+      "priority": 2,
+      "runtime": "NInfer v0.27.0-rtx3090",
+      "runtime_source": "https://github.com/ashalliants/ninfer-3090/releases/tag/v0.27.0-rtx3090",
+      "runtime_revision": "79e9392c51cbb23aafb0eff177e10aaecf0444ea",
+      "artifact_key": "qwen4-ud-iq4-xs-conversion",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "model_source": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS",
+      "weight_bytes": 32036540704,
+      "status": "conditional",
+      "evidence": "New Windows package and prefix reuse/copy speculation. Publisher speed numbers primarily V100; local exact conversion/draft not verified.",
+      "receipts": [],
+      "next_test": "Verify/review conversion and exact artifact compatibility; same quant no-draft/MTP/copy-DFlash controls, typed tools/delegation, context and actual all four feasible placement arms.",
+      "placement": "Verify GPU + host PLE and supported alternate placements"
+    },
+    {
+      "id": "apple-dec18-deepseek1214-macseek-residency",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "DeepSeek V4.1 Flash 1214",
+      "priority": 2,
+      "runtime": "MacSeek pinned recovery",
+      "runtime_source": "https://github.com/arnavprabhu/MacSeek/tree/cde88d1a8973508be66320bd978d09b2518edcd0",
+      "runtime_revision": "cde88d1a8973508be66320bd978d09b2518edcd0",
+      "artifact_key": "deepseek1214-cloud-evicted",
+      "model_revision": "fa6c9f4c3e5963f9242eb331b457d9f6e44e0baa",
+      "model_source": "https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/tree/fa6c9f4c3e5963f9242eb331b457d9f6e44e0baa",
+      "weight_bytes": null,
+      "status": "blocked_partial",
+      "evidence": "Read-only Dec18 physical residency check confirmed three immutable shards dataless with zero local allocation. Missing 122,220,131,772 bytes; current SSD headroom only about 21 GiB. No model launch.",
+      "receipts": [],
+      "next_test": "Resume pinned checksum-verified shards only with adequate SSD and physical allocation. Then typed two-string recovery, native delegation/coding and real 65,536 context. No paired work."
+    },
+    {
+      "id": "windows-b-dec18-deepseek1214-abyss273",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "DeepSeek V4.1 Flash 1214",
+      "priority": 2,
+      "runtime": "Abyss v1.3.273",
+      "runtime_source": "https://github.com/zephel01/Abyss/releases/tag/v1.3.273",
+      "runtime_revision": "c89f00f6e65e4185d89520ee6d38574e413c4629",
+      "artifact_key": "deepseek1214-known-weights",
+      "model_revision": "fa6c9f4c3e5963f9242eb331b457d9f6e44e0baa",
+      "model_source": "https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF/tree/fa6c9f4c3e5963f9242eb331b457d9f6e44e0baa",
+      "weight_bytes": null,
+      "status": "conditional",
+      "evidence": "Prior 1.3.266 repaired adapter bounded Low native passed 5.639 E2E; current seven staged shard allocations verified. New .273 not yet measured.",
+      "receipts": [],
+      "next_test": "Finish immutable previous route if needed before new version. Review release, confirm exact checksum and loader compatibility, compare typed tools, bounded Low native and final coding/recall on real 65,536.",
+      "placement": "Conditional GPU + RAM + explicit SSD-backed experts"
+    },
+    {
+      "id": "windows-a-dec18-qwen4-fast-native-exact64000",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+      "priority": 1,
+      "runtime": "qwen4_fast",
+      "runtime_source": "https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.1",
+      "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+      "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+      "model_source": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e",
+      "artifact_key": "qwen4-fast-ud-iq4xs",
+      "weight_bytes": 32103591424,
+      "placement": "GPU+host PLE/input and draft codebooks",
+      "status": "measured_partial_suite",
+      "evidence": "Exact 64,000-token native Low dependency-stages fixture accepted 3/3; same-host comparison, common supported sampler.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "hybrid-exact64000",
+          "status": "measured_partial_suite",
+          "receipt": "windows-a-qwen4-fast-v041-exact64000.json"
+        }
+      ],
+      "next_test": "Additional matched reasoning efforts and broader fleet synthetic evaluation. Preserve runtime and exact placement distinction."
+    },
+    {
+      "id": "windows-b-dec18-qwen4-fast-native-exact64000",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+      "priority": 1,
+      "runtime": "qwen4_fast",
+      "runtime_source": "https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.1",
+      "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+      "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+      "model_source": "https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e",
+      "artifact_key": "qwen4-fast-ud-iq4xs",
+      "weight_bytes": 32103591424,
+      "placement": "GPU+host PLE/input and draft codebooks",
+      "status": "measured_partial_suite",
+      "evidence": "Exact 64,000-token native Low dependency-stages fixture accepted 3/3; same-host comparison, common supported sampler.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 B",
+          "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+          "path": "qwen4_fast",
+          "mode": "hybrid-exact64000",
+          "status": "measured_partial_suite",
+          "receipt": "windows-b-qwen4-fast-v041-exact64000.json"
+        }
+      ],
+      "next_test": "Additional matched reasoning efforts and broader fleet synthetic evaluation. Preserve runtime and exact placement distinction."
+    },
+    {
+      "id": "windows-b-dec18-xylolabs-mtp3-native-exact64000-minp0",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B · Xylolabs",
+      "priority": 1,
+      "runtime": "llama.cpp b13373",
+      "runtime_source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13373",
+      "runtime_revision": "677fdb7db2d8805896a99f1227a249238c710da5",
+      "model_revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "model_source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "artifact_key": "xylolabs-qwen4-24gb",
+      "weight_bytes": 21424199264,
+      "placement": "Strict full GPU",
+      "status": "measured_partial_suite",
+      "evidence": "Exact 64,000-token native Low dependency-stages fixture accepted 3/3; same-host comparison, common supported sampler.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 B",
+          "model": "Qwen4-35B-A3B · Xylolabs",
+          "path": "llama.cpp b13373",
+          "mode": "mtp3-exact64000-minp0",
+          "status": "measured_partial_suite",
+          "receipt": "windows-b-xylolabs-mtp3-exact64000-minp0.json"
+        }
+      ],
+      "next_test": "Additional matched reasoning efforts and broader fleet synthetic evaluation. Preserve runtime and exact placement distinction."
+    },
+    {
+      "id": "apple-dec18-minicpm5-omlx086",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
+      "priority": 2,
+      "runtime": "oMLX 0.8.6",
+      "runtime_source": "https://github.com/jundot/omlx/releases/tag/v0.8.6",
+      "runtime_revision": "3fa9e6ef1863f34025c68d7a5afd2075d89d26cd",
+      "artifact_key": "minicpm-mlx",
+      "model_revision": "233b013dd0f63b6797f6df964957da157bc35287",
+      "model_source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-MLX/tree/233b013dd0f63b6797f6df964957da157bc35287",
+      "weight_bytes": 9220689496,
+      "status": "measured_native_quality_failed",
+      "evidence": "Direct exact recall True, typed True/True; native passed 1, failed 1, blocked 0, preflight blocked 0. Run status complete. Effective cache: turboquant 8.0-bit, layout accepted by stable runtime.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
+          "path": "oMLX 0.8.6",
+          "mode": "dec18-minicpm5-omlx086",
+          "status": "measured_native_quality_failed",
+          "receipt": "mac-a-dec18-minicpm5-omlx086.json"
+        }
+      ],
+      "next_test": "Retain exact source, cache and harness configuration; complete eligible matched effort, quality and context tiers. Keep failures distinct and obey memory guard."
+    },
+    {
+      "id": "apple-dec18-qwen4-omlx-dflash2-native-vlm-086",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Qwen4-35B-A3B-4bit",
+      "priority": 2,
+      "runtime": "oMLX 0.8.6",
+      "runtime_source": "https://github.com/jundot/omlx/releases/tag/v0.8.6",
+      "runtime_revision": "3fa9e6ef1863f34025c68d7a5afd2075d89d26cd",
+      "artifact_key": "q4-mlx",
+      "model_revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "model_source": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "weight_bytes": 32179112232,
+      "status": "measured_partial_suite",
+      "evidence": "Direct exact recall True, typed True/True; native passed 2, failed 0, blocked 0, preflight blocked 0. Run status complete. Effective cache: Native cache layout, explicit runtime fallback.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "Qwen4-35B-A3B-4bit",
+          "path": "oMLX 0.8.6",
+          "mode": "dec18-qwen4-omlx-dflash2-native-vlm-086",
+          "status": "measured_partial_suite",
+          "receipt": "mac-a-dec18-qwen4-omlx-dflash2-native-vlm-086.json"
+        }
+      ],
+      "next_test": "Retain exact source, cache and harness configuration; complete eligible matched effort, quality and context tiers. Keep failures distinct and obey memory guard."
+    },
+    {
+      "id": "apple-dec18-qwen4-omlx-plain-native-vlm-086",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Qwen4-35B-A3B-4bit",
+      "priority": 2,
+      "runtime": "oMLX 0.8.6",
+      "runtime_source": "https://github.com/jundot/omlx/releases/tag/v0.8.6",
+      "runtime_revision": "3fa9e6ef1863f34025c68d7a5afd2075d89d26cd",
+      "artifact_key": "q4-mlx",
+      "model_revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "model_source": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "weight_bytes": 32179112232,
+      "status": "measured_partial_suite",
+      "evidence": "Direct exact recall True, typed True/True; native passed 2, failed 0, blocked 0, preflight blocked 0. Run status complete. Effective cache: Native cache layout, explicit runtime fallback.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "Qwen4-35B-A3B-4bit",
+          "path": "oMLX 0.8.6",
+          "mode": "dec18-qwen4-omlx-plain-native-vlm-086",
+          "status": "measured_partial_suite",
+          "receipt": "mac-a-dec18-qwen4-omlx-plain-native-vlm-086.json"
+        }
+      ],
+      "next_test": "Retain exact source, cache and harness configuration; complete eligible matched effort, quality and context tiers. Keep failures distinct and obey memory guard."
+    },
+    {
+      "id": "apple-dec18-swift-unsloth-safe-auto-mtp4",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "priority": 1,
+      "runtime": "Unsloth llama.cpp b13171-mix-8dc11a8 · 8 GiB reserve",
+      "runtime_source": "https://github.com/unslothai/llama.cpp/releases/tag/b13171-mix-8dc11a8",
+      "runtime_revision": "7b19923030f35ff7477bb87a054f8c7c5f871bf1",
+      "artifact_key": "swift-q4-gguf",
+      "model_revision": "13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "status": "measured_partial_suite",
+      "evidence": "partial after admission; current native True; prior native True; direct and repository scope in receipt.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac B",
+          "model": "Swift Qwen4-35B-A3B Q4_K_M",
+          "path": "Unsloth llama.cpp b13171-mix-8dc11a8 · 8 GiB reserve",
+          "mode": "unsloth-safe-auto-mtp4",
+          "status": "measured_partial_suite",
+          "receipt": "mac-b-swift-safe-runtime-matrix.json"
+        }
+      ],
+      "next_test": "Complete remaining matched runtime/effort/long context arms under same verified fit. Preserve pressure/admission failures and prior harness control."
+    },
+    {
+      "id": "apple-dec18-swift-unsloth-old-safe-auto-mtp4",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "priority": 1,
+      "runtime": "Unsloth llama.cpp b13171-mix-b01aa90 · 8 GiB reserve",
+      "runtime_source": "https://github.com/unslothai/llama.cpp/releases/tag/b13171-mix-b01aa90",
+      "runtime_revision": "f2b957af64f30e889054fd4a9ac17c483b821a54",
+      "artifact_key": "swift-q4-gguf",
+      "model_revision": "13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "status": "measured_partial_suite",
+      "evidence": "partial after admission; current native uncompleted due to memory guard; prior native None; direct and repository scope in receipt.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac B",
+          "model": "Swift Qwen4-35B-A3B Q4_K_M",
+          "path": "Unsloth llama.cpp b13171-mix-b01aa90 · 8 GiB reserve",
+          "mode": "unsloth-old-safe-auto-mtp4",
+          "status": "measured_partial_suite",
+          "receipt": "mac-b-swift-safe-runtime-matrix.json"
+        }
+      ],
+      "next_test": "Complete remaining matched runtime/effort/long context arms under same verified fit. Preserve pressure/admission failures and prior harness control."
+    },
+    {
+      "id": "apple-dec18-swift-unsloth-old-safe-auto-dflash2",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "priority": 1,
+      "runtime": "Unsloth llama.cpp b13171-mix-b01aa90 · 8 GiB reserve",
+      "runtime_source": "https://github.com/unslothai/llama.cpp/releases/tag/b13171-mix-b01aa90",
+      "runtime_revision": "f2b957af64f30e889054fd4a9ac17c483b821a54",
+      "artifact_key": "swift-q4-gguf",
+      "model_revision": "13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "status": "measured_partial_suite",
+      "evidence": "partial after admission; current native True; prior native True; direct and repository scope in receipt.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac B",
+          "model": "Swift Qwen4-35B-A3B Q4_K_M",
+          "path": "Unsloth llama.cpp b13171-mix-b01aa90 · 8 GiB reserve",
+          "mode": "unsloth-old-safe-auto-dflash2",
+          "status": "measured_partial_suite",
+          "receipt": "mac-b-swift-safe-runtime-matrix.json"
+        }
+      ],
+      "next_test": "Complete remaining matched runtime/effort/long context arms under same verified fit. Preserve pressure/admission failures and prior harness control."
+    },
+    {
+      "id": "apple-dec18-qwen4-omlx086-affine4-dflash2",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Qwen4-35B-A3B-4bit",
+      "priority": 2,
+      "runtime": "oMLX 0.8.6",
+      "runtime_source": "https://github.com/jundot/omlx/releases/tag/v0.8.6",
+      "runtime_revision": "3fa9e6ef1863f34025c68d7a5afd2075d89d26cd",
+      "artifact_key": "q4-mlx",
+      "model_revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "model_source": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "weight_bytes": 32179112232,
+      "status": "measured_partial_suite",
+      "evidence": "Direct exact recall True, typed True/True; native passed 2, failed 0, blocked 0, preflight blocked 0. Run status complete. Effective cache: affine4 4.0-bit, layout accepted by stable runtime.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "Qwen4-35B-A3B-4bit",
+          "path": "oMLX 0.8.6",
+          "mode": "dec18-qwen4-omlx086-affine4-dflash2",
+          "status": "measured_partial_suite",
+          "receipt": "mac-a-dec18-qwen4-omlx086-affine4-dflash2.json"
+        }
+      ],
+      "next_test": "Retain exact source, cache and harness configuration; complete eligible matched effort, quality and context tiers. Keep failures distinct and obey memory guard."
+    },
+    {
+      "id": "windows-a-dec18-xylolabs-mtp3-native-exact64000-minp0",
+      "platform": "RTX 3090 24 GiB independent",
+      "model": "Qwen4-35B-A3B · Xylolabs",
+      "priority": 1,
+      "runtime": "llama.cpp b13373",
+      "runtime_source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13373",
+      "runtime_revision": "677fdb7db2d8805896a99f1227a249238c710da5",
+      "model_revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "model_source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+      "artifact_key": "xylolabs-qwen4-24gb",
+      "weight_bytes": 21424199264,
+      "placement": "Strict full GPU",
+      "status": "measured_partial_suite",
+      "evidence": "Exact 64,000-token native Low dependency-stages fixture accepted 3/3; same-host comparison, common supported sampler.",
+      "receipts": [
+        {
+          "platform": "windows",
+          "host": "Windows 3090 A",
+          "model": "Qwen4-35B-A3B · Xylolabs",
+          "path": "llama.cpp b13373",
+          "mode": "mtp3-exact64000-minp0",
+          "status": "measured_partial_suite",
+          "receipt": "windows-a-xylolabs-mtp3-exact64000-minp0.json"
+        }
+      ],
+      "next_test": "Additional matched reasoning efforts and broader fleet synthetic evaluation. Preserve runtime and exact placement distinction."
+    },
+    {
+      "id": "apple-dec18-qwen4-omlx-rc2-native-layout-dflash2",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Qwen4-35B-A3B-4bit",
+      "priority": 2,
+      "runtime": "oMLX 0.8.6-rc2",
+      "runtime_source": "https://github.com/jundot/omlx/releases/tag/v0.8.6rc2",
+      "runtime_revision": "640b13b8636de7cfcf0ec0ec9ab467dc4537f99f",
+      "artifact_key": "q4-mlx",
+      "model_revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "model_source": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "weight_bytes": 32179112232,
+      "status": "measured_partial_suite",
+      "evidence": "Direct exact recall True, typed True/True; native passed 1, failed 0, blocked 1, preflight blocked 0. Run status complete. Effective cache: Native layout configured (TurboQuant explicitly disabled).",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac A",
+          "model": "Qwen4-35B-A3B-4bit",
+          "path": "oMLX 0.8.6-rc2",
+          "mode": "dec18-qwen4-omlx-rc2-native-layout-dflash2",
+          "status": "measured_partial_suite",
+          "receipt": "mac-a-dec18-qwen4-omlx-rc2-native-layout-dflash2.json"
+        }
+      ],
+      "next_test": "Retain exact source, cache and harness configuration; complete eligible matched effort, quality and context tiers. Keep failures distinct and obey memory guard."
+    },
+    {
+      "id": "apple-dec18-swift-unsloth-safe-auto-dflash2-12gib-repo-first",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "priority": 1,
+      "runtime": "Unsloth llama.cpp b13171-mix-8dc11a8 · 12 GiB reserve, repo-first",
+      "runtime_source": "https://github.com/unslothai/llama.cpp/releases/tag/b13171-mix-8dc11a8",
+      "runtime_revision": "7b19923030f35ff7477bb87a054f8c7c5f871bf1",
+      "artifact_key": "swift-q4-gguf",
+      "model_revision": "13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "status": "measured_partial_suite",
+      "evidence": "partial after admission; current native uncompleted due to memory guard; prior native None; direct and repository scope in receipt.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac B",
+          "model": "Swift Qwen4-35B-A3B Q4_K_M",
+          "path": "Unsloth llama.cpp b13171-mix-8dc11a8 · 12 GiB reserve, repo-first",
+          "mode": "unsloth-safe-auto-dflash2-12gib-repo-first",
+          "status": "measured_partial_suite",
+          "receipt": "mac-b-swift-unsloth-repo-first-recovery.json"
+        }
+      ],
+      "next_test": "Complete remaining matched runtime/effort/long context arms under same verified fit. Preserve pressure/admission failures and prior harness control."
+    },
+    {
+      "id": "apple-dec18-swift-llama-safe-auto-mtp4",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "priority": 1,
+      "runtime": "llama.cpp b13435 · 8 GiB reserve",
+      "runtime_source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13435",
+      "runtime_revision": "0c93da0d76cbbb62489684e048407cfeff73bd31",
+      "artifact_key": "swift-q4-gguf",
+      "model_revision": "13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "status": "measured_partial_suite",
+      "evidence": "partial after admission; current native True; prior native uncompleted due to memory guard; direct and repository scope in receipt.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac B",
+          "model": "Swift Qwen4-35B-A3B Q4_K_M",
+          "path": "llama.cpp b13435 · 8 GiB reserve",
+          "mode": "llama-safe-auto-mtp4",
+          "status": "measured_partial_suite",
+          "receipt": "mac-b-swift-safe-runtime-matrix.json"
+        }
+      ],
+      "next_test": "Complete remaining matched runtime/effort/long context arms under same verified fit. Preserve pressure/admission failures and prior harness control."
+    },
+    {
+      "id": "apple-dec18-swift-llama-safe-auto-dflash2",
+      "platform": "Apple M5 Pro 48 GiB",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "priority": 1,
+      "runtime": "llama.cpp b13435 · 8 GiB reserve",
+      "runtime_source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13435",
+      "runtime_revision": "0c93da0d76cbbb62489684e048407cfeff73bd31",
+      "artifact_key": "swift-q4-gguf",
+      "model_revision": "13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "status": "measured_partial_suite",
+      "evidence": "partial after admission; current native uncompleted due to memory guard; prior native None; direct and repository scope in receipt.",
+      "receipts": [
+        {
+          "platform": "apple",
+          "host": "Mac B",
+          "model": "Swift Qwen4-35B-A3B Q4_K_M",
+          "path": "llama.cpp b13435 · 8 GiB reserve",
+          "mode": "llama-safe-auto-dflash2",
+          "status": "measured_partial_suite",
+          "receipt": "mac-b-swift-safe-runtime-matrix.json"
+        }
+      ],
+      "next_test": "Complete remaining matched runtime/effort/long context arms under same verified fit. Preserve pressure/admission failures and prior harness control."
     }
   ],
   "current_receipts": [
@@ -5187,6 +5801,186 @@
       "mode": "dec18-minicpm5-mlx0330-fresh-native-recovery",
       "status": "measured_native_quality_failed",
       "receipt": "mac-a-dec18-minicpm5-mlx0330-fresh-native-recovery.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+      "path": "qwen4_fast",
+      "mode": "hybrid-exact64000",
+      "status": "measured_partial_suite",
+      "receipt": "windows-a-qwen4-fast-v041-exact64000.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B packed UD-IQ4_XS",
+      "path": "qwen4_fast",
+      "mode": "hybrid-exact64000",
+      "status": "measured_partial_suite",
+      "receipt": "windows-b-qwen4-fast-v041-exact64000.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B · Xylolabs",
+      "path": "llama.cpp b13373",
+      "mode": "mtp3-exact64000-minp0",
+      "status": "measured_partial_suite",
+      "receipt": "windows-b-xylolabs-mtp3-exact64000-minp0.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "MiniCPM5-15B-A2.5B official MLX 4-bit",
+      "path": "oMLX 0.8.6",
+      "mode": "dec18-minicpm5-omlx086",
+      "status": "measured_native_quality_failed",
+      "receipt": "mac-a-dec18-minicpm5-omlx086.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B-4bit",
+      "path": "oMLX 0.8.6",
+      "mode": "dec18-qwen4-omlx-dflash2-native-vlm-086",
+      "status": "measured_partial_suite",
+      "receipt": "mac-a-dec18-qwen4-omlx-dflash2-native-vlm-086.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B-4bit",
+      "path": "oMLX 0.8.6",
+      "mode": "dec18-qwen4-omlx-plain-native-vlm-086",
+      "status": "measured_partial_suite",
+      "receipt": "mac-a-dec18-qwen4-omlx-plain-native-vlm-086.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "path": "Unsloth llama.cpp b13171-mix-8dc11a8",
+      "mode": "unsloth-safe-auto-mtp4",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-swift-unsloth-safe-mtp-pair.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "path": "Unsloth llama.cpp b13171-mix-b01aa90",
+      "mode": "unsloth-old-safe-auto-mtp4",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-swift-unsloth-safe-mtp-pair.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "path": "Unsloth llama.cpp b13171-mix-8dc11a8",
+      "mode": "unsloth-safe-auto-dflash2",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-swift-unsloth-safe-dflash-pair.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "path": "Unsloth llama.cpp b13171-mix-b01aa90",
+      "mode": "unsloth-old-safe-auto-dflash2",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-swift-unsloth-safe-dflash-pair.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B-4bit",
+      "path": "oMLX 0.8.6",
+      "mode": "dec18-qwen4-omlx086-affine4-dflash2",
+      "status": "measured_partial_suite",
+      "receipt": "mac-a-dec18-qwen4-omlx086-affine4-dflash2.json"
+    },
+    {
+      "platform": "windows",
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B · Xylolabs",
+      "path": "llama.cpp b13373",
+      "mode": "mtp3-exact64000-minp0",
+      "status": "measured_partial_suite",
+      "receipt": "windows-a-xylolabs-mtp3-exact64000-minp0.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B-4bit",
+      "path": "oMLX 0.8.6-rc2",
+      "mode": "dec18-qwen4-omlx-rc2-native-layout-dflash2",
+      "status": "measured_partial_suite",
+      "receipt": "mac-a-dec18-qwen4-omlx-rc2-native-layout-dflash2.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "path": "Unsloth llama.cpp b13171-mix-8dc11a8 · 12 GiB reserve, repo-first",
+      "mode": "unsloth-safe-auto-dflash2-12gib-repo-first",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-swift-unsloth-repo-first-recovery.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "path": "Unsloth llama.cpp b13171-mix-8dc11a8 · 8 GiB reserve",
+      "mode": "unsloth-safe-auto-dflash2",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-swift-safe-runtime-matrix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "path": "Unsloth llama.cpp b13171-mix-b01aa90 · 8 GiB reserve",
+      "mode": "unsloth-old-safe-auto-dflash2",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-swift-safe-runtime-matrix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "path": "Unsloth llama.cpp b13171-mix-8dc11a8 · 8 GiB reserve",
+      "mode": "unsloth-safe-auto-mtp4",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-swift-safe-runtime-matrix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "path": "Unsloth llama.cpp b13171-mix-b01aa90 · 8 GiB reserve",
+      "mode": "unsloth-old-safe-auto-mtp4",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-swift-safe-runtime-matrix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "path": "llama.cpp b13435 · 8 GiB reserve",
+      "mode": "llama-safe-auto-mtp4",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-swift-safe-runtime-matrix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Swift Qwen4-35B-A3B Q4_K_M",
+      "path": "llama.cpp b13435 · 8 GiB reserve",
+      "mode": "llama-safe-auto-dflash2",
+      "status": "measured_partial_suite",
+      "receipt": "mac-b-swift-safe-runtime-matrix.json"
     }
   ]
 }

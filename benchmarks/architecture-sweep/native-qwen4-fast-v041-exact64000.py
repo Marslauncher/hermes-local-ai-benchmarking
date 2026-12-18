@@ -382,9 +382,15 @@ def trial(args, namespace, shared, ledger, tokenizer, mode, repeat, case):
                            stderr=subprocess.DEVNULL, timeout=15)
             server.wait(timeout=15)
         if port is not None:
-            with socket.socket() as probe:
-                probe.settimeout(1)
-                record['listener_closed'] = probe.connect_ex(('127.0.0.1', port)) != 0
+            # Windows may release the listener shortly after the process tree exits.
+            # Check a bounded interval rather than declaring failure on the first poll.
+            for _ in range(40):
+                with socket.socket() as probe:
+                    probe.settimeout(1)
+                    record['listener_closed'] = probe.connect_ex(('127.0.0.1', port)) != 0
+                if record['listener_closed']:
+                    break
+                time.sleep(0.25)
             if not record['listener_closed']:
                 record['status'] = 'teardown_incomplete'
         record['placement_and_cache_lines'] = placement_lines(log_text(log_path))

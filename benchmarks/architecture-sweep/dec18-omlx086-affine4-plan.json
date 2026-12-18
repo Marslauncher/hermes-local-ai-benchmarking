@@ -1,0 +1,54 @@
+[
+  {
+    "id": "dec18-qwen4-omlx086-affine4-dflash2",
+    "model": "Qwen4-35B-A3B-4bit",
+    "model_revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+    "runtime": "oMLX 0.8.6",
+    "runtime_revision": "3fa9e6ef1863f34025c68d7a5afd2075d89d26cd",
+    "settings": {
+      "requested_slot_tokens": 65536,
+      "reasoning": "off",
+      "response_budget": 128,
+      "recall_budget": 48,
+      "typed_budget": 128,
+      "model_type_override": "auto (detected mlx-vlm native text)",
+      "kv": "affine4 requested",
+      "draft": "adaptive DFlash2 requested",
+      "PLE": "SSD mmap requested",
+      "prefix_cache": "SSD cache disabled",
+      "memory_guard_gb": 36,
+      "single_sequence": true,
+      "release_image_sha256": "6f50e3e1149c4ba7d539ce2710bf96209c5e96aa4df70ccb5ef712e7067d6009",
+      "embedded_mlx": "0.32.5",
+      "embedded_mlx_lm": "0.32.3.dev8+g0d4d3d04f",
+      "embedded_mlx_vlm": "0.8.1",
+      "fixture": "shared-code 3x, typed/recall, native fresh Hermes 1.0.7 then actual 64K repository",
+      "cache_compatibility": "released scheduler permits QSA affine4/affine8; verify actual layout"
+    },
+    "executable_sha256": "c19718e4b03c441fb2d01c9d6e21c393130ca4508db028e74fe2246f9b64b1ff",
+    "command": [
+      "<STAGE>/engines/omlx-086/mount/oMLX.app/Contents/MacOS/omlx-cli",
+      "serve",
+      "--model-dir",
+      "<STAGE>/assets/qwen4-omlx-catalog",
+      "--base-path",
+      "<STAGE>/assets/dec18-qwen4-omlx086-affine4-dflash2",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "{port}",
+      "--no-cache",
+      "--max-concurrent-requests",
+      "1",
+      "--memory-guard-gb",
+      "36",
+      "--no-hf-cache",
+      "--headless"
+    ],
+    "health_path": "/health",
+    "repository_levels": [
+      65536
+    ],
+    "repository_repeats": 1
+  }
+]

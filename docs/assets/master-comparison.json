@@ -301,7 +301,7 @@
     {
       "id": "architecture-mac-a-omlx-native-vlm",
       "label": "oMLX native VLM Qwen4 on Mac A",
-      "description": "Exact same stock affine 4-bit target, TurboQuant 4-bit VLM KV and PLE mmap. Three shared-code repeats per tier. DFlash2 attached with adaptive mode; no numerical draft acceptance telemetry. Short decode variability is retained in the raw samples."
+      "description": "Exact same stock affine 4-bit target, TurboQuant 4-bit KV requested and logged, physical cache layout unverified, and PLE mmap. Three shared-code repeats per tier. DFlash2 attached with adaptive mode; no numerical draft acceptance telemetry. Short decode variability is retained in the raw samples."
     },
     {
       "id": "architecture-mac-b-runtime",
@@ -424,6 +424,16 @@
       "description": "One fresh request per nominal context tier with 384 output cap; exact recall and code signature gates are in the raw result. Context cap and actual input are separate."
     },
     {
+      "id": "architecture-dec18-qwen4-omlx086-direct",
+      "label": "December 18 Mac A framework and runtime follow-up · Qwen4",
+      "description": "Same checkpoint, shared-code prompts, three requests per tier and fixed 128 output cap. Runtime/dependency arms are separately pinned. Completed direct observations survive a subsequent native or pressure block."
+    },
+    {
+      "id": "architecture-dec18-qwen4-omlx086-repo",
+      "label": "December 18 fresh repository · Qwen4 Mac A",
+      "description": "One fresh request per nominal context tier with 384 output cap; exact recall and code signature gates are in the raw result. Context cap and actual input are separate."
+    },
+    {
       "id": "architecture-dec18-swift-code",
       "label": "December 18 Swift Qwen4 runtime follow-up on Mac B",
       "description": "Same verified Swift Q4_K_M weights and 65,536-token slot. Direct shared-code three repeats per tier. Native and repository admission remain separate; partial runs preserved."
@@ -462,6 +472,16 @@
       "id": "architecture-dec18-qwen4-fast-b-ledger",
       "label": "qwen4_fast 60K prefix reuse · Windows 3090 B",
       "description": "One cold and one edited warm ledger per arm, 192 output tokens. Exact recall and engine cache counts reported. Separate cache state rows."
+    },
+    {
+      "id": "architecture-dec18-exact-native-a",
+      "label": "Exact 64,000 native common sampler · Windows 3090 A",
+      "description": "Fresh three-repeat native dependency-stages comparison at actual 64,000 context, same within-host Hermes/harness/fixture and supported common sampler, requested Low. Checkpoint, KV format, draft and placement are configuration differences. Provider weighted decode and independent workflow acceptance."
+    },
+    {
+      "id": "architecture-dec18-exact-native-b",
+      "label": "Exact 64,000 native common sampler · Windows 3090 B",
+      "description": "Fresh three-repeat native dependency-stages comparison at actual 64,000 context, same within-host Hermes/harness/fixture and supported common sampler, requested Low. Checkpoint, KV format, draft and placement are configuration differences. Provider weighted decode and independent workflow acceptance."
     },
     {
       "id": "splash-sweep",
@@ -4403,7 +4423,7 @@
       "id": "architecture-omlx-vlm-plain",
       "model": "Qwen4-35B-A3B · 4-bit MLX",
       "modelId": "qwen4-mometal-mlx",
-      "run": "oMLX 0.8.6rc2 · VLM · TQ4 KV · Draft Off",
+      "run": "oMLX 0.8.6rc2 · VLM · TQ4 requested · Draft Off",
       "host": "Mac A",
       "cohort": "architecture-mac-a-omlx-native-vlm",
       "results": {
@@ -4440,7 +4460,7 @@
       "id": "architecture-omlx-vlm-dflash2",
       "model": "Qwen4-35B-A3B · 4-bit MLX",
       "modelId": "qwen4-mometal-mlx",
-      "run": "oMLX 0.8.6rc2 · VLM · TQ4 KV · Adaptive DFlash2",
+      "run": "oMLX 0.8.6rc2 · VLM · TQ4 requested · Adaptive DFlash2",
       "host": "Mac A",
       "cohort": "architecture-mac-a-omlx-native-vlm",
       "results": {
@@ -6418,7 +6438,7 @@
       "id": "architecture-dec18-minicpm-mlx-minicpm5-mlx0330-fresh-native-recovery",
       "model": "MiniCPM5-15B-A2.5B · official 4-bit MLX",
       "modelId": "minicpm5-15b-mlx",
-      "run": "MLX-VLM 0.8.5 / MLX 0.33.0 · 65,536-token slot",
+      "run": "MLX-VLM 0.8.5 / MLX 0.33.0 · 65,536-token slot · fresh native recovery",
       "host": "Mac A",
       "cohort": "architecture-dec18-minicpm-mlx-direct",
       "results": {
@@ -6454,7 +6474,7 @@
       "id": "architecture-dec18-minicpm-mlx-minicpm5-mlxlm-0325-matched",
       "model": "MiniCPM5-15B-A2.5B · official 4-bit MLX",
       "modelId": "minicpm5-15b-mlx",
-      "run": "MLX-VLM 0.8.5 / MLX 0.32.5 · 65,536-token slot",
+      "run": "MLX-VLM 0.8.5 / MLX 0.32.5 · 65,536-token slot · long-prefill cohort",
       "host": "Mac A",
       "cohort": "architecture-dec18-minicpm-mlx-direct",
       "results": {
@@ -6490,7 +6510,7 @@
       "id": "architecture-dec18-minicpm-mlx-repo-minicpm5-mlxlm-0325-matched",
       "model": "MiniCPM5-15B-A2.5B · official 4-bit MLX",
       "modelId": "minicpm5-15b-mlx",
-      "run": "MLX-VLM 0.8.5 / MLX 0.32.5 · 65,536-token slot",
+      "run": "MLX-VLM 0.8.5 / MLX 0.32.5 · 65,536-token slot · long-prefill cohort",
       "host": "Mac A",
       "cohort": "architecture-dec18-minicpm-mlx-repo",
       "results": {
@@ -6520,7 +6540,7 @@
       "id": "architecture-dec18-minicpm-mlx-minicpm5-mlxlm-0330-matched",
       "model": "MiniCPM5-15B-A2.5B · official 4-bit MLX",
       "modelId": "minicpm5-15b-mlx",
-      "run": "MLX-VLM 0.8.5 / MLX 0.33.0 · 65,536-token slot",
+      "run": "MLX-VLM 0.8.5 / MLX 0.33.0 · 65,536-token slot · long-prefill cohort",
       "host": "Mac A",
       "cohort": "architecture-dec18-minicpm-mlx-direct",
       "results": {
@@ -6559,7 +6579,7 @@
       "id": "architecture-dec18-minicpm-mlx-repo-minicpm5-mlxlm-0330-matched",
       "model": "MiniCPM5-15B-A2.5B · official 4-bit MLX",
       "modelId": "minicpm5-15b-mlx",
-      "run": "MLX-VLM 0.8.5 / MLX 0.33.0 · 65,536-token slot",
+      "run": "MLX-VLM 0.8.5 / MLX 0.33.0 · 65,536-token slot · long-prefill cohort",
       "host": "Mac A",
       "cohort": "architecture-dec18-minicpm-mlx-repo",
       "results": {
@@ -6586,10 +6606,380 @@
       }
     },
     {
+      "id": "architecture-dec18-minicpm-mlx-minicpm5-omlx086",
+      "model": "MiniCPM5-15B-A2.5B · official 4-bit MLX",
+      "modelId": "minicpm5-15b-mlx",
+      "run": "oMLX 0.8.6 · 65,536-token slot · off · turboquant 8.0-bit, layout accepted by stable runtime",
+      "host": "Mac A",
+      "cohort": "architecture-dec18-minicpm-mlx-direct",
+      "results": {
+        "1k": {
+          "decode": 84.49,
+          "input": "402–403",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 80.95,
+          "input": "2,739–2,741",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 73.4,
+          "input": "9,503–9,507",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-dec18-minicpm5-omlx086.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-minicpm-mlx-repo-minicpm5-omlx086",
+      "model": "MiniCPM5-15B-A2.5B · official 4-bit MLX",
+      "modelId": "minicpm5-15b-mlx",
+      "run": "oMLX 0.8.6 · 65,536-token slot · off · turboquant 8.0-bit, layout accepted by stable runtime",
+      "host": "Mac A",
+      "cohort": "architecture-dec18-minicpm-mlx-repo",
+      "results": {
+        "16k": {
+          "decode": 69.28,
+          "input": "14,734",
+          "samples": 1,
+          "cache": "0 cached"
+        },
+        "64k": {
+          "decode": 46.52,
+          "input": "58,992",
+          "samples": 1,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-dec18-minicpm5-omlx086.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-omlx086-qwen4-omlx-dflash2-native-vlm-086",
+      "model": "Qwen4-35B-A3B · 4-bit MLX",
+      "modelId": "qwen4-mometal-mlx",
+      "run": "oMLX 0.8.6 · 65,536-token slot · adaptive DFlash2 requested · Native cache layout, explicit runtime fallback",
+      "host": "Mac A",
+      "cohort": "architecture-dec18-qwen4-omlx086-direct",
+      "results": {
+        "1k": {
+          "decode": 131.65,
+          "input": "426–431",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 153.18,
+          "input": "2,821–2,825",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 138.56,
+          "input": "9,751–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-dec18-qwen4-omlx-dflash2-native-vlm-086.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-omlx086-repo-qwen4-omlx-dflash2-native-vlm-086",
+      "model": "Qwen4-35B-A3B · 4-bit MLX",
+      "modelId": "qwen4-mometal-mlx",
+      "run": "oMLX 0.8.6 · 65,536-token slot · adaptive DFlash2 requested · Native cache layout, explicit runtime fallback",
+      "host": "Mac A",
+      "cohort": "architecture-dec18-qwen4-omlx086-repo",
+      "results": {
+        "64k": {
+          "decode": 99.88,
+          "input": "59,078",
+          "samples": 1,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-dec18-qwen4-omlx-dflash2-native-vlm-086.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-omlx086-qwen4-omlx-plain-native-vlm-086",
+      "model": "Qwen4-35B-A3B · 4-bit MLX",
+      "modelId": "qwen4-mometal-mlx",
+      "run": "oMLX 0.8.6 · 65,536-token slot · off · Native cache layout, explicit runtime fallback",
+      "host": "Mac A",
+      "cohort": "architecture-dec18-qwen4-omlx086-direct",
+      "results": {
+        "1k": {
+          "decode": 85.5,
+          "input": "429–431",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 83.22,
+          "input": "2,820–2,826",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 79.99,
+          "input": "9,753–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-dec18-qwen4-omlx-plain-native-vlm-086.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-omlx086-repo-qwen4-omlx-plain-native-vlm-086",
+      "model": "Qwen4-35B-A3B · 4-bit MLX",
+      "modelId": "qwen4-mometal-mlx",
+      "run": "oMLX 0.8.6 · 65,536-token slot · off · Native cache layout, explicit runtime fallback",
+      "host": "Mac A",
+      "cohort": "architecture-dec18-qwen4-omlx086-repo",
+      "results": {
+        "64k": {
+          "decode": 72.25,
+          "input": "58,861",
+          "samples": 1,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-dec18-qwen4-omlx-plain-native-vlm-086.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-omlx086-qwen4-omlx-rc2-native-layout-dflash2",
+      "model": "Qwen4-35B-A3B · 4-bit MLX",
+      "modelId": "qwen4-mometal-mlx",
+      "run": "oMLX 0.8.6-rc2 · 65,536-token slot · adaptive DFlash2 requested · Native layout configured (TurboQuant explicitly disabled)",
+      "host": "Mac A",
+      "cohort": "architecture-dec18-qwen4-omlx086-direct",
+      "results": {
+        "1k": {
+          "decode": 144.82,
+          "input": "430–431",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 134.65,
+          "input": "2,823–2,824",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 146.14,
+          "input": "9,755–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-dec18-qwen4-omlx-rc2-native-layout-dflash2.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-omlx086-repo-qwen4-omlx-rc2-native-layout-dflash2",
+      "model": "Qwen4-35B-A3B · 4-bit MLX",
+      "modelId": "qwen4-mometal-mlx",
+      "run": "oMLX 0.8.6-rc2 · 65,536-token slot · adaptive DFlash2 requested · Native layout configured (TurboQuant explicitly disabled)",
+      "host": "Mac A",
+      "cohort": "architecture-dec18-qwen4-omlx086-repo",
+      "results": {
+        "64k": {
+          "decode": 102.64,
+          "input": "58,863",
+          "samples": 1,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-dec18-qwen4-omlx-rc2-native-layout-dflash2.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-omlx086-qwen4-omlx086-affine4-dflash2",
+      "model": "Qwen4-35B-A3B · 4-bit MLX",
+      "modelId": "qwen4-mometal-mlx",
+      "run": "oMLX 0.8.6 · 65,536-token slot · adaptive DFlash2 requested · affine4 4.0-bit, layout accepted by stable runtime",
+      "host": "Mac A",
+      "cohort": "architecture-dec18-qwen4-omlx086-direct",
+      "results": {
+        "1k": {
+          "decode": 145.72,
+          "input": "429–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 119.08,
+          "input": "2,822–2,824",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 110.43,
+          "input": "9,754–9,755",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-dec18-qwen4-omlx086-affine4-dflash2.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-qwen4-omlx086-repo-qwen4-omlx086-affine4-dflash2",
+      "model": "Qwen4-35B-A3B · 4-bit MLX",
+      "modelId": "qwen4-mometal-mlx",
+      "run": "oMLX 0.8.6 · 65,536-token slot · adaptive DFlash2 requested · affine4 4.0-bit, layout accepted by stable runtime",
+      "host": "Mac A",
+      "cohort": "architecture-dec18-qwen4-omlx086-repo",
+      "results": {
+        "64k": {
+          "decode": 103.01,
+          "input": "58,966",
+          "samples": 1,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-dec18-qwen4-omlx086-affine4-dflash2.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-swift-unsloth-safe-auto-dflash2-12gib-repo-first",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2 · 12 GiB reserve, repo-first",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-code",
+      "results": {
+        "1k": {
+          "decode": 163.78,
+          "input": "431",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "3k": {
+          "decode": 154.92,
+          "input": "2,823–2,826",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "10k": {
+          "decode": 144.22,
+          "input": "9,750–9,755",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-unsloth-repo-first-recovery.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      },
+      "note": "partial after admission"
+    },
+    {
+      "id": "architecture-dec18-swift-repo-unsloth-safe-auto-dflash2-12gib-repo-first",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2 · 12 GiB reserve, repo-first",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-repo",
+      "results": {
+        "64k": {
+          "decode": 108.56,
+          "input": "58,967",
+          "samples": 1,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-unsloth-repo-first-recovery.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
       "id": "architecture-dec18-swift-unsloth-safe-auto-dflash2",
       "model": "Swift Qwen4-35B-A3B · GGUF",
       "modelId": "qwen4-swift-gguf",
-      "run": "Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2",
+      "run": "Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2 · auto fit, 8 GiB reserve",
       "host": "Mac B",
       "cohort": "architecture-dec18-swift-code",
       "results": {
@@ -6617,13 +7007,357 @@
       },
       "source": {
         "label": "Raw results",
-        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-unsloth-new-safe-dflash-partial.json"
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-safe-runtime-matrix.json"
       },
       "method": {
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
       },
       "note": "partial after admission"
+    },
+    {
+      "id": "architecture-dec18-swift-repo-unsloth-safe-auto-dflash2",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2 · auto fit, 8 GiB reserve",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-repo",
+      "results": {
+        "64k": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "blocked or not reached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-safe-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-swift-unsloth-old-safe-auto-dflash2",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "Unsloth llama.cpp b13171-mix-b01aa90 · Unsloth GGUF DFlash2 · auto fit, 8 GiB reserve",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-code",
+      "results": {
+        "1k": {
+          "decode": 164.64,
+          "input": "428–432",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "3k": {
+          "decode": 154.4,
+          "input": "2,819–2,825",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "10k": {
+          "decode": 140.66,
+          "input": "9,753–9,755",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-safe-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      },
+      "note": "partial after admission"
+    },
+    {
+      "id": "architecture-dec18-swift-repo-unsloth-old-safe-auto-dflash2",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "Unsloth llama.cpp b13171-mix-b01aa90 · Unsloth GGUF DFlash2 · auto fit, 8 GiB reserve",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-repo",
+      "results": {
+        "64k": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "Blocked or not reached under memory guard."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-safe-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-swift-unsloth-safe-auto-mtp4",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "Unsloth llama.cpp b13171-mix-8dc11a8 · MTP4 · auto fit, 8 GiB reserve",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-code",
+      "results": {
+        "1k": {
+          "decode": 114.74,
+          "input": "427–431",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "3k": {
+          "decode": 99.03,
+          "input": "2,823–2,826",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "10k": {
+          "decode": 96.73,
+          "input": "9,754–9,756",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-safe-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      },
+      "note": "partial after admission"
+    },
+    {
+      "id": "architecture-dec18-swift-repo-unsloth-safe-auto-mtp4",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "Unsloth llama.cpp b13171-mix-8dc11a8 · MTP4 · auto fit, 8 GiB reserve",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-repo",
+      "results": {
+        "64k": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "Blocked or not reached under memory guard."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-safe-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-swift-unsloth-old-safe-auto-mtp4",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "Unsloth llama.cpp b13171-mix-b01aa90 · MTP4 · auto fit, 8 GiB reserve",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-code",
+      "results": {
+        "1k": {
+          "decode": 116.32,
+          "input": "430–432",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "3k": {
+          "decode": 108.28,
+          "input": "2,822–2,825",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "10k": {
+          "decode": 107.37,
+          "input": "9,751–9,755",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-safe-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      },
+      "note": "partial after admission"
+    },
+    {
+      "id": "architecture-dec18-swift-repo-unsloth-old-safe-auto-mtp4",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "Unsloth llama.cpp b13171-mix-b01aa90 · MTP4 · auto fit, 8 GiB reserve",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-repo",
+      "results": {
+        "64k": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "blocked or not reached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-safe-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-swift-llama-safe-auto-mtp4",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "llama.cpp b13435 · MTP4 · auto fit, 8 GiB reserve",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-code",
+      "results": {
+        "1k": {
+          "decode": 103.34,
+          "input": "428–433",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "3k": {
+          "decode": 100.61,
+          "input": "2,823–2,824",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "10k": {
+          "decode": 89.11,
+          "input": "9,752–9,755",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-safe-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      },
+      "note": "partial after admission"
+    },
+    {
+      "id": "architecture-dec18-swift-repo-llama-safe-auto-mtp4",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "llama.cpp b13435 · MTP4 · auto fit, 8 GiB reserve",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-repo",
+      "results": {
+        "64k": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "blocked or not reached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-safe-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
+    },
+    {
+      "id": "architecture-dec18-swift-llama-safe-auto-dflash2",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "llama.cpp b13435 · Unsloth GGUF DFlash2 · auto fit, 8 GiB reserve",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-code",
+      "results": {
+        "1k": {
+          "decode": 113.82,
+          "input": "427–431",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "3k": {
+          "decode": 85.26,
+          "input": "2,822–2,823",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        },
+        "10k": {
+          "decode": 78.46,
+          "input": "9,754–9,755",
+          "samples": 3,
+          "cache": "13 cached",
+          "note": "Arm later blocked; completed tier only."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-safe-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      },
+      "note": "partial after admission"
+    },
+    {
+      "id": "architecture-dec18-swift-repo-llama-safe-auto-dflash2",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "llama.cpp b13435 · Unsloth GGUF DFlash2 · auto fit, 8 GiB reserve",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-repo",
+      "results": {
+        "64k": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "blocked or not reached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-safe-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
     },
     {
       "id": "architecture-dec18-swift-splash-dflash2",
@@ -6690,7 +7424,7 @@
       "id": "architecture-dec18-swift-unsloth-fit-dflash2",
       "model": "Swift Qwen4-35B-A3B · GGUF",
       "modelId": "qwen4-swift-gguf",
-      "run": "Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2",
+      "run": "Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2 · explicit fit",
       "host": "Mac B",
       "cohort": "architecture-dec18-swift-code",
       "results": {
@@ -6725,6 +7459,30 @@
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
       },
       "note": "partial after admission"
+    },
+    {
+      "id": "architecture-dec18-swift-repo-unsloth-fit-dflash2",
+      "model": "Swift Qwen4-35B-A3B · GGUF",
+      "modelId": "qwen4-swift-gguf",
+      "run": "Unsloth llama.cpp b13171-mix-8dc11a8 · Unsloth GGUF DFlash2 · explicit fit",
+      "host": "Mac B",
+      "cohort": "architecture-dec18-swift-repo",
+      "results": {
+        "64k": {
+          "decode": null,
+          "input": "Unrecorded",
+          "samples": 0,
+          "note": "blocked or not reached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-swift-unsloth-new-explicit-partial.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#december-18-morning-apple-follow-up"
+      }
     },
     {
       "id": "architecture-dec18-qwen4-fast-a-direct-nospec",
@@ -7152,6 +7910,102 @@
       "method": {
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
+      }
+    },
+    {
+      "id": "architecture-dec18-exact-native-a-control",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llama.cpp b13373 · MTP3 · Q4 KV · strict CUDA · min-p 0",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-dec18-exact-native-a",
+      "results": {
+        "variable": {
+          "decode": 141.933,
+          "input": "Varied multi-turn input",
+          "samples": 3,
+          "note": "3/3 native accepted."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-xylolabs-mtp3-exact64000-minp0.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#exact-64000-token-native-follow-up-against-fresh-same-host-control"
+      }
+    },
+    {
+      "id": "architecture-dec18-exact-native-a-candidate",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · hybrid · INT8 KV · host PLE",
+      "host": "Windows 3090 A",
+      "cohort": "architecture-dec18-exact-native-a",
+      "results": {
+        "variable": {
+          "decode": 393.297,
+          "input": "Varied multi-turn input",
+          "samples": 3,
+          "note": "3/3 native accepted."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-a-qwen4-fast-v041-exact64000.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#exact-64000-token-native-follow-up-against-fresh-same-host-control"
+      }
+    },
+    {
+      "id": "architecture-dec18-exact-native-b-control",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llama.cpp b13373 · MTP3 · Q4 KV · strict CUDA · min-p 0",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-dec18-exact-native-b",
+      "results": {
+        "variable": {
+          "decode": 136.592,
+          "input": "Varied multi-turn input",
+          "samples": 3,
+          "note": "3/3 native accepted."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-xylolabs-mtp3-exact64000-minp0.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#exact-64000-token-native-follow-up-against-fresh-same-host-control"
+      }
+    },
+    {
+      "id": "architecture-dec18-exact-native-b-candidate",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · hybrid · INT8 KV · host PLE",
+      "host": "Windows 3090 B",
+      "cohort": "architecture-dec18-exact-native-b",
+      "results": {
+        "variable": {
+          "decode": 386.147,
+          "input": "Varied multi-turn input",
+          "samples": 3,
+          "note": "3/3 native accepted."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-qwen4-fast-v041-exact64000.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#exact-64000-token-native-follow-up-against-fresh-same-host-control"
       }
     },
     {

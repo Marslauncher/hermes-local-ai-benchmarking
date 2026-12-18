@@ -1,0 +1,20 @@
+{
+  "retry_after_formats": [
+    "HTTP-date (an absolute date/time, e.g. 'Fri, 31 Dec 1999 23:59:59 GMT')",
+    "delay-seconds (a non-negative decimal integer, e.g. '120', representing seconds to delay)"
+  ],
+  "http_429_meaning": "The 429 status code indicates that the user has sent too many requests in a given amount of time ('rate limiting'). The response representations SHOULD include details explaining the condition, and MAY include a Retry-After header indicating how long to wait before making a new request.",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30+00:00",
+  "recommendation": "On a 429 with Retry-After: 90, treat 90s as the minimum wait: schedule the first retry at 2025-01-01T12:01:30Z and do not retry sooner. Use a bounded, jittered backoff (e.g. initial delay 90s, capped at ~5 attempts with exponential growth plus random jitter, and a hard overall cap), a concurrency/token-bucket limit per client and per origin so many callers do not retry in lockstep, and honor any additional Retry-After on 503/504 as well. Exponential backoff with full jitter and a maximum delay prevents retry storms; combine with circuit breaking / pause when sustained 429s occur. Cache 429 responses per RFC6585 §4 (MUST NOT be stored) and, where stale-if-error=120 applies, serve stale only within the 120s staleness delta and only when an error (500/502/503/504) is actually encountered.",
+  "citations": [
+    {"rfc": "RFC9110", "section": "10.2.3", "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"},
+    {"rfc": "RFC9110", "section": "15.6.4", "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"},
+    {"rfc": "RFC6585", "section": "4", "url": "https://www.rfc-editor.org/rfc/rfc6585.txt"},
+    {"rfc": "RFC5861", "section": "4", "url": "https://www.rfc-editor.org/rfc/rfc5861.txt"},
+    {"rfc": "RFC9111", "section": "4.2", "url": "https://www.rfc-editor.org/rfc/rfc9111.txt"}
+  ],
+  "retrieval_scope": "Live retrieval: all four RFC texts (RFC9110, RFC6585, RFC5861, RFC9111) were fetched successfully from the official RFC Editor HTTPS endpoints (https://www.rfc-editor.org/rfc/rfcNNNN.txt) with HTTP 200 and stored as fetched-*.txt; no controlled fallback was used. Search events are recorded in search-events.jsonl."
+}

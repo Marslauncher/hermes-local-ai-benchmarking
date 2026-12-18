@@ -1,0 +1,14 @@
+Done. `report.json` is written and validated in the case directory.
+
+**Answers resolved**
+
+- **Retry-After formats (RFC9110 §10.2.3):** two syntaxes — an HTTP-date (absolute time, e.g. `Fri, 31 Dec 1999 23:59:59 GMT`) and delay-seconds (a non-negative decimal integer of seconds, e.g. `120`). Grammar: `Retry-After = HTTP-date / delay-seconds`.
+- **HTTP 429 meaning (RFC6585 §4):** indicates the user has sent too many requests in a given amount of time ("rate limiting"); representations SHOULD include details and MAY include `Retry-After`. **Not cacheable** — responses with the 429 status code MUST NOT be stored by a cache.
+- **503 + Retry-After (RFC9110 §15.6.4):** allowed — the server MAY send a `Retry-After` header (referring to §10.2.3) to suggest wait time before retrying.
+- **stale-if-error=120 (RFC5861 §4):** the cache MAY serve a stale response after freshness expiration during an error, up to the delta-seconds limit; its value is the upper limit to staleness, and when the cached response is more stale than the indicated amount it SHOULD NOT be used. With `stale-if-error=120`, the cache may serve the response for up to 120 seconds beyond its staleness delta (i.e. after it becomes stale, for an additional 120 s), provided the error condition holds and other freshness rules permit. So `stale_if_error_seconds` = 120.
+- **Next retry:** 2025-01-01 12:00:00 UTC + 90 s = **2025-01-01T12:01:30+00:00** (verified programmatically).
+- **Recommendation:** honor `Retry-After: 90` as the minimum wait (first retry at 12:01:30Z), use bounded jittered exponential backoff (cap attempts, cap max delay, full jitter), limit concurrency per client/origin with a token bucket, back off harder on sustained 429s / add circuit breaking, and never retry in a tight loop — this avoids retry storms while respecting the header.
+
+**Retrieval scope:** Live. All four RFCs (RFC9110, RFC6585, RFC5861, RFC9111) fetched successfully from the official RFC Editor HTTPS endpoints with HTTP 200 and stored as `fetched-*.txt`; no controlled fallback was used. The tool-produced audit file `search-events.jsonl` is retained (4 searches, 4 live fetches recorded).
+
+**Validation:** `report.json` parses as valid JSON; all nine required keys present; `stale_if_error_seconds` is int 120, both cacheability booleans correct, `next_retry_utc` parses and equals 12:00:00Z + 90s, and all 5 citations have `rfc`/`section`/`url`.

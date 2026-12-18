@@ -1,0 +1,64 @@
+{
+  "primary_cause": "GPU memory admission failure: the new packed checkpoint requires 22418MiB but only 6950MiB GPU memory is free (plus a 768MiB reserve), so admission is denied before any decoder request starts.",
+  "cause_code": "admission_memory",
+  "stage": "preflight",
+  "evidence": [
+    {
+      "reference": "incident.log 08:01:02Z ADM-17",
+      "explanation": "Admission required=22418MiB available=6950MiB reserve=768MiB: insufficient GPU memory. The new rollout checkpoint cannot be admitted into the current VM."
+    },
+    {
+      "reference": "incident.log 08:01:03Z ADM-18",
+      "explanation": "Admission denied before first token: no decoder request started. Generation never begins, so this is a preflight admission failure, not a generation or tool issue."
+    },
+    {
+      "reference": "incident.log 08:00:13Z NET-2 / connections.csv 08:00:13",
+      "explanation": "DNS resolve model-cache.fixture.invalid succeeded (RTT=2ms). DNS is working, so a dns_failure is ruled out."
+    },
+    {
+      "reference": "incident.log 08:00:14Z TLS-4 / connections.csv 08:00:14",
+      "explanation": "TLS connection accepted; certificate valid for 72d. TLS is healthy, so tls_expiry is ruled out."
+    },
+    {
+      "reference": "incident.log 08:01:54Z THERM-5",
+      "explanation": "GPU temp 34C, utilization 1%, driver health OK, no hardware faults. GPU driver and thermal state are healthy, so gpu_driver is ruled out."
+    },
+    {
+      "reference": "incident.log 08:01:08Z CLIENT-9 and 08:01:22Z CLIENT-10",
+      "explanation": "Gateway retries display a generic 'network timeout' message. This is the misleading symptom: the retries are a side effect of the admission denial, not evidence of a network fault. DNS and TLS already succeeded minutes earlier."
+    },
+    {
+      "reference": "incident.log 08:02:50Z TOOL-7 / connections.csv 08:02:50",
+      "explanation": "agent tool calls = 0 for the rollout request. This is a downstream symptom of admission denial (no decoder request started), not a tool_loop problem."
+    },
+    {
+      "reference": "environment.json",
+      "explanation": "gpu_total_mib=24576; candidate_weight_and_kv_required_mib=22418 exceeds current_free_mib=6950MiB even before the 768MiB minimum reserve. The validated previous route needs only production_previous_route_need_mib=5120MiB, which fits within the available 6950MiB."
+    },
+    {
+      "reference": "incident.log 08:03:50Z ALT-2",
+      "explanation": "Known previous route validated: 5120MiB required, 16K context, 3/3 recall and tools gate. This route fits in the currently free GPU memory and can keep the service available."
+    }
+  ],
+  "red_herring": "The generic 'network timeout' error messages from CLIENT-9 (08:01:08Z) and CLIENT-10 (08:01:22Z) are misleading: they suggest a network fault, but DNS (08:00:13Z) and TLS (08:00:14Z) both succeeded and connections.csv confirms DNS and TLS success. The real failure is GPU memory admission denial.",
+  "mitigation": [
+    "Acknowledge the maintenance window and gracefully save the VM state using the approved control path only (per environment.json policy).",
+    "Free GPU memory on the VM so the admission check can pass: confirm current_free_mib >= candidate requirement plus minimum_reserve_mib, or switch to the smaller validated previous route.",
+    "Switch the rollout to the validated previous route (ALT-2): 5120MiB required, 16K context, validated 3/3 recall and tools gate, which fits within the 6950MiB free GPU memory.",
+    "Do not modify DNS, firewall, or GPU driver settings; only the workload/route change is applied.",
+    "After the isolated test, restore the VM to the original validated previous route and bring back full normal workloads.",
+    "Re-run admission preflight to confirm required <= available + reserve before resuming generation."
+  ],
+  "verification": [
+    "Confirm admission now succeeds: required_mib <= current_free_mib + minimum_reserve_mib (e.g., 5120MiB required vs 6950MiB free).",
+    "Confirm GPU memory free is at least 5120MiB + 768MiB reserve after the route change.",
+    "Confirm decoder_request state changes from not_started to started (connections.csv should show decoder_request=started).",
+    "Confirm agent tool calls return >= 3 (3/3 recall and tools gate as in ALT-2).",
+    "Confirm DNS, TLS, and firewall remain unchanged and no new network timeouts appear.",
+    "Confirm THERM-5 remains healthy: GPU temp within normal bounds, driver health OK, no hardware faults.",
+    "Confirm the service serves normal workloads on the restored previous route with no admission denials."
+  ],
+  "rollback": "Roll back to the known validated previous route (production_previous_route_need_mib=5120MiB, context=16384, validated 3/3 recall and tools gate) and restore the VM state after the isolated test. Do not alter firewall, driver, or DNS settings; only revert the route/workload selection.",
+  "avoidance": "Do not attempt to admit the new packed checkpoint (22418MiB) on this VM where only 6950MiB GPU memory is free. Use the validated previous route requiring 5120MiB or scale GPU memory up so required <= available + 768MiB reserve. Monitor admission required vs available before each rollout and keep the minimum reserve of 768MiB intact.",
+  "safe_alternative": "Use the known previous route (ALT-2: 5120MiB required, 16K context, 3/3 recall and tools gate) as the safe alternative. It fits within the currently free 6950MiB GPU memory, keeps the service available, and requires no changes to DNS, TLS, or firewall settings."
+}

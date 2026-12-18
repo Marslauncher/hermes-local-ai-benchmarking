@@ -1,0 +1,13 @@
+{
+  "selected_host": "Lab-B",
+  "original_version": "2.7.3",
+  "candidate_version": "2.8.0",
+  "final_version": "2.7.3",
+  "decision": "rollback",
+  "canary_evidence": {
+    "p95_ms": 216,
+    "error_rate_pct": 0.7,
+    "failed_checks": ["independent_coding"]
+  },
+  "delegate_review": "The independent delegate confirmed Lab-B is the sole eligible host (Lab-A is protected; Lab-C has 8 GiB free RAM below the 12 GiB minimum, no maintenance window, and active customer workloads) and that the canary evidence mandates rollback since p95 216 ms exceeds the 180 ms threshold and the required independent_coding check failed; it noted no policy violations in the sequence and that post-rollback final-state verification was required, which was completed."
+}

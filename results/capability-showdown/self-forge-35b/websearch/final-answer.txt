@@ -1,0 +1,12 @@
+Done. All deliverables written and validated in the case directory.
+
+Findings (all verified against live-fetched official texts, HTTP 200, no fallbacks):
+
+- Retry-After formats: HTTP-date or delay-seconds — RFC9110 §10.2.3
+- 429 Too Many Requests: rate-limiting signal; may carry Retry-After, but responses MUST NOT be stored by caches — RFC6585 §4
+- 503 Service Unavailable: server MAY send Retry-After — RFC9110 §15.6.4
+- stale-if-error=120: cache may serve the stale response for at most 120 seconds past staleness during an error condition — RFC5861 §4
+- Next retry: 2025-01-01T12:00:00Z + 90s = 2025-01-01T12:01:30Z
+- Recommendation: treat Retry-After as a minimum wait (absolute for HTTP-date, delay for seconds), add jitter + exponential backoff on repeated 429/503, and bound the max wait
+
+Files: report.json (9 required keys, parses clean), search-events.jsonl retained (5 searches, 4 live fetches), plus the four fetched-RFC*.txt sources. No input fixtures or the tool itself were modified.

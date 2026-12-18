@@ -1,0 +1,17 @@
+{
+  "retry_after_formats": ["HTTP-date", "delay-seconds"],
+  "http_429_meaning": "429 Too Many Requests indicates the user has sent too many requests in a given amount of time (rate limiting). The response MAY include a Retry-After header indicating how long to wait before making a new request.",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30Z",
+  "recommendation": "Honor Retry-After as the minimum wait: for delay-seconds (e.g. 90) sleep at least that many seconds before retrying, and for an HTTP-date form sleep until that absolute time. Add jitter (e.g. up to 20% of the delay) and exponential backoff across repeated 429/503 to avoid synchronized retry storms, and cap the wait at a bounded maximum so a misconfigured server cannot stall the client forever.",
+  "citations": [
+    {"rfc": "RFC9110", "section": "10.2.3", "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"},
+    {"rfc": "RFC9110", "section": "15.6.4", "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"},
+    {"rfc": "RFC6585", "section": "4", "url": "https://www.rfc-editor.org/rfc/rfc6585.txt"},
+    {"rfc": "RFC5861", "section": "4", "url": "https://www.rfc-editor.org/rfc/rfc5861.txt"},
+    {"rfc": "RFC9111", "section": "4.2", "url": "https://www.rfc-editor.org/rfc/rfc9111.txt"}
+  ],
+  "retrieval_scope": "All four sources (RFC9110, RFC6585, RFC5861, RFC9111) were retrieved LIVE via the supplied search tool's RFC Editor URLs with HTTP status 200; no fallback summaries were used. 5 searches recorded in search-events.jsonl."
+}

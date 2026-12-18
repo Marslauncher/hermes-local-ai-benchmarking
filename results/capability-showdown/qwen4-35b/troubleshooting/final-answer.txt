@@ -1,0 +1,10 @@
+Done. `report.json` is written and validated (all required fields present, enum values legal, 10 evidence entries, 7 mitigation steps, 6 verification steps).
+
+**Diagnosis summary**
+
+- **Primary cause (`admission_memory`, stage `preflight`):** The nightly VM worker ([SCHED-42], 08:00:00) left only 6950 MiB free VRAM. The rollout checkpoint (Q4, slot=65536, expert_budget=16GiB) needs 22418 MiB of weights+KV, with a 768 MiB minimum reserve — usable VRAM was just 6182 MiB, a ~16.2 GiB shortfall. Admission was denied at [ADM-17]/[ADM-18] before any token; the decoder request never started.
+- **Red herring:** The client-facing "network timeout" ([CLIENT-9], 08:01:08) is a generic error mapping. DNS resolved in 2ms (08:00:13), TLS cert valid for 72d, GPU idle at 34C with driver OK, and zero tool calls — so `dns_failure`, `tls_expiry`, `gpu_driver`, and `tool_loop` are all ruled out. The `system_free=29GiB` (host RAM) reading is also a decoy.
+- **Mitigation & safe alternative:** Roll back to the validated previous route (ALT-2: 5120 MiB, 16K context, 3/3 gates — fits current free VRAM, no network/firewall changes). Then, in an approved maintenance window, gracefully pause the VM worker (~16500 MiB recovered → 23450 MiB free ≥ 23186 MiB threshold) before retrying the rollout; restore the VM after isolated testing, and fix the gateway's error mapping so admission failures stop masquerading as network timeouts.
+- **Rollback/avoidance:** No partial model state exists (nothing was ever admitted), so rollback is just gateway routing back to the prior route; prevention = pre-rollout VRAM budget checks, schedule isolation from the nightly VM worker, and requiring a validated fallback route with every rollout.
+
+Deliverable: `<case>\report.json`. No repairs were run and no external systems contacted.

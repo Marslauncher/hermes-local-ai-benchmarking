@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Assemble only sanitized, scored or explicitly blocked Hermes benchmark receipts for Pages."""
 import argparse
+import csv
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -44,6 +45,13 @@ def main():
     data = {'schema_version':1,'updated_utc':datetime.now(timezone.utc).isoformat(),'models':models,'categories':categories,'methodology':METHODOLOGY,'runs':records}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     tmp=args.output.with_suffix('.tmp');tmp.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n');tmp.replace(args.output)
+    csv_path=args.output.with_name('results.csv')
+    headers=['model','model_id','category','phase','status','score','visual_score','decode_tok_s','e2e_tok_s','wall_s','input_tokens','output_tokens','reasoning_requested','reasoning_effective','host','hermes_revision','evidence']
+    by_id={m['id']:m for m in models}
+    with csv_path.open('w',newline='',encoding='utf-8') as handle:
+        writer=csv.DictWriter(handle,fieldnames=headers);writer.writeheader()
+        for record in records:
+            row={k:record.get(k) for k in headers};row['model']=by_id[record['model_id']]['name'];row['phase']=record.get('phase','first_pass');row['visual_score']=(record.get('visual_review') or {}).get('subjective_score');writer.writerow(row)
     print(f'{len(records)} receipts; {sum(r.get("score") is not None for r in records)} scored; {len(models)} models × {len(categories)} categories')
 
 if __name__ == '__main__': main()

@@ -1,0 +1,63 @@
+{
+  "model_id": "mac-muse-glimmer-15",
+  "host": "Mac B",
+  "status": "ready",
+  "runtime": "llama.cpp b13468 Metal · DFlash2",
+  "runtime_revision": "87a9305f08205364d0b1c3fcee77ef72f6477501",
+  "runtime_source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13468",
+  "runtime_exe_sha256": "b98ac18a32c1f421253cdf26b304884469a9f40f585d1bab8579544ca3a3108f",
+  "checkpoint": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+  "source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/tree/916bf4e6737f6e99751310a7d4c569f21da516aa",
+  "model_revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+  "model_bytes": 15686273440,
+  "target_sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91",
+  "draft_revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+  "draft_source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/blob/916bf4e6737f6e99751310a7d4c569f21da516aa/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+  "draft_bytes": 1883980192,
+  "draft_sha256": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2",
+  "quant": "Official QAD INT4 → Q4_K",
+  "kv": "F16",
+  "placement": "Metal / unified memory; engine logs verified all 53/53 target and 6/6 drafter layers offloaded to GPU; KV buffers on Metal",
+  "served_context_tokens": 65536,
+  "reasoning_requested": "Medium",
+  "reasoning_effective": "Medium, actual rendered learned strength 32 (not a reasoning token cap)",
+  "reasoning_template_proof": {
+    "requested_effort": "medium",
+    "numeric_strength": 32,
+    "verified": true
+  },
+  "reasoning_route_mapped": true,
+  "exact_route_verified": true,
+  "hermes_revision": "364f6582025d4c9c85690e1030924699f175b02d",
+  "started_utc": "2026-12-18T23:43:30.287817+00:00",
+  "admission": {
+    "native_route_smoke": {
+      "status": "complete",
+      "tool_calls": {
+        "read_file": 1
+      },
+      "visible_final": true,
+      "marker_matched": true,
+      "reasoning_requested": "Medium",
+      "wall_s": 25.739,
+      "provider_decode_tok_s": 35.944,
+      "scope": "Native Hermes typed read_file route smoke, excluded from scored suite",
+      "pass": true
+    },
+    "initial_speculative_statistics": {
+      "generated_draft_tokens": 390,
+      "accepted_draft_tokens": 148,
+      "mean_accepted_length": 6.69
+    }
+  },
+  "launch_options": [
+    "DFlash2 draft max 15",
+    "temperature 1.0",
+    "top_p 0.95",
+    "top_k 64",
+    "min_p 0.0",
+    "F16 KV",
+    "context 65536"
+  ],
+  "notes": "The official Medium learned strength mapping 32 was verified in the actual rendered template. Native Hermes typed read_file smoke completed with expected marker. GPU placement and draft acceptance verified from engine telemetry."
+}

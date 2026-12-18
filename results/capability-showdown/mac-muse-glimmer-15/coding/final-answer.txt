@@ -1,0 +1,6 @@
+Delivered in the case directory:
+
+- `reconcile.py` — `reconcile(initial, events)` with no third-party dependencies. Validates events (nonempty string id/sku, non-bool nonnegative int ts, non-bool nonzero int delta, all keys present, mapping only), counts invalid rows before dedup, sorts valid events by (ts, id, input order), keeps only the earliest entry per id, rejects negative-stock transitions without adding unseen SKUs, preserves zero quantities, and never mutates inputs. Returns exactly `stock`, `applied`, `rejected`, `duplicate_count`, `invalid_count`.
+- `test_reconcile.py` — 5 unit tests covering the provided `example.json`, ordering/dedup/rejection, invalid-before-dedup handling, identical (ts, id) tie-breaking, and empty inputs.
+
+Validation: `python3 -m unittest -v test_reconcile.py` — all 5 tests pass.

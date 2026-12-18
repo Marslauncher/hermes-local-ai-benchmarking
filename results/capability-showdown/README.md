@@ -18,8 +18,8 @@ First-pass scores use the shared time and tool-turn budgets. Each category gives
 | [Swift Qwen4-35B-A3B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-swift-qwen4) | macOS Apple Silicon | 100.00 | 100.00 | 100.00 | 91.00 | 100.00 (timeout) | 100.00 | 86.25 | 96.75 | 96.75 | 6/7 | 124.2 | 96.0 |
 | [LuceLoop 26B Fast](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-luceloop-26b) | macOS Apple Silicon | 100.00 | 100.00 | 95.00 | 80.00 | 100.00 | 100.00 | 100.00 | 96.43 | 96.43 | 7/7 | 91.2 | 59.2 |
 | [Ornith 1.5 35B-A3B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-ornith-15-35b) | macOS Apple Silicon | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — | — | 0/7 | — | — |
-| [MiniCPM5-15B-A2.5B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-minicpm5-15b) | macOS Apple Silicon | 15.00 (timeout) | — (queued) | — (queued) | 0.00 (timeout) | — (queued) | — (queued) | — (queued) | — | — | 0/7 | 42.9 | — |
-| [Muse Glimmer 1.5 30B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-muse-glimmer-15) | macOS Apple Silicon | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — | — | 0/7 | — | — |
+| [MiniCPM5-15B-A2.5B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-minicpm5-15b) | macOS Apple Silicon | 15.00 (timeout) | — (queued) | — (queued) | 0.00 (timeout) | 100.00 (incomplete) | — (queued) | — (queued) | — | — | 0/7 | 42.1 | — |
+| [Muse Glimmer 1.5 30B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-muse-glimmer-15) | macOS Apple Silicon | 100.00 | 100.00 | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — | — | 2/7 | 31.4 | 21.9 |
 
 ## Extended and secondary results
 

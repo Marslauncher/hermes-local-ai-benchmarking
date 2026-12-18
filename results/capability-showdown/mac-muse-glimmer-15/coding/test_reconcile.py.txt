@@ -1,0 +1,114 @@
+import copy
+import json
+import unittest
+
+from reconcile import reconcile
+
+
+class TestReconcile(unittest.TestCase):
+    def test_example(self):
+        with open("example.json", encoding="utf-8") as fh:
+            data = json.load(fh)
+        initial = data["initial"]
+        events = data["events"]
+        initial_copy = copy.deepcopy(initial)
+        events_copy = copy.deepcopy(events)
+
+        result = reconcile(initial, events)
+
+        self.assertEqual(result, data["expected"])
+        self.assertEqual(
+            set(result),
+            {"stock", "applied", "rejected", "duplicate_count", "invalid_count"},
+        )
+        # Inputs not mutated.
+        self.assertEqual(initial, initial_copy)
+        self.assertEqual(events, events_copy)
+        # JSON-serializable.
+        json.dumps(result)
+
+    def test_ordering_dedup_rejection_and_zero_preservation(self):
+        initial = {"A": 5}
+        events = [
+            # Later duplicate of "a" (earlier ts wins, even though it
+            # appears second in input).
+            {"id": "a", "ts": 10, "sku": "A", "delta": -5, "extra": 1},
+            {"id": "a", "ts": 1, "sku": "A", "delta": -5},
+            # Rejected: unseen SKU goes negative; must not be added.
+            {"id": "b", "ts": 2, "sku": "B", "delta": -1},
+            {"id": "c", "ts": 3, "sku": "A", "delta": 1},
+        ]
+        # Duplicate of "b": duplicate even though first "b" is rejected.
+        events.append({"id": "b", "ts": 4, "sku": "B", "delta": 10})
+        # Apply A: 5 -> 0 at ts=1, then +1 at ts=3 -> 1; the ts=10
+        # duplicate (-5) is a duplicate, not processed.
+        result = reconcile(initial, events)
+        self.assertEqual(
+            result,
+            {
+                "stock": {"A": 1},
+                "applied": ["a", "c"],
+                "rejected": ["b"],
+                "duplicate_count": 2,
+                "invalid_count": 0,
+            },
+        )
+
+    def test_invalid_rows_counted_before_dedup_and_never_applied(self):
+        initial = {}
+        events = [
+            {"id": "x", "ts": True, "sku": "A", "delta": 3},   # bool ts
+            {"id": "x", "ts": 1, "sku": "A", "delta": 3},       # valid: not a dup of invalid
+            {"id": "", "ts": 1, "sku": "A", "delta": 3},        # empty id
+            {"id": "y", "ts": -1, "sku": "A", "delta": 3},      # negative ts
+            {"id": "z", "ts": 1, "sku": "A", "delta": 0},       # zero delta
+            {"id": "w", "ts": 1, "sku": "A", "delta": True},    # bool delta
+            {"id": "v", "ts": 1.0, "sku": "A", "delta": 3},     # float ts
+            {"id": "u", "ts": 1, "sku": "A"},                   # missing delta
+            {"id": "t", "ts": 1, "sku": "", "delta": 3},        # empty sku
+            "not-a-mapping",
+            None,
+            {"id": "x", "ts": 2, "sku": "A", "delta": 99},      # true duplicate
+        ]
+        result = reconcile(initial, events)
+        self.assertEqual(
+            result,
+            {
+                "stock": {"A": 3},
+                "applied": ["x"],
+                "rejected": [],
+                "duplicate_count": 1,
+                "invalid_count": 10,
+            },
+        )
+        self.assertEqual(initial, {})
+
+    def test_identical_ts_and_id_tie_break_by_input_order(self):
+        # Same ts and id: first in input wins, regardless of delta.
+        events = [
+            {"id": "dup", "ts": 5, "sku": "S", "delta": 7},
+            {"id": "dup", "ts": 5, "sku": "S", "delta": 100},
+        ]
+        result = reconcile({}, events)
+        self.assertEqual(result["stock"], {"S": 7})
+        self.assertEqual(result["applied"], ["dup"])
+        self.assertEqual(result["duplicate_count"], 1)
+
+    def test_empty_inputs_and_rejected_seen_sku_keeps_value(self):
+        self.assertEqual(
+            reconcile({}, []),
+            {
+                "stock": {},
+                "applied": [],
+                "rejected": [],
+                "duplicate_count": 0,
+                "invalid_count": 0,
+            },
+        )
+        result = reconcile({"A": 2}, [{"id": "r", "ts": 0, "sku": "A", "delta": -3}])
+        self.assertEqual(result["stock"], {"A": 2})
+        self.assertEqual(result["rejected"], ["r"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,13 @@
+Both deliverables are in place and all tests pass. Here's what was built:
+
+**`reconcile.py`** — `reconcile(initial, events)` function that:
+- Validates each event (nonempty string id/sku, nonnegative integer ts, nonzero integer delta; rejects booleans)
+- Sorts valid events by `(ts, id)` ascending (stable sort preserves original order for ties)
+- Applies valid events in order: updates stock, records applied ids
+- Rejects well-formed events that would make a SKU negative (counts as rejected, not added to stock)
+- Deduplicates well-formed duplicate ids: earliest `(ts, id)` entry wins, original input order breaks ties
+- Counts invalid rows before deduplication
+
+**`test_reconcile.py`** — 6 unit tests covering the example contract, duplicates/rejections, invalid event detection, unseen SKUs with positive/negative deltas, and input immutability.
+
+All 6 tests pass. The implementation matches `example.json`'s expected output exactly: `stock={"A": 3}`, `applied=["z", "x"]`, `rejected=["y"]`, `duplicate_count=1`, `invalid_count=1`.

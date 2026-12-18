@@ -1,0 +1,93 @@
+"""Reconciliation component for warehouse edge inventory events.
+
+Processes out-of-order inventory events (with possible duplicates) and returns
+a reconciliation result: stock levels, applied/rejected/duplicate counts.
+"""
+
+
+def reconcile(initial, events):
+    """Reconcile inventory events against initial stock.
+
+    Args:
+        initial: dict mapping SKU strings to non-negative integer stock.
+        events: list of event dicts with keys id, ts, sku, delta.
+
+    Returns:
+        dict with keys: stock, applied, rejected, duplicate_count, invalid_count.
+    """
+    # --- Validate and collect valid events ---
+    valid_events = []
+    invalid_count = 0
+
+    for event in events:
+        if not isinstance(event, dict):
+            invalid_count += 1
+            continue
+
+        eid = event.get("id")
+        ts = event.get("ts")
+        sku = event.get("sku")
+        delta = event.get("delta")
+
+        # id: nonempty string
+        if not isinstance(eid, str) or len(eid) == 0:
+            invalid_count += 1
+            continue
+
+        # ts: nonnegative integer (bool is not an int in Python)
+        if not isinstance(ts, int) or isinstance(ts, bool) or ts < 0:
+            invalid_count += 1
+            continue
+
+        # sku: nonempty string
+        if not isinstance(sku, str) or len(sku) == 0:
+            invalid_count += 1
+            continue
+
+        # delta: nonzero integer (bool is not an int)
+        if not isinstance(delta, int) or isinstance(delta, bool) or delta == 0:
+            invalid_count += 1
+            continue
+
+        valid_events.append(event)
+
+    # --- Sort by (ts, id) ascending; stable sort preserves original order for ties ---
+    valid_events.sort(key=lambda e: (e["ts"], e["id"]))
+
+    # --- Process events in sorted order ---
+    stock = dict(initial)
+    applied = []
+    rejected = []
+    duplicate_count = 0
+    applied_ids = set()
+
+    for event in valid_events:
+        eid = event["id"]
+        sku = event["sku"]
+        delta = event["delta"]
+
+        # Duplicate well-formed id: skip, count as duplicate
+        if eid in applied_ids:
+            duplicate_count += 1
+            continue
+
+        current_stock = stock.get(sku, 0)
+        new_stock = current_stock + delta
+
+        # Reject if the event would make a SKU negative
+        if new_stock < 0:
+            rejected.append(eid)
+            continue
+
+        # Apply: record id and update stock (zero quantities preserved)
+        stock[sku] = new_stock
+        applied_ids.add(eid)
+        applied.append(eid)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

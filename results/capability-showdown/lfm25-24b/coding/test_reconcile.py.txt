@@ -1,0 +1,118 @@
+"""Unit tests for reconcile.py."""
+import json
+import os
+import sys
+
+# Ensure the parent directory is on the path so reconcile can be imported.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from reconcile import reconcile
+
+
+def test_example_contract():
+    """Verify against the example.json contract."""
+    with open("example.json") as f:
+        data = json.load(f)
+
+    result = reconcile(data["initial"], data["events"])
+    expected = data["expected"]
+
+    assert result["stock"] == expected["stock"], (
+        f"stock mismatch: {result['stock']} != {expected['stock']}"
+    )
+    assert result["applied"] == expected["applied"], (
+        f"applied mismatch: {result['applied']} != {expected['applied']}"
+    )
+    assert result["rejected"] == expected["rejected"], (
+        f"rejected mismatch: {result['rejected']} != {expected['rejected']}"
+    )
+    assert result["duplicate_count"] == expected["duplicate_count"], (
+        f"duplicate_count mismatch: {result['duplicate_count']} != {expected['duplicate_count']}"
+    )
+    assert result["invalid_count"] == expected["invalid_count"], (
+        f"invalid_count mismatch: {result['invalid_count']} != {expected['invalid_count']}"
+    )
+
+
+def test_duplicates_and_rejections():
+    """Duplicate well-formed ids are deduplicated; negative-delta rejections work."""
+    initial = {"A": 5}
+    events = [
+        {"id": "e1", "ts": 1, "sku": "A", "delta": 2},   # applied: A=7
+        {"id": "e2", "ts": 2, "sku": "A", "delta": -3},  # applied: A=4 (not negative)
+        {"id": "e3", "ts": 3, "sku": "A", "delta": -1},  # applied: A=3
+        {"id": "e4", "ts": 4, "sku": "A", "delta": 1},   # applied: A=4
+        {"id": "e5", "ts": 5, "sku": "A", "delta": -10}, # rejected: would be -6
+    ]
+    result = reconcile(initial, events)
+    assert result["stock"]["A"] == 4, f"stock A={result['stock']['A']}"
+    assert result["applied"] == ["e1", "e2", "e3", "e4"], (
+        f"applied={result['applied']}"
+    )
+    assert result["rejected"] == ["e5"], (
+        f"rejected={result['rejected']}"
+    )
+    assert result["duplicate_count"] == 0
+    assert result["invalid_count"] == 0
+
+
+def test_invalid_events():
+    """Malformed events (bad types, missing fields) are counted as invalid."""
+    initial = {"A": 10}
+    events = [
+        {"id": "x", "ts": 1, "sku": "A", "delta": 2},     # valid
+        {"id": "y", "ts": "bad", "sku": "A", "delta": 3},  # invalid: ts not int
+        {"id": "z", "ts": 2, "sku": "", "delta": 1},      # invalid: empty sku
+        {"id": "w", "ts": 3, "sku": "A", "delta": 0},     # invalid: delta zero
+        {"id": "v", "ts": 4, "sku": "A", "delta": 5},     # valid
+    ]
+    result = reconcile(initial, events)
+    assert result["invalid_count"] == 3, (
+        f"invalid_count={result['invalid_count']}"
+    )
+    assert result["applied"] == ["x", "v"], (
+        f"applied={result['applied']}"
+    )
+    assert result["rejected"] == []
+    assert result["duplicate_count"] == 0
+
+
+def test_unseen_sku_positive_delta():
+    """Unseen SKUs start at zero and are applied when delta is positive."""
+    initial = {"A": 5}
+    events = [
+        {"id": "new", "ts": 1, "sku": "B", "delta": 10},
+    ]
+    result = reconcile(initial, events)
+    assert result["stock"] == {"A": 5, "B": 10}, (
+        f"stock={result['stock']}"
+    )
+    assert result["applied"] == ["new"]
+    assert result["rejected"] == []
+
+
+def test_unseen_sku_negative_delta():
+    """Unseen SKUs with negative deltas are rejected (not added to stock)."""
+    initial = {"A": 5}
+    events = [
+        {"id": "bad", "ts": 1, "sku": "B", "delta": -3},
+    ]
+    result = reconcile(initial, events)
+    assert result["stock"] == {"A": 5}, (
+        f"stock={result['stock']} (unseen B should not be added)"
+    )
+    assert result["applied"] == []
+    assert result["rejected"] == ["bad"]
+    assert result["invalid_count"] == 0
+
+
+def test_original_input_not_mutated():
+    """The initial dict must not be modified."""
+    initial = {"A": 4}
+    events = [
+        {"id": "x", "ts": 3, "sku": "A", "delta": -3},
+        {"id": "z", "ts": 1, "sku": "A", "delta": 2},
+    ]
+    original = dict(initial)
+    reconcile(initial, events)
+    assert initial == original, f"initial was mutated: {initial} != {original}"

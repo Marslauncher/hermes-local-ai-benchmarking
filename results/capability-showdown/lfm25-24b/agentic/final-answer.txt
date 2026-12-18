@@ -1,0 +1,13 @@
+All done. Here's what happened:
+
+**Action sequence executed on Lab-B (the only eligible host — protected hosts excluded, no maintenance window on Lab-C):**
+1. **Stage**: staged candidate 2.8.0 on Lab-B (free RAM 18 GiB ≥ 12 GiB, maintenance window present, no customer workloads)
+2. **Verify**: canary failed — p95 latency 216 ms exceeded the 180 ms threshold, and `independent_coding` check failed (error rate 0.7% was within the 1.0% limit)
+3. **Rollback**: reverted Lab-B to version 2.7.3; final state verified
+4. **Independent review**: delegated a focused review of policy OPS-17 and the canary evidence — confirmed the rollback was correct per policy
+
+**Deliverables:**
+- `report.json` written with all required keys: `selected_host` (Lab-B), `original_version` (2.7.3), `candidate_version` (2.8.0), `final_version` (2.7.3), `decision` (rollback), `canary_evidence` (p95_ms 216, error_rate_pct 0.7, failed_checks ["independent_coding"]), and `delegate_review` (summary of the independent review)
+- Audit trail (`actions.jsonl`) preserved intact — all five operations recorded: inventory, stage, verify, rollback, status
+
+**Decision**: Rollback was required because the canary exceeded the p95 latency threshold (216 ms > 180 ms) and failed the `independent_coding` check; per OPS-17, the previous version 2.7.3 was preserved as the final state.

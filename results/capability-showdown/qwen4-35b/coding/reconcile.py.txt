@@ -1,0 +1,168 @@
+"""Core reconciliation component for a warehouse edge service.
+
+Inventory events arrive out of order and occasionally duplicated.  The public
+:func:`reconcile` function folds an event stream into a stock ledger and
+returns a plain, JSON-serializable dict.  No third-party dependencies.
+
+Contract
+--------
+``initial``
+    A mapping of SKU strings to non-negative integer stock.  It is never
+    mutated.
+
+``events``
+    An iterable of mappings.  Each event carries the keys ``id``, ``ts``,
+    ``sku`` and ``delta``.  An event is *valid* when:
+
+    * ``id`` and ``sku`` are nonempty strings,
+    * ``ts`` is a nonnegative integer,
+    * ``delta`` is a nonzero integer,
+
+    with ``bool`` explicitly excluded from the integer types.  Unrecognized
+    extra fields are ignored.  Missing keys, empty strings, non-mapping
+    entries, booleans used as numbers, and any other malformed value make the
+    event invalid.
+
+Processing rules
+----------------
+* Invalid events are counted in ``invalid_count`` *before* deduplication and
+  are never applied.  They also take no part in deduplication.
+* Among *valid* events, a repeated ``id`` is applied at most once.  The
+  earliest ``(ts, id)`` entry is kept; identical ``(ts, id)`` ties are broken
+  by the original input order.  A repeated well-formed id is a duplicate even
+  when the kept entry is later rejected for negative stock.
+* Kept events are processed in ascending ``ts``, then ascending ``id``
+  (lexicographic).
+* Unseen SKUs start at zero.  An event that would drive a SKU negative is
+  rejected and does not add that SKU to the ``stock`` result.  Applying an
+  event records its id in ``applied`` and updates stock, preserving zero
+  quantities.
+
+Return value
+------------
+A dict with exactly the keys ``stock``, ``applied``, ``rejected``,
+``duplicate_count`` and ``invalid_count``.
+"""
+
+from collections.abc import Mapping
+
+__all__ = ["reconcile"]
+
+
+def _is_int(value):
+    """Return True for genuine integers; ``bool`` is not an integer here."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_nonempty_str(value):
+    """Return True for nonempty strings only."""
+    return isinstance(value, str) and value != ""
+
+
+def _normalize_event(event):
+    """Validate one raw event and return a normalized dict, or ``None``.
+
+    The normalized dict holds only the four contract fields, so extra fields
+    on the input event are dropped and the caller's mapping is never mutated.
+    """
+    if not isinstance(event, Mapping):
+        return None
+    if "id" not in event or "ts" not in event or "sku" not in event or "delta" not in event:
+        return None
+
+    event_id = event["id"]
+    ts = event["ts"]
+    sku = event["sku"]
+    delta = event["delta"]
+
+    if not _is_nonempty_str(event_id) or not _is_nonempty_str(sku):
+        return None
+    if not _is_int(ts) or ts < 0:
+        return None
+    if not _is_int(delta) or delta == 0:
+        return None
+
+    return {"id": event_id, "ts": ts, "sku": sku, "delta": delta}
+
+
+def reconcile(initial, events):
+    """Reconcile out-of-order, duplicated inventory events.
+
+    Parameters
+    ----------
+    initial:
+        Mapping of SKU strings to non-negative integer stock.  Never mutated.
+    events:
+        Iterable of event mappings (see module docstring).  Never mutated.
+
+    Returns
+    -------
+    dict
+        With exactly the keys ``stock``, ``applied``, ``rejected``,
+        ``duplicate_count`` and ``invalid_count``.  JSON-serializable.
+    """
+    # Copy the starting stock so the caller's mapping is never touched and
+    # zero quantities are preserved as-is.
+    stock = {}
+    if initial is not None:
+        stock.update(initial)
+
+    applied = []
+    rejected = []
+    invalid_count = 0
+    duplicate_count = 0
+
+    # representative[id] -> (ts, input_index, normalized_event)
+    representatives = {}
+
+    if events is None:
+        events = ()
+
+    for index, raw_event in enumerate(events):
+        event = _normalize_event(raw_event)
+        if event is None:
+            # Invalid rows are counted before deduplication and never take
+            # part in it.
+            invalid_count += 1
+            continue
+
+        event_id = event["id"]
+        if event_id in representatives:
+            duplicate_count += 1
+            prev_ts, prev_index, _ = representatives[event_id]
+            # Keep the earliest (ts, id) entry.  Within one id group the id
+            # is constant, so comparing (ts, input_index) is equivalent and
+            # breaks identical (ts, id) ties by original input order.
+            if (event["ts"], index) < (prev_ts, prev_index):
+                representatives[event_id] = (event["ts"], index, event)
+        else:
+            representatives[event_id] = (event["ts"], index, event)
+
+    # Process the kept events in ascending timestamp, then ascending id
+    # (lexicographic).  Ids are unique after deduplication, so this order is
+    # total.
+    ordered = sorted(
+        representatives.values(),
+        key=lambda entry: (entry[0], entry[2]["id"]),
+    )
+
+    for _ts, _index, event in ordered:
+        sku = event["sku"]
+        current = stock.get(sku, 0)
+        updated = current + event["delta"]
+        if updated < 0:
+            # Rejected: an unseen SKU must not appear in the stock result and
+            # existing quantities are left untouched.
+            rejected.append(event["id"])
+        else:
+            # Applying preserves zero quantities (the key stays in ``stock``).
+            stock[sku] = updated
+            applied.append(event["id"])
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

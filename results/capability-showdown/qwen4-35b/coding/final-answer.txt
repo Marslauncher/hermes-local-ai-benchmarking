@@ -1,0 +1,14 @@
+Done. Deliverables in `<case>`:
+
+- **reconcile.py** — `reconcile(initial, events)` returning exactly `stock`, `applied`, `rejected`, `duplicate_count`, `invalid_count`. Stdlib only.
+- **test_reconcile.py** — 11 unit tests, all passing (`python -m unittest test_reconcile` → OK), including an exact match against `example.json`'s expected output.
+
+Key contract decisions baked into the implementation:
+
+- **Validation**: event must be a `Mapping` with all four keys; `id`/`sku` nonempty strings; `ts` nonnegative int; `delta` nonzero int; `bool` rejected as int via `isinstance(x, int) and not isinstance(x, bool)`. Extra fields ignored. Valid events are normalized to fresh dicts, so inputs are never mutated (verified by deep-copy snapshots).
+- **Invalid counted before dedup**: malformed rows increment `invalid_count` and are excluded from dedup entirely — an invalid twin of a valid id does not make it a duplicate.
+- **Dedup**: per id, the representative is the earliest `(ts, input_index)`; the kept entry's ts drives processing order, and a representative later rejected for negative stock still absorbs its duplicates.
+- **Ordering**: representatives sorted by `(ts, id)` lexicographic; ids unique post-dedup, so the order is total.
+- **Stock**: unseen SKUs start at 0; negative-result events are rejected without inserting the SKU; zero quantities and untouched initial SKUs are preserved.
+
+Extra adversarial probes (run from scratch dir, not the case dir) also confirmed: custom `Mapping` inputs, generator event streams, unicode ids/SKUs, `ts=0` boundary, tie-breaking on identical `(ts, id)` by input order, int-id/bool-sku/str-delta rejection, and huge `ts` values. `example.json` and `prompt.txt` were not modified.

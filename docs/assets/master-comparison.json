@@ -299,6 +299,11 @@
       "description": "Identical affine 4-bit checkpoint, TQ4 KV and mapped PLE. Three shared-code samples per tier. DFlash2 configured, but engine draft acceptance telemetry absent. Native checks only one per case."
     },
     {
+      "id": "architecture-mac-a-omlx-native-vlm",
+      "label": "oMLX native VLM Qwen4 on Mac A",
+      "description": "Exact same stock affine 4-bit target, TurboQuant 4-bit VLM KV and PLE mmap. Three shared-code repeats per tier. DFlash2 attached with adaptive mode; no numerical draft acceptance telemetry. Short decode variability is retained in the raw samples."
+    },
+    {
       "id": "architecture-mac-b-runtime",
       "label": "Mac B current Qwen4 runtimes at 64K",
       "description": "Three shared-code requests per tier; stock UD-Q4_K_XL target, one slot. Different draft/KV and cache treatment, and two blocked repository arms."
@@ -331,12 +336,22 @@
     {
       "id": "architecture-ora-stock-mac-b",
       "label": "Ora versus stock Qwen4 · Mac B 64K",
-      "description": "Same Splash 1.8.2, Inco DFlash2, INT8 KV, 16 GiB expert budget and 64K slot. Three matched code requests per tier, different target quant."
+      "description": "Same Splash 1.8.2, Inco DFlash2, INT8 KV, requested 16 GiB expert budget and 64K slot. Ora loaded all 12,449 MiB routed experts with SSD-streamed PLE; the target quant and resulting effective placement differ. Three matched code requests per tier."
     },
     {
       "id": "architecture-ora-stock-mac-b-repo",
       "label": "Ora versus stock Qwen4 · Mac B 64K repository",
       "description": "One completed fresh ~59K input per target; both passed exact identifier and signature checks. 512K capacity unverified for this configuration."
+    },
+    {
+      "id": "architecture-mac-b-ora-runtime-stack",
+      "label": "Ora runtime stack at matched 64K Mac B",
+      "description": "Same Ora 3.5bpw target and 65,536-token slot; distinct serving engine, draft and KV. Three direct requests per tier. All five native and repository checks completed once."
+    },
+    {
+      "id": "architecture-mac-b-ora-runtime-repo",
+      "label": "Ora runtime stack near-59K repository prompts",
+      "description": "One fresh ~59K actual repository input in each of the five Ora runtime arms."
     },
     {
       "id": "architecture-windows-b-lfm25-qad",
@@ -4285,6 +4300,80 @@
       }
     },
     {
+      "id": "architecture-omlx-vlm-plain",
+      "model": "Qwen4-35B-A3B · 4-bit MLX",
+      "modelId": "qwen4-mometal-mlx",
+      "run": "oMLX 0.8.6rc2 · VLM · TQ4 KV · Draft Off",
+      "host": "Mac A",
+      "cohort": "architecture-mac-a-omlx-native-vlm",
+      "results": {
+        "1k": {
+          "decode": 86.22,
+          "input": "430–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 81.84,
+          "input": "2,821–2,823",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 78.93,
+          "input": "9,754",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-qwen4-omlx-vlm-plain.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#omlx-qwen4-automatic-native-vlm-recovery"
+      },
+      "note": "complete"
+    },
+    {
+      "id": "architecture-omlx-vlm-dflash2",
+      "model": "Qwen4-35B-A3B · 4-bit MLX",
+      "modelId": "qwen4-mometal-mlx",
+      "run": "oMLX 0.8.6rc2 · VLM · TQ4 KV · Adaptive DFlash2",
+      "host": "Mac A",
+      "cohort": "architecture-mac-a-omlx-native-vlm",
+      "results": {
+        "1k": {
+          "decode": 53.45,
+          "input": "428–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 97.72,
+          "input": "2,818–2,825",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 146.43,
+          "input": "9,753–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-qwen4-omlx-vlm-dflash2.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#omlx-qwen4-automatic-native-vlm-recovery"
+      },
+      "note": "complete"
+    },
+    {
       "id": "architecture-mac-b-splash-dflash2",
       "model": "Qwen4-35B-A3B · Unsloth GGUF",
       "modelId": "qwen4-unsloth-gguf",
@@ -4910,7 +4999,7 @@
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons"
       },
-      "note": "inference_diagnostics: passed; retry_classifier: failed"
+      "note": "complete: inference_diagnostics: passed; retry_classifier: failed"
     },
     {
       "id": "architecture-lfm25-mlx-lm",
@@ -4947,7 +5036,7 @@
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons"
       },
-      "note": "inference_diagnostics: blocked; retry_classifier: blocked"
+      "note": "complete: inference_diagnostics: blocked; retry_classifier: blocked"
     },
     {
       "id": "architecture-lfm25-rapid",
@@ -4984,7 +5073,7 @@
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons"
       },
-      "note": "Private inference server exited during startup"
+      "note": "blocked: Private inference server exited during startup"
     },
     {
       "id": "architecture-lfm25-rapid-parser",
@@ -4998,22 +5087,19 @@
           "decode": 116.87,
           "input": "368–370",
           "samples": 3,
-          "cache": "0 cached",
-          "note": "Arm later blocked; completed tier only."
+          "cache": "0 cached"
         },
         "3k": {
           "decode": 116.17,
           "input": "2,476–2,478",
           "samples": 3,
-          "cache": "0 cached",
-          "note": "Arm later blocked; completed tier only."
+          "cache": "0 cached"
         },
         "8k": {
           "decode": 105.73,
           "input": "8,579–8,582",
           "samples": 3,
-          "cache": "0 cached",
-          "note": "Arm later blocked; completed tier only."
+          "cache": "0 cached"
         }
       },
       "source": {
@@ -5024,7 +5110,7 @@
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons"
       },
-      "note": "typed_tool_gate_failed"
+      "note": "typed_tool_gate_failed: typed_tool_gate_failed"
     },
     {
       "id": "architecture-lfm25-llama",
@@ -5061,7 +5147,44 @@
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons"
       },
-      "note": "inference_diagnostics: passed; retry_classifier: failed"
+      "note": "complete: inference_diagnostics: passed; retry_classifier: failed"
+    },
+    {
+      "id": "architecture-lfm25-omlx",
+      "model": "LFM2.5-24B-A2B · 4-bit MLX",
+      "modelId": "lfm25-24b-mlx",
+      "run": "oMLX 0.8.6rc2 · always-on reasoning",
+      "host": "Mac A",
+      "cohort": "architecture-mac-a-lfm25",
+      "results": {
+        "1k": {
+          "decode": 112.39,
+          "input": "366–370",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 110.4,
+          "input": "2,476–2,480",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "8k": {
+          "decode": 104.25,
+          "input": "8,580–8,583",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-a-lfm25-omlx-plain.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons"
+      },
+      "note": "recall_gate_failed: inference_diagnostics: passed; retry_classifier: blocked"
     },
     {
       "id": "architecture-ora-stock-stock",
@@ -5152,7 +5275,7 @@
       },
       "source": {
         "label": "Raw results",
-        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-splash182-64k.json"
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-runtime-matrix.json"
       },
       "method": {
         "label": "Methodology",
@@ -5176,11 +5299,311 @@
       },
       "source": {
         "label": "Raw results",
-        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-splash182-64k.json"
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-runtime-matrix.json"
       },
       "method": {
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#ora-versus-stock-qwen4-at-matched-64k-runtime-cap"
+      }
+    },
+    {
+      "id": "architecture-ora-stack-splash-dflash2",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "Splash 1.8.2 · Inco DFlash2",
+      "host": "Mac B",
+      "cohort": "architecture-mac-b-ora-runtime-stack",
+      "results": {
+        "1k": {
+          "decode": 325.54,
+          "input": "429–430",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 296.48,
+          "input": "2,824–2,827",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 278.52,
+          "input": "9,751–9,755",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#current-measured-runtime-trials"
+      }
+    },
+    {
+      "id": "architecture-ora-stack-repo-splash-dflash2",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "Splash 1.8.2 · Inco DFlash2",
+      "host": "Mac B",
+      "cohort": "architecture-mac-b-ora-runtime-repo",
+      "results": {
+        "64k": {
+          "decode": 214.5,
+          "input": "58,966",
+          "samples": 1,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#current-repository-context-checks"
+      }
+    },
+    {
+      "id": "architecture-ora-stack-llama-auto-moe-mtp4",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "llama.cpp b13435 · MTP4",
+      "host": "Mac B",
+      "cohort": "architecture-mac-b-ora-runtime-stack",
+      "results": {
+        "1k": {
+          "decode": 123.92,
+          "input": "428–430",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 119.51,
+          "input": "2,821–2,825",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 107.62,
+          "input": "9,753–9,756",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#current-measured-runtime-trials"
+      }
+    },
+    {
+      "id": "architecture-ora-stack-repo-llama-auto-moe-mtp4",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "llama.cpp b13435 · MTP4",
+      "host": "Mac B",
+      "cohort": "architecture-mac-b-ora-runtime-repo",
+      "results": {
+        "64k": {
+          "decode": 99.2,
+          "input": "58,864",
+          "samples": 1,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#current-repository-context-checks"
+      }
+    },
+    {
+      "id": "architecture-ora-stack-llama-fit-dflash2",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "llama.cpp b13435 · Unsloth GGUF DFlash2",
+      "host": "Mac B",
+      "cohort": "architecture-mac-b-ora-runtime-stack",
+      "results": {
+        "1k": {
+          "decode": 121.44,
+          "input": "430–431",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 85.37,
+          "input": "2,823–2,827",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 87.99,
+          "input": "9,754–9,756",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#current-measured-runtime-trials"
+      }
+    },
+    {
+      "id": "architecture-ora-stack-repo-llama-fit-dflash2",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "llama.cpp b13435 · Unsloth GGUF DFlash2",
+      "host": "Mac B",
+      "cohort": "architecture-mac-b-ora-runtime-repo",
+      "results": {
+        "64k": {
+          "decode": 69.26,
+          "input": "59,076",
+          "samples": 1,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#current-repository-context-checks"
+      }
+    },
+    {
+      "id": "architecture-ora-stack-unsloth-fit-mtp4",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "Unsloth llama.cpp b13171-mix-b01aa90 · MTP4",
+      "host": "Mac B",
+      "cohort": "architecture-mac-b-ora-runtime-stack",
+      "results": {
+        "1k": {
+          "decode": 128.55,
+          "input": "429–430",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 124.44,
+          "input": "2,822–2,825",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 114.27,
+          "input": "9,753–9,754",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#current-measured-runtime-trials"
+      }
+    },
+    {
+      "id": "architecture-ora-stack-repo-unsloth-fit-mtp4",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "Unsloth llama.cpp b13171-mix-b01aa90 · MTP4",
+      "host": "Mac B",
+      "cohort": "architecture-mac-b-ora-runtime-repo",
+      "results": {
+        "64k": {
+          "decode": 93.42,
+          "input": "59,078",
+          "samples": 1,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#current-repository-context-checks"
+      }
+    },
+    {
+      "id": "architecture-ora-stack-unsloth-fit-dflash2",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "Unsloth llama.cpp b13171-mix-b01aa90 · Unsloth GGUF DFlash2",
+      "host": "Mac B",
+      "cohort": "architecture-mac-b-ora-runtime-stack",
+      "results": {
+        "1k": {
+          "decode": 189.95,
+          "input": "429–433",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 161.17,
+          "input": "2,823–2,825",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 149.98,
+          "input": "9,750–9,754",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#current-measured-runtime-trials"
+      }
+    },
+    {
+      "id": "architecture-ora-stack-repo-unsloth-fit-dflash2",
+      "model": "Qwen4-35B-A3B · Ora GGUF",
+      "modelId": "qwen4-ora-gguf",
+      "run": "Unsloth llama.cpp b13171-mix-b01aa90 · Unsloth GGUF DFlash2",
+      "host": "Mac B",
+      "cohort": "architecture-mac-b-ora-runtime-repo",
+      "results": {
+        "64k": {
+          "decode": 99.84,
+          "input": "58,963",
+          "samples": 1,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/mac-b-ora-runtime-matrix.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#current-repository-context-checks"
       }
     },
     {

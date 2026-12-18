@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T03:14:38Z",
+  "generated_at": "2026-12-18T03:29:23Z",
   "summary": {
     "Current": 126,
     "Updated": 8,
@@ -3100,6 +3100,7 @@
       "referenced_in": [
         "benchmarks/architecture-sweep/candidate-queue.json",
         "benchmarks/architecture-sweep/windows-ranked-research.json",
+        "benchmarks/architecture-sweep/windows-reproduction.md",
         "benchmarks/windows/llama-b13409.md",
         "benchmarks/windows/stage.ps1",
         "docs/architecture-sweep.md",
@@ -3119,6 +3120,8 @@
         "results/architecture-sweep/windows-b-b13435-moe-fit.json",
         "results/architecture-sweep/windows-b-lfm25-qad-4096.json",
         "results/architecture-sweep/windows-b-lfm25-qad-512.json",
+        "results/architecture-sweep/windows-b-lfm25-qad-native-corrected.json",
+        "results/architecture-sweep/windows-b-lfm25-qad-native-isolated.json",
         "results/architecture-sweep/windows-b-lfm25-qad-tool-diagnostics.json",
         "results/fleet/evidence/windows-a-b13304-reasoning-runtime.json",
         "results/inference-watch/2026-12-17-windows-b-b13417-cuda-graphs.json",
@@ -3935,21 +3938,30 @@
       "name": "JakeATX/llamAmpere",
       "url": "https://github.com/JakeATX/llamAmpere",
       "references": [
+        "https://github.com/JakeATX/llamAmpere/blob/eb035d1442fcf5068c5104d55a38a25d3cd510cf/ggml/src/ggml.c#L8875",
         "https://github.com/JakeATX/llamAmpere/blob/main/docs/build.md",
+        "https://github.com/JakeATX/llamAmpere/releases/download/v0.9.1/llamampere-v0.9.1-windows-x86_64-cuda12-server.zip",
         "https://github.com/JakeATX/llamAmpere/releases/tag/v0.9.0.5",
         "https://github.com/JakeATX/llamAmpere/releases/tag/v0.9.1"
       ],
       "referenced_in": [
+        "benchmarks/architecture-sweep/candidate-queue.json",
+        "benchmarks/architecture-sweep/stage-llamampere-v091.py",
         "benchmarks/architecture-sweep/windows-ranked-research.json",
+        "benchmarks/architecture-sweep/windows-reproduction.md",
         "docs/architecture-sweep.md",
         "docs/assets/benchmark-data.json",
-        "docs/windows-placement-and-mac-optimization.md"
+        "docs/windows-placement-and-mac-optimization.md",
+        "results/architecture-sweep/windows-a-llamampere-v091-q4.json",
+        "results/architecture-sweep/windows-b-llamampere-v091-q4.json"
       ],
       "tracking_refs": [
         "refs/tags/v0.9.0.5",
         "refs/tags/v0.9.1"
       ],
-      "pins": [],
+      "pins": [
+        "eb035d1442fcf5068c5104d55a38a25d3cd510cf"
+      ],
       "checked_at": "2026-12-18T02:36:03Z",
       "previous_checked_at": "2026-12-18T01:38:30Z",
       "verified_at": "2026-12-18T02:36:03Z",
@@ -4625,11 +4637,15 @@
         "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/swift/bench-swift-hermes.py",
         "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/swift/swift_coding_fixtures.py",
         "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/validate-mtp4.sh",
+        "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/windows/bench-cuda.py",
         "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/windows/liqdmetal.sm86.spec2-16k.template.json",
+        "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/benchmarks/windows/native-hermes.py",
         "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#current-measured-runtime-trials",
         "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-molten-standalone-screening",
         "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons",
+        "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#omlx-qwen4-automatic-native-vlm-recovery",
         "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#ora-versus-stock-qwen4-at-matched-64k-runtime-cap",
+        "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-lfm25-native-recovery",
         "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-lfm25-qad-reasoning-budget-screen",
         "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-minicpm5-q8-standalone-screening",
         "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-minicpm5-typed-tool-and-native-retry",
@@ -5126,6 +5142,7 @@
       "referenced_in": [
         "benchmarks/architecture-sweep/apple-model-ranking.json",
         "benchmarks/architecture-sweep/windows-ranked-research.json",
+        "benchmarks/architecture-sweep/windows-reproduction.md",
         "benchmarks/build-master-comparison.py",
         "benchmarks/build-pages.py",
         "docs/architecture-sweep.md",
@@ -5637,6 +5654,7 @@
         "benchmarks/README.md",
         "benchmarks/architecture-sweep/apple-model-ranking.json",
         "benchmarks/architecture-sweep/candidate-queue.json",
+        "benchmarks/architecture-sweep/mlx-lm-pr2141-review.json",
         "benchmarks/source-watch/extra-sources.json",
         "docs/architecture-sweep.md",
         "docs/assets/benchmark-data.json",
@@ -6897,6 +6915,7 @@
       ],
       "referenced_in": [
         "benchmarks/architecture-sweep/apple-model-ranking.json",
+        "benchmarks/architecture-sweep/windows-reproduction.md",
         "benchmarks/source-watch/extra-sources.json",
         "docs/architecture-sweep.md",
         "results/architecture-sweep/windows-a-minicpm5-q8-tools.json"
@@ -8791,16 +8810,20 @@
         "https://github.com/unslothai/llama.cpp/pull/544",
         "https://github.com/unslothai/llama.cpp/releases/download/b13121-mix-3cb2ae4/llama-b13121-mix-3cb2ae4-bin-macos-arm64.tar.gz",
         "https://github.com/unslothai/llama.cpp/releases/expanded_assets/b13121-mix-3cb2ae4",
-        "https://github.com/unslothai/llama.cpp/releases/tag/b13121-mix-3cb2ae4"
+        "https://github.com/unslothai/llama.cpp/releases/tag/b13121-mix-3cb2ae4",
+        "https://github.com/unslothai/llama.cpp/releases/tag/b13171-mix-b01aa90"
       ],
       "referenced_in": [
+        "benchmarks/architecture-sweep/candidate-queue.json",
+        "benchmarks/source-watch/extra-sources.json",
         "docs/external-resources.md",
         "docs/single-mac-optimization-research.md"
       ],
       "tracking_refs": [
         "refs/pull/499/head",
         "refs/pull/544/head",
-        "refs/tags/b13121-mix-3cb2ae4"
+        "refs/tags/b13121-mix-3cb2ae4",
+        "refs/tags/b13171-mix-b01aa90"
       ],
       "pins": [],
       "checked_at": "2026-12-18T02:36:11Z",
@@ -8856,7 +8879,8 @@
         "tracked_refs": {
           "refs/pull/499/head": "7dd048980157db928f4d3a09c2560c23369b6304",
           "refs/pull/544/head": "e8501d30d45a9d9531dc8b2e2f39046d815daac4",
-          "refs/tags/b13121-mix-3cb2ae4": "238cf96438c757110e3d049afde354d020edf95c"
+          "refs/tags/b13121-mix-3cb2ae4": "238cf96438c757110e3d049afde354d020edf95c",
+          "refs/tags/b13171-mix-b01aa90": "f2b957af64f30e889054fd4a9ac17c483b821a54"
         },
         "unresolved_refs": []
       },
@@ -8957,7 +8981,20 @@
           "tag": "llama-prebuilt-master-ac76808"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "tracking_ref_checks": [
+        {
+          "checked_at": "2026-12-18T03:29:23Z",
+          "requested": [
+            "refs/tags/b13171-mix-b01aa90"
+          ],
+          "resolved": {
+            "refs/tags/b13171-mix-b01aa90": "f2b957af64f30e889054fd4a9ac17c483b821a54"
+          },
+          "unresolved": [],
+          "errors": []
+        }
+      ]
     },
     {
       "key": "github:unslothai/unsloth",
@@ -10931,10 +10968,13 @@
         "benchmarks/architecture-sweep/apple-model-ranking.json",
         "benchmarks/architecture-sweep/candidate-queue.json",
         "benchmarks/architecture-sweep/windows-ranked-research.json",
+        "benchmarks/architecture-sweep/windows-reproduction.md",
         "benchmarks/source-watch/extra-sources.json",
         "docs/assets/model-catalog.json",
         "results/architecture-sweep/windows-b-lfm25-qad-4096.json",
         "results/architecture-sweep/windows-b-lfm25-qad-512.json",
+        "results/architecture-sweep/windows-b-lfm25-qad-native-corrected.json",
+        "results/architecture-sweep/windows-b-lfm25-qad-native-isolated.json",
         "results/architecture-sweep/windows-b-lfm25-qad-tool-diagnostics.json"
       ],
       "tracking_refs": [],
@@ -12579,9 +12619,12 @@
       "referenced_in": [
         "benchmarks/architecture-sweep/candidate-queue.json",
         "benchmarks/architecture-sweep/windows-ranked-research.json",
+        "benchmarks/architecture-sweep/windows-reproduction.md",
         "docs/architecture-sweep.md",
         "docs/assets/model-catalog.json",
         "docs/windows-placement-and-mac-optimization.md",
+        "results/architecture-sweep/windows-a-llamampere-v091-q4.json",
+        "results/architecture-sweep/windows-b-llamampere-v091-q4.json",
         "results/inference-watch/2026-12-17-windows-b-xylolabs-4k.json",
         "results/inference-watch/2026-12-18-windows-a-xylolabs-native-64k-mtp3-ab.json",
         "results/inference-watch/2026-12-18-windows-b-xylolabs-native-64k-mtp3-ab.json"
@@ -13451,6 +13494,7 @@
       ],
       "referenced_in": [
         "benchmarks/architecture-sweep/candidate-queue.json",
+        "benchmarks/architecture-sweep/windows-reproduction.md",
         "benchmarks/windows/stage.ps1",
         "docs/assets/model-catalog.json",
         "docs/inference-watch.md",
@@ -15722,6 +15766,7 @@
       ],
       "referenced_in": [
         "benchmarks/architecture-sweep/apple-model-ranking.json",
+        "benchmarks/architecture-sweep/candidate-queue.json",
         "benchmarks/source-watch/extra-sources.json"
       ],
       "tracking_refs": [],
@@ -16055,7 +16100,9 @@
         "benchmarks/architecture-sweep/apple-model-ranking.json",
         "benchmarks/architecture-sweep/candidate-queue.json",
         "benchmarks/architecture-sweep/windows-ranked-research.json",
+        "benchmarks/architecture-sweep/windows-reproduction.md",
         "benchmarks/source-watch/extra-sources.json",
+        "benchmarks/top-runtime-sweep/README.md",
         "docs/architecture-sweep.md",
         "docs/assets/model-catalog.json",
         "results/architecture-sweep/windows-a-minicpm5-q8-128.json",
@@ -16142,6 +16189,7 @@
       "name": "oracomputing/Qwen4-35B-A3B-Ora-GGUF",
       "url": "https://huggingface.co/oracomputing/Qwen4-35B-A3B-Ora-GGUF",
       "references": [
+        "https://huggingface.co/oracomputing/Qwen4-35B-A3B-Ora-GGUF",
         "https://huggingface.co/oracomputing/Qwen4-35B-A3B-Ora-GGUF#benchmarks",
         "https://huggingface.co/oracomputing/Qwen4-35B-A3B-Ora-GGUF/blob/9ec7eff2ded6ad0ed4b62ed43c0de63f1065e07b/Qwen4-35B-A3B-Ora-3.5bpw-00001-of-00002.gguf",
         "https://huggingface.co/oracomputing/Qwen4-35B-A3B-Ora-GGUF/blob/9ec7eff2ded6ad0ed4b62ed43c0de63f1065e07b/Qwen4-35B-A3B-Ora-3.5bpw-00002-of-00002.gguf",
@@ -16149,6 +16197,7 @@
       ],
       "referenced_in": [
         "benchmarks/architecture-sweep/candidate-queue.json",
+        "benchmarks/top-runtime-sweep/README.md",
         "docs/assets/model-catalog.json",
         "docs/inference-watch.md"
       ],
@@ -18537,7 +18586,8 @@
       "referenced_in": [
         "benchmarks/architecture-sweep/apple-model-ranking.json",
         "benchmarks/architecture-sweep/candidate-queue.json",
-        "benchmarks/source-watch/extra-sources.json"
+        "benchmarks/source-watch/extra-sources.json",
+        "benchmarks/top-runtime-sweep/README.md"
       ],
       "tracking_refs": [],
       "pins": [
@@ -18709,6 +18759,7 @@
       "name": "ukisai/Swift-Qwen4-35B-A3B-GGUF",
       "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF",
       "references": [
+        "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF",
         "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/blob/660ec6cb76afef682697c24d03c331ee2d9c0d05/IQ4_XS/Swift-Qwen4-35B-A3B-IQ4_XS-00001-of-00002.gguf",
         "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/blob/660ec6cb76afef682697c24d03c331ee2d9c0d05/IQ4_XS/Swift-Qwen4-35B-A3B-IQ4_XS-00002-of-00002.gguf",
         "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/blob/660ec6cb76afef682697c24d03c331ee2d9c0d05/Q4_K_M/Swift-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf",
@@ -18719,6 +18770,7 @@
         "benchmarks/architecture-sweep/apple-model-ranking.json",
         "benchmarks/architecture-sweep/candidate-queue.json",
         "benchmarks/architecture-sweep/windows-ranked-research.json",
+        "benchmarks/top-runtime-sweep/README.md",
         "docs/architecture-sweep.md",
         "docs/assets/model-catalog.json",
         "docs/qwen4-nvfp4-and-swift.md"
@@ -19034,6 +19086,7 @@
         "benchmarks/architecture-sweep/candidate-queue.json",
         "benchmarks/architecture-sweep/windows-ranked-research.json",
         "benchmarks/source-watch/extra-sources.json",
+        "benchmarks/top-runtime-sweep/README.md",
         "docs/architecture-sweep.md"
       ],
       "tracking_refs": [],

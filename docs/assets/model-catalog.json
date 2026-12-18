@@ -319,7 +319,7 @@
       "type": "Multimodal MoE",
       "format": "MLX / Safetensors",
       "quantization": "4-bit affine, group 64",
-      "description": "MLX Community checkpoint tested on Mac A with mometal GPU prefill, the RadixArk DFlash 2 draft, and 8-bit KV. The checkpoint includes the n-gram table and vision tower. The benchmark used text inputs. The same exact checkpoint also ran OXiL 0.1.8 with draft Off and DFlash2 configured, text-only and TQ4 KV.",
+      "description": "MLX Community checkpoint tested on Mac A with mometal GPU prefill, the RadixArk DFlash 2 draft, and 8-bit KV. The checkpoint includes the n-gram table and vision tower. The benchmark used text inputs. The same exact checkpoint also ran OXiL 0.1.8 with draft Off and DFlash2 configured, text-only and TQ4 KV. Automatic oMLX native VLM loaded the same checkpoint after the forced-text loader failed; effective TQ4 and PLE mmap verified. Pinned MLX-LM draft PR #2141 warmup was stopped at memory pressure.",
       "sizeBasis": "Seven weight shards, a weight index, and the matching runtime and tokenizer files. The RadixArk draft is cataloged separately.",
       "revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
       "diskBytes": 32179112232,
@@ -434,6 +434,10 @@
         {
           "label": "OXiL draft A/B and native checks",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#current-measured-runtime-trials"
+        },
+        {
+          "label": "oMLX native VLM recovery",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#omlx-qwen4-automatic-native-vlm-recovery"
         }
       ]
     },
@@ -2080,7 +2084,7 @@
       "type": "Hybrid MoE",
       "format": "GGUF",
       "quantization": "QAD-Q4_0",
-      "description": "Genuine full CUDA target and KV measured on RTX 3090. Direct quality passed at 4096 output cap after numeric separator-aware tool evaluation; native Hermes pending.",
+      "description": "Genuine full CUDA target and KV measured on RTX 3090. Direct quality passed at 4096 output cap after numeric separator-aware tool evaluation; native Hermes pending. The isolated native run delegated and generated a final answer, but strict scope failed because it added an extra synthetic test file; separate post-run tests passed.",
       "sizeBasis": "One official GGUF model payload.",
       "revision": "d790f111166905bfb36a81e12a403701ac23a1ca",
       "diskBytes": 13578190880,
@@ -2103,6 +2107,10 @@
         {
           "label": "Measured direct runtime screen",
           "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-lfm25-qad-reasoning-budget-screen"
+        },
+        {
+          "label": "LFM native scope outcome",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#rtx-3090-lfm25-native-recovery"
         }
       ]
     },

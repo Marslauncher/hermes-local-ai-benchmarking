@@ -974,7 +974,7 @@
           "llama.cpp b13435 / Unsloth mix": "minicpm-gguf official Metal deployment; verify build supports minicpm5_moe",
           "MLX-LM stable / source PR": "Stable and checked head lack MiniCPM5 MoE architecture",
           "Rapid-MLX 1.2.1": "Released native MiniCPM5 MoE loader + XML parser; minicpm-mlx",
-          "oMLX 0.8.6rc2": "No verified MiniCPM5 MoE route",
+          "oMLX 0.8.6rc2": "Unsupported in tested oMLX 0.8.6rc2 bundle: MiniCPM5 MoE model and parser absent",
           "OXiL 0.1.8": "Unsupported target: Qwen4 focused",
           "Specific alternate": "MLX-VLM 0.8.5 minicpm-mlx + official minicpm-draft; parser PR #2870 unmerged"
         }
@@ -1216,6 +1216,24 @@
     },
     {
       "platform": "apple",
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B",
+      "path": "oMLX",
+      "mode": "automatic-vlm-Off",
+      "status": "measured_partial_suite",
+      "receipt": "mac-a-qwen4-omlx-vlm-plain.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B",
+      "path": "oMLX",
+      "mode": "automatic-vlm-DFlash2",
+      "status": "measured_partial_suite",
+      "receipt": "mac-a-qwen4-omlx-vlm-dflash2.json"
+    },
+    {
+      "platform": "apple",
       "host": "Mac B",
       "model": "Qwen4-35B-A3B",
       "path": "Splash",
@@ -1275,7 +1293,43 @@
       "path": "Splash",
       "mode": "splash-dflash2",
       "status": "measured",
-      "receipt": "mac-b-ora-splash182-64k.json"
+      "receipt": "mac-b-ora-runtime-matrix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Qwen4-35B-A3B Ora 3.5bpw",
+      "path": "llama.cpp",
+      "mode": "llama-auto-moe-mtp4",
+      "status": "measured",
+      "receipt": "mac-b-ora-runtime-matrix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Qwen4-35B-A3B Ora 3.5bpw",
+      "path": "llama.cpp",
+      "mode": "llama-fit-dflash2",
+      "status": "measured",
+      "receipt": "mac-b-ora-runtime-matrix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Qwen4-35B-A3B Ora 3.5bpw",
+      "path": "Unsloth",
+      "mode": "unsloth-fit-mtp4",
+      "status": "measured",
+      "receipt": "mac-b-ora-runtime-matrix.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac B",
+      "model": "Qwen4-35B-A3B Ora 3.5bpw",
+      "path": "Unsloth",
+      "mode": "unsloth-fit-dflash2",
+      "status": "measured",
+      "receipt": "mac-b-ora-runtime-matrix.json"
     },
     {
       "platform": "apple",
@@ -1325,6 +1379,15 @@
     {
       "platform": "apple",
       "host": "Mac A",
+      "model": "LFM2.5-24B-A2B",
+      "path": "oMLX",
+      "mode": "always-on",
+      "status": "measured_recall_gate_failed",
+      "receipt": "mac-a-lfm25-omlx-plain.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
       "model": "Qwen4-35B-A3B",
       "path": "oMLX",
       "mode": "forced-text-Off",
@@ -1339,6 +1402,51 @@
       "mode": "forced-text-DFlash2",
       "status": "blocked_partial",
       "receipt": "mac-a-qwen4-omlx-text-dflash2.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B",
+      "path": "MLX-LM",
+      "mode": "PR2141-full-4bit",
+      "status": "blocked_partial",
+      "receipt": "mac-a-qwen4-mlx-lm-pr2141.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B",
+      "path": "Rapid-MLX",
+      "mode": "plain-initial",
+      "status": "blocked_partial",
+      "receipt": "mac-a-qwen4-rapid-plain-blocked.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B",
+      "path": "Rapid-MLX",
+      "mode": "DFlash2-initial",
+      "status": "unsupported",
+      "receipt": "mac-a-qwen4-rapid-dflash2-blocked.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "MiniCPM5-15B-A2.5B",
+      "path": "Rapid-MLX",
+      "mode": "plain-initial",
+      "status": "blocked_partial",
+      "receipt": "mac-a-minicpm5-rapid-blocked.json"
+    },
+    {
+      "platform": "apple",
+      "host": "Mac A",
+      "model": "MiniCPM5-15B-A2.5B",
+      "path": "MLX-VLM",
+      "mode": "plain-initial",
+      "status": "blocked_partial",
+      "receipt": "mac-a-minicpm5-mlx-vlm-blocked.json"
     }
   ]
 }

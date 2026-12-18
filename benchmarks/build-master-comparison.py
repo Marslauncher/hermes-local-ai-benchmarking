@@ -1058,6 +1058,19 @@ def architecture_sweep_rows():
     if any(row["cohort"] == oxil_cohort[0] for row in rows):
         cohorts.append(oxil_cohort)
 
+    omlx_cohort = ("architecture-mac-a-omlx-native-vlm", "oMLX native VLM Qwen4 on Mac A",
+                   "Exact same stock affine 4-bit target, TurboQuant 4-bit VLM KV and PLE mmap. Three shared-code repeats per tier. DFlash2 attached with adaptive mode; no numerical draft acceptance telemetry. Short decode variability is retained in the raw samples.")
+    for arm, label in (("plain", "Draft Off"), ("dflash2", "Adaptive DFlash2")):
+        filename = f"architecture-sweep/mac-a-qwen4-omlx-vlm-{arm}.json"
+        if not (ROOT / "results" / filename).exists():
+            continue
+        if not any(cohort[0] == omlx_cohort[0] for cohort in cohorts):
+            cohorts.append(omlx_cohort)
+        report = result_file(filename)
+        rows.append(comparison_row(f"architecture-omlx-vlm-{arm}", model, f"oMLX 0.8.6rc2 · VLM · TQ4 KV · {label}", "Mac A", omlx_cohort[0],
+                                   work_cells(report.get("shared_code", {}).get("workloads", {}), report.get("status") == "blocked"), filename,
+                                   "docs/architecture-sweep.md#omlx-qwen4-automatic-native-vlm-recovery", note=report.get("status")))
+
     mac_b_cohorts_added = False
     for filename in ("architecture-sweep/mac-b-stock-qwen4-runtime-matrix.json", "architecture-sweep/mac-b-unsloth-stock-runtime-matrix.json"):
         if not (ROOT / "results" / filename).exists():
@@ -1116,17 +1129,17 @@ def architecture_sweep_rows():
         if not any(cohort[0] == lfm_cohort[0] for cohort in cohorts):
             cohorts.append(lfm_cohort)
         report = result_file(filename)
-        results = work_cells(report.get("shared_code", {}).get("workloads", {}), report["status"] != "complete",
+        results = work_cells(report.get("shared_code", {}).get("workloads", {}), report["status"] == "blocked",
                              tier_map={"short":"1k", "medium":"3k", "long":"8k"})
         native = report.get("native_fleet", {}).get("results", [])
         status = "; ".join(f"{trial['case']}: {trial['status']}" for trial in native) if native else report.get("error", report.get("status", "Native trials pending."))
         rows.append(comparison_row(f"architecture-lfm25-{arm}", target, report["runtime"] + " · always-on reasoning", "Mac A", lfm_cohort[0],
-                                   results, filename, "docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons", note=status))
-    ora_filename = "architecture-sweep/mac-b-ora-splash182-64k.json"
+                                   results, filename, "docs/architecture-sweep.md#lfm25-standalone-runtime-comparisons", note=report["status"] + ": " + status))
+    ora_filename = "architecture-sweep/mac-b-ora-runtime-matrix.json" if (ROOT / "results/architecture-sweep/mac-b-ora-runtime-matrix.json").exists() else "architecture-sweep/mac-b-ora-splash182-64k.json"
     stock_filename = "architecture-sweep/mac-b-stock-qwen4-runtime-matrix.json"
     if (ROOT / "results" / ora_filename).exists() and (ROOT / "results" / stock_filename).exists():
         direct_cohort = ("architecture-ora-stock-mac-b", "Ora versus stock Qwen4 · Mac B 64K",
-                         "Same Splash 1.8.2, Inco DFlash2, INT8 KV, 16 GiB expert budget and 64K slot. Three matched code requests per tier, different target quant.")
+                         "Same Splash 1.8.2, Inco DFlash2, INT8 KV, requested 16 GiB expert budget and 64K slot. Ora loaded all 12,449 MiB routed experts with SSD-streamed PLE; the target quant and resulting effective placement differ. Three matched code requests per tier.")
         repo_cohort = ("architecture-ora-stock-mac-b-repo", "Ora versus stock Qwen4 · Mac B 64K repository",
                        "One completed fresh ~59K input per target; both passed exact identifier and signature checks. 512K capacity unverified for this configuration.")
         cohorts.extend((direct_cohort, repo_cohort))
@@ -1139,6 +1152,23 @@ def architecture_sweep_rows():
             result = from_samples(samples, input_key="input_tokens", rate_key="decode_tok_s", engine_cache_key="cached_input_tokens")
             rows.append(comparison_row(f"architecture-ora-stock-repo-{arm}", target, label, "Mac B", repo_cohort[0],
                                        {"64k": result}, filename, "docs/architecture-sweep.md#ora-versus-stock-qwen4-at-matched-64k-runtime-cap"))
+
+    if ora_filename.endswith("mac-b-ora-runtime-matrix.json"):
+        stack_cohort = ("architecture-mac-b-ora-runtime-stack", "Ora runtime stack at matched 64K Mac B",
+                        "Same Ora 3.5bpw target and 65,536-token slot; distinct serving engine, draft and KV. Three direct requests per tier. All five native and repository checks completed once.")
+        stack_repo = ("architecture-mac-b-ora-runtime-repo", "Ora runtime stack near-59K repository prompts",
+                      "One fresh ~59K actual repository input in each of the five Ora runtime arms.")
+        cohorts.extend((stack_cohort, stack_repo))
+        report = result_file(ora_filename)
+        for arm, data in report["arms"].items():
+            config = data.get("effective_configuration") or data.get("runtime_configuration")
+            label = config["runtime"] + " · " + (config.get("requested_draft") or config.get("draft"))
+            rows.append(comparison_row(f"architecture-ora-stack-{arm}", QWEN_ORA, label, "Mac B", stack_cohort[0],
+                                       work_cells(data["workloads"]), ora_filename, "docs/architecture-sweep.md#current-measured-runtime-trials"))
+            samples = data["repo_context"]["samples"]
+            result = from_samples(samples, input_key="input_tokens", rate_key="decode_tok_s", engine_cache_key="cached_input_tokens")
+            rows.append(comparison_row(f"architecture-ora-stack-repo-{arm}", QWEN_ORA, label, "Mac B", stack_repo[0],
+                                       {"64k": result}, ora_filename, "docs/architecture-sweep.md#current-repository-context-checks"))
 
     qad = ("LFM2.5-24B-A2B · QAD Q4_0 GGUF", "lfm25-qad-q4-gguf")
     qad_cohort = ("architecture-windows-b-lfm25-qad", "LFM2.5 QAD reasoning budget on RTX 3090 B",

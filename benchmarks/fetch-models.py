@@ -7,6 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 from urllib.parse import quote
 
@@ -60,6 +61,11 @@ def main():
     parser.add_argument("--plan", action="store_true", help="print revisions and sizes without downloading")
     args = parser.parse_args()
     entries = manifest[args.group]
+    checker = BENCHMARKS / "source-watch" / "check-model-blacklist.py"
+    for entry in entries:
+        result = subprocess.run([sys.executable, str(checker), entry["repo"]], capture_output=True, text=True)
+        if result.returncode:
+            raise SystemExit(f"Model admission refused for {entry['repo']}: {result.stdout.strip() or result.stderr.strip()}")
     if args.plan:
         for entry in entries:
             size = sum(artifact["size"] for artifact in entry["files"])

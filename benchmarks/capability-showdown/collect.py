@@ -67,7 +67,7 @@ def main():
         if (run/'receipt.blocked-original.json').is_file():
             item=stage_artifact(run/'receipt.blocked-original.json',out,public_rel)
             if item:artifacts.append(item)
-        for telemetry in ('provider-boundary.json','engine-telemetry.json','progress-boundary.json','progress-live-snapshot.json'):
+        for telemetry in ('provider-boundary.json','engine-telemetry.json','progress-boundary.json','progress-live-snapshot.json','progress-final-partial.json'):
             if (run/telemetry).is_file():
                 item=stage_artifact(run/telemetry,out,public_rel)
                 if item:artifacts.append(item)

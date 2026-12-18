@@ -43,7 +43,7 @@ def main():
             if value is not None and (type(value) not in (int,float) or value<0):raise ValueError(f'Invalid metric {field} from {path.name}')
         records.append(receipt)
     records.sort(key=lambda r:(r.get('started_utc',''),r.get('run_id',''),r['model_id'],r['category']))
-    data = {'schema_version':1,'updated_utc':datetime.now(timezone.utc).isoformat(),'models':models,'categories':categories,'methodology':METHODOLOGY,'runs':records}
+    data = {'schema_version':1,'updated_utc':datetime.now(timezone.utc).isoformat(),'models':models,'categories':categories,'methodology':METHODOLOGY,'runs':records,'progress':json.loads((ROOT/'progress.json').read_text()) if (ROOT/'progress.json').exists() else {}}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     tmp=args.output.with_suffix('.tmp');tmp.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n');tmp.replace(args.output)
     csv_path=args.output.with_name('results.csv')

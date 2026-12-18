@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-18T21:41:21.340223+00:00",
+  "updated_utc": "2026-12-18T21:55:38.720635+00:00",
   "models": [
     {
       "id": "astra-63",
@@ -4521,6 +4521,60 @@
         "Bounded and jittered retry policy": "5/5",
         "Retrieval scope honestly labeled": "0/5"
       }
+    },
+    {
+      "model_id": "self-forge-35b",
+      "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
+      "category": "coding",
+      "host": "Windows 3090 A",
+      "status": "timeout",
+      "started_utc": "2026-12-18T21:44:24.803407+00:00",
+      "wall_s": 630.159,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium requested, provider effective effort unverified",
+      "input_tokens": 26169,
+      "output_tokens": 18862,
+      "reasoning_tokens": 0,
+      "decode_tok_s": 44.687,
+      "e2e_tok_s": 29.932,
+      "tool_calls": {
+        "read_file": 5,
+        "write_file": 4,
+        "patch": 12,
+        "search_files": 3,
+        "terminal": 4
+      },
+      "notes": "Fresh 600-second/40-turn coding recovery with the same original synthetic prompt and pinned model/runtime. Original first-pass coding score0 and timeout remain separate. Recovery output passes hidden acceptance; native final answer absent at outer deadline. Observed partial throughput.",
+      "score": 100,
+      "run_id": "self-forge-35b-coding-extended-fresh-600s",
+      "phase": "extended",
+      "finished_utc": null,
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/coding/extended-fresh-600s/receipt.json",
+      "outputs": [
+        {
+          "name": "reconcile.py",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/coding/extended-fresh-600s/reconcile.py.txt",
+          "sha256": "b908b25a0c9fa893f468f1a569c5fc2908d9913bfd14b8bef826b40ed256d9eb",
+          "source_sha256": "b908b25a0c9fa893f468f1a569c5fc2908d9913bfd14b8bef826b40ed256d9eb"
+        },
+        {
+          "name": "test_reconcile.py",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/coding/extended-fresh-600s/test_reconcile.py.txt",
+          "sha256": "fba9b5e50ea282609b04d51092f113b0169b395446d41d35839bc31d40bcf03f",
+          "source_sha256": "fba9b5e50ea282609b04d51092f113b0169b395446d41d35839bc31d40bcf03f"
+        }
+      ],
+      "provider_api_calls": 26,
+      "checks": {
+        "Parseable reconciliation function": "10/10",
+        "Hidden contract cases": "75/75",
+        "Input immutability": "10/10",
+        "Independent authored unit tests": "5/5"
+      }
     }
-  ]
+  ],
+  "progress": {
+    "status": "extended_work",
+    "message": "All 49 first-pass cases are scored. Separate recovery attempts are underway for SelfForge coding and DeepSeek image and dashboard. First-pass rankings remain fixed."
+  }
 }

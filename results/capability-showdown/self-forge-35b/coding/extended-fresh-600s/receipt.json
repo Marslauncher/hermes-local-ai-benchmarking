@@ -1,0 +1,197 @@
+{
+  "model_id": "self-forge-35b",
+  "model": "self-forge-35b",
+  "provider": "custom local",
+  "hermes_revision": "519585b780c9f94c7b128702f645b0b8ea858447",
+  "harness": "native Hermes Agent CLI",
+  "category": "coding",
+  "host": "Windows 3090 A",
+  "status": "timeout",
+  "started_utc": "2026-12-18T21:44:24.803407+00:00",
+  "wall_s": 630.159,
+  "reasoning_requested": "Medium",
+  "reasoning_effective": "Medium requested, provider effective effort unverified",
+  "input_tokens": 26169,
+  "output_tokens": 18862,
+  "cache_read_tokens": 454628,
+  "reasoning_tokens": 0,
+  "decode_tok_s": 44.687,
+  "e2e_tok_s": 29.932,
+  "tokens_source": "Hermes session aggregate usage",
+  "tool_calls": {
+    "read_file": 5,
+    "write_file": 4,
+    "patch": 12,
+    "search_files": 3,
+    "terminal": 4
+  },
+  "tool_errors": 3,
+  "final_answer_present": false,
+  "output": "reconcile.py",
+  "output_present": true,
+  "runtime": "llama.cpp b13265 CUDA 12.4",
+  "runtime_revision": "d6d4bb970bfc78caa05259f73641d686e9ab1afc",
+  "model_revision": "7bad7ad6fdcc9b4e78c652d69016644efc3ee17d",
+  "quant": "Q4_K_M",
+  "context_tokens": 65536,
+  "placement": "CUDA + host PLE, 26 CPU expert layers",
+  "notes": "Fresh 600-second/40-turn coding recovery with the same original synthetic prompt and pinned model/runtime. Original first-pass coding score0 and timeout remain separate. Recovery output passes hidden acceptance; native final answer absent at outer deadline. Observed partial throughput.",
+  "phase": "extended",
+  "recovery_run_id": "extended-selfforge-coding",
+  "api_call_count": 26,
+  "provider_decode_requests": 26,
+  "run_budget_s": 600,
+  "hermes_python": "3.14.9",
+  "hermes_openai_sdk": "2.54.0",
+  "hermes_overlay": true,
+  "runtime_exe_sha256": "6f9085f920fd5f6cf5e884e895b3c49b1a14b93b9b0836a0f63be01388027f49",
+  "kv": "Q8_0",
+  "server_still_ready": true,
+  "generated_artifacts": [
+    "reconcile.py",
+    "test_reconcile.py"
+  ],
+  "cli_exit_code": null,
+  "grade": {
+    "artifacts": [
+      {
+        "bytes": 2613,
+        "file": "reconcile.py",
+        "sha256": "b908b25a0c9fa893f468f1a569c5fc2908d9913bfd14b8bef826b40ed256d9eb"
+      },
+      {
+        "bytes": 3548,
+        "file": "test_reconcile.py",
+        "sha256": "fba9b5e50ea282609b04d51092f113b0169b395446d41d35839bc31d40bcf03f"
+      }
+    ],
+    "assessed_score": 100,
+    "case": "coding",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Parseable reconciliation function",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "12/12",
+        "max_points": 75,
+        "name": "Hidden contract cases",
+        "points": 75,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Input immutability",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "7 test functions, 19 assertions; static inspection",
+        "max_points": 5,
+        "name": "Independent authored unit tests",
+        "points": 5,
+        "verified": true
+      }
+    ],
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "metrics": {
+      "coding_isolation": "restricted AST and builtins; outer tool process sandbox",
+      "fixture_files": {
+        "example.json": {
+          "sha256": "ff33149c17ff225f9afad70216ab5455217f1f64120f4f001e9247146e856796",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "hidden_tests": [
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "empty"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "new SKU"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "ordered and sorted"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "duplicates and rejected events"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "identical timestamp ID stable"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "same timestamp ID input tie"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "invalid fields and types"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "malformed duplicate"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "unseen rejection no key"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "preserve zero and independent keys"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "large integers"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "many out-of-order events"
+        }
+      ]
+    },
+    "prompt_sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+    "score": 100,
+    "status": "complete"
+  },
+  "score": 100,
+  "artifacts": [
+    {
+      "name": "reconcile.py",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/coding/extended-fresh-600s/reconcile.py.txt",
+      "sha256": "b908b25a0c9fa893f468f1a569c5fc2908d9913bfd14b8bef826b40ed256d9eb",
+      "source_sha256": "b908b25a0c9fa893f468f1a569c5fc2908d9913bfd14b8bef826b40ed256d9eb"
+    },
+    {
+      "name": "test_reconcile.py",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/self-forge-35b/coding/extended-fresh-600s/test_reconcile.py.txt",
+      "sha256": "fba9b5e50ea282609b04d51092f113b0169b395446d41d35839bc31d40bcf03f",
+      "source_sha256": "fba9b5e50ea282609b04d51092f113b0169b395446d41d35839bc31d40bcf03f"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+"""Unit tests for reconstile.py's reconstile(initial, events)."""
+
+import copy
+import json
+import os
+import unittest
+
+from reconstile import reconstile
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+class TestReconstile(unittest.TestCase):
+    def test_example_json_contract(self):
+        with open(os.path.join(HERE, "example.json"), encoding="utf-8") as fh:
+            case = json.load(fh)
+        got = reconstile(case["initial"], case["events"])
+        self.assertEqual(got, case["expected"])
+
+    def test_orders_by_ts_then_id_and_rejects_negative(self):
+        initial = {"A": 0}
+        events = [
+            {"id": "b", "ts": 2, "sku": "A", "delta": -2},  # would go negative
+            {"id": "a", "ts": 1, "sku": "A", "delta": 1},
+            {"id": "c", "ts": 1, "sku": "B", "delta": 1},
+        ]
+        got = reconstile(initial, events)
+        self.assertEqual(got["applied"], ["a", "c"])
+        self.assertEqual(got["rejected"], ["b"])
+        self.assertEqual(got["stock"], {"A": 1, "B": 1})
+        self.assertEqual(got["duplicate_count"], 0)
+        self.assertEqual(got["invalid_count"], 0)
+
+    def test_duplicate_ids_applied_at_most_once_earliest_wins(self):
+        initial = {"A": 0}
+        events = [
+            {"id": "x", "ts": 5, "sku": "A", "delta": 10},
+            {"id": "x", "ts": 3, "sku": "A", "delta": 4},   # earliest ts wins
+            {"id": "x", "ts": 3, "sku": "A", "delta": 7},   # tie broken by input order
+        ]
+        got = reconstile(initial, events)
+        self.assertEqual(got["applied"], ["x"])
+        self.assertEqual(got["stock"], {"A": 4})
+        self.assertEqual(got["duplicate_count"], 2)
+
+    def test_invalid_rows_counted_before_dedup_and_never_applied(self):
+        initial = {"A": 2}
+        events = [
+            {"id": "ok", "ts": 1, "sku": "A", "delta": -2},  # valid, brings to zero
+            {"id": "ok", "ts": 1, "sku": "A", "delta": -2},  # duplicate of valid
+            {"id": "", "ts": 1, "sku": "A", "delta": 1},      # empty id: invalid
+            {"id": "n", "ts": True, "sku": "A", "delta": 1},  # bool ts: invalid
+            {"id": "n", "ts": 1, "sku": "A", "delta": 0},     # zero delta: invalid
+            {"id": "n", "ts": 1, "sku": "A"},                  # missing delta: invalid
+            "not-a-mapping",                                     # invalid row
+        ]
+        got = reconstile(initial, events)
+        self.assertEqual(got["applied"], ["ok"])
+        self.assertEqual(got["stock"], {"A": 0})  # zero quantity preserved
+        self.assertEqual(got["duplicate_count"], 1)
+        self.assertEqual(got["invalid_count"], 4)
+
+    def test_inputs_are_never_mutated(self):
+        initial = {"A": 4}
+        events = [{"id": "x", "ts": 1, "sku": "A", "delta": -1}]
+        init_copy = copy.deepcopy(initial)
+        events_copy = copy.deepcopy(events)
+        reconstile(initial, events)
+        self.assertEqual(initial, init_copy)
+        self.assertEqual(events, events_copy)
+
+    def test_rejected_unseen_sku_not_added_and_zero_preserved(self):
+        got = reconstile({}, [{"id": "z", "ts": 0, "sku": "GHOST", "delta": -1}])
+        self.assertEqual(got["stock"], {})
+        self.assertEqual(got["rejected"], ["z"])
+
+    def test_extra_fields_harmless_and_empty_inputs(self):
+        got = reconstile({}, [{"id": "a", "ts": 0, "sku": "S", "delta": 3, "extra": 1}])
+        self.assertEqual(got["stock"], {"S": 3})
+        self.assertEqual(reconstile({}, [])["stock"], {})
+
+
+if __name__ == "__main__":
+    unittest.main()

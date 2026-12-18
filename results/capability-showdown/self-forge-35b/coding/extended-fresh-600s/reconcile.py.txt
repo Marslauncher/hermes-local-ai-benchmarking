@@ -1,0 +1,78 @@
+"""Core inventory reconciliation for out-of-order warehouse edge events.
+
+Public API: reconcile(initial, events) -> JSON-serializable dict with keys
+stock, applied, rejected, duplicate_count, invalid_count. No third-party deps.
+"""
+
+from collections.abc import Mapping
+
+
+def _is_plain_int(value):
+    # Booleans are intentionally not treated as integers.
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_nonempty_str(value):
+    return isinstance(value, str) and len(value) > 0
+
+
+def _is_valid_event(event):
+    if not isinstance(event, Mapping):
+        return False
+    return (
+        _is_nonempty_str(event.get("id"))
+        and _is_nonempty_str(event.get("sku"))
+        and _is_plain_int(event.get("ts"))
+        and event.get("ts") >= 0
+        and _is_plain_int(event.get("delta"))
+        and event.get("delta") != 0
+    )
+
+
+def reconcile(initial, events):
+    """Reconcile unordered, possibly-duplicated events against initial stock.
+
+    Never mutates the inputs. Returns a fresh dict with exactly the keys:
+    stock, applied, rejected, duplicate_count, invalid_count.
+    """
+    # Fresh copy; input mapping is never touched.
+    stock = {sku: qty for sku, qty in initial.items()}
+
+    valid = []
+    invalid_count = 0
+    for event in events:
+        if _is_valid_event(event):
+            valid.append((event["ts"], event["id"], event["sku"], event["delta"]))
+        else:
+            # Invalid rows are counted before deduplication and never applied.
+            invalid_count += 1
+
+    # Ascending ts, then ascended id lexicographically. sorted() is stable, so
+    # identical (ts, id) ties keep original input order.
+    valid.sort(key=lambda row: (row[0], row[1]))
+
+    applied = []
+    rejected = []
+    seen_ids = set()
+    duplicate_count = 0
+    for _ts, event_id, sku, delta in valid:
+        if event_id in seen_ids:
+            # Duplicate of an already-processed well-formed id: applied at most
+            # once, even when the earlier entry was rejected for negative stock.
+            duplicate_count += 1
+            continue
+        seen_ids.add(event_id)
+        current = stock.get(sku, 0)  # Unseen SKUs start at zero.
+        if current + delta < 0:
+            rejected.append(event_id)
+            continue  # Rejected unseen SKUs are not added to stock.
+        stock[sku] = current + delta  # Zero quantities are preserved.
+        applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

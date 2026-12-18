@@ -1,0 +1,18 @@
+File is in place and valid. Here's a summary of what was done:
+
+**Diagnosis:** The production rollout failed because the new packed checkpoint required 22418MiB of GPU memory, but only 6950MiB was available on the VM (free VRAM dropped from 7050MiB at worker start to 6950MiB by admission time). The admission check (ADM-17) denied the request, no decoder request started (ADM-18), and zero tokens were generated — the service appeared to be "timing out" or failing.
+
+**Misleading symptoms (red herring):** DNS resolved successfully in 2ms and the TLS certificate was valid for 72 days. The "network timeout" message shown to clients is a generic error mapping that incorrectly suggests a network problem, when the real issue is GPU memory insufficiency. The policy explicitly forbids firewall/driver/DNS changes, so the fix must work within those constraints.
+
+**Deliverable:** `report.json` written to the case directory with all required fields:
+- **primary_cause:** GPU capacity mismatch — new checkpoint too large for available VRAM
+- **cause_code:** `model_capacity`
+- **stage:** `generation`
+- **evidence:** 5 items referencing specific timestamps/identifiers from incident.log and environment.json
+- **red_herring:** DNS/TLS success + generic "network timeout" message
+- **mitigation:** Roll back to the validated previous route (5120MiB free, 16K context), restore VM state via approved control path, split the checkpoint into smaller chunks, re-validate
+- **verification:** 5 checks (decoder starts, tool calls > 0, GPU memory, client connections, previous route validation)
+- **rollback:** Roll back to the validated route and re-run with chunked checkpoints
+- **avoidance:** No memory/driver/firewall changes; use the validated route and split checkpoints
+
+All evidence is tied to specific timestamps (08:01:02–08:01:03, 08:00:13, 08:00:14) and identifiers (ADM-17/18, NET-2, TOOL-7, ALT-2). The safe alternative that keeps the service available is rolling back to the previously validated production route and splitting the new checkpoint into smaller batches — no network or firewall changes required.

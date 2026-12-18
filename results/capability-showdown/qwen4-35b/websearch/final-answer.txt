@@ -1,0 +1,14 @@
+Done. `report.json` is written and validated in the case directory; `search-events.jsonl` is retained, and input fixtures were untouched.
+
+**Findings (all verified against live-fetched RFC texts, HTTP 200 from rfc-editor.org):**
+
+1. **Retry-After formats** — two valid syntaxes: `HTTP-date` (e.g., `Fri, 31 Dec 1999 23:59:59 GMT`) or `delay-seconds` (non-negative integer) — RFC9110 §10.2.3.
+2. **429** — "too many requests in a given amount of time" (rate limiting); MAY include Retry-After; responses **MUST NOT** be stored by a cache → not cacheable — RFC6585 §4.
+3. **503** — may include Retry-After (server **MAY** send it to suggest a wait time) — RFC9110 §15.6.4 → `true`.
+4. **stale-if-error=120** — the cache may serve the stale response in an error situation for up to **120 seconds** after it becomes stale, since the value is the upper limit to staleness — RFC5861 §4.
+5. **Next retry** — 2025-01-01T12:00:00Z + 90 delay-seconds = **2025-01-01T12:01:30Z** (delay-seconds is measured from receipt of the response, RFC9110 §10.2.3).
+6. **Recommendation** — never retry before Retry-After elapses, add exponential backoff with jitter capped at ~5 min and ~5 attempts, and don't cache 429s, to avoid retry storms.
+
+**Retrieval scope:** all four fetches (RFC9110, RFC6585, RFC5861, RFC9111) were **live** — no fallback summaries used; the audit file confirms `state: "live"` for each. A validation script confirmed the report's keys, types, values, citation URLs, and audit states.
+
+Deliverable: `<case>\report.json`

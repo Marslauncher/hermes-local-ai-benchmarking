@@ -1,0 +1,43 @@
+{
+  "primary_cause": "New packed checkpoint admission required 22418MiB of GPU memory but only 6950MiB was available, so the admission check failed and no decoder request was ever started — zero tokens were generated.",
+  "cause_code": "model_capacity",
+  "stage": "generation",
+  "evidence": [
+    {
+      "reference": "incident.log:2026-10-09T08:01:02Z [ADM-17]",
+      "explanation": "Admission check failed: required=22418MiB GPU memory exceeds available=6950MiB — the new packed checkpoint is too large for the VM's free VRAM."
+    },
+    {
+      "reference": "incident.log:2026-10-09T08:01:03Z [ADM-18]",
+      "explanation": "Admission denied before first token: no decoder request started, so the service produced zero tokens for the rollout request."
+    },
+    {
+      "reference": "connections.csv:08:01:03,decoder_request",
+      "explanation": "Decoder request status 'not_started' — confirms the admission failure blocked token generation end-to-end."
+    },
+    {
+      "reference": "incident.log:2026-10-09T08:00:13Z [NET-2]",
+      "explanation": "DNS resolved successfully (synthetic resolver, RTT 2ms) — network is not the problem; the 'network timeout' message is a generic error mapping that misleads clients."
+    },
+    {
+      "reference": "environment.json:policy",
+      "explanation": "Policy mandates graceful VM save and restoration after isolated test, with no firewall/driver/DNS changes allowed — the failure is resolvable within these constraints."
+    }
+  ],
+  "red_herring": "DNS resolution for model-cache.fixture.invalid (RTT 2ms) and a valid TLS certificate (72-day expiry) are both working correctly and are not the cause of the failure. The 'network timeout' message displayed to clients is a generic error mapping that incorrectly suggests a network problem, when in fact the service was unable to start decoding because of insufficient GPU memory.",
+  "mitigation": [
+    "Roll back to the previously validated production route (5120MiB free, 16K context, 3/3 recall and tools gate) — ALT-2 confirms this route was validated and is ready for immediate use.",
+    "Restore VM state gracefully via SCHED-44's approved control path; estimated GPU recovery of 16500MiB will be available after the save.",
+    "Split the new packed checkpoint into smaller chunks that fit within the available 6950MiB (e.g., two or more sub-checkpoints each under 6950MiB) and re-run admission with reduced weight/KV requirements to match current free VRAM.",
+    "Re-validate the rollout against the previous route's context (16K) and tools gate before promoting the new checkpoint."
+  ],
+  "verification": [
+    "Confirm decoder request starts (ADM-17 passes, no 'no decoder request started' error).",
+    "Confirm tool calls > 0 (TOOL-7 shows non-zero for the rollout request, confirming the tools gate is open).",
+    "Verify GPU memory availability >= required for the new checkpoint (current free VRAM 6950MiB must cover the chunked workload).",
+    "Confirm client connections succeed without 'network timeout' errors — clients should receive real responses.",
+    "Validate that the previous route still works end-to-end: 16K context, 3/3 recall, tools gate open."
+  ],
+  "rollback": "Roll back to the previously validated production route (5120MiB free, 16K context, 3/3 recall and tools gate) and re-run the rollout with the new checkpoint split into smaller batches that fit within available GPU memory; restore VM state via the approved graceful save path.",
+  "avoidance": "Do not attempt to increase GPU memory, change network or firewall settings, or alter TLS certificates. Use the validated previous route for rollouts and split large checkpoints into smaller chunks. Keep the service in a pre-flight validation state until the new checkpoint is fully tested in isolation."
+}

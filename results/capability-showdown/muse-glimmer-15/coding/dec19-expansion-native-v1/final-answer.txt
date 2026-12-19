@@ -1,0 +1,6 @@
+Delivered in the case directory:
+
+- `reconcile.py` — `reconcile(initial, events)` with strict validation (booleans excluded from ints, nonempty string ids/SKUs, nonnegative `ts`, nonzero `delta`, extra fields ignored), invalid counted before dedup, dedup by earliest `(ts, id)` with input-order tie-break, negative-stock rejection without creating unseen SKUs, zero preservation, and no input mutation.
+- `test_reconcile.py` — 4 tests covering the `example.json` contract, duplicates after rejection, unseen-SKU rejection, invalid variants/non-mutation, and same-`(ts, id)` tie-breaking.
+
+Validation: `python -m unittest -v test_reconcile.py` — all 4 tests pass.

@@ -1,0 +1,74 @@
+import copy
+import json
+import unittest
+
+from reconcile import reconcile
+
+
+class TestReconcile(unittest.TestCase):
+    def test_example(self):
+        with open("example.json", encoding="utf-8") as f:
+            data = json.load(f)
+        result = reconcile(data["initial"], data["events"])
+        self.assertEqual(result, data["expected"])
+
+    def test_duplicate_after_rejection_and_unseen_rejection(self):
+        initial = {"A": 1}
+        events = [
+            {"id": "d", "ts": 2, "sku": "A", "delta": 5},   # duplicate, later ts
+            {"id": "d", "ts": 1, "sku": "A", "delta": -5},  # earliest: rejected
+            {"id": "u", "ts": 3, "sku": "NEW", "delta": -1},  # unseen rejection
+            {"id": "z", "ts": 4, "sku": "A", "delta": -1},  # applies, leaves zero
+        ]
+        result = reconcile(initial, events)
+        self.assertEqual(result, {
+            "stock": {"A": 0},
+            "applied": ["z"],
+            "rejected": ["d", "u"],
+            "duplicate_count": 1,
+            "invalid_count": 0,
+        })
+
+    def test_invalid_variants_and_no_mutation(self):
+        initial = {"A": 4}
+        events = [
+            {"id": "ok", "ts": 1, "sku": "A", "delta": 1, "extra": "harmless"},
+            {"id": "b1", "ts": True, "sku": "A", "delta": 1},
+            {"id": "b2", "ts": 2, "sku": "A", "delta": False},
+            {"id": "", "ts": 2, "sku": "A", "delta": 1},
+            {"id": "b3", "ts": -1, "sku": "A", "delta": 1},
+            {"id": "b4", "ts": 2, "sku": "A", "delta": 0},
+            {"id": "b5", "ts": 2.0, "sku": "A", "delta": 1},
+            {"id": "b6", "ts": 2, "sku": "", "delta": 1},
+            {"id": "b7", "ts": 2, "sku": "A"},  # missing delta
+            "not-a-mapping",
+            None,
+            {"id": "ok", "ts": 0, "sku": "A", "delta": 99},  # invalid? no: valid, earliest ts -> wins
+        ]
+        initial_copy = copy.deepcopy(initial)
+        events_copy = copy.deepcopy(events)
+        result = reconcile(initial, events)
+        # The ts=0 "ok" is earliest, so it applies (4+99=103); ts=1 "ok" is duplicate.
+        self.assertEqual(result["stock"], {"A": 103})
+        self.assertEqual(result["applied"], ["ok"])
+        self.assertEqual(result["rejected"], [])
+        self.assertEqual(result["duplicate_count"], 1)
+        self.assertEqual(result["invalid_count"], 10)
+        self.assertEqual(initial, initial_copy)
+        self.assertEqual(events, events_copy)
+        self.assertEqual(set(result), {"stock", "applied", "rejected", "duplicate_count", "invalid_count"})
+        json.dumps(result)  # JSON-serializable
+
+    def test_same_ts_id_tie_breaks_by_input_order(self):
+        events = [
+            {"id": "t", "ts": 5, "sku": "A", "delta": 10},
+            {"id": "t", "ts": 5, "sku": "A", "delta": -10},
+        ]
+        result = reconcile({}, events)
+        self.assertEqual(result["stock"], {"A": 10})
+        self.assertEqual(result["applied"], ["t"])
+        self.assertEqual(result["duplicate_count"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

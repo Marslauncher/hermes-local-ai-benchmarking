@@ -19,3 +19,8 @@ The authenticated public API check completed at 13:30 UTC, discovering 210 sourc
 - The [Atomic engine](https://github.com/AtomicBot-ai/atomic-engine) default head includes CUDA greedy Qwen4 MTP changes. Splash's refreshed head is a documentation graphic update. Updated model-revision manifests were checked for Atomic Muse GGUF, the Qwen4 Pi adapter, and GGML NemoChonk weights and draft. A changed revision alone establishes no measured improvement.
 
 Three Hugging Face sources returned HTTP 401. Their previous verified state, when available, is retained in the report. The [user-directed model exclusion](../benchmarks/source-watch/model-blacklist.json) remains in force. All published rates above are explicitly upstream claims; no local threshold alert qualifies from this metadata scan alone.
+
+## Completed native expansion follow-up
+
+A single pending native coding case on Windows 3090 B completed through the previously qualified official Muse Glimmer 1.5 QAD INT4/DFlash 2 pinned b13468 CUDA 12.4 route. The independent grader awarded 100/100 in 68.901 seconds at 157.475 engine decode tok/s and 49.549 end-to-end tok/s. The 65,536-token native route used exact rendered Medium strength 32 and nine fully verified provider requests (temperature 0, seed 42, output cap 4,096). The separate 420-second/12-turn protocol remains a secondary model-card observation, with no threshold notification based on this single sample. [Measured receipt](../results/capability-showdown/muse-glimmer-15/coding/dec19-expansion-native-v1/receipt.json) · [Native coding grade](../results/capability-showdown/muse-glimmer-15/coding/dec19-expansion-native-v1/grade.json) · [Model card](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#muse-glimmer-15).
+

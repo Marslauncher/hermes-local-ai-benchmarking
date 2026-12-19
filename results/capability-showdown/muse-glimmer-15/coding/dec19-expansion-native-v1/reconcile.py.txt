@@ -1,0 +1,101 @@
+"""Warehouse inventory reconciliation core.
+
+No third-party dependencies.
+"""
+
+from collections.abc import Mapping
+
+
+def _is_int(value):
+    # bool is a subclass of int in Python; exclude it explicitly.
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_valid_event(event):
+    if not isinstance(event, Mapping):
+        return False
+    # Required fields must be present.
+    if "id" not in event or "ts" not in event or "sku" not in event or "delta" not in event:
+        return False
+    event_id = event["id"]
+    if not isinstance(event_id, str) or event_id == "":
+        return False
+    sku = event["sku"]
+    if not isinstance(sku, str) or sku == "":
+        return False
+    ts = event["ts"]
+    if not _is_int(ts) or ts < 0:
+        return False
+    delta = event["delta"]
+    if not _is_int(delta) or delta == 0:
+        return False
+    return True
+
+
+def reconcile(initial, events):
+    """Reconcile inventory events against initial stock.
+
+    Returns a JSON-serializable dict with exactly the keys:
+    stock, applied, rejected, duplicate_count, invalid_count.
+    Inputs are never mutated.
+    """
+    # Copy initial stock; never mutate the caller's mapping.
+    if isinstance(initial, Mapping):
+        stock = dict(initial)
+    else:
+        stock = {}
+
+    # Materialize events without mutating the input sequence.
+    # If events is not iterable, treat as no events (defensive; spec
+    # guarantees a sequence of mappings).
+    try:
+        event_list = list(events)
+    except TypeError:
+        event_list = []
+
+    valid = []  # list of (ts, id, original_index, event)
+    invalid_count = 0
+    for index, event in enumerate(event_list):
+        if _is_valid_event(event):
+            valid.append((event["ts"], event["id"], index, event))
+        else:
+            invalid_count += 1
+
+    # Processing order: ascending ts, then ascending id, then input order.
+    valid.sort(key=lambda item: (item[0], item[1], item[2]))
+
+    # Deduplicate by id among valid events only. The first in sorted
+    # order is the earliest (ts, id) entry (input order breaks ties).
+    seen_ids = set()
+    candidates = []
+    duplicate_count = 0
+    for item in valid:
+        event_id = item[1]
+        if event_id in seen_ids:
+            duplicate_count += 1
+        else:
+            seen_ids.add(event_id)
+            candidates.append(item)
+
+    applied = []
+    rejected = []
+    for _ts, event_id, _index, event in candidates:
+        sku = event["sku"]
+        delta = event["delta"]
+        current = stock.get(sku, 0)
+        new_value = current + delta
+        if new_value < 0:
+            rejected.append(event_id)
+            # Do not add an unseen SKU on rejection; existing SKUs
+            # keep their previous value.
+        else:
+            stock[sku] = new_value
+            applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

@@ -7,12 +7,33 @@ from tempfile import TemporaryDirectory
 from threading import Event
 from time import monotonic, sleep
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from collector import Collector, HOST_COUNT, SUBNETS, manufacturer, parse_ping, ping_command, scoped_ip, vendor_prefix
+from collector import Collector, HOST_COUNT, SUBNETS, handler_for, manufacturer, parse_ping, ping_command, scoped_ip, vendor_prefix
 
 
 class CollectorTests(unittest.TestCase):
+    def test_only_the_shared_navigation_assets_are_exposed(self):
+        handler = object.__new__(handler_for(Collector(None, False, None)))
+        handler.check_local = Mock(return_value=True)
+        handler.write = Mock()
+        handler.json = Mock()
+        for asset in ("/assets/site-ui.css", "/assets/site-ui.js"):
+            with self.subTest(asset=asset):
+                handler.path = asset
+                handler.do_GET()
+                status, mime, content = handler.write.call_args.args
+                self.assertEqual(status, 200)
+                self.assertIn("css" if asset.endswith(".css") else "javascript", mime)
+                self.assertTrue(content)
+        handler.write.reset_mock()
+        for asset in ("/assets/benchmark-data.json", "/assets/../index.html", "/../index.html", "/assets/site-ui.css/extra"):
+            with self.subTest(asset=asset):
+                handler.path = asset
+                handler.do_GET()
+                self.assertEqual(handler.json.call_args.args[0], 404)
+        handler.write.assert_not_called()
+
     def test_require_scoped_discovered_distinct_targets(self):
         for invalid in ("example.com", "127.0.0.1", "192.168.4.1", "192.168.0.0", "192.168.3.255", None):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):

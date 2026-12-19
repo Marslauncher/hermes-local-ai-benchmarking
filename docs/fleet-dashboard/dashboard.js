@@ -2,6 +2,11 @@
   "use strict";
   const fixture = globalThis.FleetDashboardFixture;
   const live = new URLSearchParams(location.search).get("mode") === "live";
+  if (live && location.hostname === "127.0.0.1") {
+    // The optional loopback collector serves this page and its assets only.
+    document.body.dataset.siteRoot = "https://marslauncher.github.io/mac-hermes-local-ai/";
+    document.body.dataset.siteCurrentHref = `${location.origin}${location.pathname}${location.search}`;
+  }
   const $ = id => document.getElementById(id);
   const el = (tag, label, classname) => {
     const element = document.createElement(tag);
@@ -19,6 +24,8 @@
   let captureEnabled = !live;
   let tooltip;
   let tooltipAnchor;
+  const chartData = new WeakMap();
+  let chartFrame;
 
   function tell(message, isError = false) {
     const status = $("operation-status");
@@ -73,6 +80,7 @@
   }
 
   function chart(canvas, history, key, expanded = false) {
+    chartData.set(canvas, { history, key, expanded });
     const factor = Math.max(1, globalThis.devicePixelRatio || 1);
     const width = canvas.clientWidth || canvas.width;
     const height = canvas.clientHeight || canvas.height;
@@ -85,9 +93,10 @@
     const numbers = history.map(sample => sample[key]);
     const max = key === "lossPct" ? 100 : Math.max(5, ...numbers.filter(Number.isFinite)) * 1.12;
     const plotHeight = height - 2 * padY, plotWidth = width - 2 * padX;
+    const style = getComputedStyle(canvas);
     context.lineWidth = 1;
-    context.strokeStyle = "#355269";
-    context.fillStyle = "#a5bacb";
+    context.strokeStyle = style.getPropertyValue("--fleet-chart-grid").trim();
+    context.fillStyle = style.getPropertyValue("--fleet-chart-label").trim();
     context.font = "10px system-ui";
     const lines = expanded ? [0, .25, .5, .75, 1] : [1];
     for (const level of lines) {
@@ -98,7 +107,7 @@
     }
     context.beginPath();
     context.lineWidth = expanded ? 2.5 : 1.8;
-    context.strokeStyle = key === "lossPct" ? "#ffc37f" : "#87dcd1";
+    context.strokeStyle = style.getPropertyValue(key === "lossPct" ? "--fleet-chart-loss" : "--fleet-chart-latency").trim();
     let continuous = false;
     numbers.forEach((value, index) => {
       if (!Number.isFinite(value)) { continuous = false; return; }
@@ -109,6 +118,18 @@
       continuous = true;
     });
     context.stroke();
+  }
+
+  function redrawCharts() {
+    if (chartFrame !== undefined) cancelAnimationFrame(chartFrame);
+    chartFrame = requestAnimationFrame(() => {
+      chartFrame = undefined;
+      document.querySelectorAll(".fleet-dashboard canvas, .spark-popover canvas").forEach(canvas => {
+        const data = chartData.get(canvas);
+        if (data && canvas.clientWidth && canvas.clientHeight) chart(canvas, data.history, data.key, data.expanded);
+      });
+      positionTooltip();
+    });
   }
 
   function removeTooltip() {
@@ -268,7 +289,12 @@
         row.append(el("td", sample.at.replace("T", " ").slice(0, 16)), el("td", format(sample.latencyMs, " ms")), el("td", format(sample.lossPct, "%")));
         body.append(row);
       });
-      table.append(body); details.append(table); profile.append(details);
+      table.append(body);
+      const wrapper = el("div", undefined, "table-wrap");
+      wrapper.tabIndex = 0;
+      wrapper.setAttribute("role", "region");
+      wrapper.setAttribute("aria-label", "Scrollable sample history");
+      wrapper.append(table); details.append(wrapper); profile.append(details);
     }
     grid.append(metrics, profile);
     $("detail").replaceChildren(back, identity, grid);
@@ -326,7 +352,8 @@
   for (const [id, operation] of Object.entries({ refresh: "discovery", probe: "ping", scan: "ports", capture: "capture", vendor: "vendors" }))
     $(id).addEventListener("click", () => operate(operation));
   window.addEventListener("hashchange", render);
-  window.addEventListener("resize", positionTooltip);
+  window.addEventListener("resize", redrawCharts);
+  document.addEventListener("site-ui:change", redrawCharts);
   window.addEventListener("scroll", positionTooltip, true);
   render();
   if (live) {

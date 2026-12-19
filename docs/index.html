@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Sortable local inference and Hermes benchmark results across Apple Silicon and RTX 3090 systems.">
   <title>Local AI benchmarks</title>
-  <link rel="stylesheet" href="assets/benchmarks.css?v=04a19ff3ae1d">
+  <link rel="stylesheet" href="assets/site-ui.css?v=f71e984c8748">
+  <script src="assets/site-ui.js?v=758ac7542bb5"></script>
+  <link rel="stylesheet" href="assets/benchmarks.css?v=b2868ede5cd2">
   <script src="assets/benchmarks.js?v=fb532fbed2d0" defer></script>
 </head>
-<body>
+<body data-site-page="overview" data-site-root="./">
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M10 9v12M16 15v6"/></symbol>
     <symbol id="icon-external" viewBox="0 0 24 24"><path d="M13 4h7v7m0-7-9 9M20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6"/></symbol>
@@ -27,44 +29,38 @@
     <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   </svg>
 
-  <a class="skip-link" href="#main">Skip to benchmarks</a>
-  <header class="masthead">
-    <a class="wordmark" href="#overview" data-suite="overview">
-      <svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg>
-      <span>Local AI benchmarks</span>
-    </a>
-    <a class="repository-link" href="https://github.com/Marslauncher/mac-hermes-local-ai">
-      GitHub repository
-      <svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
-    </a>
-  </header>
-
-  <div class="layout">
-    <aside class="sidebar">
+  <a class="site-skip-link" href="#main">Skip to benchmarks</a>
+  <header class="site-topbar" data-site-topbar></header>
+  <noscript><nav class="site-fallback-nav" aria-label="Site navigation">
+    <a href="./" aria-current="page">Benchmarks</a>
+    <a href="./capability-showdown/">Capability comparison</a>
+    <a href="./source-watch/">Source updates</a>
+    <a href="./fleet-dashboard/">Dashboard lab</a>
+    <a href="./paired-controls/">Paired controls</a>
+    <a href="./dual-tb5/">Dual TB5 throughput</a>
+  </nav></noscript>
+  <div class="site-layout">
+    <aside class="site-sidebar" id="site-sidebar" data-site-sidebar>
+      <p class="site-nav-heading suite-heading">Results</p>
       <nav class="suite-nav" aria-label="Benchmark suites">
-        <a href="#overview" data-suite="overview" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg>Overview</a>
-        <a href="#master-comparison" data-suite="master-comparison"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg>Master comparison</a>
-        <a href="#architecture-sweep" data-suite="architecture-sweep"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg>Architecture sweep</a>
-        <a href="#fleet" data-suite="fleet"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>Fleet benchmarks</a>
-        <a href="capability-showdown/"><svg class="icon" aria-hidden="true"><use href="#icon-spark"></use></svg>Capability comparison</a>
-        <a href="paired-controls/">Paired controls</a>
-        <a href="source-watch/"><svg class="icon" aria-hidden="true"><use href="#icon-link"></use></svg>Source updates</a>
-        <a href="fleet-dashboard/"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg>Dashboard lab</a>
-        <a href="#models" data-suite="models"><svg class="icon" aria-hidden="true"><use href="#icon-catalog"></use></svg>Model catalog</a>
-        <a href="#serving-runtimes" data-suite="serving-runtimes"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg>Serving runtimes</a>
-        <a href="#standalone" data-suite="standalone"><svg class="icon" aria-hidden="true"><use href="#icon-box"></use></svg>Standalone models</a>
-        <a href="#long-context" data-suite="long-context"><svg class="icon" aria-hidden="true"><use href="#icon-document"></use></svg>Long context</a>
-        <a href="#quantization" data-suite="quantization"><svg class="icon" aria-hidden="true"><use href="#icon-sliders"></use></svg>Quantization</a>
-        <a href="#dual-mac" data-suite="dual-mac"><svg class="icon" aria-hidden="true"><use href="#icon-link"></use></svg>Paired inference</a>
-        <a href="dual-tb5/"><svg class="icon" aria-hidden="true"><use href="#icon-link"></use></svg>Dual TB5 throughput</a>
-        <a href="#hermes" data-suite="hermes"><svg class="icon" aria-hidden="true"><use href="#icon-spark"></use></svg>Hermes capability</a>
-        <a href="#exl3" data-suite="exl3"><svg class="icon" aria-hidden="true"><use href="#icon-code"></use></svg>EXL3 and Swift</a>
-        <a href="#runtime-checks" data-suite="runtime-checks"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>Runtime checks</a>
-        <a href="#raw-results" data-suite="raw-results"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg>Raw results</a>
+        <a href="#overview" data-suite="overview" aria-current="page" aria-label="Overview" title="Overview"><svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg><span class="site-link-label">Overview</span></a>
+        <a href="#master-comparison" data-suite="master-comparison" aria-label="Master comparison" title="Master comparison"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg><span class="site-link-label">Master comparison</span></a>
+        <a href="#architecture-sweep" data-suite="architecture-sweep" aria-label="Architecture sweep" title="Architecture sweep"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg><span class="site-link-label">Architecture sweep</span></a>
+        <a href="#fleet" data-suite="fleet" aria-label="Fleet benchmarks" title="Fleet benchmarks"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg><span class="site-link-label">Fleet benchmarks</span></a>
+        <a href="#models" data-suite="models" aria-label="Model catalog" title="Model catalog"><svg class="icon" aria-hidden="true"><use href="#icon-catalog"></use></svg><span class="site-link-label">Model catalog</span></a>
+        <a href="#serving-runtimes" data-suite="serving-runtimes" aria-label="Serving runtimes" title="Serving runtimes"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg><span class="site-link-label">Serving runtimes</span></a>
+        <a href="#standalone" data-suite="standalone" aria-label="Standalone models" title="Standalone models"><svg class="icon" aria-hidden="true"><use href="#icon-box"></use></svg><span class="site-link-label">Standalone models</span></a>
+        <a href="#long-context" data-suite="long-context" aria-label="Long context" title="Long context"><svg class="icon" aria-hidden="true"><use href="#icon-document"></use></svg><span class="site-link-label">Long context</span></a>
+        <a href="#quantization" data-suite="quantization" aria-label="Quantization" title="Quantization"><svg class="icon" aria-hidden="true"><use href="#icon-sliders"></use></svg><span class="site-link-label">Quantization</span></a>
+        <a href="#dual-mac" data-suite="dual-mac" aria-label="Paired inference" title="Paired inference"><svg class="icon" aria-hidden="true"><use href="#icon-link"></use></svg><span class="site-link-label">Paired inference</span></a>
+        <a href="#hermes" data-suite="hermes" aria-label="Hermes capability" title="Hermes capability"><svg class="icon" aria-hidden="true"><use href="#icon-spark"></use></svg><span class="site-link-label">Hermes capability</span></a>
+        <a href="#exl3" data-suite="exl3" aria-label="EXL3 and Swift" title="EXL3 and Swift"><svg class="icon" aria-hidden="true"><use href="#icon-code"></use></svg><span class="site-link-label">EXL3 and Swift</span></a>
+        <a href="#runtime-checks" data-suite="runtime-checks" aria-label="Runtime checks" title="Runtime checks"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg><span class="site-link-label">Runtime checks</span></a>
+        <a href="#raw-results" data-suite="raw-results" aria-label="Raw results" title="Raw results"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg><span class="site-link-label">Raw results</span></a>
       </nav>
     </aside>
 
-    <main id="main" tabindex="-1">
+    <main class="site-content" id="main" tabindex="-1">
       <section id="benchmark-recommendation" class="benchmark-recommendation" aria-labelledby="current-best-heading" hidden></section>
       <h1>Local AI benchmarks</h1>
       <p class="subtitle">Compare local inference and Hermes performance across Apple Silicon and RTX 3090 systems.</p>

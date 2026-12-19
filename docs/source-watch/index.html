@@ -4,79 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Source version watch · Local AI benchmarks</title>
+  <link rel="stylesheet" href="../assets/site-ui.css?v=f71e984c8748">
+  <script src="../assets/site-ui.js?v=758ac7542bb5"></script>
+
 <style>
-  :root {
-    color-scheme: dark;
-    font: 100%/1.5 system-ui, sans-serif;
-    --bg: #131819;
-    --panel: #1a2122;
-    --line: #374546;
-    --text: #f4f6f6;
-    --muted: #afbfc0;
-    --link: #8cf2ed;
-    --update: #153a2b;
-    --update-line: #62d999;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); }
-  main { width: min(97%, 112rem); margin: 0 auto; padding: 2rem 0 3rem; }
-  a { color: var(--link); text-underline-offset: .2em; overflow-wrap: anywhere; }
-  h1 { margin: 1rem 0 .25rem; letter-spacing: -.035em; line-height: 1.1; font-size: clamp(2rem, 4.5vw, 3.4rem); }
-  header p { max-width: 80ch; color: var(--muted); margin: .65rem 0; }
-  .controls { display: flex; flex-wrap: wrap; gap: .8rem 1rem; align-items: end; margin: 1.4rem 0 .65rem; }
-  label { display: grid; gap: .2rem; font-weight: 600; }
-  input, select {
-    box-sizing: border-box; padding: .48rem .7rem; color: var(--text); background: var(--panel);
-    border: 1px solid var(--line); border-radius: .35rem; min-height: 2.5rem; font: inherit;
-  }
-  input { width: min(27rem, 92vw); }
-  #summary { color: var(--muted); margin: .6rem 0; }
-  .table-region { overflow: auto; max-height: 76vh; border: 1px solid var(--line); border-radius: .45rem; }
-  table { width: 100%; min-width: 50rem; border-collapse: collapse; }
-  th { position: sticky; top: 0; background: #213334; z-index: 1; }
-  th, td { padding: .65rem .8rem; vertical-align: top; text-align: left; border-bottom: 1px solid var(--line); }
-  th button {
-    color: inherit; background: none; border: none; padding: 0; cursor: pointer; text-align: left;
-    font: inherit; font-weight: 700; white-space: nowrap;
-  }
-  th button::after { content: " ↕"; color: var(--muted); }
-  th[aria-sort=ascending] button::after { content: " ↑"; color: var(--link); }
-  th[aria-sort=descending] button::after { content: " ↓"; color: var(--link); }
-  tbody tr:nth-child(even) { background: var(--panel); }
-  tbody tr.updated { background: var(--update); }
-  tbody tr.updated td:first-child { box-shadow: inset .2rem 0 var(--update-line); }
-  .detail, .versions span { display: block; color: var(--muted); font-size: .87rem; }
-  .versions { min-width: 8.5rem; }
-  code, time { font-variant-numeric: tabular-nums; }
-  details { margin-top: .25rem; }
-  summary { cursor: pointer; color: var(--muted); font-size: .88rem; }
-  ul { padding-left: 1.1rem; margin-top: .4rem; }
-  ul a { font-size: .85rem; }
-  .date { white-space: nowrap; }
-  .problem { color: #ffce99; }
-  :focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
-  @media (max-width: 40rem) { main { width: 94%; padding-top: 1.25rem; } }
-  @media (prefers-color-scheme: light) {
-    :root {
-      color-scheme: light;
-      --bg: #f7faf9;
-      --panel: #eef6f4;
-      --line: #c5d4d1;
-      --text: #172a27;
-      --muted: #49665e;
-      --link: #085e58;
-      --update: #d8f2e2;
-      --update-line: #27854b;
-    }
-    th { background: #dbece7; }
-    .problem { color: #873e00; }
-  }
+  .source-page { width: 100%; min-width: 0; padding: 0; }
+  .source-page h1 { margin: 0 0 .45rem; letter-spacing: -.035em; line-height: 1.12; font-size: clamp(1.8rem, 3.5vw, 3rem); }
+  .source-page header p { max-width: 90ch; color: var(--ui-muted); margin: .55rem 0; }
+  .source-page a { color: var(--ui-accent); overflow-wrap: anywhere; }
+  .source-page .controls { display: flex; flex-wrap: wrap; gap: .65rem 1rem; align-items: end; margin: 1.25rem 0 .65rem; }
+  .source-page label { display: grid; gap: .2rem; font-weight: 600; min-width: 0; max-width: 100%; }
+  .source-page label:first-child { flex: 1 1 18rem; max-width: 32rem; }
+  .source-page input, .source-page select { width: 100%; max-width: 100%; min-height: 2.5rem; padding: .4rem .6rem; color: var(--ui-text); background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); font: inherit; }
+  #summary { color: var(--ui-muted); margin: .6rem 0; }
+  .source-page .table-region { overflow: auto; width: 100%; max-width: 100%; max-height: max(12rem, calc(100dvh - var(--ui-topbar-height) - 3rem)); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); }
+  .source-page table { width: 100%; min-width: 50rem; border-collapse: separate; border-spacing: 0; font-size: .9rem; }
+  .source-page th { position: sticky; top: 0; background: var(--ui-header); z-index: 1; }
+  .source-page th, .source-page td { padding: var(--ui-cell-padding); vertical-align: top; text-align: left; border-bottom: 1px solid var(--ui-border); }
+  .source-page th button { color: inherit; background: none; border: none; padding: 0; cursor: pointer; text-align: left; font: inherit; font-weight: 700; white-space: nowrap; }
+  .source-page th button::after { content: " ↕"; color: var(--ui-muted); }
+  .source-page th[aria-sort=ascending] button::after { content: " ↑"; color: var(--ui-accent); }
+  .source-page th[aria-sort=descending] button::after { content: " ↓"; color: var(--ui-accent); }
+  .source-page tbody tr:nth-child(even) { background: var(--ui-surface); }
+  .source-page tbody tr.updated { background: var(--ui-success-bg); }
+  .source-page tbody tr.updated td:first-child { box-shadow: inset .2rem 0 var(--ui-success); }
+  .source-page .detail, .source-page .versions span { display: block; color: var(--ui-muted); font-size: .85rem; }
+  .source-page th:first-child, .source-page td:first-child { min-width: 12rem; width: 26%; }
+  .source-page th:nth-child(2), .source-page td:nth-child(2) { min-width: 9rem; }
+  .source-page .versions { min-width: 10rem; }
+  .source-page th:last-child, .source-page td:last-child { min-width: 7rem; }
+  .source-page code, .source-page time { font-variant-numeric: tabular-nums; }
+  .source-page details { margin-top: .25rem; }
+  .source-page summary { cursor: pointer; color: var(--ui-muted); font-size: .88rem; }
+  .source-page ul { padding-left: 1.1rem; margin-top: .4rem; }
+  .source-page ul a { font-size: .85rem; }
+  .source-page .date { white-space: nowrap; }
+  .source-page .problem { color: var(--ui-warning); }
 </style>
 </head>
-<body>
-<main>
+<body data-site-page="source-watch" data-site-root="../">
+  <a class="site-skip-link" href="#main">Skip to main content</a>
+  <header class="site-topbar" data-site-topbar></header>
+  <noscript><nav class="site-fallback-nav" aria-label="Site navigation">
+    <a href="../">Benchmarks</a>
+    <a href="../capability-showdown/">Capability comparison</a>
+    <a href="../source-watch/" aria-current="page">Source updates</a>
+    <a href="../fleet-dashboard/">Dashboard lab</a>
+    <a href="../paired-controls/">Paired controls</a>
+    <a href="../dual-tb5/">Dual TB5 throughput</a>
+  </nav></noscript>
+  <div class="site-layout">
+    <aside class="site-sidebar" id="site-sidebar" data-site-sidebar></aside>
+    <div class="site-content">
+<main class="source-page" id="main" tabindex="-1">
   <header>
-    <a href="../">Local AI benchmarks</a>
     <h1>Source version watch</h1>
     <p><a href="../paired-controls/#sources">19 Dec · Adapter and evaluation framework checks</a> — immutable run pins, release listings and unverified leads, separate from the rolling inventory.</p>
     <p>Repositories and model checkpoints referenced by the fleet benchmarks. Green rows identify changes since the previous check. Expand a source to see the original links and pinned revisions.</p>
@@ -110,6 +91,8 @@
     </table>
   </div>
 </main>
+    </div>
+  </div>
 <script>
   const body = document.querySelector("#rows");
   const summary = document.querySelector("#summary");

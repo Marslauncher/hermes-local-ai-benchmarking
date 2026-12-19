@@ -5,25 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Seven matched real-world Hermes evaluations across local RTX 3090 and Apple Silicon models and frontier cloud models.">
   <title>Hermes capability comparison</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="../assets/site-ui.css?v=f71e984c8748">
+  <link rel="stylesheet" href="style.css?v=e0ec7f12a3fd">
+  <script src="../assets/site-ui.js?v=758ac7542bb5"></script>
+  <script src="app.js?v=fb1504331bd9" defer></script>
 </head>
-<body>
-  <header class="masthead"><a href="../">Local AI benchmarks</a><nav aria-label="Evidence"><a href="../#architecture-sweep">Runtime results</a><a href="https://github.com/Marslauncher/mac-hermes-local-ai/tree/main/benchmarks/capability-showdown">Prompts &amp; grader</a><a href="https://github.com/Marslauncher/mac-hermes-local-ai/tree/main/results/capability-showdown">Raw results</a><a href="https://github.com/Marslauncher/mac-hermes-local-ai/tree/main/results/capability-showdown/coding-diagnostic">Coding audit</a><a href="results.csv" download>Download CSV</a></nav></header>
-  <main>
-    <p><a href="../paired-controls/">19 Dec: paired adapters and fleet controls</a> · Separate two-task protocol, not included in seven-category scores.</p>
-    <div class="intro"><div><p class="eyebrow">Hermes Agent · Matched project evaluations</p><h1>Speed meets capability</h1><p id="cohort-description" class="subtitle">Cloud, RTX 3090 and Apple Silicon models evaluated on the same seven practical tasks.</p></div><div class="update"><span id="updated">Loading results…</span><button id="refresh" type="button">Refresh</button></div></div>
-    <div class="stats" aria-label="Run progress"><div><span>Scored cases</span><strong id="completed">—</strong></div><div><span>Best local average</span><strong id="best-local">—</strong></div><div><span>Fastest complete local suite</span><strong id="fastest-local">—</strong></div><div><span>Best complete average</span><strong id="best">—</strong></div></div>
-    <p id="progress-note" class="note" hidden></p>
-    <section aria-labelledby="matrix-heading"><div class="section-heading"><div><h2 id="matrix-heading">Master capability comparison</h2><p>Score / 100, decode and end-to-end generation rates (tok/s), and elapsed time (s). Green cells mark the highest visible category scores.</p><p id="visible-count" class="model-count"></p></div><div class="matrix-controls"><label>Platform <select id="platform"><option value="all">All platforms</option><option value="Cloud">Cloud</option><option value="Windows RTX 3090">Windows RTX 3090</option><option value="macOS Apple Silicon">macOS Apple Silicon</option></select></label><label>Sort by <select id="sort"><option value="default">Model order</option><option value="overall">Overall capability</option><option value="speed">Measured decode</option><option value="e2e">End-to-end rate</option></select></label></div></div>
-      <div class="table-wrap"><table id="matrix"><caption class="sr-only">Evaluation scores and speed by model</caption><thead></thead><tbody></tbody></table></div>
-      <p class="note" id="legend">Each cell uses the same task and scoring rubric. A dash means telemetry is unavailable. Queued and blocked cases remain visible. Overall averages objective artifact scores after all seven are graded, with workflow completion tracked separately. Total wall time covers the seven first-pass runs. Best incl. recovery shows the best objective artifact for each task across first-pass and separately longer attempts. Primary ranking uses the equal budget. The aggregate E2E rate uses completed workflows only. Incomplete cases show observed partial rates.</p>
-    </section>
-    <section aria-labelledby="cards-heading" class="cards-section"><div class="section-heading"><div><h2 id="cards-heading">Model cards</h2><p>Select a model to inspect each result, tool behavior, grader checks and output evidence.</p></div></div>
-      <div id="tabs" class="tabs" role="tablist" aria-label="Select model"></div><div id="card" class="model-card" role="tabpanel" tabindex="0"></div>
-    </section>
-    <section class="method" aria-labelledby="method-heading"><h2 id="method-heading">Methodology</h2><div id="method"><p>Exact model IDs and requested reasoning are recorded for every actual Hermes run.</p></div><p><a href="https://github.com/Marslauncher/mac-hermes-local-ai/tree/main/benchmarks/capability-showdown">Inspect the shared fixtures and evaluation implementation →</a></p><p><a href="https://github.com/Marslauncher/mac-hermes-local-ai/tree/main/results/capability-showdown/coding-diagnostic">Supplemental coding contract audit (all first-pass artifacts) →</a></p><p><a href="https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/macos-route-comparison.md">Standalone Mac runtime comparison and matched wall-time pairs →</a></p></section>
-    <div id="status" role="status" aria-live="polite" class="sr-only"></div>
-  </main>
+<body data-site-page="capability-showdown" data-site-root="../">
+  <a class="site-skip-link" href="#main">Skip to capability results</a>
+  <header class="site-topbar" data-site-topbar></header>
+  <noscript><nav class="site-fallback-nav" aria-label="Site navigation">
+    <a href="../">Benchmarks</a>
+    <a href="../capability-showdown/" aria-current="page">Capability comparison</a>
+    <a href="../source-watch/">Source updates</a>
+    <a href="../fleet-dashboard/">Dashboard lab</a>
+    <a href="../paired-controls/">Paired controls</a>
+    <a href="../dual-tb5/">Dual TB5 throughput</a>
+  </nav></noscript>
+  <div class="site-layout">
+    <aside class="site-sidebar" id="site-sidebar" data-site-sidebar></aside>
+    <div class="site-content">
+      <main id="main" class="capability-page" tabindex="-1">
+        <p><a href="../paired-controls/">19 Dec: paired adapters and fleet controls</a> · Separate two-task protocol, not included in seven-category scores.</p>
+        <div class="intro"><div><p class="eyebrow">Hermes Agent · Matched project evaluations</p><h1>Speed meets capability</h1><p id="cohort-description" class="subtitle">Cloud, RTX 3090 and Apple Silicon models evaluated on the same seven practical tasks.</p></div><div class="update"><span id="updated">Loading results…</span><button id="refresh" type="button">Refresh</button></div></div>
+        <nav class="capability-evidence" aria-label="Capability evidence">
+          <a href="../#architecture-sweep">Runtime results</a>
+          <a href="https://github.com/Marslauncher/mac-hermes-local-ai/tree/main/benchmarks/capability-showdown">Prompts &amp; grader</a>
+          <a href="https://github.com/Marslauncher/mac-hermes-local-ai/tree/main/results/capability-showdown">Raw results</a>
+          <a href="https://github.com/Marslauncher/mac-hermes-local-ai/tree/main/results/capability-showdown/coding-diagnostic">Coding audit</a>
+          <a href="results.csv" download>Download CSV</a>
+        </nav>
+        <div class="stats" aria-label="Run progress"><div><span>Scored cases</span><strong id="completed">—</strong></div><div><span>Best local average</span><strong id="best-local">—</strong></div><div><span>Fastest complete local suite</span><strong id="fastest-local">—</strong></div><div><span>Best complete average</span><strong id="best">—</strong></div></div>
+        <p id="progress-note" class="note" hidden></p>
+        <section aria-labelledby="matrix-heading"><div class="section-heading"><div><h2 id="matrix-heading">Master capability comparison</h2><p>Score / 100, decode and end-to-end generation rates (tok/s), and elapsed time (s). Green cells mark the highest visible category scores.</p><p id="visible-count" class="model-count"></p></div><div class="matrix-controls"><label>Platform <select id="platform"><option value="all">All platforms</option><option value="Cloud">Cloud</option><option value="Windows RTX 3090">Windows RTX 3090</option><option value="macOS Apple Silicon">macOS Apple Silicon</option></select></label><label>Sort by <select id="sort"><option value="default">Model order</option><option value="overall">Overall capability</option><option value="speed">Measured decode</option><option value="e2e">End-to-end rate</option></select></label></div></div>
+          <div class="table-wrap" role="region" aria-labelledby="matrix-heading" tabindex="0"><table id="matrix"><caption class="sr-only">Evaluation scores and speed by model</caption><thead></thead><tbody></tbody></table></div>
+          <p class="note" id="legend">Each cell uses the same task and scoring rubric. A dash means telemetry is unavailable. Queued and blocked cases remain visible. Overall averages objective artifact scores after all seven are graded, with workflow completion tracked separately. Total wall time covers the seven first-pass runs. Best incl. recovery shows the best objective artifact for each task across first-pass and separately longer attempts. Primary ranking uses the equal budget. The aggregate E2E rate uses completed workflows only. Incomplete cases show observed partial rates.</p>
+        </section>
+        <section aria-labelledby="cards-heading" class="cards-section"><div class="section-heading"><div><h2 id="cards-heading">Model cards</h2><p>Select a model to inspect each result, tool behavior, grader checks and output evidence.</p></div></div>
+          <div id="tabs" class="tabs" role="tablist" aria-label="Select model"></div><div id="card" class="model-card" role="tabpanel" tabindex="0"></div>
+        </section>
+        <section class="method" aria-labelledby="method-heading"><h2 id="method-heading">Methodology</h2><div id="method"><p>Exact model IDs and requested reasoning are recorded for every actual Hermes run.</p></div><p><a href="https://github.com/Marslauncher/mac-hermes-local-ai/tree/main/benchmarks/capability-showdown">Inspect the shared fixtures and evaluation implementation →</a></p><p><a href="https://github.com/Marslauncher/mac-hermes-local-ai/tree/main/results/capability-showdown/coding-diagnostic">Supplemental coding contract audit (all first-pass artifacts) →</a></p><p><a href="https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/macos-route-comparison.md">Standalone Mac runtime comparison and matched wall-time pairs →</a></p></section>
+        <div id="status" role="status" aria-live="polite" class="sr-only"></div>
+      </main>
+    </div>
+  </div>
 </body>
 </html>

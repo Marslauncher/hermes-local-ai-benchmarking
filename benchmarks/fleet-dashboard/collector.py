@@ -27,7 +27,9 @@ NETWORK = ipaddress.ip_network("192.168.0.0/22")
 SUBNETS = tuple(NETWORK.subnets(new_prefix=24))
 HOST_COUNT = sum(subnet.num_addresses - 2 for subnet in SUBNETS)
 HERE = Path(__file__).resolve().parents[2] / "docs/fleet-dashboard"
-FRONTEND = frozenset(("index.html", "dashboard.css", "dashboard.js", "fixture.js"))
+FRONTEND = {name: HERE / name for name in ("index.html", "dashboard.css", "dashboard.js", "fixture.js")}
+FRONTEND.update({f"assets/{name}": HERE.parent / "assets" / name
+                 for name in ("site-ui.css", "site-ui.js")})
 HOST_LIMIT = 8
 HISTORY_LIMIT = 168
 PING_WORKERS = 24
@@ -389,8 +391,8 @@ def handler_for(collector):
             if not self.check_local():
                 return
             path = urlsplit(self.path).path.lstrip("/") or "index.html"
-            if path in FRONTEND:
-                self.write(200, mimetypes.guess_type(path)[0] or "application/octet-stream", (HERE / path).read_bytes())
+            if path in FRONTEND and FRONTEND[path].is_file():
+                self.write(200, mimetypes.guess_type(path)[0] or "application/octet-stream", FRONTEND[path].read_bytes())
             elif path == "api/devices":
                 self.json(200, collector.snapshot())
             elif path == "api/config":

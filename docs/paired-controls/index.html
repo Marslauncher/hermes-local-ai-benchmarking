@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paired controls · Local Hermes benchmarks</title>
+<style>
+body{margin:3vw auto;max-width:1400px;padding:0 3vw;color:#183244;background:#f6f9fb;font:16px/1.55 system-ui}a{color:#066469}h1{font-size:clamp(2rem,5vw,3.8rem);letter-spacing:-.045em;margin:.4em 0}p{max-width:85ch}section{border-left:4px solid #00827e;padding:4px 20px;background:white;margin-bottom:1.4rem}input,select{font:inherit;padding:.5rem;border:1px solid #98afbc;border-radius:.4rem;max-width:90%}label{display:inline-block;margin:0 .8rem .6rem 0}.grid{overflow:auto;max-height:69vh;border:1px solid #dae3ea;background:white}table{border-collapse:collapse;width:100%;font-size:.85rem;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:.6rem;text-align:left;border-bottom:1px solid #e4ebef}th{position:sticky;top:0;background:#183244;color:white}button{color:inherit;background:none;border:0;font:inherit;cursor:pointer;padding:0}tr:hover{background:#ecf9f7}.pass{color:#006d57}.fail{color:#ae2b13}output{display:block;margin:.5rem 0}small{color:#435d70}#sources{margin-top:3rem}
+</style>
+<main><nav><a href="../">Local AI</a> / <a href="../capability-showdown/">Seven-task comparison</a> / <a href="../source-watch/">Source watch</a></nav>
+<h1>Paired controls</h1>
+<small>19 December 2026 UTC · Partial coverage · M5 Pro and two independent RTX 3090 systems</small>
+<section><p><b>Qwen4 xhigh:</b> On one matched coding task, Hermes preview reduced generated tokens from 2,152 to 1,764. First output came later, and the preview did not finish diagnostics.</p>
+<p><b>Atomic Muse:</b> Both arms passed coding and diagnostics in both orders. The rank-one adapter used more tokens and took longer in all four native pairs.</p></section>
+<p>Each row is an attempt, not a model score. Compare only matched prompts, budgets, effort and placement. Phase 2 xhigh was exploratory. Manual reviews and direct math samples are not agent grades. A dash means unavailable; first output includes reasoning. Engine speed excludes agent overhead.</p>
+<p><a href="https://github.com/marslauncher/mac-hermes-local-ai/tree/main/docs/paired-controls">Method, blockers &amp; replay</a> · <a href="results.json">Evidence JSON</a> · <a href="pins.json">Model hashes</a> · <a href="#sources">Source checks</a></p>
+<label>Protocol <select id="kind"><option>Native</option><option>GSM8K</option><option>Manual</option><option>All</option></select></label>
+<label>Filter <input type="search" placeholder="Case, arm, host, status" id="search"></label>
+<output id="count">Loading…</output><div class="grid"><table id="runs" aria-label="Measurements"><thead></thead><tbody></tbody></table></div>
+<p>RTX A: 64 GiB DDR5. RTX B: 128 GiB DDR4. Stock, Pi and Hermes are Qwen4 CPU controls. PTE is official Muse ExecuTorch. An unused route, incomplete turn, deadline or cleanup error receives no grade. OSError denotes temporary profile cleanup failure.</p>
+<h2 id="sources">Source checks</h2><p>Snapshot for this run, not a rolling latest version. Listed releases are not necessarily the builds tested. Dates are UTC. <a href="sources.json">Full revisions and upstream dates</a></p>
+<div class="grid"><table id="watch" aria-label="Sources"><thead></thead><tbody></tbody></table></div></main>
+<script>
+const el=id=>document.getElementById(id);
+function table(id,columns,rows){
+ const t=el(id), head=t.tHead.insertRow(), body=t.tBodies[0];let key,dir;
+ function draw(){
+  const data=rows();if(id==='runs')el('count').textContent=`${data.length} attempts · select a heading to sort`;
+  if(key)data.sort((a,b)=>{const x=a[key],y=b[key];if(x==null||y==null)return (x==null)-(y==null);return dir*(typeof x==='number'?x-y:x.localeCompare(y))});
+  body.replaceChildren();for(const r of data){const tr=body.insertRow();for(const k of Object.keys(columns)){
+   const cell=tr.insertCell(),v=r[k];if(k==='url'){const a=document.createElement('a');a.href=v;a.textContent=v.replace(/^https:\/\//,'').split(/\/(tree|commit|blob)\//)[0];cell.append(a)}
+   else cell.textContent=v==null?'—':k==='revision'?v.slice(0,14):v;
+   if(k==='status'&&['pass','fail'].includes(v))cell.className=v;
+  }}
+ }
+ for(const [k,label] of Object.entries(columns)){
+  const th=document.createElement('th'),b=document.createElement('button');th.scope='col';head.append(th);th.append(b);b.textContent=label+' ↕';
+  b.onclick=()=>{dir=key===k?-dir:1;key=k;for(const h of head.cells){h.removeAttribute('aria-sort');h.firstChild.textContent=h.firstChild.textContent.slice(0,-1)+'↕'}th.setAttribute('aria-sort',dir===1?'ascending':'descending');b.textContent=label+(dir===1?' ↑':' ↓');draw()};
+ }draw();return draw;
+}
+Promise.all(['results','sources'].map(async n=>{const r=await fetch(n+'.json');if(!r.ok)throw Error(n);return r.json()})).then(([data,sources])=>{
+ const draw=table('runs',{host:'System',model:'Arm',case:'Case',status:'Outcome',runtime:'Runtime',wall_s:'Wall s',tokens:'Generated',calls:'Tools',first_s:'First s',visible_s:'Visible s',decode:'Engine tok/s',prefill_ms:'Prefill ms',reasoning:'Reasoning',effort:'Effort',phase:'Phase',context:'Context',cap:'Cap',attempt:'Route',finish:'Finish',kind:'Protocol'},()=>data.filter(r=>(el('kind').value==='All'||el('kind').value===r.kind)&&[r.host,r.model,r.case,r.status,r.effort].join(' ').toLowerCase().includes(el('search').value.toLowerCase())));
+ el('kind').onchange=draw;el('search').oninput=draw;
+ table('watch',{url:'Source',revision:'Revision / digest',listed:'Release / pin',checked:'Checked UTC',status:'Status'},()=>sources.slice());
+ if(location.hash==='#sources')el('sources').scrollIntoView();
+}).catch(()=>el('count').textContent='Could not load evidence. Use the JSON links above.');
+</script></html>

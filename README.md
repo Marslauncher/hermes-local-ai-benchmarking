@@ -1,5 +1,7 @@
 # Local coding models for Hermes on Apple Silicon
 
+[19 Dec 2026 · Paired adapter and fleet controls](https://marslauncher.github.io/mac-hermes-local-ai/paired-controls/) · [Method, pins and offline replay](docs/paired-controls/README.md). Partial coverage; separate from the seven-category comparison.
+
 [Seven-category Hermes capability comparison](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/) · Frontier cloud and standalone RTX 3090 models, matched task scores and timing.
 
 Benchmark results and reproducible setup for two M5 Pro MacBook Pros with 48 GiB of unified memory each, tested independently and over Thunderbolt 5 RDMA.

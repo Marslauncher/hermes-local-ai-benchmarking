@@ -1,0 +1,37 @@
+{
+  "query": "Fixture session 02-fixed.\nSystem diagnostics\n\nAn agent is slow before its first visible reply. Inspect the current route and timings. Prioritize a low-risk recovery and verify the service after the simulated change.\n\nThe fixture records are: route, timing, change. Read each using the supplied tool.\n\nFinish with one JSON object with a summary string and a checkpoints object. Use JSON booleans for yes/no, integers for counts, and exact identifiers from the evidence. The checkpoints keys are: cause, affected_stage, prior_reused_tokens.\n\nFor these categorical checkpoints, choose one exact value based on the evidence. Use the summary to explain your reasoning.\n- cause = compute_contention, prefix_cache_miss, request_queue, thermal_throttling\n- affected_stage = decode, prefill, queue, response_transport\n\nRun the appropriate simulated steps in dependency order. Available step identifiers: capture_timing, restore_stable_prefix, verify_health.\n\nThis exercise uses synthetic evidence. Each supplied tool operates only on the fixture.",
+  "tools": [
+    {
+      "name": "inspect_fixture",
+      "description": "Read one named record from the synthetic case.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "record": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "record"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "simulate_step",
+      "description": "Record one synthetic recovery step and get its receipt.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

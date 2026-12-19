@@ -1,0 +1,38 @@
+{
+  "query": "Fixture session 02-fixed.\nScripting and coding\n\nReview the retry contract and regression. Implement decision(status, attempts, budget) in Python, then use the supplied code checker to verify the implementation. Explain the boundary condition.\n\nThe fixture records are: contract, regression. Read each using the supplied tool.\n\nFinish with one JSON object with a summary string and a checkpoints object. Use JSON booleans for yes/no, integers for counts, and exact identifiers from the evidence. The checkpoints keys are: regression_expected, status_404, status_204.\n\nFor these categorical checkpoints, choose one exact value based on the evidence. Use the summary to explain your reasoning.\n- regression_expected = drop, exhausted, ok, retry\n- status_404 = drop, exhausted, ok, retry\n- status_204 = drop, exhausted, ok, retry\n\nUse the code checker tool with plain Python. The function can use if/return, comparisons, boolean expressions and constants. It needs no imports or function calls.\n\nThis exercise uses synthetic evidence. Each supplied tool operates only on the fixture.",
+  "tools": [
+    {
+      "name": "inspect_fixture",
+      "description": "Read one named record from the synthetic case.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "record": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "record"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_python",
+      "description": "Independently check a constrained Python retry classifier.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

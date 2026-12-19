@@ -1,0 +1,1138 @@
+{
+  "date": "2026-12-18",
+  "hardware": "2 \u00d7 M5 Pro MacBook Pro, 48 GiB unified memory each",
+  "negotiated_link_rates_Gb_s": [
+    80,
+    80
+  ],
+  "additional_40_Gb_s_link": "excluded",
+  "mlx": "0.33.0",
+  "mlx_metal": "0.33.0",
+  "backend": "strict JACCL mesh",
+  "stream": "CPU",
+  "repeats_per_configuration": 3,
+  "round_trip_warmups": 4,
+  "round_trip_iterations": 40,
+  "unit": "decimal GB/s; round-trip latency in microseconds",
+  "directions": "sequential; one direction at a time",
+  "checks": "barrier sum and byte equality before/after timed runs",
+  "rank0_medians": {
+    "link1": {
+      "4KiB_RTT_us": 135.877,
+      "sizes": {
+        "524288": {
+          "Mac_A_to_Mac_B": 3.7486,
+          "Mac_B_to_Mac_A": 3.9001
+        },
+        "1048576": {
+          "Mac_A_to_Mac_B": 5.1536,
+          "Mac_B_to_Mac_A": 5.2624
+        },
+        "8388608": {
+          "Mac_A_to_Mac_B": 7.9231,
+          "Mac_B_to_Mac_A": 8.0441
+        },
+        "16777216": {
+          "Mac_A_to_Mac_B": 8.6191,
+          "Mac_B_to_Mac_A": 8.5539
+        }
+      },
+      "peak_GB_s": 8.6932
+    },
+    "link2": {
+      "4KiB_RTT_us": 61.63,
+      "sizes": {
+        "524288": {
+          "Mac_A_to_Mac_B": 4.9489,
+          "Mac_B_to_Mac_A": 4.8085
+        },
+        "1048576": {
+          "Mac_A_to_Mac_B": 6.3797,
+          "Mac_B_to_Mac_A": 6.2698
+        },
+        "8388608": {
+          "Mac_A_to_Mac_B": 8.7724,
+          "Mac_B_to_Mac_A": 8.6221
+        },
+        "16777216": {
+          "Mac_A_to_Mac_B": 8.9111,
+          "Mac_B_to_Mac_A": 8.9728
+        }
+      },
+      "peak_GB_s": 9.0316
+    },
+    "dual": {
+      "4KiB_RTT_us": 90.745,
+      "sizes": {
+        "524288": {
+          "Mac_A_to_Mac_B": 5.4337,
+          "Mac_B_to_Mac_A": 4.9155
+        },
+        "1048576": {
+          "Mac_A_to_Mac_B": 7.2323,
+          "Mac_B_to_Mac_A": 7.0216
+        },
+        "8388608": {
+          "Mac_A_to_Mac_B": 15.1127,
+          "Mac_B_to_Mac_A": 14.6462
+        },
+        "16777216": {
+          "Mac_A_to_Mac_B": 16.4617,
+          "Mac_B_to_Mac_A": 16.3551
+        }
+      },
+      "peak_GB_s": 16.8251
+    }
+  },
+  "native_uc_pingpong_4KiB": [
+    {
+      "link": "link1",
+      "iterations": 2000,
+      "reported_us_per_iteration": 9.01,
+      "exit_code": 0
+    },
+    {
+      "link": "link2",
+      "iterations": 2000,
+      "reported_us_per_iteration": 10.11,
+      "exit_code": 0
+    }
+  ],
+  "native_uc_bulk": "Failed QP to RTR; JACCL strict mesh used for bulk results",
+  "paired_model_inference_tested": false,
+  "post_test": "both bridges active, aliases preserved, production endpoint ready, no owned benchmark worker; third system excluded",
+  "rank_results": [
+    {
+      "configuration": "link1",
+      "rank": 0,
+      "backend": "strict jaccl",
+      "group_size": 2,
+      "mlx": "0.33.0",
+      "records": [
+        {
+          "repeat": 1,
+          "round_trip_4KiB_us": 135.877,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01962737,
+                "decimal_GB_s": 3.4191
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01831383,
+                "decimal_GB_s": 3.6644
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02610067,
+                "decimal_GB_s": 5.1423
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02563942,
+                "decimal_GB_s": 5.2348
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02817954,
+                "decimal_GB_s": 7.1444
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02438146,
+                "decimal_GB_s": 8.2574
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02335817,
+                "decimal_GB_s": 8.6191
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02353612,
+                "decimal_GB_s": 8.5539
+              }
+            }
+          }
+        },
+        {
+          "repeat": 2,
+          "round_trip_4KiB_us": 144.284,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.0178345,
+                "decimal_GB_s": 3.7629
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01720683,
+                "decimal_GB_s": 3.9001
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02604354,
+                "decimal_GB_s": 5.1536
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02550492,
+                "decimal_GB_s": 5.2624
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02541017,
+                "decimal_GB_s": 7.9231
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.025028,
+                "decimal_GB_s": 8.0441
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02375013,
+                "decimal_GB_s": 8.4769
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02376779,
+                "decimal_GB_s": 8.4706
+              }
+            }
+          }
+        },
+        {
+          "repeat": 3,
+          "round_trip_4KiB_us": 126.058,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01790221,
+                "decimal_GB_s": 3.7486
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.0163615,
+                "decimal_GB_s": 4.1016
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.0243425,
+                "decimal_GB_s": 5.5137
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02446808,
+                "decimal_GB_s": 5.4854
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02450171,
+                "decimal_GB_s": 8.2168
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02524767,
+                "decimal_GB_s": 7.9741
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02316154,
+                "decimal_GB_s": 8.6923
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02315904,
+                "decimal_GB_s": 8.6932
+              }
+            }
+          }
+        }
+      ],
+      "payload_checks": "passed"
+    },
+    {
+      "configuration": "link1",
+      "rank": 1,
+      "backend": "strict jaccl",
+      "group_size": 2,
+      "mlx": "0.33.0",
+      "records": [
+        {
+          "repeat": 1,
+          "round_trip_4KiB_us": 135.277,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01978129,
+                "decimal_GB_s": 3.3925
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.018232,
+                "decimal_GB_s": 3.6808
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02620929,
+                "decimal_GB_s": 5.121
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02559788,
+                "decimal_GB_s": 5.2433
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02818433,
+                "decimal_GB_s": 7.1432
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02439779,
+                "decimal_GB_s": 8.2518
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02338692,
+                "decimal_GB_s": 8.6085
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02347758,
+                "decimal_GB_s": 8.5753
+              }
+            }
+          }
+        },
+        {
+          "repeat": 2,
+          "round_trip_4KiB_us": 143.365,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01785033,
+                "decimal_GB_s": 3.7595
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01721762,
+                "decimal_GB_s": 3.8977
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02607904,
+                "decimal_GB_s": 5.1466
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02543367,
+                "decimal_GB_s": 5.2772
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02541025,
+                "decimal_GB_s": 7.923
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02494521,
+                "decimal_GB_s": 8.0708
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02372758,
+                "decimal_GB_s": 8.4849
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02371521,
+                "decimal_GB_s": 8.4893
+              }
+            }
+          }
+        },
+        {
+          "repeat": 3,
+          "round_trip_4KiB_us": 125.252,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01789517,
+                "decimal_GB_s": 3.7501
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.0163675,
+                "decimal_GB_s": 4.1001
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02436079,
+                "decimal_GB_s": 5.5096
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02446279,
+                "decimal_GB_s": 5.4866
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.0245365,
+                "decimal_GB_s": 8.2052
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02525358,
+                "decimal_GB_s": 7.9722
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02318671,
+                "decimal_GB_s": 8.6828
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02318479,
+                "decimal_GB_s": 8.6836
+              }
+            }
+          }
+        }
+      ],
+      "payload_checks": "passed"
+    },
+    {
+      "configuration": "link2",
+      "rank": 0,
+      "backend": "strict jaccl",
+      "group_size": 2,
+      "mlx": "0.33.0",
+      "records": [
+        {
+          "repeat": 1,
+          "round_trip_4KiB_us": 82.168,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01467088,
+                "decimal_GB_s": 4.5743
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01362983,
+                "decimal_GB_s": 4.9237
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02081929,
+                "decimal_GB_s": 6.4468
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02108733,
+                "decimal_GB_s": 6.3649
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02335571,
+                "decimal_GB_s": 8.62
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02311754,
+                "decimal_GB_s": 8.7088
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02261087,
+                "decimal_GB_s": 8.904
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02243733,
+                "decimal_GB_s": 8.9728
+              }
+            }
+          }
+        },
+        {
+          "repeat": 2,
+          "round_trip_4KiB_us": 61.63,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01356025,
+                "decimal_GB_s": 4.9489
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01510917,
+                "decimal_GB_s": 4.4416
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02131646,
+                "decimal_GB_s": 6.2964
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02141737,
+                "decimal_GB_s": 6.2668
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02289537,
+                "decimal_GB_s": 8.7933
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02347946,
+                "decimal_GB_s": 8.5746
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02259275,
+                "decimal_GB_s": 8.9111
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02229133,
+                "decimal_GB_s": 9.0316
+              }
+            }
+          }
+        },
+        {
+          "repeat": 3,
+          "round_trip_4KiB_us": 58.147,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01352158,
+                "decimal_GB_s": 4.9631
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01395638,
+                "decimal_GB_s": 4.8085
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02103837,
+                "decimal_GB_s": 6.3797
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02140692,
+                "decimal_GB_s": 6.2698
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02294996,
+                "decimal_GB_s": 8.7724
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02335012,
+                "decimal_GB_s": 8.6221
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02251,
+                "decimal_GB_s": 8.9439
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02251904,
+                "decimal_GB_s": 8.9403
+              }
+            }
+          }
+        }
+      ],
+      "payload_checks": "passed"
+    },
+    {
+      "configuration": "link2",
+      "rank": 1,
+      "backend": "strict jaccl",
+      "group_size": 2,
+      "mlx": "0.33.0",
+      "records": [
+        {
+          "repeat": 1,
+          "round_trip_4KiB_us": 82.499,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01470017,
+                "decimal_GB_s": 4.5652
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01359975,
+                "decimal_GB_s": 4.9346
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02079925,
+                "decimal_GB_s": 6.453
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02109092,
+                "decimal_GB_s": 6.3638
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02326496,
+                "decimal_GB_s": 8.6536
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02310996,
+                "decimal_GB_s": 8.7117
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02274262,
+                "decimal_GB_s": 8.8524
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02242054,
+                "decimal_GB_s": 8.9796
+              }
+            }
+          }
+        },
+        {
+          "repeat": 2,
+          "round_trip_4KiB_us": 61.683,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01357171,
+                "decimal_GB_s": 4.9448
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01510108,
+                "decimal_GB_s": 4.444
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02134192,
+                "decimal_GB_s": 6.2889
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02138462,
+                "decimal_GB_s": 6.2764
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02290037,
+                "decimal_GB_s": 8.7914
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02349283,
+                "decimal_GB_s": 8.5697
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02262354,
+                "decimal_GB_s": 8.899
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02228288,
+                "decimal_GB_s": 9.035
+              }
+            }
+          }
+        },
+        {
+          "repeat": 3,
+          "round_trip_4KiB_us": 57.746,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01350742,
+                "decimal_GB_s": 4.9683
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01397371,
+                "decimal_GB_s": 4.8025
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02102354,
+                "decimal_GB_s": 6.3842
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02141446,
+                "decimal_GB_s": 6.2676
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02295471,
+                "decimal_GB_s": 8.7706
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02335238,
+                "decimal_GB_s": 8.6212
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.02252992,
+                "decimal_GB_s": 8.936
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.02251571,
+                "decimal_GB_s": 8.9416
+              }
+            }
+          }
+        }
+      ],
+      "payload_checks": "passed"
+    },
+    {
+      "configuration": "dual",
+      "rank": 0,
+      "backend": "strict jaccl",
+      "group_size": 2,
+      "mlx": "0.33.0",
+      "records": [
+        {
+          "repeat": 1,
+          "round_trip_4KiB_us": 90.745,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01224954,
+                "decimal_GB_s": 5.4785
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01569513,
+                "decimal_GB_s": 4.2758
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01988392,
+                "decimal_GB_s": 6.7501
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01911508,
+                "decimal_GB_s": 7.0216
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01330354,
+                "decimal_GB_s": 15.1333
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01392163,
+                "decimal_GB_s": 14.4614
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.013023,
+                "decimal_GB_s": 15.4593
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01238117,
+                "decimal_GB_s": 16.2607
+              }
+            }
+          }
+        },
+        {
+          "repeat": 2,
+          "round_trip_4KiB_us": 109.719,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01470883,
+                "decimal_GB_s": 4.5625
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01273808,
+                "decimal_GB_s": 5.2684
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.018558,
+                "decimal_GB_s": 7.2323
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01924417,
+                "decimal_GB_s": 6.9745
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01334342,
+                "decimal_GB_s": 15.0881
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.013746,
+                "decimal_GB_s": 14.6462
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01196587,
+                "decimal_GB_s": 16.8251
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01205821,
+                "decimal_GB_s": 16.6962
+              }
+            }
+          }
+        },
+        {
+          "repeat": 3,
+          "round_trip_4KiB_us": 84.03,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.0123505,
+                "decimal_GB_s": 5.4337
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.0136525,
+                "decimal_GB_s": 4.9155
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01789063,
+                "decimal_GB_s": 7.5021
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01827996,
+                "decimal_GB_s": 7.3423
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01332167,
+                "decimal_GB_s": 15.1127
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01330825,
+                "decimal_GB_s": 15.128
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01223,
+                "decimal_GB_s": 16.4617
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01230971,
+                "decimal_GB_s": 16.3551
+              }
+            }
+          }
+        }
+      ],
+      "payload_checks": "passed"
+    },
+    {
+      "configuration": "dual",
+      "rank": 1,
+      "backend": "strict jaccl",
+      "group_size": 2,
+      "mlx": "0.33.0",
+      "records": [
+        {
+          "repeat": 1,
+          "round_trip_4KiB_us": 90.295,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.012297,
+                "decimal_GB_s": 5.4573
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01570592,
+                "decimal_GB_s": 4.2728
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01989308,
+                "decimal_GB_s": 6.747
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01910675,
+                "decimal_GB_s": 7.0246
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01327538,
+                "decimal_GB_s": 15.1654
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01396771,
+                "decimal_GB_s": 14.4137
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.0130205,
+                "decimal_GB_s": 15.4623
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01238237,
+                "decimal_GB_s": 16.2591
+              }
+            }
+          }
+        },
+        {
+          "repeat": 2,
+          "round_trip_4KiB_us": 110.104,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.0146805,
+                "decimal_GB_s": 4.5713
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01274733,
+                "decimal_GB_s": 5.2645
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01851717,
+                "decimal_GB_s": 7.2483
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01926567,
+                "decimal_GB_s": 6.9667
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01333171,
+                "decimal_GB_s": 15.1013
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01375779,
+                "decimal_GB_s": 14.6336
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01198687,
+                "decimal_GB_s": 16.7956
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.0120775,
+                "decimal_GB_s": 16.6696
+              }
+            }
+          }
+        },
+        {
+          "repeat": 3,
+          "round_trip_4KiB_us": 84.491,
+          "sizes": {
+            "524288": {
+              "message_bytes": 524288,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.012328,
+                "decimal_GB_s": 5.4436
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01364979,
+                "decimal_GB_s": 4.9165
+              }
+            },
+            "1048576": {
+              "message_bytes": 1048576,
+              "messages_per_direction": 128,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01792213,
+                "decimal_GB_s": 7.4889
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01825067,
+                "decimal_GB_s": 7.3541
+              }
+            },
+            "8388608": {
+              "message_bytes": 8388608,
+              "messages_per_direction": 24,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01331742,
+                "decimal_GB_s": 15.1175
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01330204,
+                "decimal_GB_s": 15.135
+              }
+            },
+            "16777216": {
+              "message_bytes": 16777216,
+              "messages_per_direction": 12,
+              "Mac_A_to_Mac_B": {
+                "elapsed_s": 0.01218887,
+                "decimal_GB_s": 16.5172
+              },
+              "Mac_B_to_Mac_A": {
+                "elapsed_s": 0.01230333,
+                "decimal_GB_s": 16.3636
+              }
+            }
+          }
+        }
+      ],
+      "payload_checks": "passed"
+    }
+  ]
+}

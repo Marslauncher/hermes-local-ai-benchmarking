@@ -4,6 +4,10 @@ December 10, 2026 · Mac A and Mac B · Central time
 
 **Ornith 1.5 122B in MLX pipeline mode remains the paired Hermes route.** Across the three timed input sizes, it decoded at **30.53–35.78 tok/s**, about **43–45% faster** than tensor sharding of the same checkpoint. Both modes passed a structured API tool-call round trip, exact recall around 9.7K input tokens, and a native Hermes parent-and-child delegation check. The Qwen4 RPC tests separately verified layer placement on both GPUs and transport negotiation over both RDMA and TCP. The split Qwen4 MTP4 run reached **99.84 tok/s**, close to the **100.08 tok/s** solo control on its matched short prompt. [Full Ornith dataset](../results/paired-ornith-benchmark.json) · [Qwen4 solo MTP4 data](../results/rpc/solo-mtp4.json) · [Qwen4 split MTP4 data](../results/rpc/split-rdma-mtp4.json)
 
+## December 18, 2026 dual-link transport follow-up
+
+Two directly connected 80 Gb/s Thunderbolt 5 cables reached 16.46 GB/s forward and 16.36 GB/s reverse at 16 MiB using MLX/JACCL 0.33.0, with three repeats and successful payload checks on both ranks. The test measured data transfer. [Dual-link results and reproduction method](https://marslauncher.github.io/mac-hermes-local-ai/dual-tb5/) · [Raw receipts](../results/dual-tb5-2026-12-18/receipt.json) · [Benchmark script](../benchmarks/dual-tb5-2026-12-18/jaccl-throughput.py).
+
 ## Test equipment and checkpoints
 
 | Item | Tested configuration |

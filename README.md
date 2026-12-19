@@ -105,6 +105,8 @@ NVFP4 reduced target KV page size by 42%. MLX reduced planned fixed runtime memo
 
 ### Paired inference over Thunderbolt 5
 
+**Dual Thunderbolt 5 transport (December 18):** strict MLX/JACCL 0.33.0 recorded 16.46 GB/s forward and 16.36 GB/s reverse at 16 MiB, +84.73% and +82.27% versus the faster matched single-cable controls. [Dual-link comparison and methodology](https://marslauncher.github.io/mac-hermes-local-ai/dual-tb5/) · [Raw samples from both ranks](results/dual-tb5-2026-12-18/receipt.json). The test measured transport throughput.
+
 | Ornith 122B sharding | Median decode (tok/s)<br>~420 input tokens | Median decode (tok/s)<br>~2,800 input tokens | Median decode (tok/s)<br>~9,750 input tokens |
 |---|---:|---:|---:|
 | **JACCL pipeline** | **35.78** | **35.35** | **30.53** |

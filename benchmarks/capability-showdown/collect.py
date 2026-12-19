@@ -94,6 +94,24 @@ def main():
                 sanitized['status']='partial_grade'
         elif rec.get('score') is not None:sanitized['score']=rec['score']
         else:sanitized['score']=None
+        decode_validation_path=run/'decode-validation.json'
+        if decode_validation_path.is_file():
+            validation=json.loads(decode_validation_path.read_text())
+            if validation.get('raw_receipt_sha256')!=hashlib.sha256(source.read_bytes()).hexdigest():
+                raise ValueError('Decode audit no longer matches the original native receipt')
+            item=stage_artifact(decode_validation_path,out,public_rel)
+            if item:artifacts.append(item)
+            sanitized['decode_validation']=validation
+            if validation.get('status') in ('invalid_buffered_client_window','provider_engine_timing_available'):
+                original_metric={k:rec[k] for k in METRICS if k in rec}
+                original_metric['original_native_receipt_sha256']=validation['raw_receipt_sha256']
+                raw_metric_path=run/'receipt.raw-metric.json';write_json(raw_metric_path,original_metric)
+                item=stage_artifact(raw_metric_path,out,public_rel)
+                if item:artifacts.append(item)
+                sanitized['raw_decode_tok_s']=rec.get('decode_tok_s')
+                sanitized['decode_tok_s']=validation['comparable_decode_tok_s']
+                sanitized['decode_measurement']=validation['comparable_measurement']
+                sanitized['notes']=(str(sanitized.get('notes') or '')+' '+validation['note']+' Raw client estimate '+str(rec.get('decode_tok_s'))+' tok/s.').strip()
         review_path=run/'visual-review.json'
         if review_path.is_file():
             review=json.loads(review_path.read_text());sanitized['visual_review']=review

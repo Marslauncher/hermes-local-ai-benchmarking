@@ -1,0 +1,79 @@
+"""Reconcile out-of-order/duplicate inventory events.
+
+Public API: reconcile(initial, events) -> dict with keys stock, applied,
+rejected, duplicate_count, invalid_count.
+"""
+
+import collections.abc
+
+
+def _is_int(v):
+    # bool is a subclass of int; the contract excludes booleans.
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _valid_event(ev):
+    if not isinstance(ev, collections.abc.Mapping):
+        return False
+    eid = ev.get("id")
+    sku = ev.get("sku")
+    if not isinstance(eid, str) or len(eid) == 0:
+        return False
+    if not isinstance(sku, str) or len(sku) == 0:
+        return False
+    ts = ev.get("ts")
+    if not _is_int(ts) or ts < 0:
+        return False
+    delta = ev.get("delta")
+    if not _is_int(delta) or delta == 0:
+        return False
+    return True
+
+
+def reconcile(initial, events):
+    if not isinstance(initial, collections.abc.Mapping):
+        initial = {}
+    stock = {sku: int(v) for sku, v in initial.items()}
+
+    invalid_count = 0
+    valid = []  # (ts, id, input_index, event)
+    for idx, ev in enumerate(events or []):
+        if not _valid_event(ev):
+            invalid_count += 1
+            continue
+        valid.append((ev["ts"], ev["id"], idx, ev))
+
+    # Deduplicate: primary per id is the earliest (ts, id, input_order).
+    seen = set()
+    primary_index = {}
+    duplicate_count = 0
+    for i, (ts, eid, idx, ev) in enumerate(valid):
+        if eid in seen:
+            duplicate_count += 1
+            continue
+        seen.add(eid)
+        primary_index[eid] = i
+
+    applied = []
+    rejected = []
+    for i, (ts, eid, idx, ev) in enumerate(valid):
+        if i != primary_index[eid]:
+            # duplicate; never applied, never rejected, only counted.
+            continue
+        sku = ev["sku"]
+        delta = ev["delta"]
+        current = stock.get(sku, 0)
+        new_stock = current + delta
+        if new_stock < 0:
+            rejected.append(eid)
+        else:
+            stock[sku] = new_stock
+            applied.append(eid)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

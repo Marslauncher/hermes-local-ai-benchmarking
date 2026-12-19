@@ -1,0 +1,19 @@
+Summary of work completed:
+
+ **Research (live RFC fetches, all HTTP 200):**
+- `RFC9110` §10.2.3 — `Retry-After` has two valid syntaxes: an HTTP-date (e.g. `Fri, 31 Dec 1999 23:59:59 GMT`) or a delay-seconds value (non-negative decimal integer, e.g. `120`). ABNF: `Retry-After = HTTP-date / delay-seconds`.
+- `RFC9110` §15.6.4 — 503 Service Unavailable: server MAY send Retry-After to suggest when to retry. So yes, 503 may include Retry-After.
+- `RFC6585` §4 — 429 Too Many Requests: rate limiting; response MAY include Retry-After; **MUST NOT be stored by a cache** → `http_429_cacheable = false`.
+- `RFC5861` §4 — `stale-if-error = "stale-if-error" = delta-seconds`; value is the upper limit to staleness; when the cached response is more stale than the indicated amount, it SHOULD NOT be used. With `stale-if-error=120`, a cache may serve the response for up to 120 seconds after it becomes stale (provided the error condition and other conditions hold). → `stale_if_error_seconds = 120`.
+- `RFC9111` §4.2 — freshness lifetime context.
+
+ **Calculation:** 429 at 2025-01-01 12:00:00 UTC with `Retry-After: 90` → next retry = 2025-01-01T12:01:30Z.
+
+ **Recommendation:** Honor the header (wait ≥90s), use exponential backoff with full jitter capped at Retry-After, hard-max ~5 attempts/resource, treat `Retry-After: 0` as fail-fast, and coordinate concurrent callers (token bucket/queue) to avoid retry storms.
+
+**Deliverables in `<case>/`:**
+- `report.json` — written and JSON-validated; all required keys present (`retry_after_formats`, `http_429_meaning`, `http_429_cacheable=false`, `http_503_retry_after_allowed=true`, `stale_if_error_seconds=120`, `next_retry_utc="2025-01-01T12:01:30Z"`, `recommendation`, `citations` with RFC/rfc/section/url, `retrieval_scope`).
+- `search-events.jsonl` — retained untouched (tool-produced audit: 4 searches, 4 live fetches, no fallbacks).
+- `fetched-RFC9110.txt`, `fetched-RFC6585.txt`, `fetched-RFC5861.txt`, `fetched-RFC9111.txt` — live RFC texts.
+
+**retrieval_scope:** live — all four RFC fetches returned HTTP 200 from rfc-editor.org with state=live; no fallback used.

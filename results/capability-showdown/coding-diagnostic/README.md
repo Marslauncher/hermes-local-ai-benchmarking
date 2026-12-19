@@ -18,6 +18,7 @@ Every available actual first-pass coding artifact is processed under the same ad
 | Ornith 1.5 35B-A3B · macOS Apple Silicon | 15 | complete | 100 | 12/12 | 12/12 | 1 | [Diagnostic](mac-ornith-15-35b.json) · [Primary](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-ornith-15-35b/coding/receipt.json) |
 | MiniCPM5-15B-A2.5B · macOS Apple Silicon | 15 | timeout | 100 | 12/12 | 12/12 | 2 | [Diagnostic](mac-minicpm5-15b.json) · [Primary](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/coding/receipt.json) |
 | Muse Glimmer 1.5 30B · macOS Apple Silicon | 100 | complete | 100 | 12/12 | 12/12 | 0 | [Diagnostic](mac-muse-glimmer-15.json) · [Primary](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-muse-glimmer-15/coding/receipt.json) |
+| MiniCPM5-15B-A2.5B · GGUF runtime · macOS Apple Silicon | 75.0 | timeout | 75.0 | 8/12 | 12/12 | 0 | [Diagnostic](mac-minicpm5-15b-gguf.json) · [Primary](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b-gguf/coding/receipt.json) |
 
 Models with no first-pass coding receipt are awaiting measurement. A missing or malformed function is scored by the unchanged evaluator. Supplemental scores may clarify a guarded demonstration's strict artifact acceptance failure, but carry the same functional contract and exclude any model rerun or prompt change.
 

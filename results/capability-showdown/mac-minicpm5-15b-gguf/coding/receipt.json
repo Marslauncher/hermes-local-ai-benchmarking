@@ -1,0 +1,202 @@
+{
+  "model_id": "mac-minicpm5-15b-gguf",
+  "provider": "custom",
+  "reported_model": "openbmb/MiniCPM5-15B-A2.5B-GGUF Q4_K_M (local staged checkpoint)",
+  "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+  "harness": "native Hermes CLI",
+  "category": "coding",
+  "host": "Mac C",
+  "status": "timeout",
+  "started_utc": "2026-12-19T00:16:48.328160+00:00",
+  "ended_utc": "2026-12-19T00:22:18.438444+00:00",
+  "wall_s": 330.078,
+  "reasoning_requested": "Medium",
+  "reasoning_effective": "Thinking enabled; Medium strength mapping unverified; prompt opens think segment",
+  "input_tokens": 6721,
+  "output_tokens": 8381,
+  "cache_read_tokens": 20148,
+  "cache_write_tokens": 0,
+  "reasoning_tokens": 0,
+  "decode_tok_s": 32.325,
+  "e2e_tok_s": 25.391,
+  "tool_calls": {
+    "terminal": 2,
+    "read_file": 2,
+    "write_file": 2
+  },
+  "tool_errors": 1,
+  "runtime": "llama.cpp b13468 · Metal",
+  "runtime_revision": "87a9305f08205364d0b1c3fcee77ef72f6477501",
+  "model_revision": "b88a7997e986940c7c55bb6f584ff73d2322ae66",
+  "quant": "Official GGUF Q4_K_M",
+  "context_tokens": 65536,
+  "placement": "Standalone Apple M2 Pro; all 29 layers verified offloaded to Metal",
+  "provider_requests": 4,
+  "api_call_count": 4,
+  "provider_decode_requests": 4,
+  "run_budget_s": 300,
+  "hermes_python": "3.11.15",
+  "hermes_openai_sdk": "2.24.0",
+  "kv": "Q8_0 K and V",
+  "generated_artifacts": [
+    "reconcile.py",
+    "test_reconcile.py"
+  ],
+  "cli_exit_code": null,
+  "decode_measurement": "provider log token-weighted active decode",
+  "provider_completed_requests": 4,
+  "first_token_s": 7.228,
+  "reasoning_effort_sent": "medium",
+  "model_bytes": 9115883936,
+  "visible_final_answer": false,
+  "hermes_aiohttp": "3.14.3",
+  "grade": {
+    "artifacts": [
+      {
+        "bytes": 2211,
+        "file": "reconcile.py",
+        "sha256": "76ae5ebb2f6bded2ab94aa9d4b021db020fcf00c46f58071b70e5752726caf34"
+      },
+      {
+        "bytes": 4320,
+        "file": "test_reconcile.py",
+        "sha256": "1bb029e386bccf2356a04a84767fea88df0376700015f33a9f0468fefb486aa7"
+      }
+    ],
+    "assessed_score": 100,
+    "case": "coding",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Parseable reconciliation function",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "8/12",
+        "max_points": 75,
+        "name": "Hidden contract cases",
+        "points": 50.0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Input immutability",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "10 test functions, 19 assertions; static inspection",
+        "max_points": 5,
+        "name": "Independent authored unit tests",
+        "points": 5,
+        "verified": true
+      }
+    ],
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "metrics": {
+      "coding_isolation": "read/write/network-limited OS sandbox plus restricted AST",
+      "fixture_files": {
+        "example.json": {
+          "sha256": "ff33149c17ff225f9afad70216ab5455217f1f64120f4f001e9247146e856796",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "hidden_tests": [
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "empty"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "new SKU"
+        },
+        {
+          "correct": false,
+          "immutable": true,
+          "name": "ordered and sorted"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "duplicates and rejected events"
+        },
+        {
+          "correct": false,
+          "immutable": true,
+          "name": "identical timestamp ID stable"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "same timestamp ID input tie"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "invalid fields and types"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "malformed duplicate"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "unseen rejection no key"
+        },
+        {
+          "correct": false,
+          "immutable": true,
+          "name": "preserve zero and independent keys"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "large integers"
+        },
+        {
+          "correct": false,
+          "immutable": true,
+          "name": "many out-of-order events"
+        }
+      ]
+    },
+    "prompt_sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+    "score": 75.0,
+    "status": "complete"
+  },
+  "score": 75.0,
+  "phase": "first_pass",
+  "artifacts": [
+    {
+      "name": "reconcile.py",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b-gguf/coding/reconcile.py.txt",
+      "sha256": "76ae5ebb2f6bded2ab94aa9d4b021db020fcf00c46f58071b70e5752726caf34",
+      "source_sha256": "76ae5ebb2f6bded2ab94aa9d4b021db020fcf00c46f58071b70e5752726caf34"
+    },
+    {
+      "name": "test_reconcile.py",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b-gguf/coding/test_reconcile.py.txt",
+      "sha256": "1bb029e386bccf2356a04a84767fea88df0376700015f33a9f0468fefb486aa7",
+      "source_sha256": "1bb029e386bccf2356a04a84767fea88df0376700015f33a9f0468fefb486aa7"
+    },
+    {
+      "name": "provider-boundary.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b-gguf/coding/provider-boundary.json",
+      "sha256": "bd2311bdd5c77d350e19e750d97ae3c7bea964265aa42d5c658f975f15f997e7",
+      "source_sha256": "bd2311bdd5c77d350e19e750d97ae3c7bea964265aa42d5c658f975f15f997e7"
+    }
+  ]
+}

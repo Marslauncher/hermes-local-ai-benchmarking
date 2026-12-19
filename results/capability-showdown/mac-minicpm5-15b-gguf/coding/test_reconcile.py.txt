@@ -1,0 +1,112 @@
+"""Unit tests for reconcile.reconcile."""
+
+import json
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from reconcile import reconcile
+
+
+def _load_case(path):
+    with open(path) as f:
+        return json.load(f)
+
+
+class TestReconcile(unittest.TestCase):
+    def test_example_contract(self):
+        case = _load_case(os.path.join(os.path.dirname(__file__), "example.json"))
+        result = reconcile(case["initial"], case["events"])
+        self.assertEqual(result, case["expected"])
+
+    def test_inputs_not_mutated(self):
+        initial = {"A": 4, "B": 0}
+        events = [
+            {"id": "z", "ts": 1, "sku": "A", "delta": 2},
+            {"id": "x", "ts": 3, "sku": "A", "delta": -3},
+        ]
+        snapshot_initial = dict(initial)
+        snapshot_events = [dict(e) for e in events]
+        reconcile(initial, events)
+        self.assertEqual(initial, snapshot_initial)
+        self.assertEqual(events, snapshot_events)
+
+    def test_negative_rejection_leaves_unseen_sku_absent(self):
+        # B is unseen; a negative delta on B must be rejected and B must not
+        # appear in the stock result.
+        result = reconcile({}, [
+            {"id": "y", "ts": 2, "sku": "B", "delta": -2},
+        ])
+        self.assertNotIn("B", result["stock"])
+        self.assertEqual(result["rejected"], ["y"])
+        self.assertEqual(result["applied"], [])
+
+    def test_zero_quantity_preserved(self):
+        # Applying an event that nets to zero must still record the id and
+        # keep the SKU present with value 0.
+        result = reconcile({"S": 5}, [
+            {"id": "e", "ts": 0, "sku": "S", "delta": -5},
+        ])
+        self.assertEqual(result["applied"], ["e"])
+        self.assertEqual(result["stock"]["S"], 0)
+
+    def test_bool_fields_rejected(self):
+        result = reconcile({}, [
+            {"id": "a", "ts": True, "sku": "S", "delta": 1},
+            {"id": "b", "ts": 0, "sku": "S", "delta": True},
+            {"id": "c", "ts": 0, "sku": "S", "delta": 0},
+            {"id": "d", "ts": -1, "sku": "S", "delta": 1},
+            {"id": "e", "ts": 0, "sku": "", "delta": 1},
+            {"id": "f", "ts": 0, "sku": "S", "delta": 1},
+        ])
+        self.assertEqual(result["invalid_count"], 5)
+        self.assertEqual(result["applied"], ["f"])
+
+    def test_dedup_counted_even_when_earlier_rejected(self):
+        # The earliest event for an id can be rejected for negative stock;
+        # the later duplicate is still a duplicate.
+        result = reconcile({}, [
+            {"id": "x", "ts": 1, "sku": "S", "delta": -5},  # rejected
+            {"id": "x", "ts": 2, "sku": "S", "delta": 3},   # duplicate
+        ])
+        self.assertEqual(result["duplicate_count"], 1)
+        self.assertEqual(result["rejected"], ["x"])
+        self.assertEqual(result["applied"], [])
+
+    def test_processing_order_by_ts_then_id(self):
+        result = reconcile({"A": 0}, [
+            {"id": "b", "ts": 5, "sku": "A", "delta": 1},
+            {"id": "a", "ts": 5, "sku": "A", "delta": 1},
+            {"id": "c", "ts": 5, "sku": "A", "delta": 1},
+        ])
+        self.assertEqual(result["applied"], ["a", "b", "c"])
+
+    def test_duplicate_id_tie_break_by_input_order(self):
+        # Same (ts, id): earliest input index wins as primary.
+        result = reconcile({"A": 0}, [
+            {"id": "x", "ts": 1, "sku": "A", "delta": -1},  # input idx 0, rejected
+            {"id": "x", "ts": 1, "sku": "A", "delta": 1},   # input idx 1, duplicate
+        ])
+        self.assertEqual(result["duplicate_count"], 1)
+        self.assertEqual(result["rejected"], ["x"])
+
+    def test_extra_fields_harmless(self):
+        result = reconcile({"A": 0}, [
+            {"id": "e", "ts": 0, "sku": "A", "delta": 1, "extra": "x", "n": 42},
+        ])
+        self.assertEqual(result["applied"], ["e"])
+        self.assertEqual(result["stock"]["A"], 1)
+
+    def test_missing_fields_invalid(self):
+        result = reconcile({}, [
+            {"id": "e"},                      # missing ts/sku/delta
+            {"ts": 0, "sku": "A", "delta": 1},  # missing id
+            {"id": "", "ts": 0, "sku": "A", "delta": 1},  # empty id
+        ])
+        self.assertEqual(result["invalid_count"], 3)
+
+
+if __name__ == "__main__":
+    unittest.main()

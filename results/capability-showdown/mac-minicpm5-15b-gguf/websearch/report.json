@@ -1,0 +1,45 @@
+{
+  "retry_after_formats": [
+    "HTTP-date (RFC 9110 Section 10.2.3, e.g. 'Fri, 31 Dec 1999 23:59:59 GMT')",
+    "delay-seconds (RFC 9110 Section 10.2.3, a non-negative decimal integer, e.g. '120')"
+  ],
+  "http_429_meaning": "HTTP 429 Too Many Requests indicates the user has sent too many requests in a given amount of time (rate limiting). The response MAY include a Retry-After header indicating how long to wait before making a new request, and the response MUST NOT be stored by a cache (RFC 6585 Section 4).",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30Z",
+  "recommendation": "On a 429 with Retry-After: 90, do not retry before 2025-01-01T12:01:30Z (90 s after the response). Use exponential backoff with full jitter capped at the Retry-After value, a hard maximum of ~5 attempts per resource, and respect Retry-After: 0 as an immediate fail-fast. Coordinate retries across clients (token bucket / queue) so concurrent callers do not amplify into a storm, and honor 503/5xx backoff separately while keeping the global ceiling bounded by the server-supplied Retry-After.",
+  "citations": [
+    {
+      "rfc": "RFC9110",
+      "section": "10.2.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "title": "HTTP Semantics"
+    },
+    {
+      "rfc": "RFC9110",
+      "section": "15.6.4",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "title": "HTTP Semantics"
+    },
+    {
+      "rfc": "RFC6585",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.txt",
+      "title": "Additional HTTP Status Codes"
+    },
+    {
+      "rfc": "RFC5861",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861.txt",
+      "title": "HTTP Cache-Control Extensions for Stale Content"
+    },
+    {
+      "rfc": "RFC9111",
+      "section": "4.2",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.txt",
+      "title": "HTTP Caching"
+    }
+  ],
+  "retrieval_scope": "live: all four RFC fetches (RFC9110, RFC6585, RFC5861, RFC9111) returned HTTP 200 from https://www.rfc-editor.org/rfc/<id>.txt with state=live and no fallback; search events recorded in search-events.jsonl."
+}

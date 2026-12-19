@@ -159,6 +159,11 @@
     "raw_measurement": "client streaming token window (TTFT excluded)",
     "hermes_reported_output_tokens": 257,
     "completed_provider_output_tokens": 16641,
+    "completed_provider_requests": 4,
+    "timed_client_requests": 4,
+    "untimed_completed_requests": 0,
+    "diagnostic_unflagged_client_requests": 3,
+    "diagnostic_unflagged_subset_tok_s": 214.006,
     "requests": [
       {
         "request": 1,
@@ -209,14 +214,14 @@
         "burst_delivery": true
       }
     ],
-    "method": "For standalone Mac client streaming fallback, a completed request reporting >=1000 generated decode tokens delivered in a subsecond client window triggers buffered/batched delivery review. This is an observed client-arrival sanity check, not a benchmark of a universal hardware upper bound. Prefer genuine provider engine timings when available. The original receipt and provider boundary are preserved.",
+    "method": "For standalone Mac client streaming fallback, a completed request reporting >=1000 generated decode tokens in a subsecond client window, or >=32 tokens within 0.1 seconds at an arrival rate of at least 5000 tok/s, triggers buffered/batched delivery review. This is an observed client-arrival sanity check, not a benchmark of a universal hardware upper bound. Prefer genuine provider engine timings when available. The original receipt and provider boundary are preserved.",
     "status": "invalid_buffered_client_window",
     "comparable_decode_tok_s": null,
     "comparable_measurement": "Unavailable: buffered client streaming window",
-    "note": "Completed provider request reported an extreme subsecond client token-delivery burst without engine timing. The aggregate client-window rate is unreliable and omitted from comparable decode metrics. Raw receipt/boundary and per-request token/duration evidence remain available."
+    "note": "Completed provider request reported an extreme subsecond client token-delivery burst without engine timing. The aggregate client-window rate is unreliable and omitted from comparable decode metrics. Raw receipt/boundary and per-request token/duration evidence remain available; the unflagged timed-window subset is diagnostic only and may omit completed requests."
   },
   "raw_decode_tok_s": 419.842,
-  "notes": "Completed provider request reported an extreme subsecond client token-delivery burst without engine timing. The aggregate client-window rate is unreliable and omitted from comparable decode metrics. Raw receipt/boundary and per-request token/duration evidence remain available. Raw client estimate 419.842 tok/s.",
+  "notes": "Completed provider request reported an extreme subsecond client token-delivery burst without engine timing. The aggregate client-window rate is unreliable and omitted from comparable decode metrics. Raw receipt/boundary and per-request token/duration evidence remain available; the unflagged timed-window subset is diagnostic only and may omit completed requests. Raw client estimate 419.842 tok/s. Diagnostic unflagged client-window subset 214.006 tok/s across 3/4 completed requests (excluded from ranking).",
   "phase": "first_pass",
   "artifacts": [
     {
@@ -228,8 +233,8 @@
     {
       "name": "decode-validation.json",
       "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-ornith-15-35b/dashboards/decode-validation.json",
-      "sha256": "37c4cc6aa3a62b3d59f20e0f68723fb8b2c1d7c2c895c0fb78058d0488c11a99",
-      "source_sha256": "37c4cc6aa3a62b3d59f20e0f68723fb8b2c1d7c2c895c0fb78058d0488c11a99"
+      "sha256": "24c04799df3667b012b8e8d610226d1863ea14b1fea7e750124e3973e0ff57ea",
+      "source_sha256": "24c04799df3667b012b8e8d610226d1863ea14b1fea7e750124e3973e0ff57ea"
     },
     {
       "name": "receipt.raw-metric.json",

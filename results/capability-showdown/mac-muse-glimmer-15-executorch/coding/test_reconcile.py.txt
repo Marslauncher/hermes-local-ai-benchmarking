@@ -1,0 +1,76 @@
+import copy
+import json
+import unittest
+
+from reconcile import reconcile
+
+
+class TestReconcile(unittest.TestCase):
+    def test_example(self):
+        with open("example.json", encoding="utf-8") as f:
+            data = json.load(f)
+        result = reconcile(data["initial"], data["events"])
+        self.assertEqual(result, data["expected"])
+
+    def test_ordering_dedup_after_rejection_and_invalid(self):
+        initial = {"A": 1}
+        events = [
+            # Duplicate of "r": earliest (ts=1) is rejected for negative
+            # stock, so the later duplicate must still count as duplicate
+            # and must not be applied.
+            {"id": "r", "ts": 2, "sku": "A", "delta": 5},
+            {"id": "r", "ts": 1, "sku": "A", "delta": -5},
+            # Unseen SKU rejected: must not appear in stock.
+            {"id": "u", "ts": 0, "sku": "NEW", "delta": -1},
+            # Invalid: bool ts, zero delta, empty id, missing field,
+            # non-mapping row. Invalid counted before dedup, so the
+            # invalid "r" row is not a duplicate.
+            {"id": "r", "ts": True, "sku": "A", "delta": 1},
+            {"id": "z", "ts": 0, "sku": "A", "delta": 0},
+            {"id": "", "ts": 0, "sku": "A", "delta": 1},
+            {"id": "m", "ts": 0, "sku": "A"},
+            "not-a-mapping",
+            # Valid, extra field harmless; brings A to zero (preserved).
+            {"id": "a", "ts": 3, "sku": "A", "delta": -1, "note": "ok"},
+        ]
+        initial_copy = copy.deepcopy(initial)
+        events_copy = copy.deepcopy(events)
+        result = reconcile(initial, events)
+        self.assertEqual(
+            result,
+            {
+                "stock": {"A": 0},
+                "applied": ["a"],
+                "rejected": ["u", "r"],
+                "duplicate_count": 1,
+                "invalid_count": 5,
+            },
+        )
+        # Inputs not mutated.
+        self.assertEqual(initial, initial_copy)
+        self.assertEqual(events, events_copy)
+
+    def test_tie_break_by_input_order_and_zero_preservation(self):
+        # Same ts and id: first in input order wins, even if second
+        # would have a different effect.
+        events = [
+            {"id": "d", "ts": 1, "sku": "S", "delta": 2},
+            {"id": "d", "ts": 1, "sku": "S", "delta": 99},
+            {"id": "e", "ts": 1, "sku": "S", "delta": -2},
+        ]
+        result = reconcile({}, events)
+        self.assertEqual(
+            result,
+            {
+                "stock": {"S": 0},
+                "applied": ["d", "e"],
+                "rejected": [],
+                "duplicate_count": 1,
+                "invalid_count": 0,
+            },
+        )
+        self.assertEqual(set(result), {"stock", "applied", "rejected", "duplicate_count", "invalid_count"})
+
+
+if __name__ == "__main__":
+    unittest.main()

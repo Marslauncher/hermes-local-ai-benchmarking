@@ -111,7 +111,7 @@ def main():
                 sanitized['raw_decode_tok_s']=rec.get('decode_tok_s')
                 sanitized['decode_tok_s']=validation['comparable_decode_tok_s']
                 sanitized['decode_measurement']=validation['comparable_measurement']
-                sanitized['notes']=(str(sanitized.get('notes') or '')+' '+validation['note']+' Raw client estimate '+str(rec.get('decode_tok_s'))+' tok/s.').strip()
+                sanitized['notes']=(str(sanitized.get('notes') or '')+' '+validation['note']+' Raw client estimate '+str(rec.get('decode_tok_s'))+' tok/s. Diagnostic unflagged client-window subset '+str(validation.get('diagnostic_unflagged_subset_tok_s'))+' tok/s across '+str(validation.get('diagnostic_unflagged_client_requests'))+'/'+str(validation.get('completed_provider_requests'))+' completed requests (excluded from ranking).').strip()
         review_path=run/'visual-review.json'
         if review_path.is_file():
             review=json.loads(review_path.read_text());sanitized['visual_review']=review

@@ -1,0 +1,99 @@
+{
+  "model_id": "mac-muse-glimmer-15-executorch",
+  "checkpoint": "meta-models/Muse-Glimmer-1.5-30B-ExecuTorch",
+  "platform_export": "metal-int4-text/model.pte",
+  "official_catalog_pin_unavailable": "714575d0b22c7d1b8a2afe35830c648fa6157bb5",
+  "current_immutable_export_sha_matches_catalog": true,
+  "quant": "Official INT4 Metal PTE, integrated DFlash2 drafter",
+  "runtime_version": "Muse Inference 0.1.0rc5",
+  "runtime_source": "https://github.com/meta-models/muse-inference/releases/tag/v0.1.0rc5",
+  "runtime_revision": "e6a55248f6ff21b2d4c425dc4edb0adcee8d05ae",
+  "wheel_filename": "muse_inference-0.1.0rc5-py3-none-macosx_26_0_arm64.whl",
+  "wheel_bytes": 16015524,
+  "wheel_sha256": "2f0146c46487c2c9b2af6ca2b2a69bbb0a9dcf53a111c9f31347d253b95852a8",
+  "context_tokens": 65536,
+  "context_proof": {
+    "configured_tokens": 65536,
+    "advertised_tokens": 65536,
+    "native_worker_context_argument_verified": false,
+    "native_startup_context_marker_verified": false,
+    "health_ready": true,
+    "native_worker_options": {
+      "metal_backend_mlx": false,
+      "dflash7": false,
+      "one_session": false,
+      "tool_parser_atem": false
+    }
+  },
+  "actual_process_evidence": {
+    "actual_native_worker": "muse_glimmer_batching_worker",
+    "native_worker_backend_mlx_verified": true,
+    "launcher_context_flag_65536_verified": true,
+    "launcher_concurrency_1_verified": true,
+    "launcher_dflash_n_draft_7_verified": true,
+    "runtime_startup_log": "Muse Glimmer DFlash2: draft block 16, up to 7 proposals per round"
+  },
+  "model_id_served": "glimmer_1_5",
+  "native_route_smoke": {
+    "status": "complete",
+    "tool_calls": {
+      "read_file": 1
+    },
+    "visible_final": true,
+    "marker_matched": true,
+    "reasoning_requested": "Medium",
+    "wall_s": 30.714,
+    "provider_decode_tok_s": 48.806,
+    "scope": "Native Hermes typed read_file route smoke, excluded from scored suite",
+    "pass": true
+  },
+  "reasoning_template_proof": {
+    "requested_effort": "medium",
+    "numeric_strength": null,
+    "verified": false,
+    "error_type": "HTTPError",
+    "package_template_sha256": "ea996e9c9830d740c1527fbd51a3dd88ef2633bbfce9a6e969b2d617af5f5be3",
+    "package_mapping_numeric_strength": 32,
+    "package_mapping_verified": true,
+    "actual_native_http_medium_requested": true
+  },
+  "reasoning_effective": "Medium, official packaged template maps to learned strength32; actual native request medium; provider renderer endpoint unavailable",
+  "launch_flags": [
+    "serve",
+    "--model",
+    "<verified platform export>",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "<private dynamic port>",
+    "--context",
+    "65536",
+    "--concurrency",
+    "1",
+    "--prefix-cache-entries",
+    "1",
+    "--dflash",
+    "--dflash-n-draft",
+    "7"
+  ],
+  "kv": "default unquantized full-attention",
+  "promotion_decision": {
+    "promoted": true,
+    "objective_score": 100,
+    "baseline_wall_s": 164.162,
+    "optimized_wall_s": 84.709,
+    "wall_time_reduction_pct": 48.399,
+    "threshold": "objective>=90 and wall improvement>=10%",
+    "promotion_basis": "matched coding wall time and objective score; client streaming aggregate is not the promotion basis (one 153-token buffered burst)",
+    "raw_client_decode_tok_s": 44.472,
+    "baseline_engine_decode_tok_s": 30.837
+  },
+  "placement": "Actual native MLX/Metal worker on Apple M5 Pro (no CPU fallback claimed); official Helion Apple kernel settings left enabled by package defaults.",
+  "model_revision": "35b06e8412666ad27d6a640388c97e738ca0e702",
+  "model_bytes": 16239454976,
+  "model_sha256": "43fa4068d0709a7c430ebed4ed8ee642a3778fc69f6767c6a038d0581ac37a6c",
+  "source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch/tree/35b06e8412666ad27d6a640388c97e738ca0e702",
+  "runtime": "Muse Inference 0.1.0rc5 · Apple Metal ExecuTorch/Helion · DFlash2",
+  "status": "ready",
+  "host": "Mac B"
+}

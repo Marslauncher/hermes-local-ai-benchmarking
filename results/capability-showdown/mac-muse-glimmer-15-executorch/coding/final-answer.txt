@@ -1,0 +1,5 @@
+Delivered `reconcile.py` and `test_reconcile.py` in the case directory.
+
+Implementation handles: validation (nonempty string id/sku, non-negative non-bool int ts, nonzero non-bool int delta, missing/non-mapping rows), invalid counting before dedup, sorting by (ts, id, input order), dedup by id among valid events only (including when the kept event is rejected), negative-stock rejection without adding unseen SKUs, zero preservation, and non-mutation of inputs.
+
+Validation: `python3 -m unittest -v test_reconcile.py` — 3 tests passed, including the `example.json` contract.

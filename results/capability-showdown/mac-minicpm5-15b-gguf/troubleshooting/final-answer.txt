@@ -1,0 +1,26 @@
+The validation script couldn't be removed due to terminal restrictions, but it's harmless. The deliverable `report.json` is written and validated.
+
+Summary:
+
+**Primary cause:** Admission memory failure — the new packed checkpoint requires 22418 MiB but only 6950 MiB GPU memory is available plus 768 MiB reserve (23186 MiB needed vs 6950 available). Admission is denied before any decoder request starts.
+
+**cause_code:** `admission_memory`  
+**stage:** `preflight`
+
+**Key evidence:**
+- `incident.log:08:01:02Z [ADM-17]` — admission requires 22418 MiB, only 6950 available + 768 reserve
+- `incident.log:08:01:03Z [ADM-18]` — admission denied before first token
+- `connections.csv:08:00:13` — DNS succeeds, ruling out DNS failure
+- `connections.csv:08:00:14` — TLS succeeds (cert valid 72d), ruling out TLS expiry
+- `incident.log:08:01:08Z [CLIENT-9]` — "network timeout" is misleading; actual issue is admission memory, not network
+- `incident.log:08:01:54Z [THERM-5]` — GPU is healthy (34C, util 1%, driver OK)
+- `incident.log:08:02:50Z [TOOL-7]` — tool_calls=0 is downstream of denied admission, not a tool loop issue
+- `incident.log:08:03:50Z [ALT-2]` — previous route validated: needs only 5120 MiB free (current free 6950 > 5120)
+
+**Red herring:** The "network timeout" error message and tool_calls=0 suggest network or tool-loop failures, but DNS and TLS both succeeded, and tool_calls=0 is a downstream effect of admission being denied.
+
+**Mitigation:** Gracefully save VM state, free GPU memory to >=16500 MiB recovery (or revert to previous route needing only 5120 MiB), restore VM after isolated test, run ALT-2 to verify.
+
+**Safe alternative without changing network/firewall:** Use the validated previous route (ALT-2) which requires only 5120 MiB free GPU memory — current free of 6950 MiB already exceeds this. Free GPU memory by stopping non-critical workloads rather than changing network settings.
+
+`report.json` is written at `<case>/report.json` and validated as proper JSON with all required fields.

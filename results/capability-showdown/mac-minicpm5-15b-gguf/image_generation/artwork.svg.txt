@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="768" viewBox="0 0 1024 768" role="img" aria-labelledby="artworkTitle artworkDesc">
+  <title id="artworkTitle">Signal at Dawn - Coastal Monitoring Station Poster</title>
+  <desc id="artworkDesc">A vector poster illustration titled Signal at Dawn depicting a coastal monitoring station: a distant sun over an ocean horizon, a coastal lighthouse emitting a visible light beam, and an inset monitoring panel with LINK, LATENCY and UPTIME indicators. palette is navy, teal and warm coral.</desc>
+
+  <defs>
+    <!-- atmospheric sky gradient -->
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#08182E"/>
+      <stop offset="42%" stop-color="#10304F"/>
+      <stop offset="78%" stop-color="#1B4A5E"/>
+      <stop offset="100%" stop-color="#2A6F7E"/>
+    </linearGradient>
+    <!-- deep ocean gradient -->
+    <linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2E7E8C"/>
+      <stop offset="55%" stop-color="#1B5470"/>
+      <stop offset="100%" stop-color="#0A2030"/>
+    </linearGradient>
+    <!-- sun glow -->
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD9A0" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#FF9F5B" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FF6B3D" stop-opacity="0"/>
+    </radialGradient>
+    <!-- beam gradient -->
+    <linearGradient id="beamGrad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF8A5A" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#FFC99A" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FFE7C2" stop-opacity="0"/>
+    </linearGradient>
+    <!-- monitor panel gradient -->
+    <linearGradient id="panelGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0E2A44"/>
+      <stop offset="100%" stop-color="#173E5A"/>
+    </linearGradient>
+    <!-- monitor panel glow -->
+    <filter id="panelGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#3FA7C9" flood-opacity="0.35"/>
+    </filter>
+    <!-- soft glow for sun -->
+    <filter id="sunGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="18" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <!-- beam glow -->
+    <filter id="beamGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="10" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <!-- horizon mist -->
+    <radialGradient id="horizonMist" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#B9D9E6" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#B9D9E6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ================= SKY ================= -->
+  <rect id="sky" x="0" y="0" width="1024" height="768" fill="url(#skyGrad)"/>
+
+  <!-- atmospheric haze near horizon -->
+  <rect x="0" y="420" width="1024" height="120" fill="url(#horizonMist)"/>
+
+  <!-- distant sun with glow -->
+  <circle id="sun" cx="720" cy="205" r="64" fill="url(#sunGlow)"/>
+  <circle id="sun" cx="720" cy="205" r="34" fill="#FFD9A0" filter="url(#sunGlow)"/>
+  <circle id="sun" cx="720" cy="205" r="24" fill="#FF9F5B"/>
+  <circle id="sun" cx="720" cy="205" r="10" fill="#FFFFFF" opacity="0.9"/>
+
+  <!-- subtle upper atmosphere stars -->
+  <g fill="#B9D9E6" opacity="0.7">
+    <circle cx="120" cy="70" r="1.6"/>
+    <circle cx="260" cy="40" r="1.1"/>
+    <circle cx="400" cy="90" r="1.4"/>
+    <circle cx="560" cy="50" r="1.3"/>
+    <circle cx="900" cy="60" r="1.5"/>
+    <circle cx="970" cy="110" r="1.2"/>
+    <circle cx="80" cy="160" r="1.2"/>
+    <circle cx="940" cy="170" r="1.1"/>
+  </g>
+
+  <!-- ================= OCEAN ================= -->
+  <rect id="ocean" x="0" y="440" width="1024" height="328" fill="url(#oceanGrad)"/>
+
+  <!-- ocean surface shimmer / horizon reflection of sun -->
+  <ellipse cx="720" cy="452" rx="300" ry="26" fill="#FFD9A0" opacity="0.18"/>
+  <ellipse cx="720" cy="452" rx="180" ry="16" fill="#FFC99A" opacity="0.12"/>
+
+  <!-- distant horizon line -->
+  <line x1="0" y1="440" x2="1024" y2="440" stroke="#7FC4D8" stroke-opacity="0.45" stroke-width="2"/>
+
+  <!-- ================= LIGHTHOUSE ================= -->
+  <g id="lighthouse">
+    <!-- base / crib -->
+    <rect x="250" y="430" width="96" height="30" rx="4" fill="#2E5A6E"/>
+    <rect x="244" y="420" width="36" height="14" rx="3" fill="#1E4452"/>
+    <!-- tower -->
+    <rect x="292" y="300" width="40" height="132" rx="6" fill="#2E5A6E"/>
+    <!-- upper shaft -->
+    <rect x="308" y="250" width="24" height="56" rx="4" fill="#3A6E80"/>
+    <!-- lantern room -->
+    <rect x="280" y="218" width="68" height="44" rx="8" fill="#2C5A6E"/>
+    <!-- lantern glass -->
+    <rect x="288" y="228" width="52" height="30" rx="6" fill="#FFD9A0"/>
+    <circle cx="314" cy="243" r="11" fill="#FF9F5B" filter="url(#beamGlow)"/>
+    <circle cx="314" cy="243" r="5" fill="#FFFFFF" opacity="0.9"/>
+    <!-- beam emitted upward/right -->
+    <path id="beam" d="M300 250 L360 150 L430 150 L380 250 Z" fill="url(#beamGrad)" filter="url(#beamGlow)"/>
+    <!-- beam secondary streak -->
+    <path d="M340 168 L410 110 L470 110 L400 168 Z" fill="url(#beamGrad)" opacity="0.55"/>
+    <!-- base shadow -->
+    <rect x="244" y="430" width="92" height="10" rx="3" fill="#0A2030" opacity="0.6"/>
+  </g>
+
+  <!-- ================= MONITOR PANEL ================= -->
+  <g id="monitor" filter="url(#panelGlow)">
+    <rect x="40" y="600" width="320" height="150" rx="14" fill="url(#panelGrad)" stroke="#3FA7C9" stroke-width="2" stroke-opacity="0.7"/>
+    <rect x="40" y="600" width="320" height="150" rx="14" fill="none" stroke="#7FC4D8" stroke-width="1" stroke-opacity="0.5"/>
+    <!-- panel header -->
+    <text x="64" y="632" font-family="sans-serif" font-size="20" font-weight="700" fill="#D9EEF7" letter-spacing="1.5">SYSTEM STATUS</text>
+    <line x1="64" y1="642" x2="360" y2="642" stroke="#3FA7C9" stroke-opacity="0.6"/>
+
+    <!-- three indicators -->
+    <g transform="translate(70, 680)">
+      <circle r="15" fill="#2ECC71" stroke="#9BFFD0" stroke-width="1.5"/>
+      <circle r="5" fill="#0A2030"/>
+      <text x="30" y="6" font-family="sans-serif" font-size="15" font-weight="700" fill="#D9EEF7">LINK</text>
+    </g>
+    <g transform="translate(200, 680)">
+      <circle r="15" fill="#F1C40F" stroke="#FFF3B0" stroke-width="1.5"/>
+      <circle r="5" fill="#0A2030"/>
+      <text x="30" y="6" font-family="sans-serif" font-size="15" font-weight="700" fill="#D9EEF7">LATENCY</text>
+    </g>
+    <g transform="translate(330, 680)">
+      <circle r="15" fill="#F39C12" stroke="#FFE0A0" stroke-width="1.5"/>
+      <circle r="5" fill="#0A2030"/>
+      <text x="30" y="6" font-family="sans-serif" font-size="15" font-weight="700" fill="#D9EEF7">UPTIME</text>
+    </g>
+
+    <!-- tiny status values -->
+    <text x="64" y="725" font-family="sans-serif" font-size="13" fill="#9FCEDB" opacity="0.9">0.42 ms  |  99.98%  |  14d 03:12</text>
+  </g>
+
+  <!-- ================= TITLES ================= -->
+  <text x="512" y="108" font-family="sans-serif" font-size="54" font-weight="800" text-anchor="middle" fill="#FFFFFF" letter-spacing="2">Signal at Dawn</text>
+  <text x="512" y="140" font-family="sans-serif" font-size="24" font-weight="600" text-anchor="middle" fill="#FFB07A" letter-spacing="6">COASTAL NETWORK LAB</text>
+
+  <!-- decorative thin rule -->
+  <line x1="512" y1="158" x2="760" y2="158" stroke="#FFB07A" stroke-opacity="0.7" stroke-width="1"/>
+  <line x1="512" y1="162" x2="660" y2="162" stroke="#FFB07A" stroke-opacity="0.4" stroke-width="1"/>
+</svg>

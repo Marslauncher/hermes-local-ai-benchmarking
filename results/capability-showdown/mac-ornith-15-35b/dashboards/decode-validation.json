@@ -8,6 +8,11 @@
   "raw_measurement": "client streaming token window (TTFT excluded)",
   "hermes_reported_output_tokens": 257,
   "completed_provider_output_tokens": 16641,
+  "completed_provider_requests": 4,
+  "timed_client_requests": 4,
+  "untimed_completed_requests": 0,
+  "diagnostic_unflagged_client_requests": 3,
+  "diagnostic_unflagged_subset_tok_s": 214.006,
   "requests": [
     {
       "request": 1,
@@ -58,9 +63,9 @@
       "burst_delivery": true
     }
   ],
-  "method": "For standalone Mac client streaming fallback, a completed request reporting >=1000 generated decode tokens delivered in a subsecond client window triggers buffered/batched delivery review. This is an observed client-arrival sanity check, not a benchmark of a universal hardware upper bound. Prefer genuine provider engine timings when available. The original receipt and provider boundary are preserved.",
+  "method": "For standalone Mac client streaming fallback, a completed request reporting >=1000 generated decode tokens in a subsecond client window, or >=32 tokens within 0.1 seconds at an arrival rate of at least 5000 tok/s, triggers buffered/batched delivery review. This is an observed client-arrival sanity check, not a benchmark of a universal hardware upper bound. Prefer genuine provider engine timings when available. The original receipt and provider boundary are preserved.",
   "status": "invalid_buffered_client_window",
   "comparable_decode_tok_s": null,
   "comparable_measurement": "Unavailable: buffered client streaming window",
-  "note": "Completed provider request reported an extreme subsecond client token-delivery burst without engine timing. The aggregate client-window rate is unreliable and omitted from comparable decode metrics. Raw receipt/boundary and per-request token/duration evidence remain available."
+  "note": "Completed provider request reported an extreme subsecond client token-delivery burst without engine timing. The aggregate client-window rate is unreliable and omitted from comparable decode metrics. Raw receipt/boundary and per-request token/duration evidence remain available; the unflagged timed-window subset is diagnostic only and may omit completed requests."
 }

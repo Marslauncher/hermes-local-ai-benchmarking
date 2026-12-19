@@ -1,0 +1,35 @@
+{
+  "retry_after_formats": [
+    "HTTP-date",
+    "delay-seconds"
+  ],
+  "http_429_meaning": "429 Too Many Requests: the user has sent too many requests in a given amount of time (rate limiting).",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30Z",
+  "recommendation": "Respect Retry-After as a minimum wait before retrying (do not retry earlier); for a 429 with Retry-After: 90, wait at least 90 seconds and add small random jitter, cap retries at 3 attempts, use exponential backoff between attempts (at least the Retry-After delay, growing thereafter), and do not cache 429 responses. If no Retry-After is present, use bounded exponential backoff with jitter rather than immediate retries to avoid retry storms.",
+  "citations": [
+    {
+      "rfc": "RFC9110",
+      "section": "10.2.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC6585",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.txt"
+    },
+    {
+      "rfc": "RFC9110",
+      "section": "15.6.4",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC5861",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861.txt"
+    }
+  ],
+  "retrieval_scope": "Live retrieval via search_tool.py: fetched RFC9110, RFC6585, RFC5861, and RFC9111 from the RFC Editor HTTPS URLs (all HTTP 200); no fallback was used. search-events.jsonl retains the audit trail."
+}

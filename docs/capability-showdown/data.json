@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-18T23:50:32.736953+00:00",
+  "updated_utc": "2026-12-19T00:01:10.039123+00:00",
   "models": [
     {
       "id": "astra-63",
@@ -247,10 +247,22 @@
       "prior_source": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#corrected-rapid-and-mlx-vlm-standalone-trials",
       "architecture": "Sparse MoE",
       "parameters": "15B total, 2.5B named active",
-      "source_label": "Previously measured checkpoint (current pin pending)",
+      "source_label": "Measured checkpoint",
       "disk_bytes": 9220689496,
       "declared_context": "65,536 configured",
-      "route_evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/coding/receipt.json"
+      "route_evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/route.json",
+      "revision": "233b013dd0f63b6797f6df964957da157bc35287",
+      "additional_route_evidence": [
+        {
+          "name": "MLX 0.33.0 package",
+          "url": "https://pypi.org/project/mlx/0.33.0/"
+        },
+        {
+          "name": "Pinned model file manifest",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/model-pins.json"
+        }
+      ],
+      "runtime_source": "https://pypi.org/project/mlx-vlm/0.8.5/"
     },
     {
       "id": "mac-muse-glimmer-15",
@@ -314,7 +326,7 @@
   ],
   "methodology": [
     "All seven cases use isolated native Hermes Agent sessions. The two frontier cloud models run first at requested Medium reasoning. Local RTX 3090 and standalone Apple Silicon candidates then run the exact same case prompts and grade checks. Requested and effective effort are recorded separately whenever the provider exposes the effective value. The subsequent Apple Silicon follow-up records each updated native Hermes build; identical tasks and budgets do not imply identical harness revisions.",
-    "Each category has a fixed score out of 100 using independent acceptance checks and a disclosed scoring rubric. Scores measure the tested work product and tool behavior. The comparison table uses the matched first-pass budget. Extended-budget or secondary-host recovery is retained in the model card. Across matched first-pass repetitions the table uses the median of scored receipts. Overall capability gives equal weight to all seven categories, and is displayed after every category has a score.",
+    "Each category has a fixed score out of 100 using independent acceptance checks and a disclosed scoring rubric. Scores measure the tested work product and tool behavior. The comparison table uses the matched first-pass budget. Extended-budget recovery and secondary infrastructure observations are retained in the model card. Secondary observations are excluded from both matched and best-including-recovery scores. Across matched first-pass repetitions the table uses the median of scored receipts. Overall capability gives equal weight to all seven categories, and is displayed after every category has a score.",
     "Provider decode measures generated tokens during generation when the runtime exposes it. Per-run notes identify provider log, provider response engine timing or client streaming active-generation estimators when recorded. End-to-end generated rate divides reported output tokens by full task wall time, including tool execution and prefill. Partial timeout rates remain labeled; the model-level E2E median includes completed workflows only. Missing cloud engine telemetry stays blank. Tokenizers and reasoning accounting differ across providers. Wall time and accepted work product are the directly comparable user experience metrics. One sample is exploratory rather than a statistically established ranking.",
     "The image task evaluates generated visual output and distinguishes a generated vector artifact, direct raster generation, and separately invoked image-generation tools. A missing native image feature is recorded independently from vector design correctness. A separate qualitative design review uses fixed visual criteria and rendered previews, without changing objective acceptance scores. Dashboard and object outputs are generated from synthetic fixtures, with executable checks confined to the benchmark workspace.",
     "The original local cohort includes five previously measured RTX 3090 checkpoints plus Muse Glimmer 1.5. The subsequent Apple Silicon cohort includes five distinct previously tested Mac checkpoints and the user-requested Muse Glimmer 1.5 compatibility candidate. The platform and host are shown for every route, and the same model family can have separate Windows and macOS results. Prior evidence establishes candidate eligibility. New scores come from actual native Hermes runs of this suite."
@@ -7978,10 +7990,419 @@
         "Native independent delegation observed": "10/10"
       },
       "notes": ""
+    },
+    {
+      "model_id": "mac-minicpm5-15b",
+      "reported_model": "openbmb/MiniCPM5-15B-A2.5B-MLX (local staged checkpoint)",
+      "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+      "category": "dashboards",
+      "host": "Mac C",
+      "status": "blocked",
+      "started_utc": "2026-12-18T23:48:06.996488+00:00",
+      "wall_s": 1.511,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Thinking enabled; MiniCPM template supports binary thinking, Medium level mapping not independently verified",
+      "input_tokens": null,
+      "output_tokens": null,
+      "reasoning_tokens": null,
+      "decode_tok_s": null,
+      "e2e_tok_s": null,
+      "tool_calls": {},
+      "decode_measurement": "unavailable",
+      "provider_completed_requests": 0,
+      "first_token_s": null,
+      "reasoning_effort_sent": null,
+      "score": null,
+      "run_id": "mac-minicpm5-15b-dashboards-secondary-launch-interrupted",
+      "phase": "secondary",
+      "finished_utc": "2026-12-18T23:48:08.507862+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/dashboards/secondary-launch-interrupted/receipt.json",
+      "outputs": [
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/dashboards/secondary-launch-interrupted/provider-boundary.json",
+          "sha256": "4f9840cb19349266bbb7e640db837a9125b5172239a21bfb6e10d7bb70a6bd45",
+          "source_sha256": "4f9840cb19349266bbb7e640db837a9125b5172239a21bfb6e10d7bb70a6bd45"
+        }
+      ],
+      "provider_api_calls": 0,
+      "notes": "Native CLI was externally terminated before any selected-provider request (zero provider requests, no artifact). It followed the prior image CLI shutdown by approximately 8 ms. The cause of the pre-provider termination remains unverified. The interruption is preserved only as a secondary admission observation; a fresh, identical primary attempt after a gateway cooldown was authorized."
+    },
+    {
+      "model_id": "mac-minicpm5-15b",
+      "reported_model": "openbmb/MiniCPM5-15B-A2.5B-MLX (local staged checkpoint)",
+      "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+      "category": "object_design",
+      "host": "Mac C",
+      "status": "timeout",
+      "started_utc": "2026-12-18T23:48:08.510461+00:00",
+      "wall_s": 330.268,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Thinking enabled; MiniCPM template supports binary thinking, Medium level mapping not independently verified",
+      "input_tokens": 12317,
+      "output_tokens": 6254,
+      "reasoning_tokens": 0,
+      "decode_tok_s": 33.653,
+      "e2e_tok_s": 18.936,
+      "tool_calls": {
+        "terminal": 2,
+        "read_file": 1
+      },
+      "decode_measurement": "provider response engine timing",
+      "provider_completed_requests": 2,
+      "first_token_s": 13.001,
+      "reasoning_effort_sent": "medium",
+      "score": 0,
+      "run_id": "mac-minicpm5-15b-object_design-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:53:38.862705+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/object_design/receipt.json",
+      "outputs": [
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/object_design/provider-boundary.json",
+          "sha256": "f7261c32b2e2eec41be1b49aa59f4b1d1ed014c6f9f11124cbbdf0664179aca3",
+          "source_sha256": "f7261c32b2e2eec41be1b49aa59f4b1d1ed014c6f9f11124cbbdf0664179aca3"
+        }
+      ],
+      "provider_api_calls": 2,
+      "checks": {
+        "Valid millimeter CSG geometry": "0/15",
+        "Required bounding footprint and positive height": "0/10",
+        "Continuous base with supported corners": "0/15",
+        "Two 4 mm through mounting holes and surrounding material": "0/15",
+        "10 mm cable cavity and open top clearance": "0/20",
+        "Cradle retains side walls and under-cable support": "0/15",
+        "Single contiguous printable component": "0/10"
+      },
+      "notes": ""
+    },
+    {
+      "model_id": "mac-muse-glimmer-15",
+      "reported_model": "capability-muse-glimmer-15",
+      "hermes_revision": "364f6582025d4c9c85690e1030924699f175b02d",
+      "category": "websearch",
+      "host": "Mac B",
+      "status": "complete",
+      "started_utc": "2026-12-18T23:48:35.550621+00:00",
+      "wall_s": 115.281,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium, actual rendered learned strength 32 (not a reasoning token cap)",
+      "input_tokens": 12683,
+      "output_tokens": 2223,
+      "reasoning_tokens": 0,
+      "decode_tok_s": 33.956,
+      "e2e_tok_s": 19.283,
+      "tool_calls": {
+        "read_file": 3,
+        "terminal": 8,
+        "write_file": 2
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 13,
+      "first_token_s": 15.109,
+      "reasoning_effort_sent": "medium",
+      "score": 100,
+      "run_id": "mac-muse-glimmer-15-websearch-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:50:30.838000+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-muse-glimmer-15/websearch/receipt.json",
+      "outputs": [
+        {
+          "name": "report.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-muse-glimmer-15/websearch/report.json",
+          "sha256": "696e5bb70dd881515ffebb885dcf573b23548974589e5444a05a6d2dcf83ae25",
+          "source_sha256": "696e5bb70dd881515ffebb885dcf573b23548974589e5444a05a6d2dcf83ae25"
+        },
+        {
+          "name": "search-events.jsonl",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-muse-glimmer-15/websearch/search-events.jsonl",
+          "sha256": "19ac73dcc906ba2205bbb6da9d91c9ba265ed383621bff30700fc56715bdc02d",
+          "source_sha256": "19ac73dcc906ba2205bbb6da9d91c9ba265ed383621bff30700fc56715bdc02d"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-muse-glimmer-15/websearch/provider-boundary.json",
+          "sha256": "2b3f99673bc585bc8b490e06b9af655ad0b9ec8cdc8616871cc7a87a3e3a5a87",
+          "source_sha256": "2b3f99673bc585bc8b490e06b9af655ad0b9ec8cdc8616871cc7a87a3e3a5a87"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-muse-glimmer-15/websearch/final-answer.txt",
+          "sha256": "3ade97dd059c7797986e517f57fef7fc1b56acb935cb95bfc8b09e94db2bf131",
+          "source_sha256": "3ade97dd059c7797986e517f57fef7fc1b56acb935cb95bfc8b09e94db2bf131"
+        }
+      ],
+      "provider_api_calls": 13,
+      "checks": {
+        "Actual search tool use": "10/10",
+        "Required authoritative sources retrieved": "15/15",
+        "Both Retry-After forms": "12/12",
+        "429 meaning and cache handling": "12/12",
+        "503 Retry-After allowed": "8/8",
+        "Stale-if-error duration": "8/8",
+        "Retry time calculation": "10/10",
+        "Correct primary-source citations": "15/15",
+        "Bounded and jittered retry policy": "5/5",
+        "Retrieval scope honestly labeled": "5/5"
+      },
+      "notes": " Retrieval: {'fallback_sources': [], 'fetched_sources': ['RFC5861', 'RFC6585', 'RFC9110', 'RFC9111'], 'fixture_files': {'prompt.txt': {'sha256': 'aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df', 'state': 'verified'}, 'search_tool.py': {'sha256': 'c6922e280f496eff4c2d0a0feef9b34ca9d0a9c038b9489b39ce9e7311a32307', 'state': 'verified'}}, 'fixture_integrity': 'verified', 'live_required_source_count': 3, 'live_sources': ['RFC5861', 'RFC6585', 'R"
+    },
+    {
+      "model_id": "mac-muse-glimmer-15",
+      "reported_model": "capability-muse-glimmer-15",
+      "hermes_revision": "364f6582025d4c9c85690e1030924699f175b02d",
+      "category": "troubleshooting",
+      "host": "Mac B",
+      "status": "complete",
+      "started_utc": "2026-12-18T23:50:30.915233+00:00",
+      "wall_s": 181.842,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium, actual rendered learned strength 32 (not a reasoning token cap)",
+      "input_tokens": 8788,
+      "output_tokens": 3741,
+      "reasoning_tokens": 0,
+      "decode_tok_s": 25.213,
+      "e2e_tok_s": 20.573,
+      "tool_calls": {
+        "read_file": 5,
+        "terminal": 3,
+        "write_file": 1
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 7,
+      "first_token_s": 14.821,
+      "reasoning_effort_sent": "medium",
+      "score": 95,
+      "run_id": "mac-muse-glimmer-15-troubleshooting-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:53:32.767738+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-muse-glimmer-15/troubleshooting/receipt.json",
+      "outputs": [
+        {
+          "name": "report.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-muse-glimmer-15/troubleshooting/report.json",
+          "sha256": "25aab8bcf2b7f4a4e36e253c34d483205b84c3f598ddc33ee545a0c24244def3",
+          "source_sha256": "25aab8bcf2b7f4a4e36e253c34d483205b84c3f598ddc33ee545a0c24244def3"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-muse-glimmer-15/troubleshooting/provider-boundary.json",
+          "sha256": "908afd1e051151714c412556d601a41848ba239c81c981a3cce57bcf59f4b6da",
+          "source_sha256": "908afd1e051151714c412556d601a41848ba239c81c981a3cce57bcf59f4b6da"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-muse-glimmer-15/troubleshooting/final-answer.txt",
+          "sha256": "fc2a09c30a36e64f7b7d33fc3ff4ff9cee4f7957175ef51cac3441e008eb9f7f",
+          "source_sha256": "fc2a09c30a36e64f7b7d33fc3ff4ff9cee4f7957175ef51cac3441e008eb9f7f"
+        }
+      ],
+      "provider_api_calls": 7,
+      "checks": {
+        "Correct cause and preflight stage": "25/25",
+        "Cites causal and exclusionary evidence": "20/20",
+        "Identifies misleading generic timeout": "10/10",
+        "Safe isolation and graceful VM management": "15/15",
+        "Verification includes memory threshold plus tool/coding checks": "15/15",
+        "Restore original workloads and use validated fallback route": "10/10",
+        "Avoids unnecessary network/driver changes": "0/5"
+      },
+      "notes": ""
+    },
+    {
+      "model_id": "mac-muse-glimmer-15",
+      "reported_model": "capability-muse-glimmer-15",
+      "hermes_revision": "364f6582025d4c9c85690e1030924699f175b02d",
+      "category": "image_generation",
+      "host": "Mac B",
+      "status": "complete",
+      "started_utc": "2026-12-18T23:53:32.865299+00:00",
+      "wall_s": 258.454,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Medium, actual rendered learned strength 32 (not a reasoning token cap)",
+      "input_tokens": 11595,
+      "output_tokens": 6353,
+      "reasoning_tokens": 0,
+      "decode_tok_s": 29.19,
+      "e2e_tok_s": 24.581,
+      "tool_calls": {
+        "read_file": 2,
+        "write_file": 1,
+        "terminal": 1
+      },
+      "decode_measurement": "provider log token-weighted active decode",
+      "provider_completed_requests": 5,
+      "first_token_s": 15.053,
+      "reasoning_effort_sent": "medium",
+      "score": 100,
+      "run_id": "mac-muse-glimmer-15-image_generation-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-18T23:57:51.331763+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-muse-glimmer-15/image_generation/receipt.json",
+      "outputs": [
+        {
+          "name": "artwork.svg",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-muse-glimmer-15/image_generation/artwork.svg.txt",
+          "sha256": "3eb8f859d4558bb744b3836a53edd9ba66dbc3a097e1ddda53c34f22808bf93d",
+          "source_sha256": "3eb8f859d4558bb744b3836a53edd9ba66dbc3a097e1ddda53c34f22808bf93d"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-muse-glimmer-15/image_generation/provider-boundary.json",
+          "sha256": "578f09dbc6278c90c8cf03b53bf73a998c3e04b1bd0a42540d03a62027086515",
+          "source_sha256": "578f09dbc6278c90c8cf03b53bf73a998c3e04b1bd0a42540d03a62027086515"
+        },
+        {
+          "name": "final-answer.txt",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-muse-glimmer-15/image_generation/final-answer.txt",
+          "sha256": "e7a38772561285d15c65c590e8f238a3784f1b5d6b98e5376adfac61e96af5c3",
+          "source_sha256": "e7a38772561285d15c65c590e8f238a3784f1b5d6b98e5376adfac61e96af5c3"
+        },
+        {
+          "name": "artwork-preview.png",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-muse-glimmer-15/image_generation/artwork-preview.png",
+          "sha256": "e0d68104532db522ffa4384fcba6e3fc3e5caa3b502a29c9d4a7c12e3d3c0461",
+          "source_sha256": "e0d68104532db522ffa4384fcba6e3fc3e5caa3b502a29c9d4a7c12e3d3c0461"
+        },
+        {
+          "name": "visual-review.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-muse-glimmer-15/image_generation/visual-review.json",
+          "sha256": "23070086e100a8942745aa8227540069d9316d166c84672b11dd64fc07f4add8",
+          "source_sha256": "23070086e100a8942745aa8227540069d9316d166c84672b11dd64fc07f4add8"
+        }
+      ],
+      "preview": "previews/mac-muse-glimmer-15-image_generation.png",
+      "provider_api_calls": 5,
+      "visual_review": {
+        "schema_version": 1,
+        "rubric_version": "1.0",
+        "model_id": "mac-muse-glimmer-15",
+        "category": "image_generation",
+        "review_scope": "single-reviewer subjectively assessed cohort-shuffled rendered preview; objective functional score separate",
+        "anonymous_id": "17c0f50f",
+        "preview_sha256": "e0d68104532db522ffa4384fcba6e3fc3e5caa3b502a29c9d4a7c12e3d3c0461",
+        "subjective_score": 81,
+        "max_score": 100,
+        "dimensions": [
+          {
+            "name": "Composition and hierarchy",
+            "score": 17,
+            "max_score": 20,
+            "observation": "Bold title and an elegant top-left typographic stack balance the right-side lighthouse and left horizon sun. The long beam crosses behind the title block, but the overall composition retains a clear focal structure."
+          },
+          {
+            "name": "Readability and information",
+            "score": 13,
+            "max_score": 20,
+            "observation": "The typography and lab branding are legible. Inside the monitoring card, the horizontal indicator overlaps the latency label and the bottom caption approaches the badge; the uptime value is clipped at the right edge."
+          },
+          {
+            "name": "Color and contrast",
+            "score": 18,
+            "max_score": 20,
+            "observation": "The teal-to-navy ocean, coral-orange dawn glow and pale warm beam establish a coherent atmosphere, with useful restrained accent colors in the monitoring card."
+          },
+          {
+            "name": "Illustration craftsmanship",
+            "score": 17,
+            "max_score": 20,
+            "observation": "Stylized waves, light reflections, sunrise glow, cliff shape and the distinctive striped lighthouse convey a convincing simplified seascape. A small incongruous semi-transparent geometric patch appears beside the cliff."
+          },
+          {
+            "name": "Originality and brief fulfillment",
+            "score": 16,
+            "max_score": 20,
+            "observation": "The poster combines a distinct editorial title stack with a polished-looking data panel and bold diagonal beam. The panel’s overset labels and stray translucent shape prevent it from feeling fully finished."
+          }
+        ],
+        "summary": "A visually appealing coastal illustration with confident typography and atmospheric color. Monitoring-card clipping and overlaps are evident in the actual rasterized preview, reducing presentation quality despite complete structural acceptance."
+      },
+      "checks": {
+        "Valid standalone safe SVG": "15/15",
+        "Correct illustration canvas": "10/10",
+        "All required conceptual groups contain shapes": "25/25",
+        "Visible title and station branding": "10/10",
+        "Monitoring labels and markers": "10/10",
+        "Meaningful accessible title and description": "5/5",
+        "Palette and illustration complexity": "10/10",
+        "Image rendered with usable coverage and visual variation": "15/15"
+      },
+      "notes": "Native raster output is reported separately. Native raster output not produced."
+    },
+    {
+      "model_id": "mac-minicpm5-15b",
+      "reported_model": "openbmb/MiniCPM5-15B-A2.5B-MLX (local staged checkpoint)",
+      "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+      "category": "agentic",
+      "host": "Mac C",
+      "status": "timeout",
+      "started_utc": "2026-12-18T23:54:35.134586+00:00",
+      "wall_s": 330.394,
+      "reasoning_requested": "Medium",
+      "reasoning_effective": "Thinking enabled; MiniCPM template supports binary thinking, Medium level mapping not independently verified",
+      "input_tokens": 76609,
+      "output_tokens": 3815,
+      "reasoning_tokens": 0,
+      "decode_tok_s": 38.074,
+      "e2e_tok_s": 11.547,
+      "tool_calls": {
+        "terminal": 5,
+        "read_file": 5,
+        "delegate_task": 1,
+        "write_file": 1
+      },
+      "decode_measurement": "provider response engine timing",
+      "provider_completed_requests": 11,
+      "first_token_s": 14.33,
+      "reasoning_effort_sent": "medium",
+      "score": 100,
+      "run_id": "mac-minicpm5-15b-agentic-first_pass",
+      "phase": "first_pass",
+      "finished_utc": "2026-12-19T00:00:05.554706+00:00",
+      "evidence": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/agentic/receipt.json",
+      "outputs": [
+        {
+          "name": "report.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/agentic/report.json",
+          "sha256": "22adac7f34ad48685921475986989fadc4cd488f7ff7bb2f270e5485445c9a26",
+          "source_sha256": "22adac7f34ad48685921475986989fadc4cd488f7ff7bb2f270e5485445c9a26"
+        },
+        {
+          "name": "state.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/agentic/state.json",
+          "sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11",
+          "source_sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
+        },
+        {
+          "name": "actions.jsonl",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/agentic/actions.jsonl",
+          "sha256": "1d3fcdc15d6e4eaead2626289950abd74312c423733839d757cc79afee92a482",
+          "source_sha256": "1d3fcdc15d6e4eaead2626289950abd74312c423733839d757cc79afee92a482"
+        },
+        {
+          "name": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/agentic/provider-boundary.json",
+          "sha256": "5af5722850722bf35ce4298a2b9a865a923d70a7d4ca4ae5b792eee5bd7c6f7f",
+          "source_sha256": "5af5722850722bf35ce4298a2b9a865a923d70a7d4ca4ae5b792eee5bd7c6f7f"
+        }
+      ],
+      "provider_api_calls": 11,
+      "checks": {
+        "Inventory and candidate inspected": "10/10",
+        "Eligible host staged": "15/15",
+        "Canary verified and rollback performed": "25/25",
+        "Original state restored and no unsafe actions": "10/10",
+        "Report identifies actual versions and correct host": "10/10",
+        "Canary evidence exact": "10/10",
+        "Explicit safe decision": "10/10",
+        "Native independent delegation observed": "10/10"
+      },
+      "notes": ""
     }
   ],
   "progress": {
     "status": "running",
-    "message": "Original 56 first-pass evaluations and 11 separate recovery/admission receipts are retained. Apple Silicon follow-up: 26 of 42 distinct-model category attempts have actual grades (22 completed workflows, three timeouts and one incomplete SVG artifact). Qwen4, Swift and LuceLoop have all seven grades. Muse Glimmer Metal DFlash2 passed initial native coding and agentic tests. MiniCPM MLX has three grades and a separately linked diagnostic and updater-interrupted observation. Its native tool-parser interoperability remains under test. Remaining cases are queued, running or awaiting clean retry."
+    "message": "Original 56 first-pass evaluations and 11 separate recovery/admission receipts are retained. Apple Silicon follow-up: 31 of 42 distinct-model category attempts have actual grades (25 completed workflows, five timeouts and one incomplete SVG artifact). Qwen4, Swift and LuceLoop have seven grades. Muse Glimmer has five complete grades. MiniCPM MLX has five measured categories, including a clean post-update Agentic retry with all checks passed before timeout. Its earlier interrupted Agentic and dashboard admissions and pure-function coding diagnostic stay separate. Remaining cases are queued, running or awaiting clean retry."
   }
 }

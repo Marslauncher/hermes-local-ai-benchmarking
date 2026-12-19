@@ -1,0 +1,5 @@
+Wrote and validated `report.json` in the case directory.
+
+Diagnosis: `admission_memory` at `preflight` — ADM-17/ADM-18 show the 22418MiB checkpoint (plus 768MiB reserve) was denied with only 6950MiB free, before any decoder request. DNS/TLS succeeded, GPU/driver was healthy, and tool calls were 0; the gateway's "network timeout" was the red herring.
+
+Plan keeps the validated previous route (5120MiB, 16K context, 3/3 recall) serving production without network/firewall changes, then uses only a graceful VM save (expected ~23450MiB free, above the 23186MiB threshold) for an isolated candidate test, with VM restoration as rollback.

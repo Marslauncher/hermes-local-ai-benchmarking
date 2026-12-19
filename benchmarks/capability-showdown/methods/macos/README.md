@@ -50,3 +50,7 @@ python3 methods/macos/coding-diagnostic.py \
   --run-dir "$RUN_DIR/runs/mac-minicpm5-15b/coding" \
   --grader "$RUN_DIR/suite/grade.py"
 ```
+
+### MiniCPM MLX interrupted admissions and retry protocol
+
+On Mac C, the official Hermes updater’s final launchd application refresh terminated an active Agentic trial externally. A separate dashboard admission was terminated before its first provider request, shortly after the previous image case exited; the precise cause of that pre-provider termination remains unverified. Both observations are archived as secondary infrastructure records, excluded from the matched and extended score aggregates. The lane added a 35-second native gateway cooldown between fresh case retries. This cooldown is outside each measured case wall time. Clean retries use identical fixtures, reasoning request, 300-second workflow allowance and 30-second outer process allowance. Actual model/tool-parser timeouts during admitted provider work remain measured primary outcomes, including complete artifacts that were written before a missing final answer.

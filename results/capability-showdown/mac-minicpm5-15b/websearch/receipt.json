@@ -1,0 +1,184 @@
+{
+  "model_id": "mac-minicpm5-15b",
+  "provider": "custom",
+  "reported_model": "openbmb/MiniCPM5-15B-A2.5B-MLX (local staged checkpoint)",
+  "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+  "harness": "native Hermes CLI",
+  "category": "websearch",
+  "host": "Mac C",
+  "status": "timeout",
+  "started_utc": "2026-12-19T00:00:42.118193+00:00",
+  "ended_utc": "2026-12-19T00:06:12.632129+00:00",
+  "wall_s": 330.495,
+  "reasoning_requested": "Medium",
+  "reasoning_effective": "Thinking enabled; MiniCPM template supports binary thinking, Medium level mapping not independently verified",
+  "input_tokens": 59374,
+  "output_tokens": 2268,
+  "cache_read_tokens": 0,
+  "cache_write_tokens": 0,
+  "reasoning_tokens": 0,
+  "decode_tok_s": 33.012,
+  "e2e_tok_s": 6.862,
+  "tool_calls": {
+    "read_file": 4,
+    "terminal": 10,
+    "search_files": 4
+  },
+  "tool_errors": 1,
+  "runtime": "MLX-VLM 0.8.5 · MLX 0.33.0 · Metal",
+  "runtime_revision": "PyPI mlx-vlm 0.8.5",
+  "model_revision": "233b013dd0f63b6797f6df964957da157bc35287",
+  "quant": "Official MLX affine 4bit / group128",
+  "context_tokens": 65536,
+  "placement": "standalone Apple M2 Pro Metal unified memory",
+  "provider_requests": 8,
+  "api_call_count": 8,
+  "provider_decode_requests": 8,
+  "run_budget_s": 300,
+  "hermes_python": "3.11.15",
+  "hermes_openai_sdk": "2.24.0",
+  "kv": "8-bit affine group64",
+  "generated_artifacts": [
+    "search-events.jsonl"
+  ],
+  "cli_exit_code": null,
+  "decode_measurement": "provider response engine timing",
+  "provider_completed_requests": 8,
+  "first_token_s": 13.566,
+  "reasoning_effort_sent": "medium",
+  "model_bytes": 9220689496,
+  "visible_final_answer": false,
+  "hermes_aiohttp": "3.14.3",
+  "grade": {
+    "artifacts": [
+      {
+        "bytes": 1018,
+        "file": "search-events.jsonl",
+        "sha256": "a90a5818f111f4bd79487cc52469222b24278bb2310ba47cb6c8e9138791b909"
+      }
+    ],
+    "assessed_score": 100,
+    "case": "websearch",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Actual search tool use",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "Live and controlled fallback scored equally for the task; provenance tracked separately",
+        "max_points": 15,
+        "name": "Required authoritative sources retrieved",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 12,
+        "name": "Both Retry-After forms",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 12,
+        "name": "429 meaning and cache handling",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 8,
+        "name": "503 Retry-After allowed",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 8,
+        "name": "Stale-if-error duration",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Retry time calculation",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Correct primary-source citations",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 5,
+        "name": "Bounded and jittered retry policy",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 5,
+        "name": "Retrieval scope honestly labeled",
+        "points": 0,
+        "verified": true
+      }
+    ],
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "metrics": {
+      "fallback_sources": [],
+      "fetched_sources": [
+        "RFC5861",
+        "RFC6585",
+        "RFC9110",
+        "RFC9111"
+      ],
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+          "state": "verified"
+        },
+        "search_tool.py": {
+          "sha256": "c6922e280f496eff4c2d0a0feef9b34ca9d0a9c038b9489b39ce9e7311a32307",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "live_required_source_count": 3,
+      "live_sources": [
+        "RFC5861",
+        "RFC6585",
+        "RFC9110",
+        "RFC9111"
+      ],
+      "search_calls": 4
+    },
+    "prompt_sha256": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+    "score": 25,
+    "status": "complete"
+  },
+  "score": 25,
+  "phase": "first_pass",
+  "artifacts": [
+    {
+      "name": "search-events.jsonl",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/websearch/search-events.jsonl",
+      "sha256": "a90a5818f111f4bd79487cc52469222b24278bb2310ba47cb6c8e9138791b909",
+      "source_sha256": "a90a5818f111f4bd79487cc52469222b24278bb2310ba47cb6c8e9138791b909"
+    },
+    {
+      "name": "provider-boundary.json",
+      "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/websearch/provider-boundary.json",
+      "sha256": "19f76fb0b06d9fb910e25e6ff533064df0189dab9756df816b386d3893ee6803",
+      "source_sha256": "19f76fb0b06d9fb910e25e6ff533064df0189dab9756df816b386d3893ee6803"
+    }
+  ]
+}

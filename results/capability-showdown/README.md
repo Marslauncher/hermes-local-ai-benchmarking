@@ -20,8 +20,8 @@ First-pass scores use the shared time and tool-turn budgets. Each category gives
 | [Ornith 1.5 35B-A3B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-ornith-15-35b) | macOS Apple Silicon | 15.00 | 100.00 | 100.00 (incomplete) | 72.00 | 100.00 | 0.00 (timeout) | 0.00 (timeout) | 55.29 | 55.29 | 4/7 | 69.4 | 57.4 |
 | [MiniCPM5-15B-A2.5B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-minicpm5-15b) | macOS Apple Silicon | 15.00 (timeout) | 100.00 (timeout) | 25.00 (timeout) | 0.00 (timeout) | 100.00 (incomplete) | 50.00 (timeout) | 0.00 (timeout) | 41.43 | 41.43 | 0/7 | 35.5 | — |
 | [Muse Glimmer 1.5 30B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-muse-glimmer-15) | macOS Apple Silicon | 100.00 | 100.00 | 100.00 | 95.00 | 100.00 | 100.00 | 84.21 | 97.03 | 97.03 | 7/7 | 30.8 | 20.6 |
-| [MiniCPM5-15B-A2.5B · GGUF runtime](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-minicpm5-15b-gguf) | macOS Apple Silicon | 75.00 (timeout) | 100.00 | 100.00 (incomplete) | 95.00 | 100.00 | — (queued) | — (queued) | — | — | 3/7 | 33.5 | 28.4 |
-| [Muse Glimmer 1.5 30B · ExecuTorch runtime](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-muse-glimmer-15-executorch) | macOS Apple Silicon | 100.00 | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — | — | 1/7 | — | 34.3 |
+| [MiniCPM5-15B-A2.5B · GGUF runtime](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-minicpm5-15b-gguf) | macOS Apple Silicon | 75.00 (timeout) | 100.00 | 100.00 (incomplete) | 95.00 | 100.00 | 46.00 (timeout) | 93.33 | 87.05 | 87.05 | 4/7 | 33.5 | 28.7 |
+| [Muse Glimmer 1.5 30B · ExecuTorch runtime](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-muse-glimmer-15-executorch) | macOS Apple Silicon | 100.00 | 100.00 | 100.00 | 95.00 | 100.00 | 100.00 | 100.00 | 99.29 | 99.29 | 7/7 | 43.9 | 32.4 |
 
 ## Extended and secondary results
 
@@ -42,5 +42,7 @@ First-pass scores use the shared time and tool-turn budgets. Each category gives
 | MiniCPM5-15B-A2.5B | dashboards | secondary | blocked | — | 1.5 | [Receipt](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/dashboards/secondary-launch-interrupted/receipt.json) |
 
 [Supplemental coding contract audit and reproducible guarded-CLI diagnostic](coding-diagnostic/README.md).
+
+[Standalone Apple Silicon runtime and matched wall-time comparisons](macos-route-comparison.md).
 
 Objective rubric and prompts are in [the benchmark suite](../../benchmarks/capability-showdown/README.md). The model cards include full measured timing, native tool counts, artifact files, and separately scored rendered design reviews. All synthetic inputs are published.

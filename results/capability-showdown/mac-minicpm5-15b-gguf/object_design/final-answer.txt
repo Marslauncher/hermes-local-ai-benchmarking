@@ -1,0 +1,19 @@
+Design written and validated. Summary:
+
+**Deliverable:** `design.json` (in `<case>/`)
+
+**Geometry (5 operations, all within x=0..60, y=0..32, z=0..18):**
+- Base: box [0,0,0] size [60,32,4] — stable 60×32×4 footplate at z=0..4.
+- Two mounting holes: cylinders r=2, len=4, axis z at (10,8,0) and (50,8,0) — 4 mm dia through-holes z=0..4.
+- Cradle: box [18,14,4] size [24,16,14] — x=18..42, y=14..30, z=4..18, unioned above base for continuous connection.
+- Cable channel: cylinder r=5, len=24, axis x, origin [18,22,12] — 10 mm dia bore along x, centered y=22, z=12, open at top (z=18).
+
+**Verified clearances:**
+- Side walls: 3 mm each (y=17..22 and 22..27 vs box y=14..30) — ≥2 mm.
+- Material beneath cable: 3 mm (z=4..7 vs bore bottom z=7) — ≥2 mm.
+- Top opening: 1 mm (bore top z=17, box top z=18) — open for insertion.
+- Mounting holes clear of cradle: holes at y=6..10, x=8..12 / 48..52; cradle y=14..30, x=18..42 — no overlap.
+- Connected: cradle box bottom at z=4 meets base top at z=4.
+- Footprint corners supported: base is full 60×32×4.
+
+No tiny fragments; minimal geometry (2 boxes, 3 cylinders). JSON parses cleanly with the expected schema fields.

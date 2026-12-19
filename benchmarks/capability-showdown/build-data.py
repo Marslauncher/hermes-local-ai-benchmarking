@@ -74,7 +74,7 @@ def main():
     for r in records:
         if r.get('phase','first_pass')=='first_pass':continue
         lines.append('| '+' | '.join([by_id[r['model_id']]['name'],r['category'],r['phase'],r['status'],number(r.get('score'),2),number(r.get('wall_s')),f"[Receipt]({r['evidence']})"])+' |')
-    lines.extend(['','[Supplemental coding contract audit and reproducible guarded-CLI diagnostic](coding-diagnostic/README.md).', '', 'Objective rubric and prompts are in [the benchmark suite](../../benchmarks/capability-showdown/README.md). The model cards include full measured timing, native tool counts, artifact files, and separately scored rendered design reviews. All synthetic inputs are published.'])
+    lines.extend(['','[Supplemental coding contract audit and reproducible guarded-CLI diagnostic](coding-diagnostic/README.md).', '\n[Standalone Apple Silicon runtime and matched wall-time comparisons](macos-route-comparison.md).', '', 'Objective rubric and prompts are in [the benchmark suite](../../benchmarks/capability-showdown/README.md). The model cards include full measured timing, native tool counts, artifact files, and separately scored rendered design reviews. All synthetic inputs are published.'])
     report.write_text('\n'.join(lines)+'\n')
     print(f'{len(records)} receipts; {sum(r.get("score") is not None for r in records)} scored; {len(models)} models × {len(categories)} categories')
 

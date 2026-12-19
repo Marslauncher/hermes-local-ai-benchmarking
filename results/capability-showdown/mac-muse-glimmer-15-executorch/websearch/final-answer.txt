@@ -1,0 +1,8 @@
+Wrote and validated `report.json` (valid JSON, 6 audit events retained in `search-events.jsonl`).
+
+Findings, all from live RFC Editor fetches (HTTP 200, no fallback):
+- `Retry-After`: `HTTP-date` / `delay-seconds` — RFC9110 §10.2.3
+- 429: rate limiting (too many requests in a given time); responses MUST NOT be stored by a cache — RFC6585 §4
+- 503 may include `Retry-After` — RFC9110 §15.6.4
+- `stale-if-error=120`: 120 seconds past staleness — RFC5861 §4
+- Next retry: 2025-01-01T12:01:30Z (12:00:00 + 90s)

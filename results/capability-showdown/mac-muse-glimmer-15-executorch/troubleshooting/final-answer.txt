@@ -1,0 +1,5 @@
+Wrote and validated `report.json` in the case directory (jq check passed).
+
+Diagnosis: `admission_memory` at `preflight` — ADM-17 at 08:01:02 required 22,418 MiB + 768 MiB reserve but only 6,950 MiB was free after the nightly VM worker started at 08:00:00; ADM-18 denied before any decoder request. DNS/TLS, GPU driver/thermal, and tool-loop causes are ruled out by their own successful checks. The client "network timeout" was a generic error mapping (red herring).
+
+Mitigation keeps production available via the validated previous route (5,120 MiB, 16K context, 3/3 recall/tools), gracefully saves the VM state, and only retries admission when free VRAM ≥ 23,186 MiB, with rollback restoring both the previous route and the VM.

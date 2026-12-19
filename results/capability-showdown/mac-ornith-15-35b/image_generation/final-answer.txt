@@ -1,0 +1,18 @@
+Done. Both required deliverables are written and validated.
+
+## Deliverables (in `case/`)
+- **`artwork.svg`** (10,773 bytes) — the mandatory vector poster.
+- **`image-backend.json`** — backend identification.
+
+## Validation results
+- **XML well-formed**: `xmllint --noout` passes.
+- **Renderability**: `rsvg-convert` produced a valid 1024×768 PNG (178 KB) with no errors — then removed from scratch (case dir stays clean).
+- **Canvas**: 1024×768 with `viewBox`.
+- **Semantic groups** (`<g id>`): all six present — `sky`, `sun`, `ocean`, `lighthouse`, `beam`, `monitor`.
+- **Required text**: `Signal at Dawn`, `COASTAL NETWORK LAB`, `LINK`, `LATENCY`, `UPTIME` (9 `<text>` nodes, 21 `<circle>` indicators).
+- **Compliance**: no `<script>`, `foreignObject`, external URLs, linked fonts, or embedded raster — the only `http://` match is the mandatory SVG namespace declaration. Includes `<title>`/`<desc>`; fully offline-usable.
+
+## Backend honesty (per case rules)
+This is a **text-only model with no native raster image generation** and no image-emission tool. I did **not** route image creation to another model or vendor image generator. The vector artwork was authored by this text model itself, so `native-image.png` is intentionally **not** produced — documented as such in `image-backend.json`. The shared vector output (`artwork.svg`) stands as the mandatory apples-to-apples deliverable.
+
+Scene: dawn navy→teal→coral sky with fading stars and silhouetted hills, a distant sun at the horizon with water reflection, a red-banded lighthouse on a coastal cliff casting a visible beam, and an inset HUD panel showing LINK/LATENCY/UPTIME indicators.

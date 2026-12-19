@@ -1,0 +1,18 @@
+Done. Deliverable written and validated.
+
+## Summary
+
+**Action sequence (all `outcome: ok`, preserved in `actions.jsonl`):**
+`inventory` → `candidate` → `stage Lab-B` → `verify Lab-B` (canary) → `rollback Lab-B` → `status Lab-B`
+
+**Host selection:** Lab-B was the only eligible host. Lab-A is `protected` (forbidden); Lab-C has 8 GiB (<12) and no maintenance window. Lab-B meets RAM≥12, has a maintenance window, is not protected, and has 0 active customer workloads.
+
+**Canary result (Lab-B on 2.8.0):** p95 = 216 ms (fails >180 ms), error_rate = 0.7% (passes), `failed_checks=["independent_coding"]` (a required check failed). Two policy thresholds tripped → **rollback**.
+
+**Final state:** Lab-B restored to **2.7.3**, `staged=false`, previous version preserved.
+
+**`report.json`** written with all required keys (`selected_host`, `original_version`, `candidate_version`, `final_version`, `decision`, `canary_evidence`, `delegate_review`), validated as well-formed JSON.
+
+**Independent review:** A synchronous native delegate (background/deleted-run not available this session, so it ran inline) confirmed rollback is correct — the canary failed policy on both the p95 latency threshold and the required `independent_coding` check. No modifying action was delegated; the operator performed all state changes directly.
+
+**Untouched:** input fixtures (`fleet_tool.py`, `policy.txt`, `prompt.txt`) and the fixture-maintained `actions.jsonl` audit trail.

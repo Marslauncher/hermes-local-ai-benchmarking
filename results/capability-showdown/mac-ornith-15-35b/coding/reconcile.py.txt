@@ -1,0 +1,162 @@
+"""Core inventory reconciliation component.
+
+Reconcile out-of-order, possibly-duplicated inventory events against an
+initial stock snapshot. Pure function: never mutates its inputs and returns
+a JSON-serializable dictionary.
+
+Public API:
+    reconcile(initial, events) -> dict
+"""
+
+from copy import deepcopy
+
+
+def _is_int(value):
+    """True only for genuine integers, excluding bool (bool subclasses int)."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _initial_stock(initial):
+    """Build a fresh stock mapping from ``initial`` without mutating it.
+
+    Only well-formed entries are carried over: non-empty string SKU keys and
+    non-negative integer quantities (booleans rejected). Malformed entries are
+    skipped so adversarial input cannot corrupt the result.
+    """
+    stock = {}
+    if isinstance(initial, dict):
+        for sku, qty in initial.items():
+            if isinstance(sku, str) and sku != "" and _is_int(qty) and qty >= 0:
+                stock[sku] = qty
+    return stock
+
+
+def _parse_event(event):
+    """Validate a single event.
+
+    Returns a tuple ``(ts, id, sku, delta, original_index)`` for a well-formed
+    event, or ``None`` if the event is malformed / invalid. Extra fields are
+    ignored. Required keys must be present.
+    """
+    if not isinstance(event, dict):
+        return None
+
+    # All required keys must be present.
+    for key in ("id", "ts", "sku", "delta"):
+        if key not in event:
+            return None
+
+    eid = event["id"]
+    ts = event["ts"]
+    sku = event["sku"]
+    delta = event["delta"]
+
+    # id / sku: nonempty strings.
+    if not isinstance(eid, str) or eid == "":
+        return None
+    if not isinstance(sku, str) or sku == "":
+        return None
+
+    # ts: nonnegative integer (booleans rejected).
+    if not _is_int(ts) or ts < 0:
+        return None
+
+    # delta: nonzero integer (booleans rejected).
+    if not _is_int(delta) or delta == 0:
+        return None
+
+    return (ts, eid, sku, delta)
+
+
+def reconcile(initial, events):
+    """Reconcile ``events`` against an ``initial`` stock snapshot.
+
+    Parameters
+    ----------
+    initial : mapping of SKU (str) -> non-negative int stock.
+    events : list of event mappings, each with ``id``, ``ts``, ``sku`` and
+        ``delta``. Extra fields are ignored.
+
+    Returns
+    -------
+    dict with keys ``stock`` (mapping), ``applied`` (list of ids in processing
+    order), ``rejected`` (list of ids in processing order), ``duplicate_count``
+    (int) and ``invalid_count`` (int).
+    """
+    stock = _initial_stock(initial)
+    applied = []
+    rejected = []
+    invalid_count = 0
+    duplicate_count = 0
+
+    # First pass: classify events. Count malformed rows up front (before any
+    # deduplication) and collect well-formed events tagged with their original
+    # input index for stable tie-breaking.
+    valid = []  # list of (ts, id, sku, delta, original_index)
+    if isinstance(events, list):
+        for original_index, event in enumerate(events):
+            parsed = _parse_event(event)
+            if parsed is None:
+                invalid_count += 1
+                continue
+            ts, eid, sku, delta = parsed
+            valid.append((ts, eid, sku, delta, original_index))
+
+    # Deduplicate by id. For each well-formed id, choose the earliest entry by
+    # (ts, id), breaking identical (ts, id) ties by original input order.
+    # Everything else with that id is a duplicate (counted, never processed).
+    best_index_by_id = {}  # id -> index into `valid`
+    for i, (ts, eid, _sku, _delta, original_index) in enumerate(valid):
+        if eid not in best_index_by_id:
+            best_index_by_id[eid] = i
+            continue
+        cur_ts, cur_eid, _csku, _cdelta, cur_original_index = valid[best_index_by_id[eid]]
+        # Compare (ts, id) then original input order.
+        if (ts, eid, original_index) < (cur_ts, cur_eid, cur_original_index):
+            best_index_by_id[eid] = i
+
+    chosen_indices = set(best_index_by_id.values())
+    duplicate_count = len(valid) - len(chosen_indices)
+
+    # Process chosen events in ascending (ts, id) order.
+    chosen = [valid[i] for i in best_index_by_id.values()]
+    chosen.sort(key=lambda item: (item[0], item[1]))
+
+    for ts, eid, sku, delta, _original_index in chosen:
+        current = stock.get(sku, 0)
+        new_value = current + delta
+        if new_value < 0:
+            # Reject without ever adding an unseen SKU to stock.
+            rejected.append(eid)
+        else:
+            stock[sku] = new_value
+            applied.append(eid)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }
+
+
+if __name__ == "__main__":
+    import json
+    import sys
+
+    if len(sys.argv) >= 2:
+        with open(sys.argv[1], "r", encoding="utf-8") as handle:
+            fixture = json.load(handle)
+        result = reconcile(fixture.get("initial", {}), fixture.get("events", []))
+        print(json.dumps(result, indent=2, sort_keys=True))
+    else:
+        sample = {"initial": {"A": 4}}
+        sample_events = [
+            {"id": "x", "ts": 3, "sku": "A", "delta": -3},
+            {"id": "z", "ts": 1, "sku": "A", "delta": 2},
+            {"id": "x", "ts": 4, "sku": "A", "delta": -3},
+            {"id": "y", "ts": 2, "sku": "B", "delta": -2},
+            {"id": "bad", "ts": False, "sku": "A", "delta": 3},
+        ]
+        print(json.dumps(reconcile(sample, sample_events), indent=2, sort_keys=True))

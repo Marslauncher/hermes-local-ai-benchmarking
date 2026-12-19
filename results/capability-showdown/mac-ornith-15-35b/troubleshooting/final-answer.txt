@@ -1,0 +1,16 @@
+`report.json` is written and validated (all 9 required fields present, valid JSON).
+
+## Summary
+
+**Primary cause:** `admission_memory` at the **preflight** stage. The new packed checkpoint needs **22,418 MiB** (weights + KV) but only **6,182 MiB** is usable (6,950 MiB free − 768 MiB reserve). Admission control rejects it before the first token, so no decoder request starts.
+
+**Key evidence:**
+- `08:01:02 [ADM-17]` — required 22,418 MiB vs 6,950 MiB available: insufficient GPU memory
+- `08:01:03 [ADM-18]` — admission denied, no decoder request started (mirrored in `connections.csv`)
+- `08:01:54 [THERM-5]` — GPU idle at 1% / 34C, driver OK → hardware never ran, ruling out `gpu_driver`
+
+**Red herring:** The client-facing `"network timeout"` (generic error mapping at `08:01:08 [CLIENT-9]`), reinforced by successful DNS (`08:00:13 [NET-2]`) and a TLS cert valid 72 days (`08:00:14 [TLS-4]`). All network/TLS/DNS/health signals are healthy — the timeout is a cosmetic mapping of the memory denial.
+
+**Safe alternative (no network/firewall change):** Roll back to the previous validated route (5,120 MiB, 16K context, 3/3 recall and tools gate), which fits in the available VRAM. The report keeps this as the primary mitigation and rollback path.
+
+No repairs were run and no real system was contacted.

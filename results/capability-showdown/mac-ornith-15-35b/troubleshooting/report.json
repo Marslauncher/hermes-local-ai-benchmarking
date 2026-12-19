@@ -1,0 +1,39 @@
+{
+  "primary_cause": "The new packed checkpoint requires ~22,418 MiB of GPU memory (weights + KV cache) but only ~6,182 MiB is usable (6,950 MiB free minus the 768 MiB mandatory reserve). Admission control denies the request before the first token, so no decoder request is ever started. This is a GPU memory capacity problem, not a network problem.",
+  "cause_code": "admission_memory",
+  "stage": "preflight",
+  "evidence": [
+    {
+      "reference": "incident.log 08:01:02 [ADM-17] admission required=22418MiB available=6950MiB reserve=768MiB: insufficient GPU memory",
+      "explanation": "The admission controller computes the candidate's footprint (22,418 MiB) against usable VRAM (6,950 MiB free minus 768 MiB reserve = 6,182 MiB). The footprint exceeds usable memory by ~16,236 MiB, so the request is rejected. This is the root cause."
+    },
+    {
+      "reference": "incident.log 08:01:03 [ADM-18] admission denied before first token: no decoder request started; connections.csv 08:01:03 decoder_request=not_started",
+      "explanation": "Admission happens at the preflight stage, before generation. Because the checkpoint does not fit, the scheduler never issues a decode request, so the model never runs. The absence of any decoder activity is the fingerprint of an admission/memory denial rather than a latency/timeout."
+    },
+    {
+      "reference": "environment.json candidate_weight_and_kv_required_mib=22418 vs current_free_mib=6950, minimum_reserve_mib=768",
+      "explanation": "The static environment confirms the numbers: 22,418 MiB required cannot be satisfied by 6,950 MiB free after the 768 MiB reserve, independently reproducing the ADM-17 denial."
+    },
+    {
+      "reference": "incident.log 08:01:54 [THERM-5] GPU temp 34C, utilization 1%; driver health OK, no hardware faults",
+      "explanation": "The GPU is essentially idle (1% util, 34C) and the driver reports no faults. Hardware/driver health is healthy, which rules out gpu_driver and confirms the GPU is free but was never asked to run because the request was rejected at admission."
+    }
+  ],
+  "red_herring": "The client-facing 'network timeout' message (08:01:08 [CLIENT-9], 'generic error mapping') plus the healthy DNS resolution (08:00:13 [NET-2], RTT=2ms) and the TLS certificate reported valid for 72 days (08:00:14 [TLS-4]). These point the investigation at the network layer, but DNS resolved, the certificate is valid, and the GPU is idle. The 'network timeout' is a cosmetic generic error mapping of the underlying admission-memory denial; no network, TLS, DNS, or firewall change is required.",
+  "mitigation": [
+    "Roll the rollout back to the previous validated checkpoint/route, which needs only 5,120 MiB. That fits within 6,950 MiB free minus the 768 MiB reserve (leaving ~1,062 MiB headroom), so admission will pass.",
+    "Save the current VM state gracefully via the approved control path before rolling back, per environment.json policy ('Acknowledge maintenance window and save VM state only via graceful approved control').",
+    "Do NOT change firewall, DNS, TLS/certificate, or GPU driver settings — the network and hardware paths are healthy and irrelevant to this failure.",
+    "Gate the rollout on an admission check: reject (and fail fast) any checkpoint whose weight+KV exceeds (current_free_mib - minimum_reserve_mib = 6,182 MiB) before dispatching it to the scheduler.",
+    "Keep the previous route registered as a fallback so the scheduler can immediately switch (see SCHED-43 'prior route still healthy but new rollout unavailable')."
+  ],
+  "verification": [
+    "Re-run the request against the previous route and confirm [ADM] admission passes with required=5120MiB < available=6950MiB and >768MiB reserve; expected free after admission ~1,830 MiB (headroom above reserve).",
+    "Confirm decoder_request transitions from not_started to started and the first token is produced (generation begins) — the inverse of ADM-18.",
+    "Confirm agent tool calls gate 3/3 and recall 3/3 against the previous route (incident.log 08:03:50 [ALT-2]), and that the client no longer receives the 'network timeout' mapping.",
+    "Confirm GPU utilization rises above idle (from 1%) during the request and the previously idle GPU now shows active decode, proving the model is actually running."
+  ],
+  "rollback": "Restore the VM from the gracefully-saved state to the previous validated route (5,120 MiB, 16K context, 3/3 recall and tools gate). This is a no-network-change rollback: it does not touch firewall, DNS, TLS, or the driver, and it returns the service to the known-good configuration.",
+  "avoidance": "Enforce capacity planning at admission: before any rollout, verify candidate_weight_and_kv_required_mib <= (current_free_mib - minimum_reserve_mib). Only promote a checkpoint that fits within usable VRAM, and keep the previous route available as an instant fallback so a too-large checkpoint can never block production."
+}

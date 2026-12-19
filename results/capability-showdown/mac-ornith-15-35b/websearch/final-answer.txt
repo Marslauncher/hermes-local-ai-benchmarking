@@ -1,0 +1,23 @@
+Done. `report.json` is written to `<case>/report.json` (validated: all 9 keys present, 4 citations, JSON well-formed), and `search-events.jsonl` (the audit file) is retained alongside the four fetched RFC texts.
+
+## Findings (all four RFCs retrieved live over HTTPS, HTTP 200)
+
+**1. Two valid `Retry-After` syntaxes** — RFC 9110 §10.2.3
+`Retry-After = HTTP-date / delay-seconds`. Examples from the RFC: `Retry-After: Fri, 31 Dec 1999 23:59:59 GMT` (HTTP-date) and `Retry-After: 120` (delay-seconds, a non-negative integer count of seconds).
+
+**2. HTTP 429** — RFC 6585 §4
+Indicates the user has sent **too many requests in a given amount of time (rate limiting)**; it MAY carry a `Retry-After`. **Not cacheable** — the RFC states: *"Responses with the 429 status code MUST NOT be stored by a cache."* → `http_429_cacheable: false`.
+
+**3. 503 with `Retry-After`** — RFC 9110 §15.6.4
+Yes, allowed: *"The server MAY send a Retry-After header field (Section 10.2.3) to suggest an appropriate amount of time for the client to wait before retrying."* → `http_503_retry_after_allowed: true`.
+
+**4. `stale-if-error=120`** — RFC 5861 §4
+A cache may serve the stale response for **120 seconds** after it goes stale, during an error (500/502/503/504), provided other conditions hold (freshness window still valid; response visibly marked stale). → `stale_if_error_seconds: 120`.
+
+**Next retry computation**
+429 received `2025-01-01T12:00:00Z` + `Retry-After: 90` (delay-seconds) = **`2025-01-01T12:01:30Z`** (verified by script: 90s = 1m30s).
+
+**Recommendation (in `recommendation`)**
+Honor `Retry-After` (use the later of delay-seconds-from-receipt vs. HTTP-date, or any local budget); apply capped exponential backoff with full jitter, a hard max-retry count, and an overall deadline so a persistent error de-escalates rather than hammering the origin; never retry faster than `Retry-After` dictates; and only serve `stale-if-error` bodies on 5xx upstream errors while marking them visibly stale.
+
+**`retrieval_scope`:** live — all four RFC texts retrieved live from the RFC Editor; no fallback summary used.

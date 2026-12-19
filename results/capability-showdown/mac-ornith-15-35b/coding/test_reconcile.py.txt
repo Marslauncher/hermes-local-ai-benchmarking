@@ -1,0 +1,218 @@
+"""Unit tests for reconcile.reconcile.
+
+Run with:  python3 -m pytest test_reconcile.py -v
+       or:  python3 test_reconcile.py   (uses the stdlib assertion harness)
+
+No third-party dependencies required.
+"""
+
+import json
+import copy
+
+from reconcile import reconcile
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+def _assert_json_serializable(value, label="value"):
+    """Ensure ``value`` can be encoded as JSON (part of the contract)."""
+    json.dumps(value)
+
+
+# ---------------------------------------------------------------------------
+# Tests
+# ---------------------------------------------------------------------------
+
+def test_example_contract():
+    """The supplied example.json contract, reproduced inline."""
+    initial = {"A": 4}
+    events = [
+        {"id": "x", "ts": 3, "sku": "A", "delta": -3},
+        {"id": "z", "ts": 1, "sku": "A", "delta": 2},
+        {"id": "x", "ts": 4, "sku": "A", "delta": -3},
+        {"id": "y", "ts": 2, "sku": "B", "delta": -2},
+        {"id": "bad", "ts": False, "sku": "A", "delta": 3},
+    ]
+    expected = {
+        "stock": {"A": 3},
+        "applied": ["z", "x"],
+        "rejected": ["y"],
+        "duplicate_count": 1,
+        "invalid_count": 1,
+    }
+    result = reconcile(initial, events)
+    assert result == expected, result
+    _assert_json_serializable(result)
+
+
+def test_input_is_not_mutated():
+    """Reconcile must not mutate the initial mapping or the events list."""
+    initial = {"A": 4, "B": 10}
+    events = [
+        {"id": "x", "ts": 3, "sku": "A", "delta": -3},
+        {"id": "z", "ts": 1, "sku": "A", "delta": 2},
+        {"id": "dup", "ts": 9, "sku": "A", "delta": 1},
+        {"id": "dup", "ts": 9, "sku": "A", "delta": 1},
+    ]
+    initial_snapshot = copy.deepcopy(initial)
+    events_snapshot = copy.deepcopy(events)
+
+    reconcile(initial, events)
+
+    assert initial == initial_snapshot, "initial was mutated"
+    assert events == events_snapshot, "events list was mutated"
+
+
+def test_processing_order_is_ts_then_id():
+    """Events are applied in ascending (ts, id) order, regardless of input."""
+    initial = {"A": 0}
+    events = [
+        {"id": "b", "ts": 2, "sku": "A", "delta": 1},
+        {"id": "a", "ts": 2, "sku": "A", "delta": 1},
+        {"id": "c", "ts": 1, "sku": "A", "delta": 1},
+    ]
+    result = reconcile(initial, events)
+    assert result["applied"] == ["c", "a", "b"], result
+    assert result["stock"] == {"A": 3}, result
+
+
+def test_duplicate_earliest_wins_and_rejected_earlier_still_counts_duplicate():
+    """A duplicate is counted even if the chosen (earlier) event is rejected."""
+    initial = {"A": 100}
+    events = [
+        {"id": "x", "ts": 3, "sku": "A", "delta": -1000},  # chosen; rejected (neg)
+        {"id": "x", "ts": 5, "sku": "A", "delta": 5},       # duplicate, never processed
+    ]
+    result = reconcile(initial, events)
+    assert result["rejected"] == ["x"], result
+    assert result["applied"] == [], result
+    assert result["duplicate_count"] == 1, result
+    assert result["stock"] == {"A": 100}, result
+
+
+def test_unseen_sku_positive_delta_added_but_negative_not():
+    """Positive delta on unseen SKU starts at zero and adds; negative rejects."""
+    initial = {}
+    events = [
+        {"id": "p", "ts": 1, "sku": "NEW", "delta": 5},
+        {"id": "n", "ts": 2, "sku": "OTHER", "delta": -1},
+    ]
+    result = reconcile(initial, events)
+    assert result["stock"] == {"NEW": 5}, result
+    assert "OTHER" not in result["stock"], result
+    assert result["rejected"] == ["n"], result
+
+
+def test_zero_quantity_is_preserved():
+    """Bringing a SKU to exactly zero keeps it in stock."""
+    initial = {"A": 4}
+    events = [
+        {"id": "e1", "ts": 1, "sku": "A", "delta": -4},
+    ]
+    result = reconcile(initial, events)
+    assert result["stock"] == {"A": 0}, result
+    assert result["applied"] == ["e1"], result
+
+
+def test_invalid_counting_and_type_rejections():
+    """Malformed rows are counted; booleans/floats/zero-delta/missing keys rejected."""
+    initial = {"A": 10}
+    events = [
+        {"id": "ok", "ts": 1, "sku": "A", "delta": 1},
+        {"id": "", "ts": 1, "sku": "A", "delta": 1},        # empty id -> invalid
+        {"id": "a", "ts": 1.5, "sku": "A", "delta": 1},      # float ts -> invalid
+        {"id": "b", "ts": 1, "sku": "A", "delta": True},     # bool delta -> invalid
+        {"id": "c", "ts": -1, "sku": "A", "delta": 1},       # negative ts -> invalid
+        {"id": "d", "ts": 1, "sku": "A", "delta": 0},        # zero delta -> invalid
+        {"id": "e", "sku": "A", "delta": 1},                 # missing ts -> invalid
+        {"id": "f", "ts": 1, "sku": "A"},                    # missing delta -> invalid
+        {"id": "g", "ts": 1, "sku": "A", "delta": 1, "extra": "harmless"},  # extra field ok
+    ]
+    result = reconcile(initial, events)
+    # 7 malformed rows: empty id, float ts, bool delta, negative ts, zero
+    # delta, missing ts, missing delta. The extra-field event is valid.
+    assert result["invalid_count"] == 7, result
+    assert result["applied"] == ["g", "ok"], result
+    assert result["stock"] == {"A": 12}, result
+
+
+def test_non_dict_events_and_empty_inputs():
+    """Adversarial / empty inputs should not raise and should behave sanely."""
+    # Non-dict event rows are counted invalid.
+    result = reconcile({"A": 1}, ["not a dict", 42, None])
+    assert result["invalid_count"] == 3, result
+    assert result["applied"] == [] and result["rejected"] == []
+
+    # Completely empty events.
+    result = reconcile({"A": 1}, [])
+    assert result == {
+        "stock": {"A": 1},
+        "applied": [],
+        "rejected": [],
+        "duplicate_count": 0,
+        "invalid_count": 0,
+    }, result
+
+    # Empty initial.
+    result = reconcile({}, [{"id": "a", "ts": 0, "sku": "X", "delta": 3}])
+    assert result["stock"] == {"X": 3}, result
+
+
+def test_three_way_duplicate_counts_all_extra_occurrences():
+    """Three occurrences of one id => two duplicates, one processed."""
+    initial = {"A": 0}
+    events = [
+        {"id": "x", "ts": 2, "sku": "A", "delta": 1},
+        {"id": "x", "ts": 1, "sku": "A", "delta": 1},  # earliest -> chosen
+        {"id": "x", "ts": 3, "sku": "A", "delta": 1},
+    ]
+    result = reconcile(initial, events)
+    assert result["duplicate_count"] == 2, result
+    assert result["applied"] == ["x"], result
+    assert result["stock"] == {"A": 1}, result
+
+
+def test_identical_ts_id_tiebroken_by_input_order():
+    """Same (ts, id): the earliest input occurrence is the chosen one."""
+    initial = {"A": 0}
+    events = [
+        {"id": "x", "ts": 5, "sku": "A", "delta": 1, "note": "second"},
+        {"id": "x", "ts": 5, "sku": "A", "delta": 7, "note": "first"},
+    ]
+    result = reconcile(initial, events)
+    assert result["duplicate_count"] == 1, result
+    # The first-occurring one (delta 1) is chosen and applied.
+    assert result["applied"] == ["x"], result
+    assert result["stock"] == {"A": 1}, result
+
+
+# ---------------------------------------------------------------------------
+# Stdlib-only test runner
+# ---------------------------------------------------------------------------
+
+def _run_all():
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    passed = 0
+    failed = 0
+    for test in tests:
+        try:
+            test()
+        except AssertionError as exc:
+            failed += 1
+            print("FAIL {} : {}".format(test.__name__, exc))
+        except Exception as exc:  # noqa: BLE001
+            failed += 1
+            print("ERROR {} : {}: {}".format(test.__name__, type(exc).__name__, exc))
+        else:
+            passed += 1
+            print("PASS {}".format(test.__name__))
+    print("\n{} passed, {} failed".format(passed, failed))
+    return failed == 0
+
+
+if __name__ == "__main__":
+    import sys
+
+    sys.exit(0 if _run_all() else 1)

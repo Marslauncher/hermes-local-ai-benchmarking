@@ -54,3 +54,19 @@ python3 methods/macos/coding-diagnostic.py \
 ### MiniCPM MLX interrupted admissions and retry protocol
 
 On Mac C, the official Hermes updater’s final launchd application refresh terminated an active Agentic trial externally. A separate dashboard admission was terminated before its first provider request, shortly after the previous image case exited; the precise cause of that pre-provider termination remains unverified. Both observations are archived as secondary infrastructure records, excluded from the matched and extended score aggregates. The lane added a 35-second native gateway cooldown between fresh case retries. This cooldown is outside each measured case wall time. Clean retries use identical fixtures, reasoning request, 300-second workflow allowance and 30-second outer process allowance. Actual model/tool-parser timeouts during admitted provider work remain measured primary outcomes, including complete artifacts that were written before a missing final answer.
+
+### Uniform supplemental coding audit
+
+The separate `coding-crosscheck.py` script applies the same optional inert guarded-demo pruning rule to every available first-pass coding artifact across cloud, Windows RTX 3090 and Apple Silicon. It preserves the exact remaining AST structure and original authored tests, verifies original artifact digests, and reruns the same restricted grading worker. This was also reproduced using only the staged public artifact files, with an identical summary receipt. The original matched scoring and rankings remain intact. From this repository, use the published data and result directories to reproduce the audit in a fresh local output directory:
+
+```sh
+python3 benchmarks/capability-showdown/methods/macos/coding-crosscheck.py \
+  --data docs/capability-showdown/data.json \
+  --published-results results/capability-showdown \
+  --grader benchmarks/capability-showdown/grade.py \
+  --output "$RUN_DIR/coding-diagnostic"
+```
+
+### MiniCPM alternate Metal route
+
+After the MLX-VLM run showed repeated bounded tool-loop and finalization failures, an alternative official MiniCPM5-15B-A2.5B Q4_K_M GGUF checkpoint was admitted on the same Mac C hardware using llama.cpp b13468 Metal. The route retains a 65,536-token context, Q8_0 K/V caches, full 29/29 layer offload, and a native Hermes typed tool smoke. The configured request enables binary thinking; a finer Medium strength mapping remains unverified. A full seven-case matched evaluation is recorded under a distinct route identifier so the MLX observations, timeouts and scores are available for direct runtime comparison.

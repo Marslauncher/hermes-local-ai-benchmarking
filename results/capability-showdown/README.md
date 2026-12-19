@@ -17,8 +17,8 @@ First-pass scores use the shared time and tool-turn budgets. Each category gives
 | [Qwen4-35B-A3B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-qwen4-35b) | macOS Apple Silicon | 100.00 | 100.00 | 100.00 | 91.00 | 100.00 | 92.00 | 86.83 | 95.69 | 95.69 | 7/7 | 101.9 | 82.4 |
 | [Swift Qwen4-35B-A3B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-swift-qwen4) | macOS Apple Silicon | 100.00 | 100.00 | 100.00 | 91.00 | 100.00 (timeout) | 100.00 | 86.25 | 96.75 | 96.75 | 6/7 | 124.2 | 96.0 |
 | [LuceLoop 26B Fast](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-luceloop-26b) | macOS Apple Silicon | 100.00 | 100.00 | 95.00 | 80.00 | 100.00 | 100.00 | 100.00 | 96.43 | 96.43 | 7/7 | 91.2 | 59.2 |
-| [Ornith 1.5 35B-A3B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-ornith-15-35b) | macOS Apple Silicon | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — (queued) | — | — | 0/7 | — | — |
-| [MiniCPM5-15B-A2.5B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-minicpm5-15b) | macOS Apple Silicon | 15.00 (timeout) | 100.00 (timeout) | 25.00 (timeout) | 0.00 (timeout) | 100.00 (incomplete) | — (queued) | 0.00 (timeout) | — | — | 0/7 | 36.8 | — |
+| [Ornith 1.5 35B-A3B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-ornith-15-35b) | macOS Apple Silicon | 15.00 | 100.00 | 100.00 (incomplete) | 72.00 | 100.00 | — (queued) | — (queued) | — | — | 4/7 | 68.4 | 57.4 |
+| [MiniCPM5-15B-A2.5B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-minicpm5-15b) | macOS Apple Silicon | 15.00 (timeout) | 100.00 (timeout) | 25.00 (timeout) | 0.00 (timeout) | 100.00 (incomplete) | 50.00 (timeout) | 0.00 (timeout) | 41.43 | 41.43 | 0/7 | 35.5 | — |
 | [Muse Glimmer 1.5 30B](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#mac-muse-glimmer-15) | macOS Apple Silicon | 100.00 | 100.00 | 100.00 | 95.00 | 100.00 | 100.00 | 84.21 | 97.03 | 97.03 | 7/7 | 30.8 | 20.6 |
 
 ## Extended and secondary results
@@ -38,5 +38,7 @@ First-pass scores use the shared time and tool-turn budgets. Each category gives
 | DeepSeek V4.1 Flash 1214 | dashboards | extended | timeout | 0.00 | 930.2 | [Receipt](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/deepseek-1214/dashboards/extended-fresh-900s/receipt.json) |
 | MiniCPM5-15B-A2.5B | agentic | secondary | incomplete | 25.00 | 105.3 | [Receipt](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/agentic/secondary-updater-interrupted/receipt.json) |
 | MiniCPM5-15B-A2.5B | dashboards | secondary | blocked | — | 1.5 | [Receipt](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/mac-minicpm5-15b/dashboards/secondary-launch-interrupted/receipt.json) |
+
+[Supplemental coding contract audit and reproducible guarded-CLI diagnostic](coding-diagnostic/README.md).
 
 Objective rubric and prompts are in [the benchmark suite](../../benchmarks/capability-showdown/README.md). The model cards include full measured timing, native tool counts, artifact files, and separately scored rendered design reviews. All synthetic inputs are published.

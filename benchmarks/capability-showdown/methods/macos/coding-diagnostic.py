@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Supplemental MiniCPM coding diagnostic. Never changes the recorded primary grade."""
+"""Supplemental pure-function coding diagnostic for observed guarded demos. Never changes the recorded primary grade."""
 import argparse
 import ast
 import hashlib
@@ -20,6 +20,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--grader", type=Path, required=True)
+    parser.add_argument("--candidate", choices=("minicpm", "ornith"), default="minicpm")
     args = parser.parse_args()
     root = args.run_dir.resolve()
     grader = args.grader.resolve()
@@ -30,8 +31,13 @@ def main():
     text = source.read_text()
     tree = ast.parse(text)
     functions = [node for node in tree.body if isinstance(node, ast.FunctionDef)]
-    if [node.name for node in functions] != ["_is_int", "_is_valid_event", "reconcile"]:
-        raise ValueError("Diagnostic applies only to the three expected MiniCPM functions")
+    expected_functions = {"minicpm": ["_is_int", "_is_valid_event", "reconcile"],
+                          "ornith": ["_is_int", "_initial_stock", "_parse_event", "reconcile"]}[args.candidate]
+    if [node.name for node in functions] != expected_functions:
+        raise ValueError("Diagnostic applies only to the exact observed candidate functions")
+    if args.candidate == "ornith":
+        if any(isinstance(node, ast.Name) and node.id == "deepcopy" for fn in functions for node in ast.walk(fn)):
+            raise ValueError("Expected unused deepcopy import")
     extracted = "\n\n".join(ast.get_source_segment(text, node) for node in functions)
     tests = [dict(name=name, initial=initial, events=events,
                   expected=suite.reference(initial, events))
@@ -50,10 +56,14 @@ def main():
                                env={"PATH": os.defpath, "LANG": "C.UTF-8", "PYTHONNOUSERSITE": "1"})
     completed.check_returncode()
     outcomes = json.loads(completed.stdout)
+    method = ("AST extraction preserves all three original top-level function source segments unchanged. Removed only module docstring, unused json import and __main__ demonstration (which opens example.json). The frozen coding worker ran original 12 hidden tests with its existing restricted AST/builtins and OS read/write/network restrictions." if args.candidate=="minicpm" else
+              "AST extraction preserves all four original top-level function source segments unchanged. Removed only module docstring, unused deepcopy import, and guarded __main__ CLI demonstration which imports json/sys and opens an input file. The frozen coding worker ran original 12 hidden tests with its existing restricted AST/builtins and OS read/write/network restrictions.")
+    explanation = ("Original full-file artifact remains rejected by the fixed coding grader due to disallowed import and file I/O in the standalone demonstration. This diagnostic isolates pure reconciliation behavior and does not replace any first-pass grade." if args.candidate=="minicpm" else
+                   "Original full-file artifact remains rejected by the fixed coding grader due to disallowed json/sys imports and file I/O inside the guarded CLI demonstration. This diagnostic isolates pure reconciliation behavior and does not replace any first-pass grade.")
     report = {
         "schema_version": 1,
         "scope": "Supplemental diagnostic excluded from original objective score and rankings",
-        "method": "AST extraction preserves all three original top-level function source segments unchanged. Removed only module docstring, unused json import and __main__ demonstration (which opens example.json). The frozen coding worker ran original 12 hidden tests with its existing restricted AST/builtins and OS read/write/network restrictions.",
+        "method": method,
         "source_sha256": sha256(source.read_bytes()),
         "extracted_functions_sha256": sha256(extracted.encode()),
         "grader_sha256": sha256(grader.read_bytes()),
@@ -62,7 +72,7 @@ def main():
         "hidden_tests_passed": sum(bool(item["correct"]) for item in outcomes),
         "immutability_tests_passed": sum(bool(item["immutable"]) for item in outcomes),
         "total_tests": len(outcomes),
-        "explanation": "Original full-file artifact remains rejected by the fixed coding grader due to disallowed import and file I/O in the standalone demonstration. This diagnostic isolates pure reconciliation behavior and does not replace any first-pass grade."
+        "explanation": explanation
     }
     print(json.dumps(report, indent=2))
 

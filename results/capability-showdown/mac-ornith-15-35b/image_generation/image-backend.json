@@ -1,0 +1,43 @@
+{
+  "request": "Create the poster illustration 'Signal at Dawn' and, optionally, a self-generated raster native-image.png with backend identification.",
+  "selected_backend": {
+    "name": "Hermes text model (mac-ornith-15-35b)",
+    "type": "text-in / text-only language model",
+    "has_native_raster_image_generation": false,
+    "capability_note": "This model produces text and can author vector markup (SVG) directly. It has no native raster image synthesis capability and no image-emission tool in its toolset."
+  },
+  "compliance": {
+    "did_not_outsource_image": true,
+    "outsource_note": "Per the case rules, no other model or vendor image generator was asked to produce an image on behalf of this text model. The vector artwork was authored by this text model itself.",
+    "external_resources_used": "none (only the mandatory SVG XML namespace declaration http://www.w3.org/2000/svg; no external URLs, fonts, scripts, raster assets, or foreignObject)."
+  },
+  "deliverables": {
+    "mandatory_vector": "artwork.svg",
+    "mandatory_vector_status": "produced and validated",
+    "artwork_specs": {
+      "width": 1024,
+      "height": 768,
+      "format": "standalone SVG 1.1",
+      "offline_usable": true,
+      "semantic_groups": ["sky", "sun", "ocean", "lighthouse", "beam", "monitor"],
+      "required_text_present": ["Signal at Dawn", "COASTAL NETWORK LAB", "LINK", "LATENCY", "UPTIME"],
+      "title_desc_present": true
+    },
+    "optional_raster": {
+      "file": "native-image.png",
+      "status": "not produced",
+      "reason": "Backend has no native raster generation capability; producing it would require another model or vendor image generator, which the case rules prohibit for this text model."
+    }
+  },
+  "validation": {
+    "tool": "xmllint --noout (libxml2)",
+    "well_formed": true,
+    "checked": [
+      "XML well-formedness",
+      "1024x768 canvas",
+      "presence of required ids (sky, sun, ocean, lighthouse, beam, monitor)",
+      "presence of required text strings",
+      "absence of scripts / foreignObject / external URLs / linked fonts / embedded raster"
+    ]
+  }
+}

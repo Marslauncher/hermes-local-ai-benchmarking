@@ -1603,6 +1603,47 @@ def dec20_gen6_rows():
     return [row], [cohort]
 
 
+def dec20_gen6_native_rows():
+    filename = "architecture-sweep/dec20-mac-a-selfforge-gen6-native-acceptance.json"
+    if not (ROOT / "results" / filename).is_file():
+        return [], []
+    report = result_file(filename)
+    inventory = ("dec20-gen6-native-inventory", "Mac A SelfForge Gen6 native inventory case",
+                 "Native Hermes independent inventory acceptance, Low. Decode is engine-generated tokens over engine decode wall time, including all generated reasoning.")
+    dependency = ("dec20-gen6-native-dependency", "Mac A SelfForge Gen6 native dependency case · Low / High",
+                  "Same fixture in fresh independent native runs. Low failed independent acceptance; High with 20 turns passed code/delegation but final event exited1. Fresh High recovery with 36-turn cap fully passed. Measured decode is not a pass criterion.")
+    method = "docs/model-48h-dec20.md#mac-a-selfforge-gen6-native-acceptance-and-fleet"
+    rows = []
+    for trial, effort, variant, cohort in ((report["low"]["trials"][0], "Low", "low", inventory),
+                                           (report["low"]["trials"][1], "Low", "low", dependency),
+                                           (report["high_dependency_stages_recovery"], "High · 20-turn cap", "high20", dependency),
+                                           (report["high_dependency_stages_36_turn_recovery"], "High · 36-turn cap", "high36", dependency)):
+        metrics = trial["splash_metrics_delta"]
+        rate = metrics["decode_output_tokens"] / (metrics["decode_wall_ms"] / 1000)
+        measurement = cell(rate, "Varied multi-turn input", 1,
+                           note=f"Native full outcome {'passed' if trial['passed'] else 'failed'}; independent acceptance {trial['independent_acceptance']}; delegation {trial['delegation_verified']}.")
+        rows.append(comparison_row(f"{cohort[0]}-{variant}", (report["model"], "selfforge-35b-gen6-gguf"),
+                                   f"Splash 1.9.0 · DFlash2 · Hermes {effort}", report["host"], cohort[0],
+                                   {"variable": measurement}, filename, method))
+    return rows, [inventory, dependency]
+
+
+def dec20_windows_muse_medium_rows():
+    cohort = ("dec20-windows-muse-medium-graph-default", "Both RTX 3090s · Atomic standard Muse Medium32, graph defaults",
+              "Exact standard Q4_K_M, b13526 CUDA12.4, verified Medium32, Q4 KV 64,000 slot, no draft, runtime-default graph/cache environment. Both have CUDA model weight plus host model buffer. Three repeats per input tier. The 128-token short samples are generated reasoning without visible code; separate 1,024-output recall passed.")
+    rows = []
+    for host in ("a", "b"):
+        filename = f"architecture-sweep/dec20-windows-{host}-atomic-muse-standard-medium-graph-default.json"
+        if not (ROOT / "results" / filename).is_file():
+            continue
+        report = result_file(filename)
+        rows.append(comparison_row(f"{cohort[0]}-{host}", ("Muse Glimmer 1.5 30B · Atomic standard Q4_K_M", "muse-atomic-standard-q4-k-m"),
+                                   "llama.cpp b13526 · Medium32 · graphs default · Q4 KV · GPU + host RAM", report["route"]["host"], cohort[0],
+                                   standard_api_results(report["shared"]), filename, "docs/model-48h-dec20.md#matched-windows-atomic-standard-medium32",
+                                   note="128-token responses were reasoning only; separate 1,024-output recall passed."))
+    return rows, [cohort] if rows else []
+
+
 def dec20_windows_b_graph_rows():
     cohort = ("dec20-windows-b-graph-default-control", "Windows B matched bare Xylolabs graph environment controls",
               "Exact same Xylolabs target and llama.cpp CUDA binary, 64,000 slot, Q4 KV, no draft, fully CUDA target/KV, three shared-code repeats each tier. Both original environment disabling CUDA graphs and MoE cache-in-graph and the native defaults are measured. This is a recovery diagnostic; the graph-default quality/native suite is separate.")
@@ -1768,7 +1809,11 @@ def build():
     rows.extend(gen6_rows)
     graph_rows, graph_cohorts = dec20_windows_b_graph_rows()
     rows.extend(graph_rows)
-    cohorts = (*cohorts, *evening_cohorts, *pi_cohorts, *windows_pi_cohorts, *atomic_muse_cohorts, *windows_atomic_cohorts, *gen6_cohorts, *graph_cohorts)
+    gen6_native_rows, gen6_native_cohorts = dec20_gen6_native_rows()
+    rows.extend(gen6_native_rows)
+    windows_muse_medium_rows, windows_muse_medium_cohorts = dec20_windows_muse_medium_rows()
+    rows.extend(windows_muse_medium_rows)
+    cohorts = (*cohorts, *evening_cohorts, *pi_cohorts, *windows_pi_cohorts, *atomic_muse_cohorts, *windows_atomic_cohorts, *gen6_cohorts, *graph_cohorts, *gen6_native_cohorts, *windows_muse_medium_cohorts)
     used_tiers = {tier for row in rows for tier in row["results"]}
     return {
         "intro": INTRO,

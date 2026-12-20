@@ -657,6 +657,21 @@
       "id": "dec20-windows-b-graph-default-control",
       "label": "Windows B matched bare Xylolabs graph environment controls",
       "description": "Exact same Xylolabs target and llama.cpp CUDA binary, 64,000 slot, Q4 KV, no draft, fully CUDA target/KV, three shared-code repeats each tier. Both original environment disabling CUDA graphs and MoE cache-in-graph and the native defaults are measured. This is a recovery diagnostic; the graph-default quality/native suite is separate."
+    },
+    {
+      "id": "dec20-gen6-native-inventory",
+      "label": "Mac A SelfForge Gen6 native inventory case",
+      "description": "Native Hermes independent inventory acceptance, Low. Decode is engine-generated tokens over engine decode wall time, including all generated reasoning."
+    },
+    {
+      "id": "dec20-gen6-native-dependency",
+      "label": "Mac A SelfForge Gen6 native dependency case · Low / High",
+      "description": "Same fixture in fresh independent native runs. Low failed independent acceptance; High with 20 turns passed code/delegation but final event exited1. Fresh High recovery with 36-turn cap fully passed. Measured decode is not a pass criterion."
+    },
+    {
+      "id": "dec20-windows-muse-medium-graph-default",
+      "label": "Both RTX 3090s · Atomic standard Muse Medium32, graph defaults",
+      "description": "Exact standard Q4_K_M, b13526 CUDA12.4, verified Medium32, Q4 KV 64,000 slot, no draft, runtime-default graph/cache environment. Both have CUDA model weight plus host model buffer. Three repeats per input tier. The 128-token short samples are generated reasoning without visible code; separate 1,024-output recall passed."
     }
   ],
   "rows": [
@@ -11494,6 +11509,176 @@
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#windows-b-matched-cuda-graph-diagnostic"
       }
+    },
+    {
+      "id": "dec20-gen6-native-inventory-low",
+      "model": "SelfForge-35B Gen6 · Q4_K_M",
+      "modelId": "selfforge-35b-gen6-gguf",
+      "run": "Splash 1.9.0 · DFlash2 · Hermes Low",
+      "host": "Mac A",
+      "cohort": "dec20-gen6-native-inventory",
+      "results": {
+        "variable": {
+          "decode": 143.715761,
+          "input": "Varied multi-turn input",
+          "samples": 1,
+          "note": "Native full outcome passed; independent acceptance True; delegation None."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-mac-a-selfforge-gen6-native-acceptance.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-selfforge-gen6-native-acceptance-and-fleet"
+      }
+    },
+    {
+      "id": "dec20-gen6-native-dependency-low",
+      "model": "SelfForge-35B Gen6 · Q4_K_M",
+      "modelId": "selfforge-35b-gen6-gguf",
+      "run": "Splash 1.9.0 · DFlash2 · Hermes Low",
+      "host": "Mac A",
+      "cohort": "dec20-gen6-native-dependency",
+      "results": {
+        "variable": {
+          "decode": 162.349778,
+          "input": "Varied multi-turn input",
+          "samples": 1,
+          "note": "Native full outcome failed; independent acceptance False; delegation True."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-mac-a-selfforge-gen6-native-acceptance.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-selfforge-gen6-native-acceptance-and-fleet"
+      }
+    },
+    {
+      "id": "dec20-gen6-native-dependency-high20",
+      "model": "SelfForge-35B Gen6 · Q4_K_M",
+      "modelId": "selfforge-35b-gen6-gguf",
+      "run": "Splash 1.9.0 · DFlash2 · Hermes High · 20-turn cap",
+      "host": "Mac A",
+      "cohort": "dec20-gen6-native-dependency",
+      "results": {
+        "variable": {
+          "decode": 129.968858,
+          "input": "Varied multi-turn input",
+          "samples": 1,
+          "note": "Native full outcome failed; independent acceptance True; delegation True."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-mac-a-selfforge-gen6-native-acceptance.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-selfforge-gen6-native-acceptance-and-fleet"
+      }
+    },
+    {
+      "id": "dec20-gen6-native-dependency-high36",
+      "model": "SelfForge-35B Gen6 · Q4_K_M",
+      "modelId": "selfforge-35b-gen6-gguf",
+      "run": "Splash 1.9.0 · DFlash2 · Hermes High · 36-turn cap",
+      "host": "Mac A",
+      "cohort": "dec20-gen6-native-dependency",
+      "results": {
+        "variable": {
+          "decode": 141.440727,
+          "input": "Varied multi-turn input",
+          "samples": 1,
+          "note": "Native full outcome passed; independent acceptance True; delegation True."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-mac-a-selfforge-gen6-native-acceptance.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-selfforge-gen6-native-acceptance-and-fleet"
+      }
+    },
+    {
+      "id": "dec20-windows-muse-medium-graph-default-a",
+      "model": "Muse Glimmer 1.5 30B · Atomic standard Q4_K_M",
+      "modelId": "muse-atomic-standard-q4-k-m",
+      "run": "llama.cpp b13526 · Medium32 · graphs default · Q4 KV · GPU + host RAM",
+      "host": "Windows 3090 A",
+      "cohort": "dec20-windows-muse-medium-graph-default",
+      "results": {
+        "1k": {
+          "decode": 44.18,
+          "input": "506–512",
+          "samples": 3,
+          "cache": "145 cached"
+        },
+        "3k": {
+          "decode": 42.13,
+          "input": "2,617–2,619",
+          "samples": 3,
+          "cache": "145 cached"
+        },
+        "10k": {
+          "decode": 42.45,
+          "input": "8,720–8,722",
+          "samples": 3,
+          "cache": "145 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-windows-a-atomic-muse-standard-medium-graph-default.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#matched-windows-atomic-standard-medium32"
+      },
+      "note": "128-token responses were reasoning only; separate 1,024-output recall passed."
+    },
+    {
+      "id": "dec20-windows-muse-medium-graph-default-b",
+      "model": "Muse Glimmer 1.5 30B · Atomic standard Q4_K_M",
+      "modelId": "muse-atomic-standard-q4-k-m",
+      "run": "llama.cpp b13526 · Medium32 · graphs default · Q4 KV · GPU + host RAM",
+      "host": "Windows 3090 B",
+      "cohort": "dec20-windows-muse-medium-graph-default",
+      "results": {
+        "1k": {
+          "decode": 44.31,
+          "input": "504–508",
+          "samples": 3,
+          "cache": "145 cached"
+        },
+        "3k": {
+          "decode": 43.24,
+          "input": "2,616–2,617",
+          "samples": 3,
+          "cache": "145 cached"
+        },
+        "10k": {
+          "decode": 42.24,
+          "input": "8,719–8,722",
+          "samples": 3,
+          "cache": "145 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-windows-b-atomic-muse-standard-medium-graph-default.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#matched-windows-atomic-standard-medium32"
+      },
+      "note": "128-token responses were reasoning only; separate 1,024-output recall passed."
     }
   ]
 }

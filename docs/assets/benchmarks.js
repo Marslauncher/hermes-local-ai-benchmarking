@@ -7,6 +7,7 @@ const modelManifest = `${repository}/blob/main/benchmarks/model-manifest.json`;
 const searchInput = document.querySelector("#benchmark-search");
 const searchLabel = document.querySelector('label[for="benchmark-search"]');
 const view = document.querySelector("#benchmark-view");
+const intelligenceLanding = document.querySelector("#intelligence-landing");
 const recommendationPanel = document.querySelector("#benchmark-recommendation");
 const status = document.querySelector("#status");
 const methodology = document.querySelector("#methodology-link");
@@ -776,12 +777,73 @@ function renderRecommendation(suite) {
   );
 }
 
+function renderIntelligenceLanding(suite) {
+  const data = suites.get("intelligence");
+  intelligenceLanding.hidden = !data || !["overview", "master-comparison"].includes(suite) || Boolean(query.trim());
+  if (intelligenceLanding.hidden || intelligenceLanding.hasChildNodes()) return;
+
+  const heading = element("h2", "", "Intelligence and real-world capability");
+  heading.id = "intelligence-landing-heading";
+  const description = element("p", "intelligence-landing-description", "Measured model accuracy, generated-token speed and native Hermes task grades across the standalone fleet.");
+  const links = element("nav", "intelligence-discovery-links");
+  links.setAttribute("aria-label", "Intelligence benchmark evidence");
+  links.append(evidenceLink("Full intelligence scorecard", "#intelligence"),
+    evidenceLink("Native Hermes grades", "#intelligence/native-hermes-intelligence"),
+    evidenceLink("Fleet coverage and remaining tests", "#intelligence/fleet-model-update-progress"),
+    evidenceLink("Scoring methodology", data.methodology, true));
+  intelligenceLanding.append(heading, description, links);
+
+  const coverage = data.tables.find(table => table.id === "fleet-model-update-progress");
+  const total = coverage?.rows.find(row => row[0]?.text === "Fleet total");
+  if (total) {
+    intelligenceLanding.append(element("p", "intelligence-coverage-summary",
+      `${total[1].text} repository–system records · ${total[2].text} full matrices complete · ${total[3].text} partial observed · ${total[4].text} blocked or unsupported · ${total[5].text} pending or staging. Comprehensive intelligence coverage remains in progress.`));
+  }
+
+  const academic = data.tables.find(table => table.id === "weighted-intelligence-summary");
+  if (academic) {
+    const columns = ["Model", "Host", "Reasoning", "Pilot aggregate (unweighted %)", "Median generated decode (tok/s)"];
+    const indices = columns.map(column => academic.columns.indexOf(column));
+    if (indices.every(index => index >= 0)) {
+      const rows = academic.rows.filter(row => typeof row[indices[3]]?.sort === "number" && row[indices[3]]?.detail?.includes("/54 selected pilot cases"))
+        .map(row => indices.map(index => {
+          const cell = { ...row[index] };
+          delete cell.rateMarker;
+          return cell;
+        }))
+        .sort((a, b) => collator.compare(a[1].text, b[1].text) || collator.compare(a[0].text, b[0].text));
+      if (rows.length) {
+        const table = { id: "landing-pilot-summary", title: "Completed 54-case direct pilots", columns: ["Model", "Host", "Reasoning", "Pilot accuracy (%)", "Median generated decode (tok/s)"], rows, rowHeaders: true };
+        intelligenceLanding.append(element("h3", "", table.title), createTable(table, rows, "intelligence/landing-pilot-summary"));
+      }
+    }
+  }
+
+  const native = data.tables.find(table => table.id === "native-hermes-intelligence");
+  if (native) {
+    const attemptedIndex = native.columns.indexOf("Full attempted mean (/100)");
+    const completedRoutes = attemptedIndex >= 0 ? native.rows.filter(row => row[0]?.detail && typeof row[attemptedIndex]?.sort === "number") : [];
+    if (completedRoutes.length) {
+      const results = element("ul", "intelligence-native-summary");
+      for (const row of completedRoutes) {
+        const item = element("li");
+        item.append(element("strong", "", `${row[attemptedIndex].text}/100`),
+          document.createTextNode(` · ${row[0].text} on ${row[1].text}`));
+        results.append(item);
+      }
+      intelligenceLanding.append(element("h3", "", "Completed seven-workload native attempts"), results);
+    }
+  }
+  intelligenceLanding.append(element("p", "intelligence-landing-note", "Each pilot uses the same fixed questions, with the measured reasoning and runtime shown. These sampled scores are separate from full weighted intelligence coverage."));
+}
+
 function render() {
   if (!suites.size) return;
   const route = readRoute();
   if (["overview", "master-comparison"].includes(route.suite) && masterComparison.state === "idle") {
     void loadMasterComparison();
   }
+  renderIntelligenceLanding(route.suite);
   renderRecommendation(route.suite);
   updateNavigation(route.suite);
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -805,18 +867,6 @@ function render() {
   const suite = suites.get(route.suite);
   const fragment = document.createDocumentFragment();
   if (suite.id === "overview") {
-    if (suites.has("intelligence")) {
-      const intelligence = element("section", "intelligence-discovery");
-      intelligence.append(element("h2", "", "Model intelligence and real-world capability"),
-        element("p", "", "Measured academic accuracy and native Hermes task grades. A weighted intelligence total needs full matched coverage across ten categories; incomplete and blocked trials stay visible."));
-      const evidence = element("div", "intelligence-discovery-links");
-      evidence.append(evidenceLink("Intelligence scorecard and raw measurements", "#intelligence"),
-        evidenceLink("Updated model coverage across the fleet", "#intelligence/fleet-model-update-coverage"),
-        evidenceLink("Scoring methodology", suites.get("intelligence").methodology, true),
-        evidenceLink("Full Hermes capability comparison", "./capability-showdown/"));
-      intelligence.append(evidence);
-      fragment.append(intelligence);
-    }
     const featuredLink = element("p", "master-discovery");
     featuredLink.append(evidenceLink("Compare decode speed across context windows", "#master-comparison"));
     fragment.append(featuredLink);
@@ -853,6 +903,7 @@ function orderOverview(tables, featured) {
 }
 
 function configure(data, intelligence) {
+  intelligenceLanding.replaceChildren();
   const featuredIntelligence = intelligence?.tables.filter(table => ["weighted-intelligence-summary", "native-hermes-intelligence"].includes(table.id)) ?? [];
   sourceSuites = data.suites.map(suite => suite.id === "overview"
     ? { ...suite, tables: orderOverview([...featuredIntelligence, ...suite.tables], data.featured ?? []) }

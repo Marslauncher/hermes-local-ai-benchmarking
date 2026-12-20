@@ -177,6 +177,8 @@ async function main() {
 
   await viewport(1600, 900);
   await openPage(base, pages[0]);
+  await eventually(`!document.querySelector('#intelligence-landing').hidden && !!document.querySelector('#intelligence-landing table tbody tr')`, 'master: landing intelligence visible');
+  assert.ok(await evaluate(`document.querySelector('#intelligence-landing').getBoundingClientRect().top < document.querySelector('main h1').getBoundingClientRect().top`), 'master: intelligence shown before general title');
   await appearance('dark', 'blue', 'compact');
   await eventually(`document.documentElement.dataset.uiTheme === 'dark' && document.documentElement.dataset.uiAccent === 'blue' && document.documentElement.dataset.uiDensity === 'compact'`, 'custom preferences');
   for (const page of pages) {
@@ -245,6 +247,9 @@ async function main() {
   const intelligenceData = JSON.parse(await readFile(join(docs, 'assets', 'intelligence-scorecard.json'), 'utf8'));
   const intelligenceSummary = intelligenceData.tables.find(table => table.id === 'weighted-intelligence-summary');
   const nativeSummary = intelligenceData.tables.find(table => table.id === 'native-hermes-intelligence');
+  const fleetTotal = intelligenceData.tables.find(table => table.id === 'fleet-model-update-progress').rows.find(row => row[0].text === 'Fleet total');
+  const pilotIndex = intelligenceSummary.columns.indexOf('Pilot aggregate (unweighted %)');
+  const completedPilots = intelligenceSummary.rows.filter(row => typeof row[pilotIndex]?.sort === 'number' && row[pilotIndex]?.detail?.includes('/54 selected pilot cases')).length;
   for (const suite of ['overview', 'intelligence']) {
     await viewport(1600,900);
     const page = {key:'overview',path:`#${suite}`,ready:'.comparison table tbody tr'};
@@ -253,6 +258,13 @@ async function main() {
     assert.equal(await evaluate(`document.querySelector('#benchmark-view .comparison').id`),`${suite}/weighted-intelligence-summary`,`${suite}: intelligence table first`);
     assert.equal(await evaluate(`document.getElementById('${suite}/weighted-intelligence-summary').querySelectorAll('tbody tr:not(.comparison-group)').length`), intelligenceSummary.rows.length, `${suite}: all intelligence routes rendered`);
     assert.equal(await evaluate(`document.getElementById('${suite}/native-hermes-intelligence').querySelectorAll('tbody tr').length`), nativeSummary.rows.length, `${suite}: all native routes rendered`);
+    if (suite === 'overview') {
+      assert.ok(await evaluate(`!document.querySelector('#intelligence-landing').hidden && document.querySelector('#intelligence-landing').getBoundingClientRect().top < document.querySelector('main h1').getBoundingClientRect().top`), 'overview: visible landing heading precedes general title');
+      assert.equal(await evaluate(`document.querySelectorAll('#intelligence-landing table tbody tr').length`), completedPilots, 'overview: every completed pilot appears on landing');
+      assert.ok(await evaluate(`document.querySelector('#intelligence-landing a[href$="#intelligence"]') && document.querySelector('#intelligence-landing .intelligence-coverage-summary').innerText.includes(${JSON.stringify(`${fleetTotal[1].text} repository–system records`)})`), 'overview: scorecard link and coverage counts visible');
+    } else {
+      assert.ok(await evaluate(`document.querySelector('#intelligence-landing').hidden`), 'intelligence detail does not repeat landing summary');
+    }
     const first = `document.getElementById('${suite}/weighted-intelligence-summary').querySelector('thead button.sort-control')`;
     await evaluate(`${first}.click()`);
     assert.ok(await evaluate(`${first}.closest('th').hasAttribute('aria-sort')`),`${suite}: intelligence sort works`);
@@ -261,6 +273,7 @@ async function main() {
     await viewport(390,844);
     const mobile = await inspectPage(page,`${suite}: intelligence mobile`);
     assert.ok(mobile.overflowingTables > 0,`${suite}: intelligence tables scroll locally`);
+    if (suite === 'overview') assert.ok(await evaluate(`!document.querySelector('#intelligence-landing').hidden && document.querySelector('#intelligence-landing .table-overflow').scrollWidth >= document.querySelector('#intelligence-landing .table-overflow').clientWidth`), 'overview: landing table scrolls locally on mobile');
     await capture(`${suite}-intelligence-mobile`);
   }
   await viewport(1600,900);

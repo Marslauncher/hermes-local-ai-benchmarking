@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "host": "Mac A",
+  "model": "SelfForge-35B Gen6 \u00b7 Q4_K_M",
+  "model_revision": "96259d20f8aeee94ae5694587c353a9c1cbf81fc",
+  "runtime": "Splash1.9.0 + Inco Qwen4 DFlash2",
+  "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
+  "context_tokens": 65536,
+  "kv": "INT8",
+  "expert_budget_gib": 12,
+  "disk_cache_gib": 0,
+  "low": {
+    "structured_tool_round_trip": true,
+    "trials": [
+      {
+        "case": "inventory",
+        "fixture": "inventory",
+        "wall_s": 17.532,
+        "passed": true,
+        "timed_out": false,
+        "hermes_exit_code": 0,
+        "hermes_final_event_exit_code": 0,
+        "implementation_changed": true,
+        "fixture_preserved": true,
+        "extra_files": 0,
+        "visible_tests": true,
+        "independent_acceptance": true,
+        "delegation_verified": null,
+        "tool_calls": {
+          "patch": 2,
+          "read_file": 2,
+          "search_files": 1,
+          "terminal": 2
+        },
+        "successful_tool_results": {
+          "patch": 2,
+          "read_file": 2,
+          "search_files": 1,
+          "terminal": 2
+        },
+        "hermes_final_event_tokens": {
+          "input": 38922,
+          "output": 884,
+          "total": 39806,
+          "cache_read": 32896,
+          "cache_write": 0
+        },
+        "hermes_persisted_usage": {
+          "parent_sessions": 1,
+          "child_sessions": 0,
+          "models_recorded": [
+            "mac-ai-qwen4"
+          ],
+          "input_tokens": 6026,
+          "generated_tokens": 884,
+          "reasoning_tokens": 0,
+          "api_calls": 7,
+          "child_receipt_in_transcript": null
+        },
+        "splash_metrics_delta": {
+          "prefill_input_tokens": 6026.0,
+          "decode_output_tokens": 884.0,
+          "decode_wall_ms": 6151.0303,
+          "proposed_draft_tokens": 882.0,
+          "accepted_draft_tokens": 656.0,
+          "draft_acceptance_percent": 74.38
+        }
+      },
+      {
+        "case": "dependency-stages",
+        "fixture": "dependency-stages",
+        "wall_s": 44.399,
+        "passed": false,
+        "timed_out": false,
+        "hermes_exit_code": 1,
+        "hermes_final_event_exit_code": 1,
+        "implementation_changed": true,
+        "fixture_preserved": true,
+        "extra_files": 0,
+        "visible_tests": false,
+        "independent_acceptance": false,
+        "delegation_verified": true,
+        "tool_calls": {
+          "delegate_task": 1,
+          "patch": 11,
+          "read_file": 5,
+          "terminal": 6
+        },
+        "successful_tool_results": {
+          "delegate_task": 1,
+          "patch": 11,
+          "read_file": 5,
+          "terminal": 1
+        },
+        "hermes_final_event_tokens": {
+          "input": 217989,
+          "output": 3369,
+          "total": 221358,
+          "cache_read": 204800,
+          "cache_write": 0
+        },
+        "hermes_persisted_usage": {
+          "parent_sessions": 1,
+          "child_sessions": 1,
+          "models_recorded": [
+            "mac-ai-qwen4"
+          ],
+          "input_tokens": 18068,
+          "generated_tokens": 3527,
+          "reasoning_tokens": 0,
+          "api_calls": 22,
+          "child_receipt_in_transcript": true
+        },
+        "splash_metrics_delta": {
+          "prefill_input_tokens": 18404.0,
+          "decode_output_tokens": 3777.0,
+          "decode_wall_ms": 23264.5837,
+          "proposed_draft_tokens": 3530.0,
+          "accepted_draft_tokens": 2988.0,
+          "draft_acceptance_percent": 84.65
+        }
+      }
+    ]
+  },
+  "high_dependency_stages_recovery": {
+    "fixture": "dependency-stages",
+    "wall_s": 73.949,
+    "passed": false,
+    "timed_out": false,
+    "hermes_exit_code": 1,
+    "hermes_final_event_exit_code": 1,
+    "implementation_changed": true,
+    "fixture_preserved": true,
+    "extra_files": 0,
+    "visible_tests": true,
+    "independent_acceptance": true,
+    "delegation_verified": true,
+    "tool_calls": {
+      "delegate_task": 1,
+      "patch": 5,
+      "read_file": 7,
+      "terminal": 9,
+      "write_file": 2
+    },
+    "successful_tool_results": {
+      "delegate_task": 1,
+      "patch": 5,
+      "read_file": 3,
+      "terminal": 1,
+      "write_file": 2
+    },
+    "hermes_final_event_tokens": {
+      "input": 234256,
+      "output": 6233,
+      "total": 240489,
+      "cache_read": 223360,
+      "cache_write": 0
+    },
+    "hermes_persisted_usage": {
+      "parent_sessions": 1,
+      "child_sessions": 1,
+      "models_recorded": [
+        "mac-ai-qwen4"
+      ],
+      "input_tokens": 15994,
+      "generated_tokens": 6448,
+      "reasoning_tokens": 3068,
+      "api_calls": 22,
+      "child_receipt_in_transcript": true
+    },
+    "splash_metrics_delta": {
+      "prefill_input_tokens": 16341.0,
+      "decode_output_tokens": 6889.0,
+      "decode_wall_ms": 53005.0051,
+      "proposed_draft_tokens": 7041.0,
+      "accepted_draft_tokens": 4718.0,
+      "draft_acceptance_percent": 67.01
+    },
+    "observed_harness_tool_turn_limit": 20,
+    "final_exit_reason": "Hermes tool-turn limit at 20; implementation checks and native delegation passed, complete task outcome failed."
+  },
+  "scope": "Original Low native acceptance and independent fresh High recovery retained separately. Low inventory passed; Low dependency-stages verified actual delegation but failed independent acceptance. High dependency-stages visible and independent acceptance passed and delegation verified, but CLI/final-event exit1 means full native harness outcome remains failed. No success manufactured from partial recovery. Subsequent independent fresh High recovery with explicit 36-turn cap reached successful exit and all independent acceptance/delegation checks. Earlier Low and High20 failures remain.",
+  "high_dependency_stages_36_turn_recovery": {
+    "fixture": "dependency-stages",
+    "wall_s": 39.692,
+    "passed": true,
+    "timed_out": false,
+    "hermes_exit_code": 0,
+    "hermes_final_event_exit_code": 0,
+    "implementation_changed": true,
+    "fixture_preserved": true,
+    "extra_files": 0,
+    "visible_tests": true,
+    "independent_acceptance": true,
+    "delegation_verified": true,
+    "tool_calls": {
+      "delegate_task": 1,
+      "patch": 3,
+      "terminal": 6,
+      "write_file": 1
+    },
+    "successful_tool_results": {
+      "delegate_task": 1,
+      "patch": 2,
+      "terminal": 4,
+      "write_file": 1
+    },
+    "hermes_final_event_tokens": {
+      "input": 96288,
+      "output": 3209,
+      "total": 99497,
+      "cache_read": 86848,
+      "cache_write": 0
+    },
+    "hermes_persisted_usage": {
+      "parent_sessions": 1,
+      "child_sessions": 1,
+      "models_recorded": [
+        "mac-ai-qwen4"
+      ],
+      "input_tokens": 14573,
+      "generated_tokens": 3314,
+      "reasoning_tokens": 643,
+      "api_calls": 13,
+      "child_receipt_in_transcript": true
+    },
+    "splash_metrics_delta": {
+      "prefill_input_tokens": 14573.0,
+      "decode_output_tokens": 3314.0,
+      "decode_wall_ms": 23430.3094,
+      "proposed_draft_tokens": 3280.0,
+      "accepted_draft_tokens": 2414.0,
+      "draft_acceptance_percent": 73.6
+    },
+    "configured_max_tool_turns": 36
+  }
+}

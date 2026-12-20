@@ -32,7 +32,7 @@ def same_protocol(route, receipt, level, protocol):
         raise ValueError(f"{route['id']} {level}: unknown raw panel digest")
 
 
-def measured(route, receipt, path, level, protocol, verification):
+def measured(route, receipt, path, level, protocol, verification, effective=None):
     same_protocol(route, receipt, level, protocol)
     summary = receipt["score_summary"]
     cases = receipt["cases"]
@@ -46,15 +46,18 @@ def measured(route, receipt, path, level, protocol, verification):
     rates = [case["decode_tok_s"] for case in graded
              if isinstance(case.get("decode_tok_s"), (int, float))]
     verified = route["state"] != "historical_requested_only" and bool(verification)
+    aliased = verified and effective is not None and effective != level
     if len(graded) != protocol["selected"]:
         status = "partial"
+    elif aliased:
+        status = "aliased"
     elif not verified:
         status = "effective_unverified"
     else:
         status = "measured"
     return {
         "status": status, "reason": verification or "Effective reasoning effort is not verified.",
-        "requested": level, "effective": level if verified else None,
+        "requested": level, "effective": (effective or level) if verified else None,
         "passed": summary["passed"], "graded": summary["graded"], "selected": protocol["selected"],
         "strict_passed": summary["strict_passed"], "strict_graded": summary["strict_graded"],
         "median_generated_decode_tok_s": median(rates) if rates else None,
@@ -65,7 +68,7 @@ def measured(route, receipt, path, level, protocol, verification):
     }
 
 
-def catalog_queue(routes, hosts):
+def catalog_queue(routes, hosts, future_hosts):
     catalog = read(ROOT / "docs/assets/model-catalog.json")["models"]
     historical = read(ROOT / "docs/assets/master-comparison.json")["rows"]
     evidence = defaultdict(dict)
@@ -89,7 +92,10 @@ def catalog_queue(routes, hosts):
         for host in hosts:
             exact = [r for r in routes if r["model_id"] == model["id"] and r["host"] == host and r["state"] != "historical_requested_only"]
             historical_configs = list(evidence[(model["id"], host)].values())
-            if exact:
+            if host not in future_hosts:
+                status = "one_time_route" if exact else "historical_only"
+                reason = "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable."
+            elif exact:
                 status = "exact_route"
                 reason = "See linked exact current route(s), including unsupported efforts and outstanding cells."
             elif "MLX" in (model.get("format") or "") and host.startswith("Windows"):
@@ -106,7 +112,7 @@ def catalog_queue(routes, hosts):
                 reason = "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed."
             row["hosts"][host] = {"status": status, "reason": reason, "route_ids": [r["id"] for r in exact],
                                     "historical_configurations": historical_configs,
-                                    "levels": {level: {"status": "see_route" if exact else "pending", "route_ids": [r["id"] for r in exact]} for level in ("off","low","medium","high")}}
+                                    "levels": {level: {"status": "see_route" if exact else "historical_only" if host not in future_hosts else "pending", "route_ids": [r["id"] for r in exact]} for level in ("off","low","medium","high")}}
         result.append(row)
     return result
 
@@ -137,12 +143,13 @@ def build():
             receipt = read(ROOT / item["path"])
             route["levels"][level] = measured(route,receipt,item["path"],level,protocol,item["verification"])
         for level, (path, receipt) in extra[route["id"]].items():
-            verification = receipt.get("reasoning_verification") if receipt.get("effective_reasoning_level") == level else None
+            effective = receipt.get("effective_reasoning_level")
+            verification = receipt.get("reasoning_verification") if effective in protocol["levels"] else None
             if route["levels"][level]["status"] == "measured":
                 raise ValueError(f"{path}: duplicate final evidence for {route['id']} {level}")
             if route["support"][level]["status"] == "unsupported" and verification:
                 raise ValueError(f"{path}: contradicts declared unsupported effort; update plan first")
-            route["levels"][level] = measured(route, receipt, path, level, protocol, verification)
+            route["levels"][level] = measured(route, receipt, path, level, protocol, verification, effective)
         del route["support"]
     current = [r for r in routes if r["state"] != "historical_requested_only"]
     statuses = Counter(c["status"] for r in current for c in r["levels"].values())
@@ -151,10 +158,11 @@ def build():
     for host in plan["hosts"]:
         subset = [r for r in current if r["host"] == host]
         host_summary[host] = {"routes": len(subset), **Counter(c["status"] for r in subset for c in r["levels"].values())}
-    candidates = catalog_queue(routes, plan["hosts"])
-    return {"schema_version":1,"protocol":protocol,"hosts":plan["hosts"], "routes":routes,
+    future_hosts=plan.get("future_scheduled_hosts",plan["hosts"])
+    candidates = catalog_queue(routes, plan["hosts"],future_hosts)
+    return {"schema_version":1,"protocol":protocol,"hosts":plan["hosts"],"future_scheduled_hosts":future_hosts, "routes":routes,
             "summary":{"current_routes":len(current),"current_cells":4*len(current),"current_statuses":dict(statuses),"historical_statuses":dict(history),"hosts":host_summary,
-                       "catalog_models":len(candidates),"catalog_host_candidates":len(candidates)*len(plan["hosts"]),
+                       "catalog_models":len(candidates),"catalog_host_candidates":len(candidates)*len(plan["hosts"]),"future_catalog_host_candidates":len(candidates)*len(future_hosts),
                        "catalog_states":dict(Counter(s["status"] for row in candidates for s in row["hosts"].values()))},
             "historical_catalog_admission":candidates}
 

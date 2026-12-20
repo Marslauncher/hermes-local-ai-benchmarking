@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fictional Lab Network Operations Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #5b6678;
+      --surface: #ffffff;
+      --background: #f3f6fa;
+      --line: #d9e1ec;
+      --navy: #14253d;
+      --blue: #2864dc;
+      --green: #147a52;
+      --red: #b44336;
+      --focus: #1769d2;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    button, select, input { font: inherit; }
+    button, select { cursor: pointer; }
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+    .page { max-width: 1440px; margin: 0 auto; padding: 28px; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 30px;
+      color: #fff;
+      background: linear-gradient(125deg, #14253d, #213e61);
+      box-shadow: 0 12px 30px rgba(20, 37, 61, .16);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      right: -70px;
+      top: -110px;
+      border: 42px solid rgba(255,255,255,.07);
+      border-radius: 50%;
+    }
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 5px 10px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 999px;
+      color: #d8e9ff;
+      font-size: .75rem;
+      font-weight: 750;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -.03em; }
+    .hero p { max-width: 680px; margin: 10px 0 0; color: #d6e2ef; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 22px 0;
+    }
+    .metric {
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 3px 12px rgba(23,32,51,.04);
+    }
+    .metric-label { display: block; color: var(--muted); font-size: .82rem; font-weight: 700; }
+    .metric-value { display: block; margin-top: 4px; font-size: 1.8rem; font-weight: 800; }
+    .metric.online .metric-value { color: var(--green); }
+    .metric.offline .metric-value { color: var(--red); }
+    .panel {
+      margin-bottom: 22px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 16px;
+    }
+    .control { display: grid; gap: 6px; }
+    .control label { color: var(--muted); font-size: .84rem; font-weight: 700; }
+    .check-control { display: flex; align-items: center; gap: 9px; min-height: 44px; }
+    .check-control input { width: 20px; height: 20px; }
+    .check-control label { color: var(--ink); font-weight: 650; }
+    select {
+      min-width: 250px;
+      padding: 10px 36px 10px 12px;
+      border: 1px solid #b8c5d5;
+      border-radius: 9px;
+      color: var(--ink);
+      background: #fff;
+    }
+    .scan-button {
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 9px;
+      color: #fff;
+      background: var(--blue);
+      font-weight: 750;
+    }
+    .scan-button:hover { background: #1e50ad; }
+    .simulation-note { margin: 14px 0 0; color: var(--muted); font-size: .86rem; }
+    .workspace {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .workspace .panel { margin: 0; }
+    .panel h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    .output {
+      min-height: 74px;
+      padding: 12px;
+      border-radius: 10px;
+      color: var(--muted);
+      background: #f5f8fb;
+      font-size: .9rem;
+    }
+    .output strong { color: var(--ink); }
+    .result-item { margin: 8px 0; padding: 9px; border-radius: 7px; background: #fff; color: var(--ink); }
+    .result-item + .result-item { margin-top: 8px; }
+    .showing { margin: 0 0 10px; color: var(--muted); font-size: .88rem; }
+    .subnet-group {
+      margin-bottom: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 3px 12px rgba(23,32,51,.04);
+    }
+    .subnet-group[data-subnet="192.0.2.0/24"] { border-top: 5px solid #2864dc; }
+    .subnet-group[data-subnet="198.51.100.0/24"] { border-top: 5px solid #7c5ac9; }
+    .subnet-group[data-subnet="203.0.113.0/24"] { border-top: 5px solid #d47a26; }
+    .subnet-group[data-subnet="198.18.0.0/24"] { border-top: 5px solid #27836a; }
+    .subnet-heading {
+      margin: 0;
+      padding: 13px 18px;
+      color: var(--ink);
+      background: #f7f9fc;
+      font-size: .95rem;
+      letter-spacing: .01em;
+    }
+    .device-row {
+      display: grid;
+      grid-template-columns: minmax(190px, 1.1fr) minmax(170px, 1fr) minmax(160px, .9fr) auto;
+      gap: 18px;
+      align-items: center;
+      padding: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .device-identity { min-width: 0; }
+    .device-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .device-name { font-size: 1.05rem; font-weight: 800; }
+    .device-ip { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .86rem; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .status.online { color: var(--green); background: #e9f7f0; }
+    .status.offline { color: var(--red); background: #fff0ed; }
+    .metadata { margin: 7px 0 0; color: var(--muted); font-size: .82rem; }
+    .history { min-width: 150px; }
+    .history svg { display: block; width: 100%; max-width: 190px; height: 58px; }
+    .history-text { margin: 3px 0 0; color: var(--muted); font-size: .76rem; }
+    .ports { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .port { padding: 2px 7px; border: 1px solid #cbd5e2; border-radius: 5px; color: #34445a; font-family: ui-monospace, monospace; font-size: .75rem; }
+    .ports-none { color: var(--muted); font-size: .82rem; }
+    .row-actions { display: grid; gap: 10px; }
+    .device-select { width: 20px; height: 20px; }
+    .select-label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .8rem; }
+    .details-button {
+      padding: 8px 12px;
+      border: 1px solid #b8c5d5;
+      border-radius: 8px;
+      color: var(--ink);
+      background: #fff;
+      font-size: .84rem;
+      font-weight: 700;
+    }
+    .details-button:hover { background: #edf3fb; }
+    .detail-card { color: var(--ink); }
+    .detail-card h3 { margin: 0 0 4px; font-size: 1.1rem; }
+    .detail-card p { margin: 6px 0; }
+    .detail-table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: .84rem; }
+    .detail-table th, .detail-table td { padding: 7px; border-bottom: 1px solid var(--line); text-align: left; }
+    .detail-table th { color: var(--muted); }
+    .empty-group { padding: 16px; color: var(--muted); }
+    footer { padding: 8px 0 20px; color: var(--muted); font-size: .82rem; text-align: center; }
+    @media (max-width: 900px) {
+      .device-row { grid-template-columns: minmax(170px, 1fr) minmax(150px, 1fr); }
+      .row-actions { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; align-items: center; }
+    }
+    @media (max-width: 640px) {
+      .page { padding: 14px; }
+      .hero { padding: 22px; border-radius: 14px; }
+      .summary { grid-template-columns: 1fr; gap: 10px; }
+      .metric { padding: 12px 16px; }
+      .metric-value { font-size: 1.4rem; }
+      .controls { display: grid; grid-template-columns: 1fr; }
+      select { width: 100%; min-width: 0; }
+      .scan-button { width: 100%; }
+      .workspace { grid-template-columns: 1fr; }
+      .device-row { grid-template-columns: 1fr; gap: 12px; padding: 16px; }
+      .history svg { max-width: none; }
+      .row-actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <span class="eyebrow">Simulated · Fictional /22 lab</span>
+      <h1>Network Operations</h1>
+      <p>Six deterministic device observations across four /24 subnets. All results are generated from the embedded fixture only.</p>
+    </header>
+
+    <section class="summary" aria-label="Global device counts">
+      <div class="metric"><span class="metric-label">Total devices</span><span class="metric-value" id="total-count">6</span></div>
+      <div class="metric online"><span class="metric-label">Online</span><span class="metric-value" id="online-count">4</span></div>
+      <div class="metric offline"><span class="metric-label">Offline</span><span class="metric-value" id="offline-count">2</span></div>
+    </section>
+
+    <section class="panel" aria-labelledby="controls-title">
+      <h2 id="controls-title">Display and simulation controls</h2>
+      <div class="controls">
+        <div class="check-control">
+          <input type="checkbox" id="hide-offline">
+          <label for="hide-offline">Hide offline devices</label>
+        </div>
+        <div class="control">
+          <label for="subnet-filter">Subnet filter</label>
+          <select id="subnet-filter">
+            <option value="all" selected>All subnets</option>
+            <option value="192.0.2.0/24">192.0.2.0/24</option>
+            <option value="198.51.100.0/24">198.51.100.0/24</option>
+            <option value="203.0.113.0/24">203.0.113.0/24</option>
+            <option value="198.18.0.0/24">198.18.0.0/24</option>
+          </select>
+        </div>
+        <button type="button" class="scan-button" id="scan-selected">Simulate scan of selected visible devices</button>
+      </div>
+      <p class="simulation-note">This button only reads fixture port data. It does not probe addresses or make network requests.</p>
+    </section>
+
+    <div class="workspace">
+      <section class="panel" aria-labelledby="scan-title">
+        <h2 id="scan-title">Simulated scan results</h2>
+        <div class="output" id="scan-results" role="status" aria-live="polite">Select visible devices, then run the simulated scan.</div>
+      </section>
+      <section class="panel" aria-labelledby="detail-title">
+        <h2 id="detail-title">Device details</h2>
+        <div class="output" id="device-detail" role="status" aria-live="polite">Choose a device’s Details button to inspect its history.</div>
+      </section>
+    </div>
+
+    <p class="showing" id="showing-count" aria-live="polite">Showing 6 of 6 devices</p>
+    <div id="subnet-groups"></div>
+    <footer>Fictional synthetic data · Offline dashboard · No live scanning</footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    // Embedded fixture: no fetch, external asset, or network API is used.
+    const fixture = {
+      "devices": [
+        {"ip":"192.0.2.10","subnet":"192.0.2.0/24","name":"Gateway","online":true,"vendor":"Acme Labs","latency_ms":[2,3,2,5,2,3],"loss_pct":0,"ports":[22,443]},
+        {"ip":"192.0.2.11","subnet":"192.0.2.0/24","name":"Camera","online":false,"vendor":"Nimbus Imaging","latency_ms":[8,10,14,null,null,null],"loss_pct":100,"ports":[]},
+        {"ip":"198.51.100.20","subnet":"198.51.100.0/24","name":"File service","online":true,"vendor":"Acme Labs","latency_ms":[6,9,7,6,8,6],"loss_pct":1.2,"ports":[445,443]},
+        {"ip":"198.51.100.22","subnet":"198.51.100.0/24","name":"Workstation","online":true,"vendor":"Octant Compute","latency_ms":[12,10,8,9,10,11],"loss_pct":0,"ports":[3389]},
+        {"ip":"203.0.113.30","subnet":"203.0.113.0/24","name":"Laboratory node","online":true,"vendor":"Octant Compute","latency_ms":[34,29,28,31,29,30],"loss_pct":2.1,"ports":[22,8080]},
+        {"ip":"198.18.0.40","subnet":"198.18.0.0/24","name":"Bench sensor","online":false,"vendor":"Nimbus Imaging","latency_ms":[9,12,null,null,null,null],"loss_pct":100,"ports":[]}
+      ]
+    };
+
+    const devices = fixture.devices;
+    const subnets = ["192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24", "198.18.0.0/24"];
+    const hideOffline = document.getElementById("hide-offline");
+    const subnetFilter = document.getElementById("subnet-filter");
+    const groupsContainer = document.getElementById("subnet-groups");
+    const scanResults = document.getElementById("scan-results");
+    const deviceDetail = document.getElementById("device-detail");
+    const showingCount = document.getElementById("showing-count");
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function latestLatency(device) {
+      const values = device.latency_ms.filter(value => value !== null);
+      return values.length ? `${values[values.length - 1]} ms latest` : "No latency samples";
+    }
+
+    function latencyGraph(device) {
+      const values = device.latency_ms;
+      const max = Math.max(40, ...values.filter(value => value !== null));
+      const points = values.map((value, index) => {
+        if (value === null) return null;
+        const x = 10 + index * 32;
+        const y = 52 - (value / max) * 40;
+        return `${x},${y}`;
+      });
+      const segments = [];
+      let segment = [];
+      points.forEach(point => {
+        if (point === null) {
+          if (segment.length) segments.push(segment);
+          segment = [];
+        } else {
+          segment.push(point);
+        }
+      });
+      if (segment.length) segments.push(segment);
+      const lines = segments.map(segment =>
+        `<polyline points="${segment.join(" ")}" fill="none" stroke="#2864dc" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline>`
+      ).join("");
+      const dots = points.map((point, index) => point === null ? "" :
+        `<circle cx="${point.split(",")[0]}" cy="${point.split(",")[1]}" r="3" fill="#2864dc"></circle>`
+      ).join("");
+      const description = values.map((value, index) => `Observation ${index + 1}: ${value === null ? "no sample" : value + " milliseconds"}`).join("; ");
+      return `<svg viewBox="0 0 180 64" role="img" aria-label="Latency history for ${escapeHTML(device.ip)}">
+        <title>Latency history: ${escapeHTML(description)}</title>
+        <line x1="8" y1="52" x2="172" y2="52" stroke="#d9e1ec"></line>
+        ${lines}${dots}
+      </svg>`;
+    }
+
+    function portMarkup(device) {
+      if (!device.ports.length) return '<span class="ports-none">No fixture ports</span>';
+      return `<div class="ports" aria-label="Open ports in fixture">${device.ports.map(port => `<span class="port">${port}</span>`).join("")}</div>`;
+    }
+
+    function deviceRow(device) {
+      const status = device.online ? "online" : "offline";
+      const statusText = device.online ? "ONLINE" : "OFFLINE";
+      return `<article class="device-row" data-ip="${escapeHTML(device.ip)}" data-subnet="${escapeHTML(device.subnet)}">
+        <div class="device-identity">
+          <div class="device-title">
+            <span class="device-name">${escapeHTML(device.name)}</span>
+            <span class="device-ip">${escapeHTML(device.ip)}</span>
+            <span class="status ${status}">${statusText}</span>
+          </div>
+          <p class="metadata">Manufacturer: ${escapeHTML(device.vendor)}<br>Packet loss: ${device.loss_pct}%</p>
+        </div>
+        <div class="history">
+          ${latencyGraph(device)}
+          <p class="history-text">${latestLatency(device)}</p>
+        </div>
+        <div>
+          <span class="metadata">Fixture ports</span>
+          ${portMarkup(device)}
+        </div>
+        <div class="row-actions">
+          <label class="select-label"><input class="device-select" type="checkbox" aria-label="Select ${escapeHTML(device.name)} ${escapeHTML(device.ip)} for simulated scan"> Select for scan</label>
+          <button type="button" class="details-button" aria-label="View details for ${escapeHTML(device.name)} ${escapeHTML(device.ip)}">Details</button>
+        </div>
+      </article>`;
+    }
+
+    groupsContainer.innerHTML = subnets.map(subnet => {
+      const rows = devices.filter(device => device.subnet === subnet).map(deviceRow).join("");
+      return `<section class="subnet-group" data-subnet="${subnet}" aria-labelledby="heading-${subnet.replace(/[^a-zA-Z0-9]/g, "-")}">
+        <h2 class="subnet-heading" id="heading-${subnet.replace(/[^a-zA-Z0-9]/g, "-")}">Subnet ${subnet}</h2>
+        ${rows}
+      </section>`;
+    }).join("");
+
+    function applyFilters() {
+      const hide = hideOffline.checked;
+      const selectedSubnet = subnetFilter.value;
+      let visible = 0;
+      document.querySelectorAll(".subnet-group").forEach(group => {
+        let groupVisible = 0;
+        group.querySelectorAll(".device-row").forEach(row => {
+          const device = devices.find(item => item.ip === row.dataset.ip);
+          const show = (!hide || device.online) && (selectedSubnet === "all" || device.subnet === selectedSubnet);
+          row.hidden = !show;
+          if (show) {
+            visible += 1;
+            groupVisible += 1;
+          }
+        });
+        group.hidden = groupVisible === 0;
+      });
+      showingCount.textContent = `Showing ${visible} of ${devices.length} devices`;
+    }
+
+    hideOffline.addEventListener("change", applyFilters);
+    subnetFilter.addEventListener("change", applyFilters);
+
+    document.getElementById("scan-selected").addEventListener("click", () => {
+      const selectedRows = Array.from(document.querySelectorAll(".device-row")).filter(row =>
+        !row.hidden && row.querySelector(".device-select").checked
+      );
+      if (!selectedRows.length) {
+        scanResults.textContent = "No selected visible devices. Choose a device and try again.";
+        return;
+      }
+      const results = selectedRows.map(row => {
+        const device = devices.find(item => item.ip === row.dataset.ip);
+        const ports = device.ports.length ? device.ports.join(", ") : "No open ports in fixture";
+        return `<div class="result-item"><strong>${escapeHTML(device.ip)}</strong> — simulated open ports: ${escapeHTML(ports)}</div>`;
+      }).join("");
+      scanResults.innerHTML = `<p><strong>Simulation complete</strong> for ${selectedRows.length} selected visible device${selectedRows.length === 1 ? "" : "s"}.</p>${results}`;
+    });
+
+    groupsContainer.addEventListener("click", event => {
+      const button = event.target.closest(".details-button");
+      if (!button) return;
+      const row = button.closest(".device-row");
+      const device = devices.find(item => item.ip === row.dataset.ip);
+      const historyRows = device.latency_ms.map((latency, index) =>
+        `<tr><th scope="row">Observation ${index + 1}</th><td>${latency === null ? "No sample" : `${latency} ms`}</td></tr>`
+      ).join("");
+      deviceDetail.innerHTML = `<div class="detail-card">
+        <h3>${escapeHTML(device.name)} · ${escapeHTML(device.ip)}</h3>
+        <p><strong>Status:</strong> ${device.online ? "Online" : "Offline"}<br>
+        <strong>Subnet:</strong> ${escapeHTML(device.subnet)}<br>
+        <strong>Manufacturer:</strong> ${escapeHTML(device.vendor)}<br>
+        <strong>Packet loss:</strong> ${device.loss_pct}%<br>
+        <strong>Fixture ports:</strong> ${device.ports.length ? device.ports.join(", ") : "None"}</p>
+        <table class="detail-table"><thead><tr><th>History</th><th>Latency</th></tr></thead><tbody>${historyRows}</tbody></table>
+      </div>`;
+    });
+
+    applyFilters();
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "cycle": "Daily source refresh and paired-within-architecture runtime qualification before full model sweeps",
+  "architectures": {
+    "macOS": {
+      "hosts": [
+        "Mac A",
+        "Mac B"
+      ],
+      "execution": "independent standalone Apple Silicon systems"
+    },
+    "windows-cuda": {
+      "hosts": [
+        "Windows 3090 A",
+        "Windows 3090 B"
+      ],
+      "execution": "independent standalone RTX 3090 systems"
+    }
+  },
+  "excluded_future_hosts": [
+    "Mac C"
+  ],
+  "qualification": {
+    "panel_semantic_sha256": "f73d5f35560b0518c2c27991bf7b632bf48c4ae93742ba40bb4cceae8fcfa351",
+    "pilot_cases": 54,
+    "reasoning_effective": "low",
+    "temperature": 0,
+    "output_limit": 1024,
+    "shared_tiers": [
+      "short",
+      "medium",
+      "long"
+    ],
+    "repeats_per_tier": 3,
+    "native_required": [
+      "typed_tool",
+      "coding",
+      "delegation"
+    ],
+    "minimum_quality_retention": 0.9,
+    "preferred_quality_retention": 0.95,
+    "top_runtimes_per_architecture": 2
+  },
+  "ordering": [
+    "Refresh all tracked public source versions and blacklist before downloading.",
+    "Select the current representative target and a matched baseline per architecture. Pin exact target files, runtime release and artifact, context, KV, sampler, reasoning, placement policy, draft and settings.",
+    "Run the same independent qualification on both systems of each architecture. Do not swap settings or releases between hosts of one comparison.",
+    "Verify quality retention per host, actual typed tool calls, independent coding and native delegation, shared-code completion, exact recall, safe lifecycle and placement.",
+    "Prefer candidates retaining at least 95% of each host baseline correctness; exclude any candidate below 90%. Rank eligible preferred candidates by geometric mean of the six matched shared-code median decode ratios; rank eligible 90\u201395% retention candidates after them. Tie-break by lower median first-token latency.",
+    "Select at most two eligible runtime/configuration routes per architecture. If fewer than two qualify, keep the missing route pending, rather than promote incomplete evidence.",
+    "Test all compatible target/quant and draft combinations on the selected two exact runtime routes with identical per-architecture settings. Record unsupported artifact/effort or unsafe admission and retain historical results.",
+    "Publish exact receipts and quality-speed comparisons, including losses or gains; preserve prior production defaults until full qualification and review."
+  ],
+  "alternate_format_comparison": {
+    "same_weight": "Exact common target SHA and quant; rank relative ratios only within this matched baseline.",
+    "practical_stack": "Identical fixed pilot, native requirements, shared fixture, common context and generation cap, verified same model family; independent format-cohort baselines when available. Compare absolute median matched host/tier decode after quality gate against common practical reference. Distinct artifact format is explicit."
+  }
+}

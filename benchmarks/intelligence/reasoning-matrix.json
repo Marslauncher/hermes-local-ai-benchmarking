@@ -25,6 +25,12 @@
     "Windows 3090 A",
     "Windows 3090 B"
   ],
+  "future_scheduled_hosts": [
+    "Mac A",
+    "Mac B",
+    "Windows 3090 A",
+    "Windows 3090 B"
+  ],
   "routes": [
     {
       "id": "mac-a-qwen4-stock-splash12",
@@ -38,7 +44,8 @@
       "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
       "context_tokens": 65536,
       "evidence": [
-        "results/architecture-sweep/dec20-reasoning-mac-a-stock-pi-lifecycle.json"
+        "results/architecture-sweep/dec20-reasoning-mac-a-stock-pi-lifecycle.json",
+        "results/architecture-sweep/dec20-reasoning-mac-a-splash-renderer-proof.json"
       ],
       "levels": {
         "off": {
@@ -82,10 +89,10 @@
           "completed_utc": "2026-12-20T09:41:21.896776+00:00"
         },
         "medium": {
-          "status": "measured",
-          "reason": "Splash request log verified medium with thinking enabled on the same exact 64K/INT8 route; exact 54/54 Started log markers at requested effort with thinking on.",
+          "status": "aliased",
+          "reason": "Independent same-pin renderer probe confirmed identical Medium and High prompt digest 52562440befdeda58ed991fd5769975b4fbac228e9760d6aacd7299578216990, explicit High. The 54 requested answers remain actual observations, not a distinct Medium effort.",
           "requested": "medium",
-          "effective": "medium",
+          "effective": "high",
           "passed": 42,
           "graded": 54,
           "selected": 54,
@@ -135,7 +142,8 @@
       "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
       "context_tokens": 65536,
       "evidence": [
-        "results/architecture-sweep/dec20-reasoning-mac-a-stock-pi-lifecycle.json"
+        "results/architecture-sweep/dec20-reasoning-mac-a-stock-pi-lifecycle.json",
+        "results/architecture-sweep/dec20-reasoning-mac-a-splash-renderer-proof.json"
       ],
       "levels": {
         "off": {
@@ -179,10 +187,10 @@
           "completed_utc": "2026-12-20T09:51:13.522703+00:00"
         },
         "medium": {
-          "status": "measured",
-          "reason": "Splash request log verified medium with thinking enabled on the same exact 64K/INT8 PI route; exact 54/54 Started log markers at requested effort with thinking on.",
+          "status": "aliased",
+          "reason": "Independent same-pin renderer probe confirmed identical Medium and High prompt digest 52562440befdeda58ed991fd5769975b4fbac228e9760d6aacd7299578216990, explicit High. The 54 requested answers remain actual observations, not a distinct Medium effort.",
           "requested": "medium",
-          "effective": "medium",
+          "effective": "high",
           "passed": 45,
           "graded": 54,
           "selected": 54,
@@ -604,8 +612,24 @@
           "evidence": "results/architecture-sweep/dec20-reasoning-win-a-stock-graphs-low-medium-route.json"
         },
         "high": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "measured",
+          "reason": "Actual High wire and open thinking renderer, exact independently validated effort.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 42,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 27,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 106.41845710108286,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 9,
+          "at_output_cap_cases": 9,
+          "receipt": "results/intelligence/reasoning-win-a-xylolabs-stock-graphs-high.json",
+          "completed_utc": "2026-12-20T09:59:35.618127+00:00"
         }
       }
     },
@@ -742,22 +766,74 @@
       "runtime": "llama.cpp b13526 CUDA12.4",
       "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
       "context_tokens": 64000,
+      "evidence": [
+        "results/architecture-sweep/dec20-reasoning-win-b-stock-graphs-final-route.json"
+      ],
       "levels": {
         "off": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "measured",
+          "reason": "Actual off wire and renderer verified; final route records per-level markers.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 38,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 24,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 102.91731171250376,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-graphs-off.json",
+          "completed_utc": "2026-12-20T10:00:18.501321+00:00"
         },
         "low": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "measured",
+          "reason": "Actual low wire and renderer verified; final route records per-level markers.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 44,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 37,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 102.13604618942152,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 5,
+          "at_output_cap_cases": 5,
+          "receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-graphs-low.json",
+          "completed_utc": "2026-12-20T10:03:03.121359+00:00"
         },
         "medium": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "unsupported",
+          "reason": "Actual b13526 stock route rejected Medium renderer; no distinct Medium.",
+          "evidence": "results/architecture-sweep/dec20-reasoning-win-b-stock-graphs-final-route.json"
         },
         "high": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "measured",
+          "reason": "Actual high wire and renderer verified; final route records per-level markers.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 42,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 27,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 102.4562568345781,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 9,
+          "at_output_cap_cases": 9,
+          "receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-graphs-high.json",
+          "completed_utc": "2026-12-20T10:06:57.871962+00:00"
         }
       }
     },
@@ -996,7 +1072,7 @@
       "evidence": [
         "results/fleet/evidence/mac-c-splash-180m1-dflash2-runtime.json"
       ],
-      "admission": "Current guarded 6/16 GiB admission blocked by live production lease/recent session, before loading. Prior 8/24 GiB runtime and pin evidence retained; current safe retry pending.",
+      "admission": "Current guarded 6/16 GiB admission blocked by live production lease/recent session, before loading. Prior 8/24 GiB runtime and pin evidence retained; current safe retry pending. One-time requested test only; excluded from future scheduled fleet sweeps.",
       "levels": {
         "off": {
           "status": "blocked",
@@ -1019,7 +1095,7 @@
     {
       "id": "mac-c-qwen4-iq3-llamacpp",
       "model_id": "qwen4-unsloth-iq3-gguf",
-      "state": "admission",
+      "state": "historical_requested_only",
       "configuration": "UD-IQ3_XXS · Q8_0 KV · mixed Metal/29 CPU MoE layers · lazy/mmap",
       "host": "Mac C",
       "model": "Qwen4-35B-A3B · Unsloth UD-IQ3_XXS",
@@ -1033,20 +1109,20 @@
       "admission": "Prior route verified; current safe admission, runtime update and distinct effective effort mapping must be established.",
       "levels": {
         "off": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "archived",
+          "reason": "Historical Mac C route; Merlin excluded from future scheduled sweeps."
         },
         "low": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "archived",
+          "reason": "Historical Mac C route; Merlin excluded from future scheduled sweeps."
         },
         "medium": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "archived",
+          "reason": "Historical Mac C route; Merlin excluded from future scheduled sweeps."
         },
         "high": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "archived",
+          "reason": "Historical Mac C route; Merlin excluded from future scheduled sweeps."
         }
       }
     },
@@ -1107,12 +1183,44 @@
           "completed_utc": "2026-12-20T09:56:22.407863+00:00"
         },
         "medium": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "aliased",
+          "reason": "Medium and High exact template SHA256 both 52562440befdeda58ed991fd5769975b4fbac228e9760d6aacd7299578216990. Actual runtime logs distinguish requested labels, but independent effective Medium is unavailable.",
+          "requested": "medium",
+          "effective": "high",
+          "passed": 42,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 27,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 128.77425115547308,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 7,
+          "at_output_cap_cases": 7,
+          "receipt": "results/intelligence/reasoning-mac-b-qwen4-stock-splash-medium.json",
+          "completed_utc": "2026-12-20T09:59:28.690917+00:00"
         },
         "high": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "measured",
+          "reason": "Actual runtime log/template verifies high; loaded exact target+dflash pins, 64K/INT8/12G experts/22G max/disk prefix cache disabled.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 44,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 27,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 126.9865951107777,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 6,
+          "at_output_cap_cases": 6,
+          "receipt": "results/intelligence/reasoning-mac-b-qwen4-stock-splash-high.json",
+          "completed_utc": "2026-12-20T10:02:14.705756+00:00"
         }
       }
     },
@@ -1243,56 +1351,61 @@
     }
   ],
   "summary": {
-    "current_routes": 21,
-    "current_cells": 84,
+    "current_routes": 20,
+    "current_cells": 80,
     "current_statuses": {
-      "measured": 24,
-      "unsupported": 14,
-      "pending": 42,
+      "measured": 27,
+      "aliased": 3,
+      "unsupported": 15,
+      "pending": 31,
       "blocked": 4
     },
     "historical_statuses": {
       "effective_unverified": 3,
-      "archived": 9
+      "archived": 13
     },
     "hosts": {
       "Mac A": {
         "routes": 5,
-        "measured": 11,
+        "measured": 9,
+        "aliased": 2,
         "unsupported": 3,
         "pending": 6
       },
       "Mac B": {
         "routes": 4,
         "unsupported": 3,
-        "pending": 9,
-        "measured": 4
+        "pending": 7,
+        "measured": 5,
+        "aliased": 1
       },
       "Mac C": {
-        "routes": 2,
-        "blocked": 4,
-        "pending": 4
+        "routes": 1,
+        "blocked": 4
       },
       "Windows 3090 A": {
         "routes": 5,
         "unsupported": 4,
-        "pending": 12,
-        "measured": 4
+        "pending": 11,
+        "measured": 5
       },
       "Windows 3090 B": {
         "routes": 5,
-        "unsupported": 4,
-        "pending": 11,
-        "measured": 5
+        "unsupported": 5,
+        "pending": 7,
+        "measured": 8
       }
     },
     "catalog_models": 33,
     "catalog_host_candidates": 165,
+    "future_catalog_host_candidates": 132,
     "catalog_states": {
-      "exact_route": 17,
-      "route_selection_pending": 127,
+      "exact_route": 16,
+      "historical_only": 32,
+      "route_selection_pending": 96,
+      "one_time_route": 1,
       "alternate_route_required": 18,
-      "standalone_admission_pending": 3
+      "standalone_admission_pending": 2
     }
   },
   "historical_catalog_admission": [
@@ -1604,25 +1717,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -1743,11 +1856,10 @@
           }
         },
         "Mac C": {
-          "status": "exact_route",
-          "reason": "See linked exact current route(s), including unsupported efforts and outstanding cells.",
+          "status": "one_time_route",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [
-            "mac-c-qwen4-iq3-splash6",
-            "mac-c-qwen4-iq3-llamacpp"
+            "mac-c-qwen4-iq3-splash6"
           ],
           "historical_configurations": [
             {
@@ -1763,29 +1875,25 @@
             "off": {
               "status": "see_route",
               "route_ids": [
-                "mac-c-qwen4-iq3-splash6",
-                "mac-c-qwen4-iq3-llamacpp"
+                "mac-c-qwen4-iq3-splash6"
               ]
             },
             "low": {
               "status": "see_route",
               "route_ids": [
-                "mac-c-qwen4-iq3-splash6",
-                "mac-c-qwen4-iq3-llamacpp"
+                "mac-c-qwen4-iq3-splash6"
               ]
             },
             "medium": {
               "status": "see_route",
               "route_ids": [
-                "mac-c-qwen4-iq3-splash6",
-                "mac-c-qwen4-iq3-llamacpp"
+                "mac-c-qwen4-iq3-splash6"
               ]
             },
             "high": {
               "status": "see_route",
               "route_ids": [
-                "mac-c-qwen4-iq3-splash6",
-                "mac-c-qwen4-iq3-llamacpp"
+                "mac-c-qwen4-iq3-splash6"
               ]
             }
           }
@@ -1957,25 +2065,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -2128,25 +2236,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -2272,25 +2380,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -2443,25 +2551,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -2590,25 +2698,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -2738,25 +2846,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -2868,25 +2976,25 @@
           }
         },
         "Mac C": {
-          "status": "standalone_admission_pending",
-          "reason": "Historical paired route is excluded by the standalone benchmark scope; no safe standalone route is established.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -3016,25 +3124,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -3175,25 +3283,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -3310,25 +3418,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -3449,25 +3557,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -3584,25 +3692,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -3735,25 +3843,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -3870,25 +3978,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -4000,25 +4108,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -4147,25 +4255,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -4323,25 +4431,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -4565,25 +4673,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -4709,25 +4817,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -4844,25 +4952,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -4996,25 +5104,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -5131,25 +5239,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -5261,25 +5369,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -5400,25 +5508,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -5560,25 +5668,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -5690,25 +5798,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -5937,25 +6045,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -6097,25 +6205,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -6242,25 +6350,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -6421,25 +6529,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }
@@ -6578,25 +6686,25 @@
           }
         },
         "Mac C": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
           "route_ids": [],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "low": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "medium": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             },
             "high": {
-              "status": "pending",
+              "status": "historical_only",
               "route_ids": []
             }
           }

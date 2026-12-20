@@ -1,0 +1,86 @@
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from reconcile import reconcile
+
+
+class ReconcileTests(unittest.TestCase):
+    def test_example_contract_and_input_immutability(self):
+        example_path = Path(__file__).with_name("example.json")
+        with example_path.open(encoding="utf-8") as fixture:
+            case = json.load(fixture)
+
+        initial_before = copy.deepcopy(case["initial"])
+        events_before = copy.deepcopy(case["events"])
+        result = reconcile(case["initial"], case["events"])
+
+        self.assertEqual(result, case["expected"])
+        self.assertEqual(case["initial"], initial_before)
+        self.assertEqual(case["events"], events_before)
+
+    def test_rejected_duplicate_and_zero_quantity(self):
+        initial = {"A": 1}
+        events = [
+            {"id": "dup", "ts": 1, "sku": "A", "delta": -2},
+            {"id": "dup", "ts": 1, "sku": "A", "delta": 5},
+            {"id": "other", "ts": 2, "sku": "B", "delta": 2},
+            {"id": "later", "ts": 3, "sku": "A", "delta": -1},
+        ]
+        initial_before = copy.deepcopy(initial)
+        events_before = copy.deepcopy(events)
+
+        self.assertEqual(
+            reconcile(initial, events),
+            {
+                "stock": {"A": 0, "B": 2},
+                "applied": ["other", "later"],
+                "rejected": ["dup"],
+                "duplicate_count": 1,
+                "invalid_count": 0,
+            },
+        )
+        self.assertEqual(initial, initial_before)
+        self.assertEqual(events, events_before)
+
+    def test_invalid_rows_are_counted_before_deduplication(self):
+        events = [
+            {"id": "x", "ts": 1, "sku": "A", "delta": 1},
+            {"id": "x", "ts": False, "sku": "A", "delta": 1},
+            {"id": "x", "ts": 2, "sku": "A", "delta": 1},
+            {"id": "", "ts": 3, "sku": "A", "delta": 1},
+            {"id": "zero", "ts": 4, "sku": "A", "delta": 0},
+        ]
+
+        self.assertEqual(
+            reconcile({}, events),
+            {
+                "stock": {"A": 1},
+                "applied": ["x"],
+                "rejected": [],
+                "duplicate_count": 1,
+                "invalid_count": 3,
+            },
+        )
+
+    def test_unseen_sku_rejection_does_not_create_stock_entry(self):
+        events = [
+            {"id": "negative", "ts": 0, "sku": "new", "delta": -1},
+            {"id": "positive", "ts": 1, "sku": "new", "delta": 1},
+        ]
+
+        self.assertEqual(
+            reconcile({}, events),
+            {
+                "stock": {"new": 1},
+                "applied": ["positive"],
+                "rejected": ["negative"],
+                "duplicate_count": 0,
+                "invalid_count": 0,
+            },
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

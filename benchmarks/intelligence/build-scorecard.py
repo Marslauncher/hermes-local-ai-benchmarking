@@ -8,7 +8,7 @@ import json
 import math
 from pathlib import Path
 from statistics import mean, median
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 ROOT = Path(__file__).resolve().parents[2]
 GITHUB = "https://github.com/Marslauncher/hermes-local-ai-benchmarking"
@@ -434,11 +434,11 @@ def reasoning_tables():
         for level in data["protocol"]["levels"]:
             cell = route["levels"][level]
             state = cell["status"]
-            if state in {"measured", "effective_unverified", "partial"}:
+            if state in {"measured", "effective_unverified", "partial", "aliased"}:
                 detail = f'{cell["passed"]}/{cell["graded"]} graded · {cell["length_terminated_cases"]} length finishes'
                 proof = cell["reason"]
                 if state != "measured":
-                    detail = state.replace("_", " ").capitalize() + " · " + detail
+                    detail = (f"Alias → {cell['effective'].title()}" if state == "aliased" else state.replace("_", " ").capitalize()) + " · " + detail
                 quality = 100 * cell["passed"] / cell["graded"] if cell["graded"] else None
                 # Historical and partial scores remain visibly qualified and cannot rank as verified.
                 if state == "measured":
@@ -463,7 +463,7 @@ def reasoning_tables():
     counts = summary["current_statuses"]
     rationale = (f'{counts.get("measured",0)} of {summary["current_cells"]} current route-effort cells measured with matched 54-case coverage; '
                  f'{counts.get("pending",0)} pending, {counts.get("unsupported",0)} unsupported, '
-                 f'{counts.get("blocked",0)} blocked and {counts.get("effective_unverified",0)} effective-unverified. '
+                 f'{counts.get("blocked",0)} blocked, {counts.get("aliased",0)} aliased and {counts.get("effective_unverified",0)} effective-unverified. '
                  "Accuracy is normalized pilot pass rate. Each effort uses the same prompts, grader, greedy settings and 1,024 total generated-token cap. "
                  "Generation speed includes thinking tokens, and length finishes can indicate exhaustion before a visible answer. "
                  "Context capacity, runtime, quant and placement stay explicit. Unsupported learned strengths are not substituted or ranked. "
@@ -471,13 +471,13 @@ def reasoning_tables():
     primary = table("matched-reasoning-pilot","Matched reasoning pilot · Off / Low / Medium / High",headers,current,rationale,source=method)
     primary["coverage"] = summary
     primary["bestColumns"] = list(range(4, len(headers)))
-    archive = table("historical-reasoning-configurations","Historical CUDA graph-disabled pilot configurations",headers,history,
-                    "All three historical Off-requested pilots showed no visible reasoning, but effective rendering was not independently verified. They remain distinct from the current graph-default arms. A mixed CPU/host-RAM route on Windows 3090 A and full CUDA routes on B used different tensor placement. Earlier shared-code controls showed 28–30 tok/s with CUDA graphs disabled versus 97–100 tok/s with defaults under the same full-CUDA route. Shared-code throughput is a separate workload. The current same-panel PI Off comparison independently measured 98.87 tok/s graph defaults versus 26.66 tok/s graphs disabled on Windows 3090 B.",source="results/architecture-sweep/dec20-windows-b-xylolabs-bare-graph-default-shared.json")
+    archive = table("historical-reasoning-configurations","Historical and inactive exact configurations",headers,history,
+                    "The three historical CUDA graph-disabled Off-requested pilots showed no visible reasoning, but effective rendering was not independently verified. Archived Mac C configurations are preserved outside future scheduled sweeps. They remain distinct from the current graph-default arms. A mixed CPU/host-RAM route on Windows 3090 A and full CUDA routes on B used different tensor placement. Earlier shared-code controls showed 28–30 tok/s with CUDA graphs disabled versus 97–100 tok/s with defaults under the same full-CUDA route. Shared-code throughput is a separate workload. The current same-panel PI Off comparison independently measured 98.87 tok/s graph defaults versus 26.66 tok/s graphs disabled on Windows 3090 B.",source="results/architecture-sweep/dec20-windows-b-xylolabs-bare-graph-default-shared.json")
     states=[]
     for host,items in summary["hosts"].items():
-        states.append([text(host),text(items["routes"],sort=items["routes"]),*(text(items.get(k,0),sort=items.get(k,0)) for k in ("measured","pending","unsupported","blocked","effective_unverified","partial"))])
+        states.append([text(host),text(items["routes"],sort=items["routes"]),*(text(items.get(k,0),sort=items.get(k,0)) for k in ("measured","pending","unsupported","blocked","aliased","effective_unverified","partial"))])
     progress = table("reasoning-pilot-coverage","Matched reasoning coverage by standalone system",
-                     ["Host","Exact routes","Measured effort cells","Pending","Unsupported","Blocked","Effective unverified","Partial"],states,
+                     ["Host","Exact routes","Measured effort cells","Pending","Unsupported","Blocked","Aliased","Effective unverified","Partial"],states,
                      "Each exact route has four requested-level cells. The full historical catalog admission queue below includes additional local targets and compatible-route selection pending; those do not inflate this measured total.",source=relative)
     candidate_rows=[]
     for model in data["historical_catalog_admission"]:
@@ -490,8 +490,98 @@ def reasoning_tables():
         candidate_rows.append(row)
     candidates=table("historical-reasoning-admission","All catalog targets · standalone reasoning admission",
                      ["Target / format",*data["hosts"]],candidate_rows,
-                     f'{summary["catalog_models"]} local inference, routing and runtime-smoke targets × {len(data["hosts"])} hosts = {summary["catalog_host_candidates"]} admission records. Each has four effort masks in the linked durable JSON. Native-only or alternate-format constraints require validation before testing; speculative drafts and cloud judges are handled through their acting route.',source=relative)
+                     f'{summary["catalog_models"]} local inference, routing and runtime-smoke targets × {len(data["hosts"])} hosts = {summary["catalog_host_candidates"]} historical/current admission records; future scheduled model-host admissions: {summary["future_catalog_host_candidates"]} across the four runtime-qualified fleet candidates. Mac C remains historical and one-time only. Each has four effort masks in the linked durable JSON. Native-only or alternate-format constraints require validation before testing; speculative drafts and cloud judges are handled through their acting route.',source=relative)
     return primary, progress, archive, candidates
+
+
+def delegation_table(native):
+    local_hosts = {"Mac A", "Mac B", "Windows 3090 A", "Windows 3090 B"}
+    rows = []
+    categories = ("Coding", "Agentic", "WebSearch", "Troubleshooting", "Image generation", "Dashboards", "Object design")
+    def receipt(cell):
+        href=cell.get("href")
+        if not href or "/blob/main/" not in href:
+            return None
+        path=ROOT/unquote(href.split("/blob/main/",1)[1])
+        if not path.resolve().is_relative_to(ROOT.resolve()) or not path.is_file():
+            return None
+        data=read_json(path)
+        return data.get("native_receipt",data)
+    def reference(column, host):
+        found=next((r[column] for r in native["rows"] if r[1]["text"]==host),None)
+        if found is None: return text("Pending matched evidence",sort=None)
+        return {key:value for key,value in found.items() if key!="rateMarker"}
+    for i,name in enumerate(categories):
+        column=8+i
+        candidates=[]
+        for row in native["rows"]:
+            cell=row[column]
+            if row[1]["text"] not in local_hosts or not valid_number(cell.get("sort")):
+                continue
+            raw=receipt(cell)
+            if raw and raw.get("status")=="complete":
+                candidates.append((cell["sort"],raw.get("wall_s") if valid_number(raw.get("wall_s")) else math.inf,row,raw,cell))
+        if candidates:
+            points,_,r,raw,cell=min(candidates,key=lambda item:(-item[0],item[1],item[2][0]["text"]))
+            route=text(r[0]["text"],detail=f'{r[1]["text"]} · {r[2]["text"]} · {r[3]["text"]}',href=cell.get("href"))
+            grade=numeric(points,detail="Verified complete native task",href=cell.get("href"))
+            wall=numeric(raw.get("wall_s"));decode=numeric(raw.get("decode_tok_s"))
+            context=text(raw["context_tokens"],sort=raw["context_tokens"]) if raw.get("context_tokens") else text("Unrecorded",sort=None)
+        else:
+            route=text("Pending verified local acceptance",sort=None)
+            grade=wall=decode=numeric(None)
+            context=text("—",sort=None)
+        scope = "Matched seven-task native rubric"
+        if name == "Image generation":
+            name = "Image generation (SVG/vector)"
+            scope = "Safe standalone SVG vector artifact; raster generation is separate"
+        elif name == "Object design":
+            name = "Object design (printable mesh)"
+            scope = "Single printable mesh and specified geometry"
+        checks = []
+        if candidates:
+            href=grade.get("href","")
+            if "/blob/main/" in href:
+                source=ROOT/unquote(href.split("/blob/main/",1)[1])
+                checks=[item.get("name") for item in read_json(source).get("grade",{}).get("checks",[]) if item.get("name")]
+        rows.append([text(name),route,grade,wall,decode,context,reference(column,"OpenAI"),reference(column,"Anthropic"),text(scope,detail="; ".join(checks[:3]) if checks else None)])
+    fleet=read_json(ROOT/"docs/assets/benchmark-data.json")
+    suite=next(s for s in fleet["suites"] if s["id"]=="fleet")
+    trials=next(t for t in suite["tables"] if t["id"]=="measured-fleet-trials")
+    fields={name:i for i,name in enumerate(trials["columns"])}
+    def f(row,key):return row[fields[key]]
+    # Compare only the same fixture digest and accepted native case. Do not turn these binary acceptance tasks into /100 scores.
+    for task,case in (("System diagnostics","inference_diagnostics"),("System log incident investigation","runner_incident"),
+                      ("Hermes fleet management","fleet_placement"),("Storage management","storage_recovery"),
+                      ("Hermes updating & troubleshooting","hermes_release"),("Hermes feature development & recovery","agent_recovery_feature"),
+                      ("Hermes CUA / Tailscale","cua_tailscale")):
+        candidates=[]
+        for r in trials["rows"]:
+            if f(r,"System")["text"] not in local_hosts or f(r,"Case")["text"]!=case or f(r,"Fixture digest")["text"]!="6b2f2d9ad9f2" or f(r,"Mode")["text"]!="native hermes" or f(r,"Status")["text"]!="passed":
+                continue
+            if f(r,"Accuracy (/1)").get("sort")!=1 or f(r,"Functionality (/1)").get("sort")!=1:
+                continue
+            wall=f(r,"Wall time (s)").get("sort")
+            candidates.append((wall if valid_number(wall) else math.inf,r))
+        if candidates:
+            _,r=min(candidates,key=lambda item:item[0]);link=f(r,"System").get("href")
+            route=text(f(r,"Checkpoint")["text"],detail=f'{f(r,"System")["text"]} · {f(r,"Runtime")["text"]} · {f(r,"Resolved reasoning")["text"]}',href=link)
+            grade=text("Pass",detail="Accuracy 1/1 · functionality 1/1",href=link)
+            wall=f(r,"Wall time (s)");decode=f(r,"Decode (tok/s)");context=f(r,"Context (tokens)")
+        else:
+            direct=[r for r in trials["rows"] if f(r,"System")["text"] in local_hosts and f(r,"Case")["text"]==case and f(r,"Fixture digest")["text"]=="6b2f2d9ad9f2" and f(r,"Mode")["text"]=="fixture http" and f(r,"Status")["text"]=="passed" and f(r,"Accuracy (/1)").get("sort")==1 and f(r,"Functionality (/1)").get("sort")==1]
+            if direct:
+                r=min(direct,key=lambda trial:f(trial,"Wall time (s)").get("sort") if valid_number(f(trial,"Wall time (s)").get("sort")) else math.inf)
+                link=f(r,"System").get("href")
+                route=text(f(r,"Checkpoint")["text"],detail=f'{f(r,"System")["text"]} · {f(r,"Runtime")["text"]} · direct fixture only',href=link)
+                grade=text("Direct pass · native pending",detail="Accuracy 1/1 · functionality 1/1",href=link)
+                wall=f(r,"Wall time (s)");decode=f(r,"Decode (tok/s)");context=f(r,"Context (tokens)")
+            else:
+                route=text("Pending matched native acceptance",sort=None);grade=wall=decode=numeric(None);context=text("—",sort=None)
+        rows.append([text(task),route,grade,wall,decode,context,text("No matched cloud trial",sort=None),text("No matched cloud trial",sort=None),text(f"Fleet fixture {case}; binary acceptance")])
+    return table("local-delegation-by-task","Local delegation by task · best recorded verified fixture",
+                 ["Task","Local route","Local grade","Wall (s)","Decode (tok/s)","Context (tokens)","GPT-6.3 Astra","Claude Fable 5.2","Scope"],rows,
+                 "Highest independently verified local native grade on each exact seven-task fixture, then fastest recorded task wall time among equal scores. Fleet binary cases are reported separately; cloud baselines use only actual historical matched seven-task outputs, with timeout and missing grades retained. Context is the configured capacity recorded for that route, not a claim of full-window task recall. These scoped fixtures guide local delegation; complex work beyond accepted context or independent validation can use the paid reference route. A prior result is not a new production-default qualification.",source="docs/benchmark-score-interpretation.md")
 
 
 def cuda_pilot_telemetry_table():
@@ -516,6 +606,26 @@ def cuda_pilot_telemetry_table():
     return table("cuda-reasoning-telemetry","Measured RTX 3090 load telemetry · matched pilots",
                  ["Host","Configuration","Effort","Telemetry samples","PCIe current link","GPU utilization (%)","Memory controller utilization (%)","Free VRAM (MiB)","Core clock (MHz)","Memory clock (MHz)","Power (W)","Temperature (°C)"],rows,
                  "Actual sampled inference telemetry from pinned graph-default full-CUDA routes. Both hosts negotiated PCIe Gen4 ×8 of a reported ×16 maximum during these loaded runs. Gen4 ×8 has a theoretical approximately 15.75 GB/s per direction before protocol overhead; PCIe bandwidth itself was not measured by these counters. Median GPU utilization and graph-control throughput measurements reflect the respective active workload. Click a host for exact placement, renderer and sampled ranges.",source="results/architecture-sweep/dec20-reasoning-win-b-pi-graphs-final-route.json")
+
+
+def daily_runtime_progress_table():
+    relative="results/architecture-sweep/dec20-daily-runtime-qualification-status.json"
+    data=read_json(ROOT/relative)
+    rows=[]
+    for route in data["rows"]:
+        tiers=route.get("tiers",{})
+        measured=[numeric(tiers.get(tier,{}).get("median_decode_tok_s"),
+            detail=f'{tiers.get(tier,{}).get("count",0)} observed samples' if tier in tiers else None) for tier in ("short","medium","long")]
+        panel=route.get("panel_cases_observed")
+        rows.append([text(route["host"]),text(route["runtime"],detail=(route.get("runtime_revision") or "")[:12]),
+                     text(route.get("fit_target_mib"),sort=route.get("fit_target_mib")),text(route.get("requested_cpu_moe_layers"),sort=route.get("requested_cpu_moe_layers")),
+                     text(route["status"].replace("_"," ").capitalize(),detail=route["reason"]),*measured,
+                     text(f'{route.get("panel_requested","").capitalize()} · {panel}/{route["panel_cases_attempted"]} responses' if panel is not None else "—"),
+                     numeric(route.get("panel_median_generated_decode_tok_s")),text("Yes" if route.get("production_restored") is True else "Unrecorded"),
+                     text("Pending")])
+    return table("daily-runtime-qualification-progress","Daily runtime qualification · measured and blocked attempts",
+                 ["Host","Runtime","Fit target (MiB)","CPU MoE layers","Actual state","Short decode (tok/s)","Medium decode (tok/s)","Long decode (tok/s)","Pilot responses","Pilot generated decode (tok/s)","Production restored","Top-two eligibility"],rows,
+                 "Representative stock route qualification uses both systems of each architecture, verified distinct Low and native acceptance. Latest runtime releases are not promoted automatically. The memory guard and CUDA illegal-access attempts recorded here retain actual partial throughput but did not deliver a complete qualification. New same-settings guarded retries, compatible-format baselines and practical whole-stack ranking are tracked under the daily policy.",source=relative)
 
 
 def runtime_refresh_table():
@@ -546,6 +656,7 @@ def main():
     opts = parser.parse_args()
     overview, detail = intelligence_tables()
     matched, reasoning_progress, archived, catalog_admission = reasoning_tables()
+    native = native_hermes_table()
     suite = {"id": "intelligence", "title": "Intelligence and quality benchmarks",
              "description": "Measured model accuracy and native Hermes task completion. Weighted intelligence uses a fixed ten-category rubric; matched coverage is required for numerical comparisons.",
              "methodology": url(METHOD),
@@ -556,14 +667,14 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, reasoning_progress, overview, native_hermes_table(), detail, archived, catalog_admission, cuda_pilot_telemetry_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, delegation_table(native), reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:
             parser.exit(1, "Intelligence scorecard is stale. Run python3 benchmarks/intelligence/build-scorecard.py.\n")
     else:
         OUTPUT.write_text(content)
-    print(f"{len(overview['rows'])} intelligence routes, {len(suite['tables'][3]['rows'])} native Hermes routes, {len(detail['rows'])} measured or blocked standardized cases")
+    print(f"{len(overview['rows'])} intelligence routes, {len(native['rows'])} native Hermes routes, {len(detail['rows'])} measured or blocked standardized cases")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,72 @@
+from collections.abc import Mapping
+
+
+def _is_integer(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_valid_event(event):
+    if not isinstance(event, Mapping):
+        return False
+
+    event_id = event.get("id")
+    sku = event.get("sku")
+    ts = event.get("ts")
+    delta = event.get("delta")
+
+    return (
+        isinstance(event_id, str)
+        and bool(event_id)
+        and isinstance(sku, str)
+        and bool(sku)
+        and _is_integer(ts)
+        and ts >= 0
+        and _is_integer(delta)
+        and delta != 0
+    )
+
+
+def reconcile(initial, events):
+    stock = dict(initial)
+    valid_events = []
+    invalid_count = 0
+
+    for input_index, event in enumerate(events):
+        if not _is_valid_event(event):
+            invalid_count += 1
+            continue
+        valid_events.append(
+            (event["ts"], event["id"], input_index, event)
+        )
+
+    # The input index is the final key so identical timestamp/id rows retain
+    # their original order. The first row for each id is the canonical one.
+    valid_events.sort(key=lambda item: (item[0], item[1], item[2]))
+
+    applied = []
+    rejected = []
+    seen_ids = set()
+    duplicate_count = 0
+
+    for _, event_id, _, event in valid_events:
+        if event_id in seen_ids:
+            duplicate_count += 1
+            continue
+        seen_ids.add(event_id)
+
+        sku = event["sku"]
+        new_stock = stock.get(sku, 0) + event["delta"]
+        if new_stock < 0:
+            rejected.append(event_id)
+            continue
+
+        stock[sku] = new_stock
+        applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

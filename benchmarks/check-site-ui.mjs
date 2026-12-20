@@ -177,7 +177,7 @@ async function main() {
 
   await viewport(1600, 900);
   await openPage(base, pages[0]);
-  await eventually(`!document.querySelector('#intelligence-landing').hidden && !!document.querySelector('#intelligence-landing table tbody tr')`, 'master: landing intelligence visible');
+  await eventually(`!document.querySelector('#intelligence-landing').hidden && !!document.querySelector('#intelligence-landing a[href$="#overview"]')`, 'master: landing intelligence visible');
   assert.ok(await evaluate(`document.querySelector('#intelligence-landing').getBoundingClientRect().top < document.querySelector('main h1').getBoundingClientRect().top`), 'master: intelligence shown before general title');
   await appearance('dark', 'blue', 'compact');
   await eventually(`document.documentElement.dataset.uiTheme === 'dark' && document.documentElement.dataset.uiAccent === 'blue' && document.documentElement.dataset.uiDensity === 'compact'`, 'custom preferences');
@@ -245,36 +245,57 @@ async function main() {
     report.push({page:page.key, desktop:[expanded.contentWidth,collapsed.contentWidth], light:light.bodyBackground, dark:collapsed.bodyBackground, responsiveViewports:6, passed:true});
   }
   const intelligenceData = JSON.parse(await readFile(join(docs, 'assets', 'intelligence-scorecard.json'), 'utf8'));
-  const intelligenceSummary = intelligenceData.tables.find(table => table.id === 'weighted-intelligence-summary');
   const reasoningSummary = intelligenceData.tables.find(table => table.id === 'matched-reasoning-pilot');
   const nativeSummary = intelligenceData.tables.find(table => table.id === 'native-hermes-intelligence');
-  const fleetTotal = intelligenceData.tables.find(table => table.id === 'fleet-model-update-progress').rows.find(row => row[0].text === 'Fleet total');
-  for (const suite of ['overview', 'intelligence']) {
-    await viewport(1600,900);
-    const page = {key:'overview',path:`#${suite}`,ready:'.comparison table tbody tr'};
-    await openPage(base,page);
-    await eventually(`!!document.getElementById('${suite}/weighted-intelligence-summary')`, `${suite}: intelligence scorecard rendered`);
-    assert.equal(await evaluate(`document.querySelector('#benchmark-view .comparison').id`),`${suite}/matched-reasoning-pilot`,`${suite}: matched reasoning table first`);
-    assert.equal(await evaluate(`document.getElementById('${suite}/weighted-intelligence-summary').querySelectorAll('tbody tr:not(.comparison-group)').length`), intelligenceSummary.rows.length, `${suite}: all intelligence routes rendered`);
-    assert.equal(await evaluate(`document.getElementById('${suite}/native-hermes-intelligence').querySelectorAll('tbody tr').length`), nativeSummary.rows.length, `${suite}: all native routes rendered`);
-    if (suite === 'overview') {
-      assert.ok(await evaluate(`!document.querySelector('#intelligence-landing').hidden && document.querySelector('#intelligence-landing').getBoundingClientRect().top < document.querySelector('main h1').getBoundingClientRect().top`), 'overview: visible landing heading precedes general title');
-      assert.equal(await evaluate(`document.querySelector('#intelligence-landing table tbody').querySelectorAll('tr').length`), reasoningSummary.rows.length, 'overview: every current reasoning route appears on landing');
-      assert.ok(await evaluate(`document.querySelector('#intelligence-landing a[href$="#intelligence"]') && document.querySelector('#intelligence-landing .intelligence-coverage-summary').innerText.includes(${JSON.stringify(`${fleetTotal[1].text} repository–system records`)})`), 'overview: scorecard link and coverage counts visible');
-    } else {
-      assert.ok(await evaluate(`document.querySelector('#intelligence-landing').hidden`), 'intelligence detail does not repeat landing summary');
-    }
-    const first = `document.getElementById('${suite}/weighted-intelligence-summary').querySelector('thead button.sort-control')`;
-    await evaluate(`${first}.click()`);
-    assert.ok(await evaluate(`${first}.closest('th').hasAttribute('aria-sort')`),`${suite}: intelligence sort works`);
-    await inspectPage(page,`${suite}: intelligence desktop`);
-    await capture(`${suite}-intelligence-desktop`);
-    await viewport(390,844);
-    const mobile = await inspectPage(page,`${suite}: intelligence mobile`);
-    assert.ok(mobile.overflowingTables > 0,`${suite}: intelligence tables scroll locally`);
-    if (suite === 'overview') assert.ok(await evaluate(`!document.querySelector('#intelligence-landing').hidden && document.querySelector('#intelligence-landing .table-overflow').scrollWidth >= document.querySelector('#intelligence-landing .table-overflow').clientWidth`), 'overview: landing table scrolls locally on mobile');
-    await capture(`${suite}-intelligence-mobile`);
-  }
+  const academicSummary = intelligenceData.tables.find(table => table.id === 'weighted-intelligence-summary');
+  const overview = {key:'overview',path:'#overview',ready:'#intelligence-landing .benchmark-chart'};
+  await viewport(1600,900);
+  await openPage(base,overview);
+  await eventually(`!!document.querySelector('.dashboard-primary svg') && !!document.querySelector('.task-delegation-card')`,'overview: responsive benchmark charts and task cards');
+  assert.ok(await evaluate(`document.querySelector('#intelligence-landing').getBoundingClientRect().top < document.querySelector('main h1').getBoundingClientRect().top`),'overview: chart landing before title');
+  assert.equal(await evaluate(`document.querySelectorAll('.dashboard-kpi').length`),4,'overview: coverage KPIs');
+  assert.ok(await evaluate(`Array.from(document.querySelectorAll('.overview-table-disclosure')).every(d=>!d.open)`),'overview: detailed tables collapsed');
+  await evaluate(`document.querySelector('.dashboard-primary svg .chart-point').focus()`);
+  assert.ok(await evaluate(`document.activeElement.classList.contains('chart-point')`),'overview: plot data point keyboard focus');
+  await evaluate(`document.querySelector('.dashboard-primary .chart-point-summary .response-drilldown-button').click()`);
+  await eventually(`document.querySelector('dialog[open] .response-case') && document.querySelector('dialog[open] .response-text')`,'overview: recorded academic response popup');
+  assert.ok(await evaluate(`document.querySelector('dialog[open]').innerText.includes('Actual model response') && document.querySelector('dialog[open]').innerText.includes('Why this score') && document.querySelector('dialog[open] .response-case-picker select').options.length===54`),'overview: all 54 response cases and scoring accessible');
+  await client.call('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+  await client.call('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+  await eventually(`!document.querySelector('dialog[open]')`,'overview: Escape dismisses response');
+  await evaluate(`Array.from(document.querySelectorAll('.task-delegation-card .response-drilldown-button')).find(b=>b.textContent==='Inspect local output').click()`);
+  await eventually(`document.querySelector('dialog[open] .response-reference')`,'overview: native task popup has matched reference outputs');
+  await evaluate(`Array.from(document.querySelectorAll('dialog[open] .response-reference')).find(b=>b.textContent.includes('Fable')).click()`);
+  await eventually(`document.querySelector('dialog[open] .response-meta')?.textContent.includes('fable') || document.querySelector('dialog[open] .response-meta')?.textContent.includes('Fable')`,'overview: actual Fable reference response rendered');
+  await evaluate(`document.querySelector('dialog[open] .response-back').click()`);
+  await eventually(`document.querySelector('dialog[open] .response-reference')`,'overview: back to exact local response');
+  await evaluate(`document.querySelector('dialog[open] .response-close').click()`);
+  await inspectPage(overview,'overview: chart dashboard desktop');
+  await capture('overview-dashboard-desktop');
+  await viewport(390,844);
+  await inspectPage(overview,'overview: chart dashboard mobile');
+  await capture('overview-dashboard-mobile');
+
+  const detail = {key:'overview',path:'#intelligence',ready:'#benchmark-view .comparison tbody tr'};
+  await viewport(1600,900);
+  await openPage(base,detail);
+  assert.equal(await evaluate(`document.querySelector('#benchmark-view .comparison').id`),'intelligence/matched-reasoning-pilot','intelligence: matched table first');
+  assert.equal(await evaluate(`document.querySelector('#benchmark-view .comparison tbody').querySelectorAll('tr').length`),reasoningSummary.rows.length,'intelligence: every matched reasoning route');
+  assert.ok(await evaluate(`document.querySelector('#intelligence-landing').hidden`),'intelligence: no duplicated dashboard');
+  await evaluate(`(()=>{const select=document.querySelector('.suite-table-chooser select');select.value='native-hermes-intelligence';select.dispatchEvent(new Event('change'));})()`);
+  await eventually(`!!document.getElementById('intelligence/native-hermes-intelligence')`,'intelligence: native table selected');
+  assert.equal(await evaluate(`document.getElementById('intelligence/native-hermes-intelligence').querySelectorAll('tbody tr').length`),nativeSummary.rows.length,'intelligence: all native routes');
+  await evaluate(`(()=>{const select=document.querySelector('.suite-table-chooser select');select.value='weighted-intelligence-summary';select.dispatchEvent(new Event('change'));})()`);
+  await eventually(`!!document.getElementById('intelligence/weighted-intelligence-summary')`,'intelligence: academic detail selected');
+  assert.equal(await evaluate(`document.getElementById('intelligence/weighted-intelligence-summary').querySelectorAll('tbody tr:not(.comparison-group)').length`),academicSummary.rows.length,'intelligence: all academic routes');
+  const first = `document.getElementById('intelligence/weighted-intelligence-summary').querySelector('thead button.sort-control')`;
+  await evaluate(`${first}.click()`);
+  assert.ok(await evaluate(`${first}.closest('th').hasAttribute('aria-sort')`),'intelligence: detail sort works');
+  await inspectPage(detail,'intelligence: desktop');
+  await viewport(390,844);
+  const mobile=await inspectPage(detail,'intelligence: mobile');
+  assert.ok(mobile.overflowingTables>0,'intelligence: wide tables scroll locally');
+  await capture('intelligence-mobile');
   await viewport(1600,900);
   await openPage(base,pages[0]);
   await appearance('system','teal','compact');

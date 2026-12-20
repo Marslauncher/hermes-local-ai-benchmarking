@@ -62,7 +62,8 @@
       "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
       "context_tokens": 65536,
       "evidence": [
-        "results/architecture-sweep/dec20-reasoning-mac-a-stock-pi-lifecycle.json"
+        "results/architecture-sweep/dec20-reasoning-mac-a-stock-pi-lifecycle.json",
+        "results/architecture-sweep/dec20-reasoning-mac-a-splash-renderer-proof.json"
       ]
     },
     {
@@ -101,7 +102,8 @@
       "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
       "context_tokens": 65536,
       "evidence": [
-        "results/architecture-sweep/dec20-reasoning-mac-a-stock-pi-lifecycle.json"
+        "results/architecture-sweep/dec20-reasoning-mac-a-stock-pi-lifecycle.json",
+        "results/architecture-sweep/dec20-reasoning-mac-a-splash-renderer-proof.json"
       ]
     },
     {
@@ -500,8 +502,9 @@
           "reason": "Awaiting same-pin effective-effort pilot."
         },
         "medium": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "unsupported",
+          "reason": "Actual b13526 stock route rejected Medium renderer; no distinct Medium.",
+          "evidence": "results/architecture-sweep/dec20-reasoning-win-b-stock-graphs-final-route.json"
         },
         "high": {
           "status": "pending",
@@ -514,7 +517,10 @@
       "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
       "runtime": "llama.cpp b13526 CUDA12.4",
       "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
-      "context_tokens": 64000
+      "context_tokens": 64000,
+      "evidence": [
+        "results/architecture-sweep/dec20-reasoning-win-b-stock-graphs-final-route.json"
+      ]
     },
     {
       "id": "win-b-xylolabs-pi-graphs",
@@ -693,29 +699,29 @@
       "evidence": [
         "results/fleet/evidence/mac-c-splash-180m1-dflash2-runtime.json"
       ],
-      "admission": "Current guarded 6/16 GiB admission blocked by live production lease/recent session, before loading. Prior 8/24 GiB runtime and pin evidence retained; current safe retry pending."
+      "admission": "Current guarded 6/16 GiB admission blocked by live production lease/recent session, before loading. Prior 8/24 GiB runtime and pin evidence retained; current safe retry pending. One-time requested test only; excluded from future scheduled fleet sweeps."
     },
     {
       "id": "mac-c-qwen4-iq3-llamacpp",
       "model_id": "qwen4-unsloth-iq3-gguf",
-      "state": "admission",
+      "state": "historical_requested_only",
       "configuration": "UD-IQ3_XXS \u00b7 Q8_0 KV \u00b7 mixed Metal/29 CPU MoE layers \u00b7 lazy/mmap",
       "support": {
         "off": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "archived",
+          "reason": "Historical Mac C route; Merlin excluded from future scheduled sweeps."
         },
         "low": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "archived",
+          "reason": "Historical Mac C route; Merlin excluded from future scheduled sweeps."
         },
         "medium": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "archived",
+          "reason": "Historical Mac C route; Merlin excluded from future scheduled sweeps."
         },
         "high": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "archived",
+          "reason": "Historical Mac C route; Merlin excluded from future scheduled sweeps."
         }
       },
       "baseline_receipts": {},
@@ -893,5 +899,11 @@
         "second_shard_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
       }
     }
+  ],
+  "future_scheduled_hosts": [
+    "Mac A",
+    "Mac B",
+    "Windows 3090 A",
+    "Windows 3090 B"
   ]
 }

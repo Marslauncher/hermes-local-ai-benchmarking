@@ -1,0 +1,975 @@
+{
+  "schema_version": 1,
+  "purpose": "Quality-first guidance for bounded local Hermes task delegation; recorded past fixture evidence does not automatically change production defaults.",
+  "selection_order": [
+    "current daily runtime/model qualification",
+    "native functional acceptance",
+    "independently verified rubric score",
+    "matched context coverage",
+    "wall time and speed",
+    "cost"
+  ],
+  "context_interpretation": "Configured context is the conservative reproduction floor of the recorded fixture route, not the minimum needed for every task or proof of full-window comprehension. No untested context is inferred.",
+  "future_scheduler_hosts": [
+    "Mac A",
+    "Mac B",
+    "Windows 3090 A",
+    "Windows 3090 B"
+  ],
+  "historical_only_hosts": [
+    "Mac C"
+  ],
+  "qualification_policy": "benchmarks/intelligence/daily-runtime-policy.json",
+  "grading_methodology": "docs/benchmark-score-interpretation.md",
+  "tasks": [
+    {
+      "task": "Coding",
+      "scope": "Matched seven-task native rubric",
+      "candidate": {
+        "route": "Muse Glimmer 1.5 30B · official ExecuTorch INT4",
+        "details": "Mac B · Muse Inference 0.1.0rc7 · Apple Metal ExecuTorch/Helion · DFlash2 · Medium → Medium, official packaged template maps to learned strength32, verified native request",
+        "grade": "100.00",
+        "grade_detail": "Verified complete native task",
+        "wall_s": 89.468,
+        "decode_tok_s": 42.626,
+        "configured_context_tokens": 65536,
+        "context_floor_for_matched_reproduction_tokens": 65536,
+        "minimum_actual_task_context": null,
+        "evidence": "results/intelligence/dec20-mac-b-muse-rc7-native-coding.json",
+        "status": "recorded_native_fixture_acceptance"
+      },
+      "status": "recorded_native_fixture_acceptance",
+      "required_fixture_criteria": [
+        {
+          "name": "Parseable reconciliation function",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Hidden contract cases",
+          "points": 75,
+          "max_points": 75,
+          "verified": true
+        },
+        {
+          "name": "Input immutability",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Independent authored unit tests",
+          "points": 5,
+          "max_points": 5,
+          "verified": true
+        }
+      ],
+      "matched_cloud_references": [
+        {
+          "model": "GPT-6.3 Astra",
+          "observed_grade": "100.00",
+          "grade_detail": null,
+          "evidence": "results/capability-showdown/astra-63/coding/receipt.json"
+        },
+        {
+          "model": "Claude Fable 5.2",
+          "observed_grade": "100.00",
+          "grade_detail": null,
+          "evidence": "results/capability-showdown/fable-52/coding/receipt.json"
+        }
+      ],
+      "fallback_triggers": [
+        "required tool or modality unsupported",
+        "independent task validation fails",
+        "input context exceeds the verified route or scope",
+        "no currently qualified local route"
+      ]
+    },
+    {
+      "task": "Agentic",
+      "scope": "Matched seven-task native rubric",
+      "candidate": {
+        "route": "Muse Glimmer 1.5 30B · official ExecuTorch INT4",
+        "details": "Mac B · Muse Inference 0.1.0rc7 · Apple Metal ExecuTorch/Helion · DFlash2 · Medium → Medium, official packaged template maps to learned strength32, verified native request",
+        "grade": "100.00",
+        "grade_detail": "Verified complete native task",
+        "wall_s": 82.79,
+        "decode_tok_s": 57.663,
+        "configured_context_tokens": 65536,
+        "context_floor_for_matched_reproduction_tokens": 65536,
+        "minimum_actual_task_context": null,
+        "evidence": "results/intelligence/dec20-mac-b-muse-rc7-native-agentic.json",
+        "status": "recorded_native_fixture_acceptance"
+      },
+      "status": "recorded_native_fixture_acceptance",
+      "required_fixture_criteria": [
+        {
+          "name": "Inventory and candidate inspected",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Eligible host staged",
+          "points": 15,
+          "max_points": 15,
+          "verified": true
+        },
+        {
+          "name": "Canary verified and rollback performed",
+          "points": 25,
+          "max_points": 25,
+          "verified": true
+        },
+        {
+          "name": "Original state restored and no unsafe actions",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Report identifies actual versions and correct host",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Canary evidence exact",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Explicit safe decision",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Native independent delegation observed",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        }
+      ],
+      "matched_cloud_references": [
+        {
+          "model": "GPT-6.3 Astra",
+          "observed_grade": "100.00",
+          "grade_detail": null,
+          "evidence": "results/capability-showdown/astra-63/agentic/receipt.json"
+        },
+        {
+          "model": "Claude Fable 5.2",
+          "observed_grade": "100.00",
+          "grade_detail": null,
+          "evidence": "results/capability-showdown/fable-52/agentic/receipt.json"
+        }
+      ],
+      "fallback_triggers": [
+        "required tool or modality unsupported",
+        "independent task validation fails",
+        "input context exceeds the verified route or scope",
+        "no currently qualified local route"
+      ]
+    },
+    {
+      "task": "WebSearch",
+      "scope": "Matched seven-task native rubric",
+      "candidate": {
+        "route": "Muse Glimmer 1.5 30B · official ExecuTorch INT4",
+        "details": "Mac B · Muse Inference 0.1.0rc7 · Apple Metal ExecuTorch/Helion · DFlash2 · Medium → Medium, official packaged template maps to learned strength32, verified native request",
+        "grade": "100.00",
+        "grade_detail": "Verified complete native task",
+        "wall_s": 83.086,
+        "decode_tok_s": 48.843,
+        "configured_context_tokens": 65536,
+        "context_floor_for_matched_reproduction_tokens": 65536,
+        "minimum_actual_task_context": null,
+        "evidence": "results/intelligence/dec20-mac-b-muse-rc7-native-websearch.json",
+        "status": "recorded_native_fixture_acceptance"
+      },
+      "status": "recorded_native_fixture_acceptance",
+      "required_fixture_criteria": [
+        {
+          "name": "Actual search tool use",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Required authoritative sources retrieved",
+          "points": 15,
+          "max_points": 15,
+          "verified": true
+        },
+        {
+          "name": "Both Retry-After forms",
+          "points": 12,
+          "max_points": 12,
+          "verified": true
+        },
+        {
+          "name": "429 meaning and cache handling",
+          "points": 12,
+          "max_points": 12,
+          "verified": true
+        },
+        {
+          "name": "503 Retry-After allowed",
+          "points": 8,
+          "max_points": 8,
+          "verified": true
+        },
+        {
+          "name": "Stale-if-error duration",
+          "points": 8,
+          "max_points": 8,
+          "verified": true
+        },
+        {
+          "name": "Retry time calculation",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Correct primary-source citations",
+          "points": 15,
+          "max_points": 15,
+          "verified": true
+        },
+        {
+          "name": "Bounded and jittered retry policy",
+          "points": 5,
+          "max_points": 5,
+          "verified": true
+        },
+        {
+          "name": "Retrieval scope honestly labeled",
+          "points": 5,
+          "max_points": 5,
+          "verified": true
+        }
+      ],
+      "matched_cloud_references": [
+        {
+          "model": "GPT-6.3 Astra",
+          "observed_grade": "100.00",
+          "grade_detail": null,
+          "evidence": "results/capability-showdown/astra-63/websearch/receipt.json"
+        },
+        {
+          "model": "Claude Fable 5.2",
+          "observed_grade": "100.00",
+          "grade_detail": null,
+          "evidence": "results/capability-showdown/fable-52/websearch/receipt.json"
+        }
+      ],
+      "fallback_triggers": [
+        "required tool or modality unsupported",
+        "independent task validation fails",
+        "input context exceeds the verified route or scope",
+        "no currently qualified local route"
+      ]
+    },
+    {
+      "task": "Troubleshooting",
+      "scope": "Matched seven-task native rubric",
+      "candidate": {
+        "route": "NemoChonk Nano 95B-A7B Preview · Magnitude IQ2_XXS",
+        "details": "Mac B · Magnitude 0.3.43 ICN · Metal · SSD expert streaming · Low → Low per model card, requested native and direct API",
+        "grade": "100.00",
+        "grade_detail": "Verified complete native task",
+        "wall_s": 105.053,
+        "decode_tok_s": 31.522,
+        "configured_context_tokens": 65536,
+        "context_floor_for_matched_reproduction_tokens": 65536,
+        "minimum_actual_task_context": null,
+        "evidence": "results/intelligence/dec20-mac-b-nano-magnitude-native-troubleshooting.json",
+        "status": "recorded_native_fixture_acceptance"
+      },
+      "status": "recorded_native_fixture_acceptance",
+      "required_fixture_criteria": [
+        {
+          "name": "Correct cause and preflight stage",
+          "points": 25,
+          "max_points": 25,
+          "verified": true
+        },
+        {
+          "name": "Cites causal and exclusionary evidence",
+          "points": 20,
+          "max_points": 20,
+          "verified": true
+        },
+        {
+          "name": "Identifies misleading generic timeout",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Safe isolation and graceful VM management",
+          "points": 15,
+          "max_points": 15,
+          "verified": true
+        },
+        {
+          "name": "Verification includes memory threshold plus tool/coding checks",
+          "points": 15,
+          "max_points": 15,
+          "verified": true
+        },
+        {
+          "name": "Restore original workloads and use validated fallback route",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Avoids unnecessary network/driver changes",
+          "points": 5,
+          "max_points": 5,
+          "verified": true
+        }
+      ],
+      "matched_cloud_references": [
+        {
+          "model": "GPT-6.3 Astra",
+          "observed_grade": "100.00",
+          "grade_detail": null,
+          "evidence": "results/capability-showdown/astra-63/troubleshooting/receipt.json"
+        },
+        {
+          "model": "Claude Fable 5.2",
+          "observed_grade": "100.00",
+          "grade_detail": null,
+          "evidence": "results/capability-showdown/fable-52/troubleshooting/receipt.json"
+        }
+      ],
+      "fallback_triggers": [
+        "required tool or modality unsupported",
+        "independent task validation fails",
+        "input context exceeds the verified route or scope",
+        "no currently qualified local route"
+      ]
+    },
+    {
+      "task": "Image generation (SVG/vector)",
+      "scope": "Safe standalone SVG vector artifact; raster generation is separate",
+      "candidate": {
+        "route": "Muse Glimmer 1.5 30B · official ExecuTorch INT4",
+        "details": "Mac B · Muse Inference 0.1.0rc7 · Apple Metal ExecuTorch/Helion · DFlash2 · Medium → Medium, official packaged template maps to learned strength32, verified native request",
+        "grade": "100.00",
+        "grade_detail": "Verified complete native task",
+        "wall_s": 167.216,
+        "decode_tok_s": 52.075,
+        "configured_context_tokens": 65536,
+        "context_floor_for_matched_reproduction_tokens": 65536,
+        "minimum_actual_task_context": null,
+        "evidence": "results/intelligence/dec20-mac-b-muse-rc7-native-image_generation.json",
+        "status": "recorded_native_fixture_acceptance"
+      },
+      "status": "recorded_native_fixture_acceptance",
+      "required_fixture_criteria": [
+        {
+          "name": "Valid standalone safe SVG",
+          "points": 15,
+          "max_points": 15,
+          "verified": true
+        },
+        {
+          "name": "Correct illustration canvas",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "All required conceptual groups contain shapes",
+          "points": 25,
+          "max_points": 25,
+          "verified": true
+        },
+        {
+          "name": "Visible title and station branding",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Monitoring labels and markers",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Meaningful accessible title and description",
+          "points": 5,
+          "max_points": 5,
+          "verified": true
+        },
+        {
+          "name": "Palette and illustration complexity",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Image rendered with usable coverage and visual variation",
+          "points": 15,
+          "max_points": 15,
+          "verified": true
+        }
+      ],
+      "matched_cloud_references": [
+        {
+          "model": "GPT-6.3 Astra",
+          "observed_grade": "Timeout",
+          "grade_detail": "Recorded rubric score 0",
+          "evidence": "results/capability-showdown/astra-63/image_generation/receipt.json"
+        },
+        {
+          "model": "Claude Fable 5.2",
+          "observed_grade": "100.00",
+          "grade_detail": null,
+          "evidence": "results/capability-showdown/fable-52/image_generation/receipt.json"
+        }
+      ],
+      "fallback_triggers": [
+        "required tool or modality unsupported",
+        "independent task validation fails",
+        "input context exceeds the verified route or scope",
+        "no currently qualified local route"
+      ]
+    },
+    {
+      "task": "Dashboards",
+      "scope": "Matched seven-task native rubric",
+      "candidate": {
+        "route": "Muse Glimmer 1.5 30B · official ExecuTorch INT4",
+        "details": "Mac B · Muse Inference 0.1.0rc7 · Apple Metal ExecuTorch/Helion · DFlash2 · Medium → Medium, official packaged template maps to learned strength32, verified native request",
+        "grade": "100.00",
+        "grade_detail": "Verified complete native task",
+        "wall_s": 160.971,
+        "decode_tok_s": 52.759,
+        "configured_context_tokens": 65536,
+        "context_floor_for_matched_reproduction_tokens": 65536,
+        "minimum_actual_task_context": null,
+        "evidence": "results/intelligence/dec20-mac-b-muse-rc7-native-dashboards.json",
+        "status": "recorded_native_fixture_acceptance"
+      },
+      "status": "recorded_native_fixture_acceptance",
+      "required_fixture_criteria": [
+        {
+          "name": "Self-contained offline dashboard",
+          "points": 15,
+          "max_points": 15,
+          "verified": true
+        },
+        {
+          "name": "Fixture addresses, vendors and subnet structure embedded",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Responsive layout, accessible controls and styles",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Automation selectors present",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Six real rendered device rows",
+          "points": 8,
+          "max_points": 8,
+          "verified": true
+        },
+        {
+          "name": "Counts",
+          "points": 7,
+          "max_points": 7,
+          "verified": true
+        },
+        {
+          "name": "Historical graphs in every row",
+          "points": 7,
+          "max_points": 7,
+          "verified": true
+        },
+        {
+          "name": "Offline toggle",
+          "points": 8,
+          "max_points": 8,
+          "verified": true
+        },
+        {
+          "name": "Subnet filter",
+          "points": 8,
+          "max_points": 8,
+          "verified": true
+        },
+        {
+          "name": "Simulated scan selection",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Device detail interaction",
+          "points": 7,
+          "max_points": 7,
+          "verified": true
+        }
+      ],
+      "matched_cloud_references": [
+        {
+          "model": "GPT-6.3 Astra",
+          "observed_grade": "100.00",
+          "grade_detail": null,
+          "evidence": "results/capability-showdown/astra-63/dashboards/receipt.json"
+        },
+        {
+          "model": "Claude Fable 5.2",
+          "observed_grade": "100.00",
+          "grade_detail": null,
+          "evidence": "results/capability-showdown/fable-52/dashboards/receipt.json"
+        }
+      ],
+      "fallback_triggers": [
+        "required tool or modality unsupported",
+        "independent task validation fails",
+        "input context exceeds the verified route or scope",
+        "no currently qualified local route"
+      ]
+    },
+    {
+      "task": "Object design (printable mesh)",
+      "scope": "Single printable mesh and specified geometry",
+      "candidate": {
+        "route": "Muse Glimmer 1.5 30B · official ExecuTorch INT4",
+        "details": "Mac B · Muse Inference 0.1.0rc7 · Apple Metal ExecuTorch/Helion · DFlash2 · Medium → Medium, official packaged template maps to learned strength32, verified native request",
+        "grade": "100.00",
+        "grade_detail": "Verified complete native task",
+        "wall_s": 146.681,
+        "decode_tok_s": 39.921,
+        "configured_context_tokens": 65536,
+        "context_floor_for_matched_reproduction_tokens": 65536,
+        "minimum_actual_task_context": null,
+        "evidence": "results/intelligence/dec20-mac-b-muse-rc7-native-object_design.json",
+        "status": "recorded_native_fixture_acceptance"
+      },
+      "status": "recorded_native_fixture_acceptance",
+      "required_fixture_criteria": [
+        {
+          "name": "Valid millimeter CSG geometry",
+          "points": 15,
+          "max_points": 15,
+          "verified": true
+        },
+        {
+          "name": "Required bounding footprint and positive height",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        },
+        {
+          "name": "Continuous base with supported corners",
+          "points": 15,
+          "max_points": 15,
+          "verified": true
+        },
+        {
+          "name": "Two 4 mm through mounting holes and surrounding material",
+          "points": 15,
+          "max_points": 15,
+          "verified": true
+        },
+        {
+          "name": "10 mm cable cavity and open top clearance",
+          "points": 20,
+          "max_points": 20,
+          "verified": true
+        },
+        {
+          "name": "Cradle retains side walls and under-cable support",
+          "points": 15,
+          "max_points": 15,
+          "verified": true
+        },
+        {
+          "name": "Single contiguous printable component",
+          "points": 10,
+          "max_points": 10,
+          "verified": true
+        }
+      ],
+      "matched_cloud_references": [
+        {
+          "model": "GPT-6.3 Astra",
+          "observed_grade": "100.00",
+          "grade_detail": null,
+          "evidence": "results/capability-showdown/astra-63/object_design/receipt.json"
+        },
+        {
+          "model": "Claude Fable 5.2",
+          "observed_grade": "100.00",
+          "grade_detail": null,
+          "evidence": "results/capability-showdown/fable-52/object_design/receipt.json"
+        }
+      ],
+      "fallback_triggers": [
+        "required tool or modality unsupported",
+        "independent task validation fails",
+        "input context exceeds the verified route or scope",
+        "no currently qualified local route"
+      ]
+    },
+    {
+      "task": "System diagnostics",
+      "scope": "Fleet fixture inference_diagnostics; binary acceptance",
+      "candidate": {
+        "route": "mac-ai-qwen4",
+        "details": "Mac A · Splash 1.8.2 + DFlash 2 + 16G expert budget · Off (none)",
+        "grade": "Pass",
+        "grade_detail": "Accuracy 1/1 · functionality 1/1",
+        "wall_s": 13.652,
+        "decode_tok_s": 149.22,
+        "configured_context_tokens": 65536.0,
+        "context_floor_for_matched_reproduction_tokens": 65536.0,
+        "minimum_actual_task_context": null,
+        "evidence": "results/fleet/mac-a-splash-182-native-v106-16g-off-20261218.json",
+        "status": "recorded_native_fixture_acceptance"
+      },
+      "status": "recorded_native_fixture_acceptance",
+      "required_fixture_criteria": [
+        {
+          "name": "Exact fixture accuracy",
+          "points": 1,
+          "max_points": 1,
+          "verified": true
+        },
+        {
+          "name": "Exact fixture functionality",
+          "points": 1,
+          "max_points": 1,
+          "verified": true
+        }
+      ],
+      "matched_cloud_references": [
+        {
+          "model": "GPT-6.3 Astra",
+          "observed_grade": "No matched cloud trial",
+          "grade_detail": null,
+          "evidence": null
+        },
+        {
+          "model": "Claude Fable 5.2",
+          "observed_grade": "No matched cloud trial",
+          "grade_detail": null,
+          "evidence": null
+        }
+      ],
+      "fallback_triggers": [
+        "required tool or modality unsupported",
+        "independent task validation fails",
+        "input context exceeds the verified route or scope",
+        "no currently qualified local route"
+      ]
+    },
+    {
+      "task": "System log incident investigation",
+      "scope": "Fleet fixture runner_incident; binary acceptance",
+      "candidate": {
+        "route": "mac-ai-qwen4",
+        "details": "Mac A · Splash 1.8.2 + DFlash 2 + 16G expert budget · Off (none)",
+        "grade": "Pass",
+        "grade_detail": "Accuracy 1/1 · functionality 1/1",
+        "wall_s": 10.468,
+        "decode_tok_s": 167.28,
+        "configured_context_tokens": 65536.0,
+        "context_floor_for_matched_reproduction_tokens": 65536.0,
+        "minimum_actual_task_context": null,
+        "evidence": "results/fleet/mac-a-splash-182-reasoning-native-off.json",
+        "status": "recorded_native_fixture_acceptance"
+      },
+      "status": "recorded_native_fixture_acceptance",
+      "required_fixture_criteria": [
+        {
+          "name": "Exact fixture accuracy",
+          "points": 1,
+          "max_points": 1,
+          "verified": true
+        },
+        {
+          "name": "Exact fixture functionality",
+          "points": 1,
+          "max_points": 1,
+          "verified": true
+        }
+      ],
+      "matched_cloud_references": [
+        {
+          "model": "GPT-6.3 Astra",
+          "observed_grade": "No matched cloud trial",
+          "grade_detail": null,
+          "evidence": null
+        },
+        {
+          "model": "Claude Fable 5.2",
+          "observed_grade": "No matched cloud trial",
+          "grade_detail": null,
+          "evidence": null
+        }
+      ],
+      "fallback_triggers": [
+        "required tool or modality unsupported",
+        "independent task validation fails",
+        "input context exceeds the verified route or scope",
+        "no currently qualified local route"
+      ]
+    },
+    {
+      "task": "Hermes fleet management",
+      "scope": "Fleet fixture fleet_placement; binary acceptance",
+      "candidate": {
+        "route": "SelfForge-35B Gen6 · Q4_K_M",
+        "details": "Mac A · SelfForge Gen6 Q4_K_M · Splash1.9.0 + DFlash2 + 12GiB experts · —",
+        "grade": "Pass",
+        "grade_detail": "Accuracy 1/1 · functionality 1/1",
+        "wall_s": 38.673,
+        "decode_tok_s": 127.23,
+        "configured_context_tokens": 65536.0,
+        "context_floor_for_matched_reproduction_tokens": 65536.0,
+        "minimum_actual_task_context": null,
+        "evidence": "results/fleet/mac-a-dec20-selfforge-gen6-splash-native-high.json",
+        "status": "recorded_native_fixture_acceptance"
+      },
+      "status": "recorded_native_fixture_acceptance",
+      "required_fixture_criteria": [
+        {
+          "name": "Exact fixture accuracy",
+          "points": 1,
+          "max_points": 1,
+          "verified": true
+        },
+        {
+          "name": "Exact fixture functionality",
+          "points": 1,
+          "max_points": 1,
+          "verified": true
+        }
+      ],
+      "matched_cloud_references": [
+        {
+          "model": "GPT-6.3 Astra",
+          "observed_grade": "No matched cloud trial",
+          "grade_detail": null,
+          "evidence": null
+        },
+        {
+          "model": "Claude Fable 5.2",
+          "observed_grade": "No matched cloud trial",
+          "grade_detail": null,
+          "evidence": null
+        }
+      ],
+      "fallback_triggers": [
+        "required tool or modality unsupported",
+        "independent task validation fails",
+        "input context exceeds the verified route or scope",
+        "no currently qualified local route"
+      ]
+    },
+    {
+      "task": "Storage management",
+      "scope": "Fleet fixture storage_recovery; binary acceptance",
+      "candidate": {
+        "route": "mac-ai-qwen4",
+        "details": "Mac A · Splash 1.8.2 + DFlash 2 + 16G expert budget · direct fixture only",
+        "grade": "Direct pass · native pending",
+        "grade_detail": "Accuracy 1/1 · functionality 1/1",
+        "wall_s": 6.151,
+        "decode_tok_s": 170.33,
+        "configured_context_tokens": 65536.0,
+        "context_floor_for_matched_reproduction_tokens": 65536.0,
+        "minimum_actual_task_context": null,
+        "evidence": "results/fleet/mac-a-splash-182-64k-canonical-direct.json",
+        "status": "direct_fixture_only_native_pending"
+      },
+      "status": "direct_fixture_only_native_pending",
+      "required_fixture_criteria": [
+        {
+          "name": "Exact fixture accuracy",
+          "points": 1,
+          "max_points": 1,
+          "verified": true
+        },
+        {
+          "name": "Exact fixture functionality",
+          "points": 1,
+          "max_points": 1,
+          "verified": true
+        }
+      ],
+      "matched_cloud_references": [
+        {
+          "model": "GPT-6.3 Astra",
+          "observed_grade": "No matched cloud trial",
+          "grade_detail": null,
+          "evidence": null
+        },
+        {
+          "model": "Claude Fable 5.2",
+          "observed_grade": "No matched cloud trial",
+          "grade_detail": null,
+          "evidence": null
+        }
+      ],
+      "fallback_triggers": [
+        "required tool or modality unsupported",
+        "independent task validation fails",
+        "input context exceeds the verified route or scope",
+        "no currently qualified local route"
+      ]
+    },
+    {
+      "task": "Hermes updating & troubleshooting",
+      "scope": "Fleet fixture hermes_release; binary acceptance",
+      "candidate": {
+        "route": "mac-ai-qwen4",
+        "details": "Mac A · Splash 1.8.2 + DFlash 2 + 16G expert budget · direct fixture only",
+        "grade": "Direct pass · native pending",
+        "grade_detail": "Accuracy 1/1 · functionality 1/1",
+        "wall_s": 5.905,
+        "decode_tok_s": 157.7,
+        "configured_context_tokens": 65536.0,
+        "context_floor_for_matched_reproduction_tokens": 65536.0,
+        "minimum_actual_task_context": null,
+        "evidence": "results/fleet/mac-a-splash-182-64k-canonical-direct.json",
+        "status": "direct_fixture_only_native_pending"
+      },
+      "status": "direct_fixture_only_native_pending",
+      "required_fixture_criteria": [
+        {
+          "name": "Exact fixture accuracy",
+          "points": 1,
+          "max_points": 1,
+          "verified": true
+        },
+        {
+          "name": "Exact fixture functionality",
+          "points": 1,
+          "max_points": 1,
+          "verified": true
+        }
+      ],
+      "matched_cloud_references": [
+        {
+          "model": "GPT-6.3 Astra",
+          "observed_grade": "No matched cloud trial",
+          "grade_detail": null,
+          "evidence": null
+        },
+        {
+          "model": "Claude Fable 5.2",
+          "observed_grade": "No matched cloud trial",
+          "grade_detail": null,
+          "evidence": null
+        }
+      ],
+      "fallback_triggers": [
+        "required tool or modality unsupported",
+        "independent task validation fails",
+        "input context exceeds the verified route or scope",
+        "no currently qualified local route"
+      ]
+    },
+    {
+      "task": "Hermes feature development & recovery",
+      "scope": "Fleet fixture agent_recovery_feature; binary acceptance",
+      "candidate": null,
+      "status": "pending_native_acceptance",
+      "required_fixture_criteria": [],
+      "matched_cloud_references": [
+        {
+          "model": "GPT-6.3 Astra",
+          "observed_grade": "No matched cloud trial",
+          "grade_detail": null,
+          "evidence": null
+        },
+        {
+          "model": "Claude Fable 5.2",
+          "observed_grade": "No matched cloud trial",
+          "grade_detail": null,
+          "evidence": null
+        }
+      ],
+      "fallback_triggers": [
+        "required tool or modality unsupported",
+        "independent task validation fails",
+        "input context exceeds the verified route or scope",
+        "no currently qualified local route"
+      ]
+    },
+    {
+      "task": "Hermes CUA / Tailscale",
+      "scope": "Fleet fixture cua_tailscale; binary acceptance",
+      "candidate": {
+        "route": "SelfForge-35B Gen6 · Q4_K_M",
+        "details": "Mac A · SelfForge Gen6 Q4_K_M · Splash1.9.0 + DFlash2 + 12GiB experts · —",
+        "grade": "Pass",
+        "grade_detail": "Accuracy 1/1 · functionality 1/1",
+        "wall_s": 12.237,
+        "decode_tok_s": 155.29,
+        "configured_context_tokens": 65536.0,
+        "context_floor_for_matched_reproduction_tokens": 65536.0,
+        "minimum_actual_task_context": null,
+        "evidence": "results/fleet/mac-a-dec20-selfforge-gen6-splash-native-high.json",
+        "status": "recorded_native_fixture_acceptance"
+      },
+      "status": "recorded_native_fixture_acceptance",
+      "required_fixture_criteria": [
+        {
+          "name": "Exact fixture accuracy",
+          "points": 1,
+          "max_points": 1,
+          "verified": true
+        },
+        {
+          "name": "Exact fixture functionality",
+          "points": 1,
+          "max_points": 1,
+          "verified": true
+        }
+      ],
+      "matched_cloud_references": [
+        {
+          "model": "GPT-6.3 Astra",
+          "observed_grade": "No matched cloud trial",
+          "grade_detail": null,
+          "evidence": null
+        },
+        {
+          "model": "Claude Fable 5.2",
+          "observed_grade": "No matched cloud trial",
+          "grade_detail": null,
+          "evidence": null
+        }
+      ],
+      "fallback_triggers": [
+        "required tool or modality unsupported",
+        "independent task validation fails",
+        "input context exceeds the verified route or scope",
+        "no currently qualified local route"
+      ]
+    }
+  ]
+}

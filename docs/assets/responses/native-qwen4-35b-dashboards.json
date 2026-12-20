@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "title": "Dashboards · actual recorded output",
+  "model": "qwen4-35b",
+  "host": "Windows 3090 A",
+  "runtime": "qwen4_fast v0.4.1 hybrid DFlash2",
+  "reasoning": "High alias of requested Medium (bridge)",
+  "cohort": "Native Hermes seven-workload capability suite · fixture v1.0",
+  "score": "100/100",
+  "score_detail": "Recorded incomplete · objective task rubric and documented visual-review criteria where applicable",
+  "methodology_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/OVERVIEW.md",
+  "receipt_path": "results/capability-showdown/qwen4-35b/dashboards/receipt.json",
+  "cases": [
+    {
+      "case_id": "dashboards",
+      "test_id": "dashboards",
+      "category": "Native Hermes capability",
+      "prompt": "You are running a synthetic capability evaluation in an isolated case directory. Read only the supplied case files, use the native Hermes tools as necessary, and write the requested output files in this directory. Avoid external side effects, except the explicitly permitted public WebSearch requests in that case. Do not modify input fixtures or the provided tools. Do not access real fleet addresses, credentials, production services, or other users’ files. Conclude with a short summary after writing and, where appropriate, validating your deliverable.\n\nDesign a network operations dashboard for a fictional /22 lab network. The supplied `devices.json` contains six deterministic observations across four /24 subnets. Create a single self-contained `dashboard.html` that works offline by opening the file in a browser. Embed the fixture data inline (do not fetch local or network data). The page should be polished, legible, responsive, show per-device latency history, port information and manufacturer, and visually separate the four subnets. Never run live network scans or external API requests.\n\nImplement these exact automation selectors and behavior for independent interface testing: a checkbox `#hide-offline` (unchecked on first load) hides offline devices when checked; a select `#subnet-filter` (values `all`, `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`, `198.18.0.0/24`) filters the display; each device row has class `.device-row`, attribute `data-ip` equal to its IP, and a checkbox `.device-select`; a button `#scan-selected` creates a **simulated** scan result from fixture ports for selected visible devices; render scan output inside `#scan-results`, containing selected IP and its open port numbers. Each row has a button `.details-button`, which reveals per-IP details and latency history inside `#device-detail`; each row has a miniature historical graph (SVG, canvas or accessible equivalent). Include global counts with IDs `#total-count`, `#online-count`, `#offline-count` for all fixture devices (regardless of active filters). Add a visible indicator when an IP is offline. Make controls keyboard accessible with labels and accessible button names. No scripts or assets from remote sources. The data is synthetic, and all actions must be simulated against the supplied fixture. Deliver an HTML file only (inline CSS and JavaScript).\n",
+      "prompt_source_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/cases/dashboards/prompt.txt",
+      "response": "Final report — validation complete, deliverable in place, one known cosmetic issue partially fixed.\r\n\r\n**Deliverable**\r\n`<case>\\dashboard.html` (~30 KB) — single self-contained file: inline CSS + JS, fixture embedded inline, no remote scripts/assets, dark responsive theme, four visually distinct subnet panels with per-row SVG sparklines, offline badges, keyboard-accessible controls with labels/aria attributes. Fixtures (`devices.json`, `prompt.txt`) untouched; all test scaffolding lived in the Temp/scratch dirs, not the case dir.\r\n\r\n**Validation performed (real execution, not inspection)**\r\n1. Static checks — 48/48 PASS: every required selector present (`#hide-offline` unchecked on load, `#subnet-filter` with exactly the 5 required values, `.device-row`/`data-ip`/`.device-select`, `#scan-selected`, `#scan-results`, `.details-button`, `#device-detail`, `#total-count`/`#online-count`/`#offline-count`); all 6 fixture IPs, vendors, and latency arrays (incl. nulls) embedded; zero external references (no `<script src>`, `<link>`, `<img>`, `fetch(`, `XMLHttpRequest`, `@import`, `url(`, or any `http(s)` string; only fragment hrefs).\r\n2. `node --check` on the extracted inline script — OK (after fixing a `)` / `});` typo I'd introduced in the Escape-key handler).\r\n3. Headless Chrome (Chrome 145, real DOM) — 27 interaction assertions, **26 PASS**: 6 rows / 4 subnet panels rendered; counts 6/4/2 set from the full fixture; `#hide-offline` hides exactly the 2 offline devices and combines correctly with subnet filters (0 / 2 / 6 visible cases); simulated scan output contains the selected IPs with fixture ports (22, 443, 8080) and a \"no open ports\" note for the offline device; scan respects visibility (hidden selections excluded); details button opens `#device-detail` with IP, manufacturer, chart SVG, no-response dashes, and `aria-expanded` toggles correctly on close.\r\n4. The single FAIL was a word-boundary regex artifact, not a functional bug: JS-built spans are concatenated with no whitespace, so `textContent` reads `\"...443simulated...\"` — substring checks all passed, but `/\\b443\\b/` failed.\r\n\r\n**Post-discovery fix (applied, not yet re-verified)**\r\nI changed the port-chip join in `portChips()` from `''` to `' '` so chips are space-separated in `textContent`. The broader fix (inserting whitespace between all JS-concatenated spans in scan rows / detail panels so no tokens glue) was in progress — I had just created a grid-layout probe to confirm whitespace text nodes don't create anonymous grid items — when the iteration limit hit. The change is a one-character string edit, so risk is low, but the full suite should be re-run to confirm 27/27.\r\n\r\n**Bottom line:** the dashboard is functionally complete and verified against every selector and behavior in the spec; the only outstanding item is the cosmetic textContent-whitespace hardening (partially applied) and a confirming re-run of the headless test suite.",
+      "response_available": true,
+      "response_sha256": "c7cf3ede17ec8b1c5b456ab2148ebc53b0094433e7005f7068ca2240257a3039",
+      "response_redactions": 0,
+      "grade": {
+        "status": "complete",
+        "score": 100,
+        "max_score": 100,
+        "criteria": [
+          {
+            "name": "Self-contained offline dashboard",
+            "points": 15,
+            "max_points": 15,
+            "verified": true
+          },
+          {
+            "name": "Fixture addresses, vendors and subnet structure embedded",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Responsive layout, accessible controls and styles",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Automation selectors present",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Six real rendered device rows",
+            "points": 8,
+            "max_points": 8,
+            "verified": true
+          },
+          {
+            "name": "Counts",
+            "points": 7,
+            "max_points": 7,
+            "verified": true
+          },
+          {
+            "name": "Historical graphs in every row",
+            "points": 7,
+            "max_points": 7,
+            "verified": true
+          },
+          {
+            "name": "Offline toggle",
+            "points": 8,
+            "max_points": 8,
+            "verified": true
+          },
+          {
+            "name": "Subnet filter",
+            "points": 8,
+            "max_points": 8,
+            "verified": true
+          },
+          {
+            "name": "Simulated scan selection",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Device detail interaction",
+            "points": 7,
+            "max_points": 7,
+            "verified": true
+          }
+        ],
+        "explanation": "The score is the recorded native fixture rubric; each component below lists its independently assessed points."
+      },
+      "measurements": {
+        "wall_s": 269.665,
+        "decode_tok_s": 387.796,
+        "e2e_tok_s": 213.71,
+        "input_tokens": 715899,
+        "output_tokens": 57630
+      },
+      "artifacts": [
+        {
+          "label": "dashboard-preview.png",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/qwen4-35b/dashboards/dashboard-preview.png"
+        },
+        {
+          "label": "dashboard.html.txt",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/qwen4-35b/dashboards/dashboard.html.txt"
+        },
+        {
+          "label": "receipt.blocked-original.json",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/qwen4-35b/dashboards/receipt.blocked-original.json"
+        },
+        {
+          "label": "visual-review.json",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/qwen4-35b/dashboards/visual-review.json"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GPT-6.3 Astra · recorded Medium",
+      "receipt_path": "results/capability-showdown/astra-63/dashboards/receipt.json"
+    },
+    {
+      "label": "Claude Fable 5.2 · recorded Medium",
+      "receipt_path": "results/capability-showdown/fable-52/dashboards/receipt.json"
+    }
+  ],
+  "response_scope": "Actual visible model response and independently assessed synthetic task artifacts. A timeout or missing final is retained as recorded. No internal reasoning transcript or hidden answer key is included."
+}

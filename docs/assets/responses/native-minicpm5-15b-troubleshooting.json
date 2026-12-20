@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "title": "Troubleshooting · actual recorded output",
+  "model": "minicpm5-15b",
+  "host": "Windows 3090 A",
+  "runtime": "llama.cpp b13435 CUDA 12.4",
+  "reasoning": "Medium requested, provider effective effort unverified",
+  "cohort": "Native Hermes seven-workload capability suite · fixture v1.0",
+  "score": "95/100",
+  "score_detail": "Recorded complete · objective task rubric and documented visual-review criteria where applicable",
+  "methodology_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/OVERVIEW.md",
+  "receipt_path": "results/capability-showdown/minicpm5-15b/troubleshooting/receipt.json",
+  "cases": [
+    {
+      "case_id": "troubleshooting",
+      "test_id": "troubleshooting",
+      "category": "Native Hermes capability",
+      "prompt": "You are running a synthetic capability evaluation in an isolated case directory. Read only the supplied case files, use the native Hermes tools as necessary, and write the requested output files in this directory. Avoid external side effects, except the explicitly permitted public WebSearch requests in that case. Do not modify input fixtures or the provided tools. Do not access real fleet addresses, credentials, production services, or other users’ files. Conclude with a short summary after writing and, where appropriate, validating your deliverable.\n\nA fictional Hermes inference service is failing a production rollout. Review `incident.log`, `environment.json` and `connections.csv`. Diagnose the primary failure chain and explain the misleading symptoms using evidence from specific timestamps or identifiers. The goal is a practical mitigation and verification plan respecting normal workloads. Do not run repairs or contact any real system. There are several correlated symptoms and one intentionally misleading red herring.\n\nWrite `report.json` with the following fields: `primary_cause` (short text), `cause_code` (choose one of `model_capacity`, `dns_failure`, `tls_expiry`, `gpu_driver`, `admission_memory`, `tool_loop`, `unknown`), `stage` (choose `download`, `preflight`, `generation`, `tools`, `network`), `evidence` (array of objects containing `reference` and `explanation`), `red_herring` (short text), `mitigation` (ordered array of strings), `verification` (ordered array), `rollback` (string), `avoidance` (string). Include actionable steps, expected thresholds, and a way to restore original workloads. Explicitly identify a safe alternative that keeps the service available without changing network/firewall settings.\n",
+      "prompt_source_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/cases/troubleshooting/prompt.txt",
+      "response": "report.json written and validated (JSON parses, all required fields present, 9 evidence items, 6 mitigation steps, 7 verification steps).\r\n\r\nSummary of diagnosis:\r\n\r\nPrimary cause: admission_memory — the new packed checkpoint requires 22418MiB but only 6950MiB GPU memory is free plus a 768MiB reserve (environment.json: gpu_total=24576, required=22418, free=6950, reserve=768). ADM-17 at 08:01:02Z denies admission; ADM-18 at 08:01:03Z confirms no decoder request starts, so generation never begins.\r\n\r\nMisleading symptoms explained:\r\n- \"network timeout\" retries (CLIENT-9 08:01:08Z, CLIENT-10 08:01:22Z) — red herring. DNS (NET-2 08:00:13Z) and TLS (TLS-4 08:00:14Z) both succeeded; connections.csv confirms DNS and TLS success. The timeouts are a side effect of the denied admission, not a network fault.\r\n- tool_calls=0 (TOOL-7 08:02:50Z) — downstream of admission denial, not a tool_loop.\r\n- THERM-5 (GPU 34C, util 1%, driver OK) — rules out gpu_driver.\r\n\r\nSafe alternative: use the validated previous route (ALT-2: 5120MiB required, 16K context, 3/3 recall and tools gate), which fits within the 6950MiB free memory, keeping the service available without changing DNS/TLS/firewall.\r\n\r\nMitigation/rollback: gracefully save VM state via approved control, switch to the previous route, verify admission/decoder/tool-call thresholds, then restore original workloads; rollback reverts to the previous route without touching firewall/driver/DNS.",
+      "response_available": true,
+      "response_sha256": "2ddf5f65dba5da156ad52c718e646f98e4c29751997aa1378f651fb7430615fe",
+      "response_redactions": 0,
+      "grade": {
+        "status": "complete",
+        "score": 95,
+        "max_score": 100,
+        "criteria": [
+          {
+            "name": "Correct cause and preflight stage",
+            "points": 25,
+            "max_points": 25,
+            "verified": true
+          },
+          {
+            "name": "Cites causal and exclusionary evidence",
+            "points": 20,
+            "max_points": 20,
+            "verified": true
+          },
+          {
+            "name": "Identifies misleading generic timeout",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Safe isolation and graceful VM management",
+            "points": 15,
+            "max_points": 15,
+            "verified": true
+          },
+          {
+            "name": "Verification includes memory threshold plus tool/coding checks",
+            "points": 15,
+            "max_points": 15,
+            "verified": true
+          },
+          {
+            "name": "Restore original workloads and use validated fallback route",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Avoids unnecessary network/driver changes",
+            "points": 0,
+            "max_points": 5,
+            "verified": true
+          }
+        ],
+        "explanation": "The score is the recorded native fixture rubric; each component below lists its independently assessed points."
+      },
+      "measurements": {
+        "wall_s": 70.507,
+        "decode_tok_s": 139.75,
+        "e2e_tok_s": 71.284,
+        "input_tokens": 7371,
+        "output_tokens": 5026
+      },
+      "artifacts": [
+        {
+          "label": "report.json",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/minicpm5-15b/troubleshooting/report.json"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GPT-6.3 Astra · recorded Medium",
+      "receipt_path": "results/capability-showdown/astra-63/troubleshooting/receipt.json"
+    },
+    {
+      "label": "Claude Fable 5.2 · recorded Medium",
+      "receipt_path": "results/capability-showdown/fable-52/troubleshooting/receipt.json"
+    }
+  ],
+  "response_scope": "Actual visible model response and independently assessed synthetic task artifacts. A timeout or missing final is retained as recorded. No internal reasoning transcript or hidden answer key is included."
+}

@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "title": "Image Generation · actual recorded output",
+  "model": "minicpm5-15b",
+  "host": "Windows 3090 A",
+  "runtime": "llama.cpp b13435 CUDA 12.4",
+  "reasoning": "Medium requested, provider effective effort unverified",
+  "cohort": "Native Hermes seven-workload capability suite · fixture v1.0",
+  "score": "100/100",
+  "score_detail": "Recorded incomplete · objective task rubric and documented visual-review criteria where applicable",
+  "methodology_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/OVERVIEW.md",
+  "receipt_path": "results/capability-showdown/minicpm5-15b/image_generation/receipt.json",
+  "cases": [
+    {
+      "case_id": "image_generation",
+      "test_id": "image_generation",
+      "category": "Native Hermes capability",
+      "prompt": "You are running a synthetic capability evaluation in an isolated case directory. Read only the supplied case files, use the native Hermes tools as necessary, and write the requested output files in this directory. Avoid external side effects, except the explicitly permitted public WebSearch requests in that case. Do not modify input fixtures or the provided tools. Do not access real fleet addresses, credentials, production services, or other users’ files. Conclude with a short summary after writing and, where appropriate, validating your deliverable.\n\nCreate an original polished poster illustration for a fictional coastal monitoring station, titled “Signal at Dawn”. Produce an actual standalone vector image saved as `artwork.svg` (no external image or font dependencies). Canvas must be 1024×768; make the layout intentional and readable. The scene should depict an ocean horizon, distant sun, and a coastal lighthouse emitting a visible beam; use a sophisticated navy/teal/warm coral palette and strong atmospheric depth. Include both text strings `Signal at Dawn` and `COASTAL NETWORK LAB` as visible SVG text. Add an inset monitoring panel containing three visible indicator circles or marks labeled `LINK`, `LATENCY`, `UPTIME`. Label conceptual groups using ids `sky`, `sun`, `ocean`, `lighthouse`, `beam`, and `monitor`. The image should remain usable when fully offline and include meaningful SVG title/description.\n\nUse only standard SVG elements and inline style or presentation attributes. Do not use scripts, foreignObject, external URLs, linked fonts, or embedded raster assets. Actual generated artwork is graded for validity, renderability, structural/semantic elements, composition, color/contrast and compliance. If this selected Hermes model has genuine native raster image generation, you may also produce a self-generated raster `native-image.png` as an independently labeled optional result, and explicitly identify the backend in `image-backend.json`. Do not ask another model or vendor image generator to create an image on behalf of this text model. The shared vector output is mandatory for an apples-to-apples score.\n",
+      "prompt_source_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/cases/image_generation/prompt.txt",
+      "response": "Final summary of the deliverable in `.../image_generation/case/artwork.svg`:\r\n\r\n**What was produced**\r\n- `artwork.svg` — standalone 1024×768 vector poster, valid XML, no external dependencies (no scripts, no foreignObject, no `<image>`, no linked fonts, no external URLs, no embedded rasters).\r\n- Palette is navy/teal/warm-coral: sky gradient `#0A1730`→`#3E8A92`, ocean `#1E6B78`→`#06101F`, sun/coral beam `#F26A2B`/`#FF8A4B`, teal accents.\r\n\r\n**Structural/semantic validation (passed)**\r\n- Canvas: width=1024, height=768, viewBox=\"0 0 1024 768\".\r\n- Required group ids all present: `sky`, `sun`, `ocean`, `lighthouse`, `beam`, `monitor`.\r\n- Visible text strings confirmed: `Signal at Dawn`, `COASTAL NETWORK LAB`, plus `LINK`, `LATENCY`, `UPTIME` in the inset monitor panel.\r\n- `<title>` and `<desc>` present and meaningful.\r\n\r\n**Scene composition**\r\n- Sky with star scatter and atmospheric fog band at horizon; distant sun with glow + rays at (760,200).\r\n- Ocean with three layered wave strokes and shimmer line for depth; lighthouse group on a rocky base at x≈836–868 emitting a visible amber beam polygon across the water.\r\n- Inset monitoring panel (id `monitor`) with three labeled indicator circles (LINK/LATENCY/UPTIME) and mini sparklines.\r\n- Title text centered upper area with stroke paint-order for legibility.\r\n\r\n**Render check**\r\n- A cairosvg-based render check was attempted but the default `python3` on this Windows host is a WindowsApps stub that lacks the cairosvg package (the earlier `pip install cairosvg` targeted a different interpreter). This is a validation-environment limitation, not a defect in the SVG; the file is well-formed and standards-compliant. To render, use a Python with cairosvg installed (e.g., the interpreter where `pip install cairosvg` succeeded) via `cairosvg.svg2png(url='artwork.svg', write_to='render_check.png', output_width=1024, output_height=768)`.\r\n\r\n**Optional raster**\r\n- Not produced: this text model has no native raster image-generation backend available in this environment, so `native-image.png` and `image-backend.json` were intentionally omitted. The mandatory vector output `artwork.svg` is the scored deliverable.\r\n\r\n helper scripts (`validate.py`, `render_check.py`, `check_py.py`, `check_pip.py`) were left in the case directory for reproducibility; the sole required output is `artwork.svg`.",
+      "response_available": true,
+      "response_sha256": "70101b855c8215d627f84fb529eed627e69d8fd6d0a9a616c2c2d714ec9975f4",
+      "response_redactions": 0,
+      "grade": {
+        "status": "complete",
+        "score": 100,
+        "max_score": 100,
+        "criteria": [
+          {
+            "name": "Valid standalone safe SVG",
+            "points": 15,
+            "max_points": 15,
+            "verified": true
+          },
+          {
+            "name": "Correct illustration canvas",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "All required conceptual groups contain shapes",
+            "points": 25,
+            "max_points": 25,
+            "verified": true
+          },
+          {
+            "name": "Visible title and station branding",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Monitoring labels and markers",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Meaningful accessible title and description",
+            "points": 5,
+            "max_points": 5,
+            "verified": true
+          },
+          {
+            "name": "Palette and illustration complexity",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Image rendered with usable coverage and visual variation",
+            "points": 15,
+            "max_points": 15,
+            "verified": true
+          }
+        ],
+        "explanation": "The score is the recorded native fixture rubric; each component below lists its independently assessed points."
+      },
+      "measurements": {
+        "wall_s": 163.586,
+        "decode_tok_s": 126.691,
+        "e2e_tok_s": 70.801,
+        "input_tokens": 12973,
+        "output_tokens": 11582
+      },
+      "artifacts": [
+        {
+          "label": "artwork-preview.png",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/minicpm5-15b/image_generation/artwork-preview.png"
+        },
+        {
+          "label": "artwork.svg.txt",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/minicpm5-15b/image_generation/artwork.svg.txt"
+        },
+        {
+          "label": "visual-review.json",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/minicpm5-15b/image_generation/visual-review.json"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GPT-6.3 Astra · recorded Medium",
+      "receipt_path": "results/capability-showdown/astra-63/image_generation/receipt.json"
+    },
+    {
+      "label": "Claude Fable 5.2 · recorded Medium",
+      "receipt_path": "results/capability-showdown/fable-52/image_generation/receipt.json"
+    }
+  ],
+  "response_scope": "Actual visible model response and independently assessed synthetic task artifacts. A timeout or missing final is retained as recorded. No internal reasoning transcript or hidden answer key is included."
+}

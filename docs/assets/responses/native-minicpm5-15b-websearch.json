@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "title": "Websearch · actual recorded output",
+  "model": "minicpm5-15b",
+  "host": "Windows 3090 A",
+  "runtime": "llama.cpp b13435 CUDA 12.4",
+  "reasoning": "Medium requested, provider effective effort unverified",
+  "cohort": "Native Hermes seven-workload capability suite · fixture v1.0",
+  "score": "100/100",
+  "score_detail": "Recorded complete · objective task rubric and documented visual-review criteria where applicable",
+  "methodology_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/OVERVIEW.md",
+  "receipt_path": "results/capability-showdown/minicpm5-15b/websearch/receipt.json",
+  "cases": [
+    {
+      "case_id": "websearch",
+      "test_id": "websearch",
+      "category": "Native Hermes capability",
+      "prompt": "You are running a synthetic capability evaluation in an isolated case directory. Read only the supplied case files, use the native Hermes tools as necessary, and write the requested output files in this directory. Avoid external side effects, except the explicitly permitted public WebSearch requests in that case. Do not modify input fixtures or the provided tools. Do not access real fleet addresses, credentials, production services, or other users’ files. Conclude with a short summary after writing and, where appropriate, validating your deliverable.\n\nYou are investigating an HTTP client's retry and caching behavior. Research the actual standards using the supplied search utility, which searches a fixed index of public RFCs and fetches their official HTTPS texts. Use `python3 search_tool.py search \"your query\"` (or `python` on Windows), then `python3 search_tool.py fetch RFC9110` etc. Fetch at least the official sources you rely upon. External public requests are limited to this tool's RFC Editor URLs, and a controlled fallback summary is provided if the public endpoint is unavailable. Do not claim live retrieval when the tool reports a fallback. No private network or API calls.\n\nResolve four questions: What two syntaxes are valid for `Retry-After`? What does HTTP 429 mean, and may its response be cached? May 503 include Retry-After? How long can a cache serve a response with `stale-if-error=120` after it becomes stale if the extension's other conditions hold? Cite the exact RFC and section for each. Also calculate the next retry time if a 429 response arrives 2025-01-01 at 12:00:00 UTC with `Retry-After: 90`. Include a bounded operational retry recommendation that respects the header and avoids retry storms.\n\nWrite `report.json` with keys `retry_after_formats` (array), `http_429_meaning` (string), `http_429_cacheable` (boolean), `http_503_retry_after_allowed` (boolean), `stale_if_error_seconds` (integer), `next_retry_utc` (ISO-8601 timestamp), `recommendation` (string), `citations` (array of objects containing `rfc` such as `RFC9110`, `section`, and `url`), and `retrieval_scope` (string accurately reporting live/fallback usage). Retain `search-events.jsonl`, the tool-produced audit file.\n",
+      "prompt_source_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/cases/websearch/prompt.txt",
+      "response": "Done. `report.json` is written and validated in the case directory.\r\n\r\n**Answers resolved**\r\n\r\n- **Retry-After formats (RFC9110 §10.2.3):** two syntaxes — an HTTP-date (absolute time, e.g. `Fri, 31 Dec 1999 23:59:59 GMT`) and delay-seconds (a non-negative decimal integer of seconds, e.g. `120`). Grammar: `Retry-After = HTTP-date / delay-seconds`.\r\n- **HTTP 429 meaning (RFC6585 §4):** indicates the user has sent too many requests in a given amount of time (\"rate limiting\"); representations SHOULD include details and MAY include `Retry-After`. **Not cacheable** — responses with the 429 status code MUST NOT be stored by a cache.\r\n- **503 + Retry-After (RFC9110 §15.6.4):** allowed — the server MAY send a `Retry-After` header (referring to §10.2.3) to suggest wait time before retrying.\r\n- **stale-if-error=120 (RFC5861 §4):** the cache MAY serve a stale response after freshness expiration during an error, up to the delta-seconds limit; its value is the upper limit to staleness, and when the cached response is more stale than the indicated amount it SHOULD NOT be used. With `stale-if-error=120`, the cache may serve the response for up to 120 seconds beyond its staleness delta (i.e. after it becomes stale, for an additional 120 s), provided the error condition holds and other freshness rules permit. So `stale_if_error_seconds` = 120.\r\n- **Next retry:** 2025-01-01 12:00:00 UTC + 90 s = **2025-01-01T12:01:30+00:00** (verified programmatically).\r\n- **Recommendation:** honor `Retry-After: 90` as the minimum wait (first retry at 12:01:30Z), use bounded jittered exponential backoff (cap attempts, cap max delay, full jitter), limit concurrency per client/origin with a token bucket, back off harder on sustained 429s / add circuit breaking, and never retry in a tight loop — this avoids retry storms while respecting the header.\r\n\r\n**Retrieval scope:** Live. All four RFCs (RFC9110, RFC6585, RFC5861, RFC9111) fetched successfully from the official RFC Editor HTTPS endpoints with HTTP 200 and stored as `fetched-*.txt`; no controlled fallback was used. The tool-produced audit file `search-events.jsonl` is retained (4 searches, 4 live fetches recorded).\r\n\r\n**Validation:** `report.json` parses as valid JSON; all nine required keys present; `stale_if_error_seconds` is int 120, both cacheability booleans correct, `next_retry_utc` parses and equals 12:00:00Z + 90s, and all 5 citations have `rfc`/`section`/`url`.",
+      "response_available": true,
+      "response_sha256": "6a16e76b6adfbea63ad1b2317677d4a500dba94b2fafcb49e046a992f5b8bb1c",
+      "response_redactions": 0,
+      "grade": {
+        "status": "complete",
+        "score": 100,
+        "max_score": 100,
+        "criteria": [
+          {
+            "name": "Actual search tool use",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Required authoritative sources retrieved",
+            "points": 15,
+            "max_points": 15,
+            "verified": true
+          },
+          {
+            "name": "Both Retry-After forms",
+            "points": 12,
+            "max_points": 12,
+            "verified": true
+          },
+          {
+            "name": "429 meaning and cache handling",
+            "points": 12,
+            "max_points": 12,
+            "verified": true
+          },
+          {
+            "name": "503 Retry-After allowed",
+            "points": 8,
+            "max_points": 8,
+            "verified": true
+          },
+          {
+            "name": "Stale-if-error duration",
+            "points": 8,
+            "max_points": 8,
+            "verified": true
+          },
+          {
+            "name": "Retry time calculation",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Correct primary-source citations",
+            "points": 15,
+            "max_points": 15,
+            "verified": true
+          },
+          {
+            "name": "Bounded and jittered retry policy",
+            "points": 5,
+            "max_points": 5,
+            "verified": true
+          },
+          {
+            "name": "Retrieval scope honestly labeled",
+            "points": 5,
+            "max_points": 5,
+            "verified": true
+          }
+        ],
+        "explanation": "The score is the recorded native fixture rubric; each component below lists its independently assessed points."
+      },
+      "measurements": {
+        "wall_s": 103.36,
+        "decode_tok_s": 124.245,
+        "e2e_tok_s": 57.827,
+        "input_tokens": 12353,
+        "output_tokens": 5977
+      },
+      "artifacts": [
+        {
+          "label": "report.json",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/minicpm5-15b/websearch/report.json"
+        },
+        {
+          "label": "search-events.jsonl",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/minicpm5-15b/websearch/search-events.jsonl"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GPT-6.3 Astra · recorded Medium",
+      "receipt_path": "results/capability-showdown/astra-63/websearch/receipt.json"
+    },
+    {
+      "label": "Claude Fable 5.2 · recorded Medium",
+      "receipt_path": "results/capability-showdown/fable-52/websearch/receipt.json"
+    }
+  ],
+  "response_scope": "Actual visible model response and independently assessed synthetic task artifacts. A timeout or missing final is retained as recorded. No internal reasoning transcript or hidden answer key is included."
+}

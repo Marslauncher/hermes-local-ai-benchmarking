@@ -647,6 +647,16 @@
       "id": "dec20-windows-atomic-muse-64000",
       "label": "RTX 3090 Atomic Muse direct shared-code",
       "description": "Pinned Q4_K_M, llama.cpp b13526 CUDA12.4, Q4 KV, 64,000 context, no speculative draft. Shared-code requests Off and disable_thinking, but Muse emitted reasoning; independent apply-template proof maps Off to XHigh strength512. Decode counts generated tokens. Visible-code success is not established by these samples. Actual placement recorded per host."
+    },
+    {
+      "id": "dec20-mac-a-gen6-dflash2",
+      "label": "Mac A SelfForge Gen6 shared-code at 64K",
+      "description": "Exact changed Gen6 Q4_K_M target, Splash1.9.0 with Inco DFlash2, INT8 KV, 12GiB expert cap and disk prefix cache off. Standalone three repeats per input tier, direct Off. Separate recall and actual draft acceptance retained. Full native/quality tests are independent."
+    },
+    {
+      "id": "dec20-windows-b-graph-default-control",
+      "label": "Windows B matched bare Xylolabs graph environment controls",
+      "description": "Exact same Xylolabs target and llama.cpp CUDA binary, 64,000 slot, Q4 KV, no draft, fully CUDA target/KV, three shared-code repeats each tier. Both original environment disabling CUDA graphs and MoE cache-in-graph and the native defaults are measured. This is a recovery diagnostic; the graph-default quality/native suite is separate."
     }
   ],
   "rows": [
@@ -11375,6 +11385,115 @@
         "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#windows-a-atomic-standard-muse-direct"
       },
       "note": "Off requested; effective XHigh strength512 observed in same-route template and reasoning streams; separate recall result in receipt."
+    },
+    {
+      "id": "dec20-mac-a-gen6-dflash2-direct",
+      "model": "SelfForge-35B Gen6 · Q4_K_M",
+      "modelId": "selfforge-35b-gen6-gguf",
+      "run": "Splash 1.9.0 · DFlash 2 · INT8 KV · 12 GiB experts · cache disk off",
+      "host": "Mac A",
+      "cohort": "dec20-mac-a-gen6-dflash2",
+      "results": {
+        "1k": {
+          "decode": 213.66,
+          "input": "426–433",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 228.09,
+          "input": "2,824–2,826",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 239.76,
+          "input": "9,753–9,755",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-mac-a-selfforge-gen6-shared.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-selfforge-gen6-actual-direct"
+      },
+      "note": "Three repeats per tier; independent recall passed; current direct shared fixture only."
+    },
+    {
+      "id": "dec20-windows-b-graph-default-control-disabled",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llama.cpp b13526 · bare · Q4 KV · verified CUDA · Graphs disabled",
+      "host": "Windows 3090 B",
+      "cohort": "dec20-windows-b-graph-default-control",
+      "results": {
+        "1k": {
+          "decode": 28.86,
+          "input": "431–432",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 30.05,
+          "input": "2,824–2,825",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 29.62,
+          "input": "9,751–9,755",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-windows-b-xylolabs-bare-graphs-disabled-shared.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#windows-b-matched-cuda-graph-diagnostic"
+      }
+    },
+    {
+      "id": "dec20-windows-b-graph-default-control-default",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llama.cpp b13526 · bare · Q4 KV · verified CUDA · Graph environment defaults",
+      "host": "Windows 3090 B",
+      "cohort": "dec20-windows-b-graph-default-control",
+      "results": {
+        "1k": {
+          "decode": 97.37,
+          "input": "428–430",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 100.38,
+          "input": "2,823–2,824",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 99.2,
+          "input": "9,753–9,756",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-windows-b-xylolabs-bare-graph-default-shared.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#windows-b-matched-cuda-graph-diagnostic"
+      }
     }
   ]
 }

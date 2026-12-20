@@ -174,8 +174,13 @@ def intelligence_tables():
                 value = score(test)
                 measured = test["status"] == "measured"
                 count = f"{test['passed']}/{test['total']}" if measured and test.get("total") is not None else None
+                if not measured and test.get("completed", 0) > 0 and isinstance(test.get("passed"), int):
+                    count = f"{test['passed']}/{test['completed']} observed · {test['total']} planned"
                 strict_complete = measured and test.get("strict_completed") == test.get("total") and valid_number(test.get("strict_passed")) and test.get("total", 0) > 0
                 strict_score = 100 * test["strict_passed"] / test["total"] if strict_complete else None
+                strict_count = f"{test['strict_passed']}/{test['total']}" if strict_complete else None
+                if not measured and test.get("strict_completed", 0) > 0 and isinstance(test.get("strict_passed"), int):
+                    strict_count = f"{test['strict_passed']}/{test['strict_completed']} observed · {test['total']} planned"
                 cases.append([
                     text(run["model"], detail=run["model_revision"][:12]), text(run["host"]),
                     text(run["runtime"], detail=run["runtime_revision"][:12]), text(effort(run)),
@@ -183,7 +188,7 @@ def intelligence_tables():
                     text(run["cohort"]), text(test["title"], detail=test["dataset_revision"]),
                     text(dict((key, title) for key, title, _ in CATEGORIES)[test["category"]]),
                     numeric(value, detail=count, href=url(test["evidence"])),
-                    numeric(strict_score, detail=f"{test['strict_passed']}/{test['total']}" if strict_complete else None),
+                    numeric(strict_score, detail=strict_count),
                     text(test["status"].capitalize(), **({"detail": test["blocker"]} if test.get("blocker") else {})),
                     numeric(test.get("decode_tok_s") if measured else None),
                     text("Receipt", href=url(test["evidence"])),
@@ -210,6 +215,11 @@ def intelligence_tables():
         pilot_total = sum(item["selected"] for item in pilot)
         pilot_passed = sum(item["passed"] for item in pilot)
         pilot_score = 100 * pilot_passed / pilot_total if pilot_total else None
+        observed_cases = [case for receipt in runs for case in receipt.get("cases", [])]
+        case_rates = [case["decode_tok_s"] for case in observed_cases if valid_number(case.get("decode_tok_s"))]
+        case_walls = [case["wall_s"] for case in observed_cases if valid_number(case.get("wall_s"))]
+        decode_methods = sorted({case.get("decode_source", "unrecorded") for case in observed_cases
+                                 if valid_number(case.get("decode_tok_s"))})
         row = [text(run["model"], detail=run["model_revision"][:12]), text(run["host"]),
                text(run["runtime"], detail=run["runtime_revision"][:12]), text(effort(run)),
                text(run["mode"]), text(run["context_tokens"], sort=run["context_tokens"]) if run.get("context_tokens") else text("Not recorded", sort=None),
@@ -217,7 +227,11 @@ def intelligence_tables():
                text(f"{coverage}/{len(CATEGORIES)}", sort=coverage), numeric(pilot_score, detail=f"{pilot_passed}/{pilot_total} selected pilot cases" if pilot_total else "Not a complete pilot"), *(numeric(
                    mean(category_scores[key]) if key in category_scores else None,
                    detail="; ".join(category_notes[key]) if category_notes[key] else "Unmeasured",
-               ) for key, _, _ in CATEGORIES)]
+               ) for key, _, _ in CATEGORIES),
+               numeric(median(case_rates) if case_rates else None,
+                       detail=f"{len(case_rates)} responses · {', '.join(decode_methods)}" if case_rates else None),
+               numeric(sum(case_walls) if case_walls else None,
+                       detail=f"{len(case_walls)} observed cases" if case_walls else None)]
         summaries.append((cohort, row))
     rows = [row for _, row in summaries]
     groups = [{"label": cohort, "rows": [row for name, row in summaries if name == cohort]}
@@ -226,8 +240,9 @@ def intelligence_tables():
         highlight_best(group["rows"], [7, *range(9, 20)])
     overview = table("weighted-intelligence-summary", "Intelligence scorecard by matched coverage",
         ["Model", "Host", "Runtime", "Reasoning", "Mode", "Context (tokens)", "Cohort / coverage ID", "Weighted score (/100)", "Categories measured", "Pilot aggregate (unweighted %)",
-         *(f"{title}\n(/100 · {weight}% weight)" for _, title, weight in CATEGORIES)], rows,
-        "Category numbers are measured accuracy on a 0–100 scale. The weighted total is calculated only when all ten categories and all declared samples are measured. Identical cohort and coverage IDs identify comparable scores. Dashes are unmeasured or blocked, not zero. The unweighted pilot reports passed/graded selected cases only, not a weighted intelligence total. Coverage identity also includes reasoning, mode, context, temperature, response cap and grading, so differing protocols are not highlighted together. Speed is reported independently.", groups=groups)
+         *(f"{title}\n(/100 · {weight}% weight)" for _, title, weight in CATEGORIES),
+         "Median generated decode (tok/s)", "Sum of measured case wall (s)"], rows,
+        "Category numbers are measured accuracy on a 0–100 scale. The weighted total is calculated only when all ten categories and all declared samples are measured. Identical cohort and coverage IDs identify comparable scores. Dashes are unmeasured or blocked, not zero. The unweighted pilot reports passed/graded selected cases only, not a weighted intelligence total. Coverage identity also includes reasoning, mode, context, temperature, response cap and grading, so differing protocols are not highlighted together. Direct decode median and summed per-case wall times display the actual measured response counts and timing source independently of quality. Historical aggregate-only records have no inferred per-case median.", groups=groups)
     details = table("intelligence-case-results", "Intelligence benchmark measurements and receipts",
         ["Model", "Host", "Runtime", "Reasoning", "Mode", "Context (tokens)", "Cohort", "Benchmark", "Category", "Normalized score (/100)", "Strict score (/100)", "Status", "Decode (tok/s)", "Raw evidence"], cases,
         "The original HumanEval and GSM8K samples are the measured direct qwen4_fast accuracy replay (148/164 and 196/200 on each host); the raw receipt does not provide the exact reasoning effort or slot for these accuracy samples. They are not HumanEval+ or complete GSM8K. New evaluation receipts retain immutable dataset/sample and exact model/runtime pins. The public pilot uses deterministic explicit answer extraction; strict-format scores are separately displayed when fully available. HumanEval+ uses the independent code grader and has no separate strict-format score.")
@@ -281,8 +296,9 @@ def native_hermes_table():
         run = read_json(path)
         if run.get("mode") != "Hermes native" or not run.get("native_receipt"):
             continue
-        key = tuple(run.get(field) for field in ("host", "model", "model_revision", "runtime", "runtime_revision",
-                                                "context_tokens", "reasoning_requested", "reasoning_effective"))
+        key = (*tuple(run.get(field) for field in ("host", "model", "model_revision", "runtime", "runtime_revision",
+                                                  "context_tokens", "reasoning_requested")),
+               run.get("native_suite_reasoning_label") or run.get("reasoning_effective"))
         current[key].append((path.relative_to(ROOT).as_posix(), run))
     for records in current.values():
         route = records[0][1]
@@ -310,7 +326,9 @@ def native_hermes_table():
                     decode.append(receipt["decode_tok_s"])
                 if valid_number(receipt.get("e2e_tok_s")):
                     e2e.append(receipt["e2e_tok_s"])
-                scores.append(numeric(value, href=url(relative)))
+                strengths = record.get("rendered_reasoning_strength_counts")
+                detail = ", ".join(f"strength{strength}: {count}" for strength, count in strengths.items() if count) if strengths else None
+                scores.append(numeric(value, href=url(relative), detail=detail))
             else:
                 detail = test.get("blocker")
                 recorded = receipt.get("score")
@@ -326,7 +344,7 @@ def native_hermes_table():
                 scores.append(text(status, sort=None, href=url(relative),
                                    **({"detail": detail} if detail else {})))
         rows.append([text(route["model"], detail=route["model_revision"][:12]), text(route["host"]),
-                     text(route["runtime"], detail=f"{route.get('context_tokens', 'Unknown')} tokens"), text(effort(route)),
+                     text(route["runtime"], detail=f"{route.get('context_tokens', 'Unknown')} tokens"), text(route.get("native_suite_reasoning_label") or effort(route)),
                      numeric(mean(complete) if len(complete) == len(categories) else None),
                      text(f"{len(complete)}/{len(categories)}", sort=len(complete)),
                      numeric(mean(attempted) if len(attempted) == len(categories) else None,

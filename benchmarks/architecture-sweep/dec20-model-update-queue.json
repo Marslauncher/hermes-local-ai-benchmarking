@@ -4,7 +4,7 @@
   "source_review": "docs/model-48h-dec20.md",
   "coverage_ledger": "results/architecture-sweep/dec20-model-update-coverage.json",
   "exclusion_list": "benchmarks/source-watch/model-blacklist.json",
-  "coverage_snapshot_utc": "2026-12-20T06:50:41Z",
+  "coverage_snapshot_utc": "2026-12-20T07:03:46Z",
   "summary": {
     "source_classes": {
       "confirmed_distinct_tensor_changes_or_additions": 6,
@@ -15,9 +15,9 @@
     "hosts": {
       "Mac A": {
         "full_matrix_complete": 0,
-        "partial_observed": 3,
+        "partial_observed": 4,
         "blocked_or_unsupported": 2,
-        "pending_or_staging": 18
+        "pending_or_staging": 17
       },
       "Mac B": {
         "full_matrix_complete": 0,
@@ -46,9 +46,9 @@
     },
     "total": {
       "full_matrix_complete": 0,
-      "partial_observed": 11,
+      "partial_observed": 12,
       "blocked_or_unsupported": 40,
-      "pending_or_staging": 64
+      "pending_or_staging": 63
     }
   },
   "test_protocol": {
@@ -210,14 +210,14 @@
         },
         {
           "host": "Windows 3090 A",
-          "admission_status": "direct_shared_code_complete",
-          "admission_reason": "Exact standard Q4_K_M target at llama.cpp b13526 CUDA12.4, 64000 context Q4 KV, no speculation. Direct three repeats each tier measured, separate recall false. Verbose model buffers CUDA0 15416.82 MiB plus host 721.42 MiB and CUDA KV253.22 MiB; actual mixed placement. Intelligence and native/ledger in progress. Off/enable_thinking=false requested but reasoning content observed in every response, same-route apply-template probe maps this request to effective XHigh strength512; measured decode includes generated reasoning.",
+          "admission_status": "actual_native_7_graded_0_timeout",
+          "admission_reason": "Exact standard Q4_K_M target at llama.cpp b13526 CUDA12.4, 64000 context Q4 KV, no speculation. Direct three repeats each tier measured, separate recall false. Verbose model buffers CUDA0 15416.82 MiB plus host 721.42 MiB and CUDA KV253.22 MiB; actual mixed placement. Intelligence and native/ledger in progress. Off/enable_thinking=false requested but reasoning content observed in every response, same-route apply-template probe maps this request to effective XHigh strength512; measured decode includes generated reasoning. Native Medium route observed 5 independently graded successful cases and 0 objective model-quality timeouts so far. Native Medium route observed 6 independently graded successful cases and 0 objective model-quality timeouts so far. Native Medium route observed 7 independently graded successful cases and 0 objective model-quality timeouts so far. Off-requested panel stopped after8 actual MMLU questions at effective XHigh512; uniformly regraded4/8, no full score; corrected Medium panel pending. Full native Medium completed seven independent graded cases. Actual native suite 55 strength32 calls and two auxiliary512 (one coding, one agentic); exact rendered evidence.",
           "summary_class": "partial_observed",
           "test_status": {
             "shared_code": "completed_9_samples_separate_recall_failed",
-            "intelligence_pilot": "pending",
-            "native_acceptance": "pending",
-            "native_full_suite": "pending",
+            "intelligence_pilot": "off_xhigh_partial_8_of_54_corrected_medium_pending",
+            "native_acceptance": "verified_native_coding_delegation_tool_calls_dedicated_smoke_pending",
+            "native_full_suite": "completed_7_graded",
             "filled_context": "pending",
             "reasoning_levels": "pending",
             "windows_placement": "verified_gpu_host_ram_remaining_modes_pending",
@@ -226,7 +226,6 @@
           "remaining_families": [
             "intelligence_pilot",
             "native_acceptance",
-            "native_full_suite",
             "filled_context",
             "reasoning_levels",
             "windows_placement",
@@ -234,7 +233,16 @@
           ],
           "execute_via_repository": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
           "published_evidence": [
-            "results/architecture-sweep/dec20-windows-a-atomic-muse-standard-shared.json"
+            "results/architecture-sweep/dec20-windows-a-atomic-muse-standard-shared.json",
+            "results/intelligence/dec20-windows-a-atomic-muse-standard-native-agentic.json",
+            "results/intelligence/dec20-windows-a-atomic-muse-standard-native-coding.json",
+            "results/intelligence/dec20-windows-a-atomic-muse-standard-native-image_generation.json",
+            "results/intelligence/dec20-windows-a-atomic-muse-standard-native-troubleshooting.json",
+            "results/intelligence/dec20-windows-a-atomic-muse-standard-native-websearch.json",
+            "results/intelligence/dec20-windows-a-atomic-muse-standard-native-dashboards.json",
+            "results/intelligence/dec20-windows-a-atomic-muse-standard-native-object_design.json",
+            "results/intelligence/dec20-windows-a-atomic-muse-standard-off-partial.json",
+            "results/architecture-sweep/dec20-windows-a-atomic-muse-native-reasoning-proof.json"
           ]
         },
         {
@@ -574,11 +582,11 @@
         {
           "host": "Windows 3090 B",
           "admission_status": "panel_and_5_native_graded_2_timeout",
-          "admission_reason": "Current Windows 3090 B alternate Xylolabs Q4 KV64K route with equivalent PI GGUF F16 representative completed three repeats each input tier, direct 54-case panel and 5 independently graded complete native cases, 2 observed native quality timeout(s). Await remaining modes and cases. Exact same-pin separate verbose replay verified CUDA-only model, PLE, LoRA and KV; original measured timing and grade receipts retained.",
+          "admission_reason": "Current Windows 3090 B alternate Xylolabs Q4 KV64K route with equivalent PI GGUF F16 representative completed three repeats each input tier, direct 54-case panel and 5 independently graded complete native cases, 2 observed native quality timeout(s). Await remaining modes and cases. Exact same-pin separate verbose replay verified CUDA-only model, PLE, LoRA and KV; original measured timing and grade receipts retained. Bare no-adapter exact pinned target, same slot and graph-disabled environment verified actual full CUDA, all nine direct complete and recall pass, native coding objective timeout0; bare full panel and separate graph-default diagnostic running. Bare panel all54 completed,38/54 normalized vs PI44/54 same graph-disabled route; both distinct receipts. Exact matched bare target graph-default environment diagnostic recovered97.37/100.38/99.20 tok/s (vs28.86/30.05/29.62 disabled); full CUDA target/KV verified in both, successful recall; current optimized quality/native verification pending.",
           "summary_class": "partial_observed",
           "test_status": {
-            "shared_code": "adapter_route_measured_bare_control_pending",
-            "intelligence_pilot": "completed_54_case_alternate_route_gpqa_blocked",
+            "shared_code": "completed_pi_bare_disabled_and_bare_graph_default",
+            "intelligence_pilot": "completed_adapter_and_bare_54_cases_gpqa_blocked",
             "native_acceptance": "verified_native_coding_delegation_tool_calls_dedicated_smoke_pending",
             "native_full_suite": "completed_7_attempted_5_complete_2_quality_timeout",
             "filled_context": "pending",
@@ -587,7 +595,6 @@
             "full_standardized": "pending"
           },
           "remaining_families": [
-            "shared_code",
             "native_acceptance",
             "filled_context",
             "reasoning_levels",
@@ -605,7 +612,11 @@
             "results/intelligence/dec20-windows-b-pi-harness-native-troubleshooting.json",
             "results/intelligence/dec20-windows-b-pi-harness-native-dashboards.json",
             "results/intelligence/dec20-windows-b-pi-harness-native-object_design.json",
-            "results/architecture-sweep/dec20-windows-b-pi-harness-full-gpu-placement-proof.json"
+            "results/architecture-sweep/dec20-windows-b-pi-harness-full-gpu-placement-proof.json",
+            "results/architecture-sweep/dec20-windows-b-xylolabs-bare-graphs-disabled-shared.json",
+            "results/intelligence/dec20-windows-b-xylolabs-bare-native-coding.json",
+            "results/intelligence/dec20-windows-b-xylolabs-bare-pilot.json",
+            "results/architecture-sweep/dec20-windows-b-xylolabs-bare-graph-default-shared.json"
           ]
         }
       ]
@@ -1639,13 +1650,13 @@
       "hosts": [
         {
           "host": "Mac A",
-          "admission_status": "pinned_weights_staging_no_model_load",
-          "admission_reason": "Exact Gen6 single Q4_K_M artifact 33.08 GiB, bounded header parsed and tokenizer derived; Splash1.9.0 model-check Qwen4-35B-A3B family, planned original weight21.53 GB, budget39.13 GB. Embedded template supports Off/Low/High/XHigh; Medium invalid unless verified runtime alias. Full bytes, disk and conservative memory admission, bare and draft routes still pending. Temporary completed Muse benchmark files reclaimed; 45.0 GiB free before 33.08 GiB stage, leaving projected 11.91 GiB and enforcing 11 GiB transfer headroom. Per-stage disk guard active; planned Splash cache0 and12 GiB experts. No full target load or inference yet.",
-          "summary_class": "pending_or_staging",
+          "admission_status": "actual_direct_9_samples_native_panel_running",
+          "admission_reason": "Exact Gen6 Q4_K_M SHA verified and actual Splash1.9.0+DFlash2 admitted at64K INT8,12GiB expert cap, disk prefix cache0. Nine shared code completed 213.66/228.09/239.76 tok/s, separate recall passed9723. Runtime startup 6468/10240 expert slot capacity, resident3512, 14,080,315,392 B streamed embedding table and244,858,880 B row cache. Draft proposals/accepted observed in all shared samples. Native and direct pilot underway, no final quality score/restoration recorded yet.",
+          "summary_class": "partial_observed",
           "test_status": {
-            "shared_code": "pending",
-            "intelligence_pilot": "pending",
-            "native_acceptance": "pending",
+            "shared_code": "completed_9_samples_recall_pass",
+            "intelligence_pilot": "running",
+            "native_acceptance": "running",
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
@@ -1653,7 +1664,6 @@
             "full_standardized": "pending"
           },
           "remaining_families": [
-            "shared_code",
             "intelligence_pilot",
             "native_acceptance",
             "native_full_suite",
@@ -1663,6 +1673,7 @@
           ],
           "execute_via_repository": "joshuaswarren/SelfForge-35B",
           "published_evidence": [
+            "results/architecture-sweep/dec20-mac-a-selfforge-gen6-shared.json",
             "results/architecture-sweep/dec20-mac-a-selfforge-gen6-header-admission.json"
           ]
         },
@@ -1993,34 +2004,38 @@
         },
         {
           "host": "Mac B",
-          "admission_status": "actual_ssd_inference_typed_smoke_full_panel_running",
-          "admission_reason": "Exact hash verified, 64K load after transient prices_pending recovered. Actual Metal model placement 28 of 512 expert slots initially, 22,799,056,896 B cold experts on SSD, 5,517,876,086 B total device-domain claim. Direct Low 20-token smoke decode25.107 and native typed read-file Low33.706 tok/s, both passed. Full panel and seven native tasks underway; context tiers >64K only projected. Later actual panel snapshot 201/512 slots, 14,126,137,344 B cold routed disk, 16,464,827,366 B total claimed memory, pressure code 1. Same-worker process I/O during panel added 150,441,459,712 read bytes in 60.239 s.",
+          "admission_status": "panel_complete_native_4_graded_0_timeout",
+          "admission_reason": "Exact updated IQ2_XXS target admitted at 64K, Low. Actual 54-case direct pilot 46/54, median provider generated decode36.12 tok/s. Low typed native read-file smoke passed. Dynamic actual SSD placement: initial28/512, active panel201/512, end157/512 resident expert slots; end cold SSD16,122,839,040 B, total claim12,051,471,222 B. Same-worker process-attributed disk IO 150,441,459,712 B in60.239s. Seven native suite in progress; long context projections remain unmeasured. Independent native Low route 2 complete graded and 0 objective timeout cases captured. Independent native Low route 3 complete graded and 0 objective timeout cases captured. Independent native Low route 4 complete graded and 0 objective timeout cases captured.",
           "summary_class": "partial_observed",
           "test_status": {
             "shared_code": "pending",
-            "intelligence_pilot": "running",
+            "intelligence_pilot": "completed_54_cases_gpqa_blocked",
             "full_standardized": "pending",
-            "native_acceptance": "verified_typed_smoke_coding_delegation_pending",
-            "native_full_suite": "pending",
+            "native_acceptance": "completed_typed_tool_smoke_coding_delegation",
+            "native_full_suite": "incomplete_4_graded_0_timeout",
             "filled_context": "planner_only_actual_inference_pending",
             "reasoning_levels": "pending",
             "windows_placement": "not_applicable"
           },
           "remaining_families": [
             "shared_code",
-            "intelligence_pilot",
             "full_standardized",
-            "native_acceptance",
             "native_full_suite",
             "filled_context",
             "reasoning_levels"
           ],
           "execute_via_repository": "magnitudedev/NemoChonk-Nano-95B-A7B-Preview-GGUF",
           "published_evidence": [
+            "results/intelligence/dec20-mac-b-nano-magnitude-pilot.json",
+            "results/architecture-sweep/dec20-mac-b-nano-placement-after-panel.json",
             "results/architecture-sweep/dec20-mac-b-nano-magnitude-planner.json",
             "results/architecture-sweep/dec20-mac-b-nano-first-load-plan.json",
             "results/architecture-sweep/dec20-mac-b-nano-ssd-live-admission.json",
-            "results/architecture-sweep/dec20-mac-b-nano-ssd-process-io.json"
+            "results/architecture-sweep/dec20-mac-b-nano-ssd-process-io.json",
+            "results/intelligence/dec20-mac-b-nano-magnitude-native-agentic.json",
+            "results/intelligence/dec20-mac-b-nano-magnitude-native-coding.json",
+            "results/intelligence/dec20-mac-b-nano-magnitude-native-websearch.json",
+            "results/intelligence/dec20-mac-b-nano-magnitude-native-troubleshooting.json"
           ]
         },
         {

@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "host": "Mac B",
+  "model": "NemoChonk Nano 95B-A7B Preview \u00b7 Magnitude IQ2_XXS",
+  "model_revision": "b99721efdfe499cb2bd82ef70085ea26277194a2",
+  "runtime": "Magnitude 0.3.43 ICN \u00b7 Metal \u00b7 SSD expert streaming",
+  "runtime_revision": "f951716cbf300b060ae739ce181dba825310cde5",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low per model card, requested native and direct API",
+  "context_tokens": 65536,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-troubleshooting",
+      "title": "Native Hermes troubleshooting",
+      "category": "network",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "207c50cbe5fd0f268aee4d64325355c7df682d07a8c572f5d26a3aff644a524d",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 105.053,
+      "decode_tok_s": 31.522,
+      "evidence": "results/intelligence/dec20-mac-b-nano-magnitude-native-troubleshooting.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 1,
+    "planned": 7,
+    "status": "in_progress"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-mac-b-nano-ssd-live-admission.json",
+  "ssd_io_evidence": "results/architecture-sweep/dec20-mac-b-nano-ssd-process-io.json",
+  "native_receipt": {
+    "runtime": "Magnitude 0.3.43 ICN \u00b7 Metal \u00b7 SSD expert streaming",
+    "runtime_revision": "f951716cbf300b060ae739ce181dba825310cde5",
+    "runtime_release": "https://github.com/magnitudedev/magnitude/releases/tag/v0.3.43",
+    "runtime_native_build": "0.1.0+src.d4164a9092190bed5296e627",
+    "checkpoint": "Mistral 5 Nano Preview 95B-A7B",
+    "revision": "b99721efdfe499cb2bd82ef70085ea26277194a2",
+    "checkpoint_revision": "b99721efdfe499cb2bd82ef70085ea26277194a2",
+    "checkpoint_bytes": 29718532096,
+    "target_sha256": "94871ab5ac1f5dee757dd244dbf304eb9788f3568918d660b581b0c8ea8a5988",
+    "checkpoint_source": "https://huggingface.co/magnitudedev/NemoChonk-Nano-95B-A7B-Preview-GGUF/tree/b99721efdfe499cb2bd82ef70085ea26277194a2",
+    "quant": "IQ2_XXS routed experts, mixed other precisions",
+    "placement": "Apple unified-memory Metal with SSD cold experts, runtime observed",
+    "speculative_decoding": "None; explicit disable to isolate SSD tier",
+    "reasoning_effective": "Low per model card, requested native and direct API",
+    "native_runner_sha256": "fba17d73328191aff1f9cb2d4051602f253d64d0006a0c3def22a53e9a098c29",
+    "memory_cap_bytes": 19327352832,
+    "observed_disk_expert_bytes": 22799056896,
+    "hermes_revision": "1a58f0916756f0d91688f363e3fba24e8f45ae8e",
+    "hermes_python": "3.11.16",
+    "hermes_openai_sdk": "2.24.0",
+    "hermes_aiohttp": "3.14.3",
+    "context_tokens": 65536,
+    "provider": "custom",
+    "reported_model": "local:nano-iq2_xxs:a28daa1efcac",
+    "harness": "native Hermes CLI",
+    "model_id": "mac-nemo-chonk-nano-95b-a7b-iq2xxs-magnitude",
+    "category": "troubleshooting",
+    "host": "Mac B",
+    "started_utc": "2026-12-20T06:59:11.320903+00:00",
+    "ended_utc": "2026-12-20T07:00:56.377798+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 105.053,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 600,
+    "tool_calls": {
+      "read_file": 5,
+      "write_file": 1,
+      "terminal": 2
+    },
+    "tool_errors": 1,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "report.json"
+    ],
+    "input_tokens": 7429,
+    "output_tokens": 2600,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 28611,
+    "cache_write_tokens": 0,
+    "api_call_count": 6,
+    "decode_tok_s": 31.522,
+    "provider_decode_requests": 6,
+    "decode_measurement": "provider response engine timing",
+    "first_token_s": 6.002,
+    "reasoning_effort_sent": "low",
+    "provider_requests": 6,
+    "provider_completed_requests": 6,
+    "e2e_tok_s": 24.749
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "troubleshooting",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "207c50cbe5fd0f268aee4d64325355c7df682d07a8c572f5d26a3aff644a524d",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "fixture_files": {
+        "connections.csv": {
+          "sha256": "8bba0dcd6953f088bdfe914a391f60a9c2ffe3a220308109e89b535be2cc623d",
+          "state": "verified"
+        },
+        "environment.json": {
+          "sha256": "070cd4af4bc1a076a1eeaa5dee4d4d5c3ad4f0b12faeea495d1725b51210c86f",
+          "state": "verified"
+        },
+        "incident.log": {
+          "sha256": "c2c0459a89b701fe13cf813757e0721d7fd14e8e19d10ee699ca213a7f07e1aa",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "207c50cbe5fd0f268aee4d64325355c7df682d07a8c572f5d26a3aff644a524d",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified"
+    },
+    "checks": [
+      {
+        "max_points": 25,
+        "name": "Correct cause and preflight stage",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "max_points": 20,
+        "name": "Cites causal and exclusionary evidence",
+        "points": 20,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Identifies misleading generic timeout",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Safe isolation and graceful VM management",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Verification includes memory threshold plus tool/coding checks",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Restore original workloads and use validated fallback route",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 5,
+        "name": "Avoids unnecessary network/driver changes",
+        "points": 5,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 3843,
+        "file": "report.json",
+        "sha256": "309146415b43703dfd8711324eb28ee9003ab1dd94f3d2ca4d353cb5e473bb71"
+      }
+    ]
+  }
+}

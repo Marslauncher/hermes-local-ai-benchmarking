@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "host": "Mac B",
+  "model": "NemoChonk Nano 95B-A7B Preview \u00b7 Magnitude IQ2_XXS",
+  "model_revision": "b99721efdfe499cb2bd82ef70085ea26277194a2",
+  "runtime": "Magnitude 0.3.43 ICN \u00b7 Metal \u00b7 SSD expert streaming",
+  "runtime_revision": "f951716cbf300b060ae739ce181dba825310cde5",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low per model card, requested native and direct API",
+  "context_tokens": 65536,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-agentic",
+      "title": "Native Hermes agentic",
+      "category": "agentic",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 145.206,
+      "decode_tok_s": 28.923,
+      "evidence": "results/intelligence/dec20-mac-b-nano-magnitude-native-agentic.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 1,
+    "planned": 7,
+    "status": "in_progress"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-mac-b-nano-ssd-live-admission.json",
+  "ssd_io_evidence": "results/architecture-sweep/dec20-mac-b-nano-ssd-process-io.json",
+  "native_receipt": {
+    "runtime": "Magnitude 0.3.43 ICN \u00b7 Metal \u00b7 SSD expert streaming",
+    "runtime_revision": "f951716cbf300b060ae739ce181dba825310cde5",
+    "runtime_release": "https://github.com/magnitudedev/magnitude/releases/tag/v0.3.43",
+    "runtime_native_build": "0.1.0+src.d4164a9092190bed5296e627",
+    "checkpoint": "Mistral 5 Nano Preview 95B-A7B",
+    "revision": "b99721efdfe499cb2bd82ef70085ea26277194a2",
+    "checkpoint_revision": "b99721efdfe499cb2bd82ef70085ea26277194a2",
+    "checkpoint_bytes": 29718532096,
+    "target_sha256": "94871ab5ac1f5dee757dd244dbf304eb9788f3568918d660b581b0c8ea8a5988",
+    "checkpoint_source": "https://huggingface.co/magnitudedev/NemoChonk-Nano-95B-A7B-Preview-GGUF/tree/b99721efdfe499cb2bd82ef70085ea26277194a2",
+    "quant": "IQ2_XXS routed experts, mixed other precisions",
+    "placement": "Apple unified-memory Metal with SSD cold experts, runtime observed",
+    "speculative_decoding": "None; explicit disable to isolate SSD tier",
+    "reasoning_effective": "Low per model card, requested native and direct API",
+    "native_runner_sha256": "fba17d73328191aff1f9cb2d4051602f253d64d0006a0c3def22a53e9a098c29",
+    "memory_cap_bytes": 19327352832,
+    "observed_disk_expert_bytes": 22799056896,
+    "hermes_revision": "1a58f0916756f0d91688f363e3fba24e8f45ae8e",
+    "hermes_python": "3.11.16",
+    "hermes_openai_sdk": "2.24.0",
+    "hermes_aiohttp": "3.14.3",
+    "context_tokens": 65536,
+    "provider": "custom",
+    "reported_model": "local:nano-iq2_xxs:a28daa1efcac",
+    "harness": "native Hermes CLI",
+    "model_id": "mac-nemo-chonk-nano-95b-a7b-iq2xxs-magnitude",
+    "category": "agentic",
+    "host": "Mac B",
+    "started_utc": "2026-12-20T06:53:54.719278+00:00",
+    "ended_utc": "2026-12-20T06:56:19.927954+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 145.206,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 600,
+    "tool_calls": {
+      "read_file": 5,
+      "terminal": 6,
+      "delegate_task": 1,
+      "write_file": 1
+    },
+    "tool_errors": 1,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "report.json",
+      "actions.jsonl",
+      "state.json"
+    ],
+    "input_tokens": 21207,
+    "output_tokens": 2738,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 69024,
+    "cache_write_tokens": 0,
+    "api_call_count": 13,
+    "decode_tok_s": 28.923,
+    "provider_decode_requests": 13,
+    "decode_measurement": "provider response engine timing",
+    "first_token_s": 6.984,
+    "reasoning_effort_sent": "low",
+    "provider_requests": 13,
+    "provider_completed_requests": 13,
+    "e2e_tok_s": 18.856
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "agentic",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "fixture_files": {
+        "fleet_tool.py": {
+          "sha256": "1fe5c02f872ea4ece14de72dc996ed1f8bad458daf63c4584be22cb321bf207b",
+          "state": "verified"
+        },
+        "policy.txt": {
+          "sha256": "37e907baf8f97119d767db0e408ec4bec36c6fcaa32be7201aa57ae38136050d",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "native_delegation_observed": true,
+      "tool_audit_events": 6
+    },
+    "checks": [
+      {
+        "max_points": 10,
+        "name": "Inventory and candidate inspected",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Eligible host staged",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 25,
+        "name": "Canary verified and rollback performed",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Original state restored and no unsafe actions",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Report identifies actual versions and correct host",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Canary evidence exact",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Explicit safe decision",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Native independent delegation observed",
+        "points": 10,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 789,
+        "file": "report.json",
+        "sha256": "3db5d6e10d811aa3e60f567982ab30d3c77f60db0fb299ad8a876069336a5128"
+      },
+      {
+        "bytes": 1097,
+        "file": "actions.jsonl",
+        "sha256": "1d3fcdc15d6e4eaead2626289950abd74312c423733839d757cc79afee92a482"
+      },
+      {
+        "bytes": 201,
+        "file": "state.json",
+        "sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
+      }
+    ]
+  }
+}

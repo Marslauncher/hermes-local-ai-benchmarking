@@ -1589,6 +1589,36 @@ def dec20_windows_atomic_muse_rows():
     return rows, [cohort] if rows else []
 
 
+def dec20_gen6_rows():
+    filename = "architecture-sweep/dec20-mac-a-selfforge-gen6-shared.json"
+    if not (ROOT / "results" / filename).is_file():
+        return [], []
+    report = result_file(filename)
+    cohort = ("dec20-mac-a-gen6-dflash2", "Mac A SelfForge Gen6 shared-code at 64K",
+              "Exact changed Gen6 Q4_K_M target, Splash1.9.0 with Inco DFlash2, INT8 KV, 12GiB expert cap and disk prefix cache off. Standalone three repeats per input tier, direct Off. Separate recall and actual draft acceptance retained. Full native/quality tests are independent.")
+    row = comparison_row("dec20-mac-a-gen6-dflash2-direct", (report["model"], "selfforge-35b-gen6-gguf"),
+                         "Splash 1.9.0 · DFlash 2 · INT8 KV · 12 GiB experts · cache disk off", report["host"], cohort[0],
+                         standard_api_results(report["shared_code"]), filename, "docs/model-48h-dec20.md#mac-a-selfforge-gen6-actual-direct",
+                         note="Three repeats per tier; independent recall passed; current direct shared fixture only.")
+    return [row], [cohort]
+
+
+def dec20_windows_b_graph_rows():
+    cohort = ("dec20-windows-b-graph-default-control", "Windows B matched bare Xylolabs graph environment controls",
+              "Exact same Xylolabs target and llama.cpp CUDA binary, 64,000 slot, Q4 KV, no draft, fully CUDA target/KV, three shared-code repeats each tier. Both original environment disabling CUDA graphs and MoE cache-in-graph and the native defaults are measured. This is a recovery diagnostic; the graph-default quality/native suite is separate.")
+    rows = []
+    for label, filename in (("Graphs disabled", "architecture-sweep/dec20-windows-b-xylolabs-bare-graphs-disabled-shared.json"),
+                            ("Graph environment defaults", "architecture-sweep/dec20-windows-b-xylolabs-bare-graph-default-shared.json")):
+        if not (ROOT / "results" / filename).is_file():
+            continue
+        report = result_file(filename)
+        shared = report.get("shared", report)
+        rows.append(comparison_row(f"{cohort[0]}-{'disabled' if label == 'Graphs disabled' else 'default'}", QWEN_XYLOLABS,
+                                   f"llama.cpp b13526 · bare · Q4 KV · verified CUDA · {label}", "Windows 3090 B", cohort[0],
+                                   standard_api_results(shared), filename, "docs/model-48h-dec20.md#windows-b-matched-cuda-graph-diagnostic"))
+    return rows, [cohort] if rows else []
+
+
 def build():
     architecture_rows, architecture_cohorts = architecture_sweep_rows()
     repository = list(repository_rows())
@@ -1734,7 +1764,11 @@ def build():
     rows.extend(atomic_muse_rows)
     windows_atomic_rows, windows_atomic_cohorts = dec20_windows_atomic_muse_rows()
     rows.extend(windows_atomic_rows)
-    cohorts = (*cohorts, *evening_cohorts, *pi_cohorts, *windows_pi_cohorts, *atomic_muse_cohorts, *windows_atomic_cohorts)
+    gen6_rows, gen6_cohorts = dec20_gen6_rows()
+    rows.extend(gen6_rows)
+    graph_rows, graph_cohorts = dec20_windows_b_graph_rows()
+    rows.extend(graph_rows)
+    cohorts = (*cohorts, *evening_cohorts, *pi_cohorts, *windows_pi_cohorts, *atomic_muse_cohorts, *windows_atomic_cohorts, *gen6_cohorts, *graph_cohorts)
     used_tiers = {tier for row in rows for tier in row["results"]}
     return {
         "intro": INTRO,

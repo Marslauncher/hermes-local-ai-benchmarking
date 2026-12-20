@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Muse Glimmer 1.5 30B \u00b7 Atomic uncensored Q4_K_M",
+  "model_revision": "8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+  "runtime": "llama.cpp b13526 CUDA12.4 \u00b7 graph defaults \u00b7 no speculation",
+  "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+  "reasoning_requested": "Medium",
+  "reasoning_effective": "Medium (32, renderer verified)",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-image_generation",
+      "title": "Native Hermes image generation",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 207.769,
+      "decode_tok_s": 41.046,
+      "evidence": "results/intelligence/dec20-windows-a-atomic-muse-uncensored-graph-default-native-image_generation.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 7,
+    "planned": 7,
+    "status": "complete"
+  },
+  "checkpoint_source": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/tree/8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+  "kv": "Q4_0",
+  "placement_requested": "full CUDA requested",
+  "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+  "native_receipt": {
+    "model_id": "muse-uncensored",
+    "category": "image_generation",
+    "host": "Windows 3090 A",
+    "runtime": "llama.cpp b13526 CUDA12.4",
+    "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+    "runtime_exe_sha256": "7c409df2a586453de1c2692f61b0dcfa5dc5b79cfd8afae7624285822315e23d",
+    "model_revision": "8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+    "quant": "Q4_K_M",
+    "placement_requested": "full CUDA requested",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Medium (32, renderer verified)",
+    "artifacts": {
+      "weights_revision": "8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+      "weights_sha256": "8550cacbb313e343263de526873a3b2300da712b92e7600be4e3b1301c7381a3",
+      "weights_bytes": 16935316192
+    },
+    "runtime_flags": [
+      "-ngl",
+      "all",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16",
+      "-lv",
+      "5",
+      "--reasoning-effort",
+      "medium"
+    ],
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+    "hermes_launch": "verified isolated foreground gateway",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T08:03:54.632739+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 207.769,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Medium",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 2,
+      "terminal": 6,
+      "write_file": 2,
+      "patch": 1
+    },
+    "tool_errors": 2,
+    "visible_final_answer": true,
+    "input_tokens": 143865,
+    "output_tokens": 6536,
+    "reasoning_tokens": null,
+    "cache_read_tokens": 126120,
+    "provider_decode_requests": 11,
+    "decode_tok_s": 41.046,
+    "rendered_reasoning_strength_counts": {
+      "8": 0,
+      "32": 11,
+      "256": 0,
+      "512": 0
+    },
+    "gateway_startup_s": 14.328,
+    "e2e_tok_s": 31.458,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "image_generation",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "image_modality": "SVG vector generation",
+      "native_raster": {
+        "backend": null,
+        "included_in_shared_score": false,
+        "status": "unavailable_or_unsupported"
+      }
+    },
+    "checks": [
+      {
+        "max_points": 15,
+        "name": "Valid standalone safe SVG",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Correct illustration canvas",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 25,
+        "name": "All required conceptual groups contain shapes",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Visible title and station branding",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Monitoring labels and markers",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 5,
+        "name": "Meaningful accessible title and description",
+        "points": 5,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Palette and illustration complexity",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Image rendered with usable coverage and visual variation",
+        "points": 15,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 11070,
+        "file": "artwork.svg",
+        "sha256": "411e295e0d36de3d572c2a9db5c6aef7635145d849d40ca2e5dd0d40eb9bee7b"
+      },
+      {
+        "bytes": 126879,
+        "file": "artwork-preview.png",
+        "sha256": "30f678d71a7bc9e9412cd4dbc620a0184219792223a7b396d8201368c55908e0"
+      }
+    ]
+  },
+  "native_suite_reasoning_label": "Medium32 verified \u00b7 graph-default native rerun",
+  "rendered_reasoning_strength_counts": {
+    "8": 0,
+    "32": 11,
+    "256": 0,
+    "512": 0
+  }
+}

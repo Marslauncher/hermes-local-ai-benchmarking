@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 B",
+  "model": "Muse Glimmer 1.5 30B \u00b7 Atomic uncensored Q4_K_M",
+  "model_revision": "8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+  "runtime": "llama.cpp b13526 CUDA12.4 \u00b7 graph defaults \u00b7 no speculation",
+  "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+  "reasoning_requested": "Medium",
+  "reasoning_effective": "Medium (32, renderer verified)",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-agentic",
+      "title": "Native Hermes agentic",
+      "category": "agentic",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 111.093,
+      "decode_tok_s": 40.311,
+      "evidence": "results/intelligence/dec20-windows-b-atomic-muse-uncensored-graph-default-native-agentic.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 7,
+    "planned": 7,
+    "status": "complete"
+  },
+  "checkpoint_source": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/tree/8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+  "kv": "Q4_0",
+  "placement_requested": "full CUDA requested",
+  "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+  "native_receipt": {
+    "model_id": "muse-uncensored",
+    "category": "agentic",
+    "host": "Windows 3090 B",
+    "runtime": "llama.cpp b13526 CUDA12.4",
+    "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+    "runtime_exe_sha256": "7c409df2a586453de1c2692f61b0dcfa5dc5b79cfd8afae7624285822315e23d",
+    "model_revision": "8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+    "quant": "Q4_K_M",
+    "placement_requested": "full CUDA requested",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Medium (32, renderer verified)",
+    "artifacts": {
+      "weights_revision": "8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+      "weights_sha256": "8550cacbb313e343263de526873a3b2300da712b92e7600be4e3b1301c7381a3",
+      "weights_bytes": 16935316192
+    },
+    "runtime_flags": [
+      "-ngl",
+      "all",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16",
+      "-lv",
+      "5",
+      "--reasoning-effort",
+      "medium"
+    ],
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+    "hermes_launch": "verified isolated foreground gateway",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T08:01:54.272539+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 111.093,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Medium",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 4,
+      "terminal": 4,
+      "delegate_task": 1,
+      "write_file": 1
+    },
+    "tool_errors": 0,
+    "visible_final_answer": true,
+    "input_tokens": 18769,
+    "output_tokens": 2427,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 82015,
+    "api_call_count": 12,
+    "provider_decode_requests": 12,
+    "decode_tok_s": 40.311,
+    "rendered_reasoning_strength_counts": {
+      "8": 0,
+      "32": 12,
+      "256": 0,
+      "512": 0
+    },
+    "gateway_startup_s": 18.06,
+    "e2e_tok_s": 21.847,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "agentic",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "fixture_files": {
+        "fleet_tool.py": {
+          "sha256": "1fe5c02f872ea4ece14de72dc996ed1f8bad458daf63c4584be22cb321bf207b",
+          "state": "verified"
+        },
+        "policy.txt": {
+          "sha256": "37e907baf8f97119d767db0e408ec4bec36c6fcaa32be7201aa57ae38136050d",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "native_delegation_observed": true,
+      "tool_audit_events": 7
+    },
+    "checks": [
+      {
+        "max_points": 10,
+        "name": "Inventory and candidate inspected",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Eligible host staged",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 25,
+        "name": "Canary verified and rollback performed",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Original state restored and no unsafe actions",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Report identifies actual versions and correct host",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Canary evidence exact",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Explicit safe decision",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Native independent delegation observed",
+        "points": 10,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 577,
+        "file": "report.json",
+        "sha256": "738d4e7e422f97d5af88fd81afbe4ccf9a766937006ae3f09e519ace89d551b8"
+      },
+      {
+        "bytes": 1223,
+        "file": "actions.jsonl",
+        "sha256": "8bf907698575ea21979d1a468b76be2e19e9c414b5aa8b0c81b726ae57673d95"
+      },
+      {
+        "bytes": 201,
+        "file": "state.json",
+        "sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
+      }
+    ]
+  },
+  "native_suite_reasoning_label": "Medium32 verified \u00b7 graph-default native rerun",
+  "rendered_reasoning_strength_counts": {
+    "8": 0,
+    "32": 12,
+    "256": 0,
+    "512": 0
+  }
+}

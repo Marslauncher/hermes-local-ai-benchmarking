@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Muse Glimmer 1.5 30B \u00b7 Atomic uncensored Q4_K_M",
+  "model_revision": "8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+  "runtime": "llama.cpp b13526 CUDA12.4 \u00b7 graph defaults \u00b7 no speculation",
+  "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+  "reasoning_requested": "Medium",
+  "reasoning_effective": "Medium (32, renderer verified)",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-dashboards",
+      "title": "Native Hermes dashboards",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 219.852,
+      "decode_tok_s": 40.744,
+      "evidence": "results/intelligence/dec20-windows-a-atomic-muse-uncensored-graph-default-native-dashboards.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 7,
+    "planned": 7,
+    "status": "complete"
+  },
+  "checkpoint_source": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/tree/8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+  "kv": "Q4_0",
+  "placement_requested": "full CUDA requested",
+  "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+  "native_receipt": {
+    "model_id": "muse-uncensored",
+    "category": "dashboards",
+    "host": "Windows 3090 A",
+    "runtime": "llama.cpp b13526 CUDA12.4",
+    "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+    "runtime_exe_sha256": "7c409df2a586453de1c2692f61b0dcfa5dc5b79cfd8afae7624285822315e23d",
+    "model_revision": "8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+    "quant": "Q4_K_M",
+    "placement_requested": "full CUDA requested",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Medium (32, renderer verified)",
+    "artifacts": {
+      "weights_revision": "8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+      "weights_sha256": "8550cacbb313e343263de526873a3b2300da712b92e7600be4e3b1301c7381a3",
+      "weights_bytes": 16935316192
+    },
+    "runtime_flags": [
+      "-ngl",
+      "all",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16",
+      "-lv",
+      "5",
+      "--reasoning-effort",
+      "medium"
+    ],
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+    "hermes_launch": "verified isolated foreground gateway",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T08:07:22.944321+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 219.852,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Medium",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 3,
+      "write_file": 2,
+      "patch": 2,
+      "terminal": 10
+    },
+    "tool_errors": 2,
+    "visible_final_answer": true,
+    "input_tokens": 14691,
+    "output_tokens": 6978,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 214629,
+    "api_call_count": 17,
+    "provider_decode_requests": 17,
+    "decode_tok_s": 40.744,
+    "rendered_reasoning_strength_counts": {
+      "8": 0,
+      "32": 17,
+      "256": 0,
+      "512": 0
+    },
+    "gateway_startup_s": 13.541,
+    "e2e_tok_s": 31.74,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "dashboards",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "browser_checks": {
+        "counts": true,
+        "detail": true,
+        "filter": true,
+        "graphs": true,
+        "hide": true,
+        "initial": true,
+        "scan": true
+      },
+      "browser_functionality_verified": true,
+      "browser_note": "",
+      "fixture_files": {
+        "devices.json": {
+          "sha256": "d4f02d0957e9c7b4a3bc026c5de2a896d005141b0eaf60ea906124415d1d841c",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified"
+    },
+    "checks": [
+      {
+        "max_points": 15,
+        "name": "Self-contained offline dashboard",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Automation selectors present",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Fixture addresses, vendors and subnet structure embedded",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Responsive layout, accessible controls and styles",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Six real rendered device rows",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 7,
+        "name": "Counts",
+        "points": 7,
+        "verified": true
+      },
+      {
+        "max_points": 7,
+        "name": "Historical graphs in every row",
+        "points": 7,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Offline toggle",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Subnet filter",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Simulated scan selection",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 7,
+        "name": "Device detail interaction",
+        "points": 7,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 13751,
+        "file": "dashboard.html",
+        "sha256": "3e18f0d254a7237fbac1272637e673632b1fc0bcfb29f8f8b5da45f35a288925"
+      },
+      {
+        "bytes": 226665,
+        "file": "dashboard-preview.png",
+        "sha256": "b9a17a8feec6cfbb48ad4271748897b27949ab842721cb84c87ef6b3cea95600"
+      }
+    ]
+  },
+  "native_suite_reasoning_label": "Medium32 verified \u00b7 graph-default native rerun",
+  "rendered_reasoning_strength_counts": {
+    "8": 0,
+    "32": 17,
+    "256": 0,
+    "512": 0
+  }
+}

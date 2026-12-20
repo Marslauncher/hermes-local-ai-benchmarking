@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 B",
+  "model": "Muse Glimmer 1.5 30B \u00b7 Atomic standard Q4_K_M",
+  "model_revision": "b9bf6175d25bc2cbdda2bb2965ea1f9acb428845",
+  "runtime": "llama.cpp b13526 CUDA12.4 \u00b7 graph defaults \u00b7 no speculation",
+  "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+  "reasoning_requested": "Medium",
+  "reasoning_effective": "Medium (32, renderer verified)",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-object_design",
+      "title": "Native Hermes object design",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+      "status": "measured",
+      "score": 88.67,
+      "wall_s": 158.926,
+      "decode_tok_s": 39.345,
+      "evidence": "results/intelligence/dec20-windows-b-atomic-muse-standard-graph-default-native-object_design.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 7,
+    "planned": 7,
+    "status": "complete"
+  },
+  "checkpoint_source": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-GGUF/tree/b9bf6175d25bc2cbdda2bb2965ea1f9acb428845",
+  "kv": "Q4_0",
+  "placement_requested": "full CUDA requested",
+  "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+  "native_receipt": {
+    "model_id": "muse-standard",
+    "category": "object_design",
+    "host": "Windows 3090 B",
+    "runtime": "llama.cpp b13526 CUDA12.4",
+    "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+    "runtime_exe_sha256": "7c409df2a586453de1c2692f61b0dcfa5dc5b79cfd8afae7624285822315e23d",
+    "model_revision": "b9bf6175d25bc2cbdda2bb2965ea1f9acb428845",
+    "quant": "Q4_K_M",
+    "placement_requested": "full CUDA requested",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Medium (32, renderer verified)",
+    "artifacts": {
+      "weights_revision": "b9bf6175d25bc2cbdda2bb2965ea1f9acb428845",
+      "weights_sha256": "0e9c64737b4d660a0e7399714792e7a2f55d75fef205e7354e6deec5136feb5e",
+      "weights_bytes": 16935315776
+    },
+    "runtime_flags": [
+      "-ngl",
+      "all",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16",
+      "-lv",
+      "5",
+      "--reasoning-effort",
+      "medium"
+    ],
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+    "hermes_launch": "verified isolated foreground gateway",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T07:39:58.333363+00:00",
+    "status": "complete",
+    "score": 88.67,
+    "wall_s": 158.926,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Medium",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 2,
+      "write_file": 2,
+      "terminal": 2
+    },
+    "tool_errors": 1,
+    "visible_final_answer": true,
+    "input_tokens": 9714,
+    "output_tokens": 4624,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 50952,
+    "api_call_count": 7,
+    "provider_decode_requests": 7,
+    "decode_tok_s": 39.345,
+    "rendered_reasoning_strength_counts": {
+      "8": 0,
+      "32": 7,
+      "256": 0,
+      "512": 0
+    },
+    "gateway_startup_s": 18.33,
+    "e2e_tok_s": 29.095,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "object_design",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+    "score": 88.67,
+    "status": "complete",
+    "metrics": {
+      "bounding_dimensions_mm": [
+        60,
+        32,
+        16
+      ],
+      "connected_components": 1,
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "largest_component_fraction": 1.0,
+      "solid_voxels": 10368,
+      "stl_triangles": 11984,
+      "voxel_resolution_mm": 1
+    },
+    "checks": [
+      {
+        "max_points": 15,
+        "name": "Valid millimeter CSG geometry",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Required bounding footprint and positive height",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Continuous base with supported corners",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Two 4 mm through mounting holes and surrounding material",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 20,
+        "name": "10 mm cable cavity and open top clearance",
+        "points": 18.67,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Cradle retains side walls and under-cable support",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Single contiguous printable component",
+        "points": 10,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 1159,
+        "file": "design.json",
+        "sha256": "48612048b0e3e495c87c57a099d47585ce863b10c08b9df81df412c669ab540c"
+      },
+      {
+        "bytes": 599284,
+        "file": "design-preview.stl",
+        "sha256": "a495e264b87c0bb83d1d893adbf213cd82a9ce35b1e2c09a768b380d6a9f02ab"
+      },
+      {
+        "bytes": 24981,
+        "file": "design-preview.png",
+        "sha256": "501072dd4936b5b023e693d6bb6884f8c86c7dd5ae3aa14d78c59ceb7140bc32"
+      }
+    ]
+  },
+  "native_suite_reasoning_label": "Medium32 verified \u00b7 graph-default native rerun",
+  "rendered_reasoning_strength_counts": {
+    "8": 0,
+    "32": 7,
+    "256": 0,
+    "512": 0
+  }
+}

@@ -121,10 +121,29 @@ def measured_runs():
         yield receipt
 
 
+def display_runtime(run):
+    label = run["runtime"]
+    if run.get("host", "").startswith("Windows") and run.get("mode") == "direct API":
+        env = run.get("cuda_graph_environment") or ""
+        rid = run.get("reasoning_route_id") or ""
+        pin = run.get("model_revision", "")
+        if env == "runtime defaults" or rid.endswith("-graphs"):
+            label += " · CUDA graphs default"
+        elif "GGML_CUDA_DISABLE_GRAPHS=1" in env or (run.get("cohort") == "public-intelligence-pilot-20261220-v1" and run.get("reasoning_requested") == "off" and pin.startswith(("ab0db1d2","3491e7cd","b9bf6175"))):
+            label += " · CUDA graphs disabled"
+        if pin.startswith("3491e7cd"):
+            label += " · mixed CPU/GPU"
+        elif pin.startswith("ab0db1d2"):
+            label += " · full CUDA target/KV" if rid.endswith("-graphs") else " · full CUDA placement same-pin replay"
+        elif pin.startswith(("b9bf6175","8ef2a4b6")) and env == "runtime defaults":
+            label += " · mixed CUDA/host weights"
+    return label
+
+
 def route_key(run):
     return tuple(run.get(key) for key in (
         "host", "model", "model_revision", "runtime", "runtime_revision", "reasoning_requested",
-        "reasoning_effective", "context_tokens", "mode", "cohort", "panel_content_sha256", "panel_sha256", "temperature", "output_limit", "grading",
+        "reasoning_effective", "context_tokens", "mode", "cohort", "panel_content_sha256", "panel_sha256", "temperature", "output_limit", "grading", "reasoning_route_id", "cuda_graph_environment",
     ))
 
 
@@ -183,7 +202,7 @@ def intelligence_tables():
                     strict_count = f"{test['strict_passed']}/{test['strict_completed']} observed · {test['total']} planned"
                 cases.append([
                     text(run["model"], detail=run["model_revision"][:12]), text(run["host"]),
-                    text(run["runtime"], detail=run["runtime_revision"][:12]), text(effort(run)),
+                    text(display_runtime(run), detail=run["runtime_revision"][:12]), text(effort(run)),
                     text(run["mode"]), text(run["context_tokens"], sort=run["context_tokens"]) if run.get("context_tokens") else text("Not recorded", sort=None),
                     text(run["cohort"]), text(test["title"], detail=test["dataset_revision"]),
                     text(dict((key, title) for key, title, _ in CATEGORIES)[test["category"]]),
@@ -221,7 +240,7 @@ def intelligence_tables():
         decode_methods = sorted({case.get("decode_source", "unrecorded") for case in observed_cases
                                  if valid_number(case.get("decode_tok_s"))})
         row = [text(run["model"], detail=run["model_revision"][:12]), text(run["host"]),
-               text(run["runtime"], detail=run["runtime_revision"][:12]), text(effort(run)),
+               text(display_runtime(run), detail=run["runtime_revision"][:12]), text(effort(run)),
                text(run["mode"]), text(run["context_tokens"], sort=run["context_tokens"]) if run.get("context_tokens") else text("Not recorded", sort=None),
                text(cohort), numeric(weighted, detail="Full coverage" if complete else "Incomplete coverage"),
                text(f"{coverage}/{len(CATEGORIES)}", sort=coverage), numeric(pilot_score, detail=f"{pilot_passed}/{pilot_total} selected pilot cases" if pilot_total else "Not a complete pilot"), *(numeric(
@@ -400,29 +419,124 @@ def coverage_summary_table():
                  source_description + " These counts are repository-host records rather than independent model runs; equivalent packages and checkpoints used with different adapters retain their provenance. A completed pilot or native subset leaves the larger matrix outstanding.", source=relative)
 
 
+def reasoning_tables():
+    relative = "benchmarks/intelligence/reasoning-matrix.json"
+    data = read_json(ROOT / relative)
+    method = "docs/intelligence-reasoning-matrix.md"
+    headers = ["Model", "Host", "Runtime & configuration", "Context (tokens)",
+               *(label for level in data["protocol"]["levels"] for label in
+                 (f"{level.capitalize()} accuracy (%)", f"{level.capitalize()} decode (tok/s)"))]
+    current, history = [], []
+    for route in data["routes"]:
+        row = [text(route["model"], detail=route["model_revision"][:12]), text(route["host"]),
+               text(route["runtime"], detail=route["configuration"]),
+               text(f'{route["context_tokens"]:,}', sort=route["context_tokens"])]
+        for level in data["protocol"]["levels"]:
+            cell = route["levels"][level]
+            state = cell["status"]
+            if state in {"measured", "effective_unverified", "partial"}:
+                detail = f'{cell["passed"]}/{cell["graded"]} graded · {cell["length_terminated_cases"]} length finishes'
+                proof = cell["reason"]
+                if state != "measured":
+                    detail = state.replace("_", " ").capitalize() + " · " + detail
+                quality = 100 * cell["passed"] / cell["graded"] if cell["graded"] else None
+                # Historical and partial scores remain visibly qualified and cannot rank as verified.
+                if state == "measured":
+                    first = numeric(quality,detail=detail,href=url(cell["receipt"]))
+                    second = numeric(cell["median_generated_decode_tok_s"],detail=f'{cell["decode_case_count"]} cases · {", ".join(cell["decode_sources"])}',href=url(cell["receipt"]))
+                else:
+                    first = text(f"{quality:.2f}" if quality is not None else "—",detail=detail,href=url(cell["receipt"]),sort=None)
+                    speed = cell["median_generated_decode_tok_s"]
+                    second = text(f"{speed:.2f}" if speed is not None else "—",detail=state.replace("_"," ").capitalize(),href=url(cell["receipt"]),sort=None)
+                first["tooltip"] = proof
+                second["tooltip"] = proof
+                row.extend([first,second])
+            else:
+                row.extend([text(state.replace("_"," ").capitalize(),detail=cell["reason"],sort=None),
+                            text("—",sort=None,tooltip=cell["reason"])])
+        if route["state"] == "historical_requested_only":
+            history.append(row)
+        else:
+            current.append(row)
+    current.sort(key=lambda row:(row[0]["text"].casefold(),row[1]["text"],row[2]["text"]))
+    summary = data["summary"]
+    counts = summary["current_statuses"]
+    rationale = (f'{counts.get("measured",0)} of {summary["current_cells"]} current route-effort cells measured with matched 54-case coverage; '
+                 f'{counts.get("pending",0)} pending, {counts.get("unsupported",0)} unsupported, '
+                 f'{counts.get("blocked",0)} blocked and {counts.get("effective_unverified",0)} effective-unverified. '
+                 "Accuracy is normalized pilot pass rate. Each effort uses the same prompts, grader, greedy settings and 1,024 total generated-token cap. "
+                 "Generation speed includes thinking tokens, and length finishes can indicate exhaustion before a visible answer. "
+                 "Context capacity, runtime, quant and placement stay explicit. Unsupported learned strengths are not substituted or ranked. "
+                 "Click a measured cell for its receipt; full native workflows and expanded academic datasets are separate.")
+    primary = table("matched-reasoning-pilot","Matched reasoning pilot · Off / Low / Medium / High",headers,current,rationale,source=method)
+    primary["coverage"] = summary
+    archive = table("historical-reasoning-configurations","Historical CUDA graph-disabled pilot configurations",headers,history,
+                    "All three historical Off-requested pilots showed no visible reasoning, but effective rendering was not independently verified. They remain distinct from the current graph-default arms. A mixed CPU/host-RAM route on Windows 3090 A and full CUDA routes on B used different tensor placement. Earlier shared-code controls showed 28–30 tok/s with CUDA graphs disabled versus 97–100 tok/s with defaults under the same full-CUDA route. Shared-code throughput is a separate workload. The current same-panel PI Off comparison independently measured 98.87 tok/s graph defaults versus 26.66 tok/s graphs disabled on Windows 3090 B.",source="results/architecture-sweep/dec20-windows-b-xylolabs-bare-graph-default-shared.json")
+    states=[]
+    for host,items in summary["hosts"].items():
+        states.append([text(host),text(items["routes"],sort=items["routes"]),*(text(items.get(k,0),sort=items.get(k,0)) for k in ("measured","pending","unsupported","blocked","effective_unverified","partial"))])
+    progress = table("reasoning-pilot-coverage","Matched reasoning coverage by standalone system",
+                     ["Host","Exact routes","Measured effort cells","Pending","Unsupported","Blocked","Effective unverified","Partial"],states,
+                     "Each exact route has four requested-level cells. The full historical catalog admission queue below includes additional local targets and compatible-route selection pending; those do not inflate this measured total.",source=relative)
+    candidate_rows=[]
+    for model in data["historical_catalog_admission"]:
+        row=[text(model["name"],detail=f'{model["format"]} · {model["quantization"]}')]
+        for host in data["hosts"]:
+            cell=model["hosts"][host]
+            state=cell["status"].replace("_"," ").capitalize()
+            detail=f'{len(cell["route_ids"])} exact routes · {len(cell["historical_configurations"])} prior configs'
+            row.append(text(state,detail=detail,tooltip=cell["reason"],href=url(relative)))
+        candidate_rows.append(row)
+    candidates=table("historical-reasoning-admission","All catalog targets · standalone reasoning admission",
+                     ["Target / format",*data["hosts"]],candidate_rows,
+                     f'{summary["catalog_models"]} local inference, routing and runtime-smoke targets × {len(data["hosts"])} hosts = {summary["catalog_host_candidates"]} admission records. Each has four effort masks in the linked durable JSON. Native-only or alternate-format constraints require validation before testing; speculative drafts and cloud judges are handled through their acting route.',source=relative)
+    return primary, progress, archive, candidates
+
+
+def runtime_refresh_table():
+    relative = "results/architecture-sweep/dec20-reasoning-runtime-refresh.json"
+    data = read_json(ROOT / relative)
+    rows = []
+    for item in data["runtime_repositories"]:
+        changed = item["release_changed"] or item["head_changed"]
+        status = text("Updated" if changed else "Current", detail=("Release and branch" if item["release_changed"] and item["head_changed"] else "Release" if item["release_changed"] else "Branch" if item["head_changed"] else "No change"))
+        if changed:
+            status["rateMarker"] = "Updated"
+        rows.append([text(item["repo"],href=item["url"]),text(data["previous_source_checked_utc"]),
+                     text(item["previous_release"],detail=(item.get("previous_head") or "")[:12]),
+                     text(data["checked_utc"]),text(item["current_release"],detail=("Prerelease" if item.get("current_release_prerelease") else "Stable"),href=item.get("current_release_url") or item["url"]),
+                     text((item.get("current_head") or "Not recorded")[:12],detail=item.get("head_committed")),status])
+    release_count = sum(item["release_changed"] for item in data["runtime_repositories"])
+    head_count = sum(item["head_changed"] for item in data["runtime_repositories"])
+    return table("runtime-refresh","Latest runtime and infrastructure source check",
+                 ["Repository","Previous check UTC","Previous release / head","Current check UTC","Latest release","Current branch commit","Update"],rows,
+                 f'Authenticated check of {len(rows)} runtime repositories found {release_count} changed releases and {head_count} branch updates. The linked audit includes six current speculative draft references. Release discovery is separate from actual installed and benchmark-qualified versions; active matched pilots finish on their existing immutable runtime, then newer releases receive distinct cohorts.',source=relative)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     opts = parser.parse_args()
     overview, detail = intelligence_tables()
+    matched, reasoning_progress, archived, catalog_admission = reasoning_tables()
     suite = {"id": "intelligence", "title": "Intelligence and quality benchmarks",
              "description": "Measured model accuracy and native Hermes task completion. Weighted intelligence uses a fixed ten-category rubric; matched coverage is required for numerical comparisons.",
              "methodology": url(METHOD),
-             "scripts": [{"label": "Scorecard generator and receipt schema", "url": url("benchmarks/intelligence")},
+             "scripts": [{"label": "Matched reasoning route plan and generator", "url": url("benchmarks/intelligence/reasoning-route-plan.json")}, {"label": "Scorecard generator and receipt schema", "url": url("benchmarks/intelligence")},
                          {"label": "48-hour benchmark queue generator", "url": url("benchmarks/architecture-sweep/build-dec20-update-queue.py")},
                          {"label": "Native Hermes capability suite", "url": url("benchmarks/capability-showdown")}],
-             "results": [{"label": "Intelligence measurements", "url": url("results/intelligence")},
+             "results": [{"label": "Matched reasoning ledger", "url": url("benchmarks/intelligence/reasoning-matrix.json")}, {"label": "Intelligence measurements", "url": url("results/intelligence")},
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [overview, native_hermes_table(), detail, coverage_summary_table(), coverage_table()]}
+             "tables": [matched, reasoning_progress, overview, native_hermes_table(), detail, archived, catalog_admission, runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:
             parser.exit(1, "Intelligence scorecard is stale. Run python3 benchmarks/intelligence/build-scorecard.py.\n")
     else:
         OUTPUT.write_text(content)
-    print(f"{len(overview['rows'])} intelligence routes, {len(suite['tables'][1]['rows'])} native Hermes routes, {len(detail['rows'])} measured or blocked standardized cases")
+    print(f"{len(overview['rows'])} intelligence routes, {len(suite['tables'][3]['rows'])} native Hermes routes, {len(detail['rows'])} measured or blocked standardized cases")
 
 
 if __name__ == "__main__":

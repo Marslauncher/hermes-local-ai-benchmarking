@@ -787,9 +787,11 @@ function renderIntelligenceLanding(suite) {
   const description = element("p", "intelligence-landing-description", "Measured model accuracy, generated-token speed and native Hermes task grades across the standalone fleet.");
   const links = element("nav", "intelligence-discovery-links");
   links.setAttribute("aria-label", "Intelligence benchmark evidence");
-  links.append(evidenceLink("Full intelligence scorecard", "#intelligence"),
+  links.append(evidenceLink("Matched Off / Low / Medium / High", "#intelligence/matched-reasoning-pilot"),
+    evidenceLink("Full intelligence scorecard", "#intelligence"),
     evidenceLink("Native Hermes grades", "#intelligence/native-hermes-intelligence"),
     evidenceLink("Fleet coverage and remaining tests", "#intelligence/fleet-model-update-progress"),
+    evidenceLink("Latest runtime source check", "#intelligence/runtime-refresh"),
     evidenceLink("Scoring methodology", data.methodology, true));
   intelligenceLanding.append(heading, description, links);
 
@@ -800,23 +802,12 @@ function renderIntelligenceLanding(suite) {
       `${total[1].text} repository–system records · ${total[2].text} full matrices complete · ${total[3].text} partial observed · ${total[4].text} blocked or unsupported · ${total[5].text} pending or staging. Comprehensive intelligence coverage remains in progress.`));
   }
 
-  const academic = data.tables.find(table => table.id === "weighted-intelligence-summary");
-  if (academic) {
-    const columns = ["Model", "Host", "Reasoning", "Pilot aggregate (unweighted %)", "Median generated decode (tok/s)"];
-    const indices = columns.map(column => academic.columns.indexOf(column));
-    if (indices.every(index => index >= 0)) {
-      const rows = academic.rows.filter(row => typeof row[indices[3]]?.sort === "number" && row[indices[3]]?.detail?.includes("/54 selected pilot cases"))
-        .map(row => indices.map(index => {
-          const cell = { ...row[index] };
-          delete cell.rateMarker;
-          return cell;
-        }))
-        .sort((a, b) => collator.compare(a[1].text, b[1].text) || collator.compare(a[0].text, b[0].text));
-      if (rows.length) {
-        const table = { id: "landing-pilot-summary", title: "Completed 54-case direct pilots", columns: ["Model", "Host", "Reasoning", "Pilot accuracy (%)", "Median generated decode (tok/s)"], rows, rowHeaders: true };
-        intelligenceLanding.append(element("h3", "", table.title), createTable(table, rows, "intelligence/landing-pilot-summary"));
-      }
-    }
+  const reasoning = data.tables.find(table => table.id === "matched-reasoning-pilot");
+  if (reasoning) {
+    const counts = reasoning.coverage?.current_statuses ?? {};
+    intelligenceLanding.append(element("h3", "", reasoning.title),
+      element("p", "intelligence-coverage-summary", `${counts.measured ?? 0} of ${reasoning.coverage.current_cells} exact route-effort cells measured · ${counts.pending ?? 0} pending · ${counts.unsupported ?? 0} unsupported. Each measured cell uses the same 54-case pilot.`),
+      createTable(reasoning, reasoning.rows, "intelligence/landing-reasoning-pilot"));
   }
 
   const detailed = data.tables.find(table => table.id === "intelligence-case-results");
@@ -907,7 +898,7 @@ function navigateToFragment() {
 }
 
 function orderOverview(tables, featured) {
-  const priority = ["weighted-intelligence-summary", "native-hermes-intelligence", "matched-qwen4-runtimes", "qwen4-reasoning-modes-in-hermes"];
+  const priority = ["matched-reasoning-pilot", "weighted-intelligence-summary", "native-hermes-intelligence", "matched-qwen4-runtimes", "qwen4-reasoning-modes-in-hermes"];
   for (const item of featured) {
     if (item.suite === "overview" && !priority.includes(item.table)) priority.push(item.table);
   }
@@ -920,7 +911,7 @@ function orderOverview(tables, featured) {
 
 function configure(data, intelligence) {
   intelligenceLanding.replaceChildren();
-  const featuredIntelligence = intelligence?.tables.filter(table => ["weighted-intelligence-summary", "native-hermes-intelligence"].includes(table.id)) ?? [];
+  const featuredIntelligence = intelligence?.tables.filter(table => ["matched-reasoning-pilot", "weighted-intelligence-summary", "native-hermes-intelligence"].includes(table.id)) ?? [];
   sourceSuites = data.suites.map(suite => suite.id === "overview"
     ? { ...suite, tables: orderOverview([...featuredIntelligence, ...suite.tables], data.featured ?? []) }
     : suite);

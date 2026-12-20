@@ -1,0 +1,750 @@
+{
+  "schema_version": 1,
+  "protocol": {
+    "cohort": "public-intelligence-pilot-20261220-v1",
+    "panel_semantic_sha256": "f73d5f35560b0518c2c27991bf7b632bf48c4ae93742ba40bb4cceae8fcfa351",
+    "panel_raw_sha256": [
+      "75cbe1f11415aa47d9343ccdbcaaf12084782ce4a07358d5e8053adaf946f26e",
+      "538ab746e6971d059302764ac7620355949e7424e4eadf084e26bcd36ef7ba39"
+    ],
+    "selected": 54,
+    "output_limit": 1024,
+    "temperature": 0,
+    "levels": [
+      "off",
+      "low",
+      "medium",
+      "high"
+    ],
+    "mode": "direct API"
+  },
+  "hosts": [
+    "Mac A",
+    "Mac B",
+    "Mac C",
+    "Windows 3090 A",
+    "Windows 3090 B"
+  ],
+  "routes": [
+    {
+      "id": "mac-a-qwen4-stock-splash12",
+      "model_id": "qwen4-unsloth-gguf",
+      "state": "current",
+      "configuration": "INT8 KV \u00b7 DFlash2 \u00b7 12 GiB routed experts \u00b7 4 GiB prefix disk cache",
+      "support": {
+        "off": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {
+        "off": {
+          "path": "results/intelligence/dec20-mac-a-qwen4-base-pilot.json",
+          "verification": "Explicit Off; all 54 reported reasoning-token counts are zero."
+        }
+      },
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B \u00b7 stock Unsloth GGUF",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "runtime": "Splash 1.9.0 + DFlash2 + 12GiB experts",
+      "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
+      "context_tokens": 65536
+    },
+    {
+      "id": "mac-a-qwen4-pi-splash12",
+      "model_id": "qwen4-unsloth-gguf",
+      "state": "current",
+      "configuration": "Same stock route + PI PEFT \u00b7 INT8 KV \u00b7 DFlash2 \u00b7 12 GiB experts",
+      "support": {
+        "off": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {
+        "off": {
+          "path": "results/intelligence/dec20-mac-a-qwen4-pi-pilot.json",
+          "verification": "Explicit Off; all 54 reported reasoning-token counts are zero."
+        }
+      },
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B \u00b7 PI all-efforts PEFT",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad + PI a611deb0aa902252cea5898bdbef556713887fed",
+      "runtime": "Splash 1.9.0 + DFlash2 + 12GiB experts + PI PEFT",
+      "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
+      "context_tokens": 65536
+    },
+    {
+      "id": "mac-a-muse-standard-splash",
+      "model_id": "muse-atomic-standard-q4-k-m",
+      "state": "current",
+      "configuration": "INT8 KV \u00b7 official BF16 assistant DFlash2",
+      "support": {
+        "off": {
+          "status": "unsupported",
+          "reason": "This learned-strength template supports Low/Medium/High/XHigh; disabled thinking is not an equivalent supported effort. An Off request can default to 512 (XHigh)."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {
+        "medium": {
+          "path": "results/intelligence/dec20-mac-a-atomic-muse-standard-pilot.json",
+          "verification": "Learned strength 32 template verified."
+        }
+      },
+      "host": "Mac A",
+      "model": "Muse Glimmer 1.5 30B \u00b7 Atomic standard Q4_K_M",
+      "model_revision": "b9bf6175d25bc2cbdda2bb2965ea1f9acb428845",
+      "runtime": "Splash 1.9.0 + official BF16 assistant DFlash2 \u00b7 Muse-Glimmer-1.5-30B-GGUF Q4_K_M",
+      "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
+      "context_tokens": 65536
+    },
+    {
+      "id": "mac-a-muse-uncensored-splash",
+      "model_id": "muse-atomic-uncensored-q4-k-m",
+      "state": "current",
+      "configuration": "INT8 KV \u00b7 official BF16 assistant DFlash2",
+      "support": {
+        "off": {
+          "status": "unsupported",
+          "reason": "This learned-strength template supports Low/Medium/High/XHigh; disabled thinking is not an equivalent supported effort. An Off request can default to 512 (XHigh)."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {
+        "medium": {
+          "path": "results/intelligence/dec20-mac-a-atomic-muse-uncensored-pilot.json",
+          "verification": "Learned strength 32 template verified."
+        }
+      },
+      "host": "Mac A",
+      "model": "Muse Glimmer 1.5 30B \u00b7 Atomic uncensored Q4_K_M",
+      "model_revision": "8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+      "runtime": "Splash 1.9.0 + official BF16 assistant DFlash2 \u00b7 Muse-Glimmer-1.5-30B-Uncensored-GGUF Q4_K_M",
+      "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
+      "context_tokens": 65536
+    },
+    {
+      "id": "mac-a-gen6-splash12",
+      "model_id": "selfforge-35b-gen6-gguf",
+      "state": "current",
+      "configuration": "INT8 KV \u00b7 DFlash2 \u00b7 12 GiB experts \u00b7 SSD-streamed PLE \u00b7 prefix disk cache disabled",
+      "support": {
+        "off": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Gen6 embedded template lists Off, Low, High and XHigh. Medium requires separate verified effective-level support."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {
+        "off": {
+          "path": "results/intelligence/dec20-mac-a-selfforge-gen6-pilot.json",
+          "verification": "Explicit Off, thinking disabled."
+        }
+      },
+      "host": "Mac A",
+      "model": "SelfForge-35B Gen6 \u00b7 Q4_K_M",
+      "model_revision": "96259d20f8aeee94ae5694587c353a9c1cbf81fc",
+      "runtime": "SelfForge Gen6 Q4_K_M \u00b7 Splash 1.9.0 + Qwen4 DFlash2 + 12GiB experts, disk cache off",
+      "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
+      "context_tokens": 65536
+    },
+    {
+      "id": "mac-b-muse-rc7",
+      "model_id": "muse-official-executorch-int4",
+      "state": "current",
+      "configuration": "Official text PTE INT4 \u00b7 Metal ExecuTorch/Helion \u00b7 DFlash2",
+      "support": {
+        "off": {
+          "status": "unsupported",
+          "reason": "Official RC7 rejected none/Off."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {
+        "medium": {
+          "path": "results/intelligence/dec20-mac-b-muse-rc7-pilot.json",
+          "verification": "Official RC7 learned-strength template maps Medium to 32."
+        }
+      },
+      "host": "Mac B",
+      "model": "Muse Glimmer 1.5 30B \u00b7 official ExecuTorch INT4",
+      "model_revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+      "runtime": "Muse Inference 0.1.0rc7 \u00b7 Apple Metal ExecuTorch/Helion \u00b7 DFlash2",
+      "runtime_revision": "0cad95b10701044ebd21a02d49736fc519d7fbbc",
+      "context_tokens": 65536
+    },
+    {
+      "id": "mac-b-nano-magnitude",
+      "model_id": "nemo-chonk-nano-magnitude-iq2xxs",
+      "state": "current",
+      "configuration": "Metal \u00b7 18 GiB cap \u00b7 8 GiB safety reserve \u00b7 SSD expert streaming",
+      "support": {
+        "off": {
+          "status": "unsupported",
+          "reason": "Model documents Low, High and Max; no Off."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Model documents Low, High and Max; no Medium."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {
+        "low": {
+          "path": "results/intelligence/dec20-mac-b-nano-magnitude-pilot.json",
+          "verification": "Low documented by the model; actual response reasoning observed separately."
+        }
+      },
+      "host": "Mac B",
+      "model": "NemoChonk Nano 95B-A7B Preview \u00b7 Magnitude IQ2_XXS",
+      "model_revision": "b99721efdfe499cb2bd82ef70085ea26277194a2",
+      "runtime": "Magnitude 0.3.43 ICN \u00b7 Metal \u00b7 SSD expert streaming",
+      "runtime_revision": "f951716cbf300b060ae739ce181dba825310cde5",
+      "context_tokens": 65536
+    },
+    {
+      "id": "win-a-muse-standard-graphs",
+      "model_id": "muse-atomic-standard-q4-k-m",
+      "state": "current",
+      "configuration": "Q4_0 KV \u00b7 graph defaults \u00b7 CUDA 15,416.82 MiB target + 721.42 MiB host weights \u00b7 no draft",
+      "support": {
+        "off": {
+          "status": "unsupported",
+          "reason": "This learned-strength template supports Low/Medium/High/XHigh; disabled thinking is not an equivalent supported effort. An Off request can default to 512 (XHigh)."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {
+        "medium": {
+          "path": "results/intelligence/dec20-windows-a-atomic-muse-standard-medium-pilot.json",
+          "verification": "Renderer verified learned strength 32."
+        }
+      },
+      "host": "Windows 3090 A",
+      "model": "Muse Glimmer 1.5 30B \u00b7 Atomic standard Q4_K_M",
+      "model_revision": "b9bf6175d25bc2cbdda2bb2965ea1f9acb428845",
+      "runtime": "llama.cpp b13526 CUDA12.4",
+      "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+      "context_tokens": 64000
+    },
+    {
+      "id": "win-a-muse-uncensored-graphs",
+      "model_id": "muse-atomic-uncensored-q4-k-m",
+      "state": "current",
+      "configuration": "Q4_0 KV \u00b7 graph defaults \u00b7 CUDA 15,416.82 MiB target + 721.42 MiB host weights \u00b7 no draft",
+      "support": {
+        "off": {
+          "status": "unsupported",
+          "reason": "This learned-strength template supports Low/Medium/High/XHigh; disabled thinking is not an equivalent supported effort. An Off request can default to 512 (XHigh)."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {},
+      "host": "Windows 3090 A",
+      "model": "Muse Glimmer 1.5 30B \u00b7 Atomic uncensored Q4_K_M",
+      "model_revision": "8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+      "runtime": "llama.cpp b13526 CUDA12.4",
+      "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+      "context_tokens": 64000
+    },
+    {
+      "id": "win-a-xylolabs-stock-graphs",
+      "model_id": "qwen4-xylolabs-24gb-vram",
+      "state": "current",
+      "configuration": "Q4_0 KV \u00b7 graph defaults \u00b7 strict full CUDA target and KV \u00b7 explicit CUDA PLE/token overrides \u00b7 no draft",
+      "support": {
+        "off": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {},
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL",
+      "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "runtime": "llama.cpp b13526 CUDA12.4",
+      "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+      "context_tokens": 64000
+    },
+    {
+      "id": "win-a-xylolabs-pi-graphs",
+      "model_id": "qwen4-xylolabs-24gb-vram",
+      "state": "current",
+      "configuration": "Q4_0 KV \u00b7 graph defaults \u00b7 strict full CUDA target and KV \u00b7 explicit CUDA PLE/token overrides \u00b7 no draft \u00b7 PI F16 GGUF",
+      "support": {
+        "off": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {},
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL + PI F16 GGUF adapter",
+      "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58 + PI 116267717257bdf6e771d005fe033cba0e4fcf7b",
+      "runtime": "llama.cpp b13526 CUDA12.4",
+      "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+      "context_tokens": 64000
+    },
+    {
+      "id": "win-b-muse-standard-graphs",
+      "model_id": "muse-atomic-standard-q4-k-m",
+      "state": "current",
+      "configuration": "Q4_0 KV \u00b7 graph defaults \u00b7 CUDA 15,416.82 MiB target + 721.42 MiB host weights \u00b7 no draft",
+      "support": {
+        "off": {
+          "status": "unsupported",
+          "reason": "This learned-strength template supports Low/Medium/High/XHigh; disabled thinking is not an equivalent supported effort. An Off request can default to 512 (XHigh)."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {
+        "medium": {
+          "path": "results/intelligence/dec20-windows-b-atomic-muse-standard-medium-pilot.json",
+          "verification": "Renderer verified learned strength 32."
+        }
+      },
+      "host": "Windows 3090 B",
+      "model": "Muse Glimmer 1.5 30B \u00b7 Atomic standard Q4_K_M",
+      "model_revision": "b9bf6175d25bc2cbdda2bb2965ea1f9acb428845",
+      "runtime": "llama.cpp b13526 CUDA12.4",
+      "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+      "context_tokens": 64000
+    },
+    {
+      "id": "win-b-muse-uncensored-graphs",
+      "model_id": "muse-atomic-uncensored-q4-k-m",
+      "state": "current",
+      "configuration": "Q4_0 KV \u00b7 graph defaults \u00b7 CUDA 15,416.82 MiB target + 721.42 MiB host weights \u00b7 no draft",
+      "support": {
+        "off": {
+          "status": "unsupported",
+          "reason": "This learned-strength template supports Low/Medium/High/XHigh; disabled thinking is not an equivalent supported effort. An Off request can default to 512 (XHigh)."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {},
+      "host": "Windows 3090 B",
+      "model": "Muse Glimmer 1.5 30B \u00b7 Atomic uncensored Q4_K_M",
+      "model_revision": "8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+      "runtime": "llama.cpp b13526 CUDA12.4",
+      "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+      "context_tokens": 64000
+    },
+    {
+      "id": "win-b-xylolabs-stock-graphs",
+      "model_id": "qwen4-xylolabs-24gb-vram",
+      "state": "current",
+      "configuration": "Q4_0 KV \u00b7 graph defaults \u00b7 strict full CUDA target and KV \u00b7 explicit CUDA PLE/token overrides \u00b7 no draft",
+      "support": {
+        "off": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {},
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL",
+      "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "runtime": "llama.cpp b13526 CUDA12.4",
+      "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+      "context_tokens": 64000
+    },
+    {
+      "id": "win-b-xylolabs-pi-graphs",
+      "model_id": "qwen4-xylolabs-24gb-vram",
+      "state": "current",
+      "configuration": "Q4_0 KV \u00b7 graph defaults \u00b7 strict full CUDA target and KV \u00b7 explicit CUDA PLE/token overrides \u00b7 no draft \u00b7 PI F16 GGUF",
+      "support": {
+        "off": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {},
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL + PI F16 GGUF adapter",
+      "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58 + PI 116267717257bdf6e771d005fe033cba0e4fcf7b",
+      "runtime": "llama.cpp b13526 CUDA12.4",
+      "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+      "context_tokens": 64000
+    },
+    {
+      "id": "win-a-ggml-pi-no-graphs",
+      "model_id": "qwen4-ggml-gguf",
+      "state": "historical_requested_only",
+      "configuration": "Q8_0 KV \u00b7 CUDA graphs disabled \u00b7 mixed CUDA/host RAM, CPU PLE/MoE",
+      "support": {
+        "off": {
+          "status": "archived",
+          "reason": "Historical graph-disabled configuration. Current graph-default route is a separate cohort."
+        },
+        "low": {
+          "status": "archived",
+          "reason": "Historical graph-disabled configuration. Current graph-default route is a separate cohort."
+        },
+        "medium": {
+          "status": "archived",
+          "reason": "Historical graph-disabled configuration. Current graph-default route is a separate cohort."
+        },
+        "high": {
+          "status": "archived",
+          "reason": "Historical graph-disabled configuration. Current graph-default route is a separate cohort."
+        }
+      },
+      "baseline_receipts": {
+        "off": {
+          "path": "results/intelligence/dec20-windows-a-pi-harness-pilot.json",
+          "verification": "Requested Off; no visible reasoning, effective rendering not independently confirmed."
+        }
+      },
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B \u00b7 PI F16 GGUF adapter",
+      "model_revision": "3491e7cd686ae33d406931faf76db98fc6cb9c06 + PI 116267717257bdf6e771d005fe033cba0e4fcf7b",
+      "runtime": "llama.cpp b13526 CUDA12.4 \u00b7 CPU MoE/host PLE requested",
+      "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+      "context_tokens": 65536
+    },
+    {
+      "id": "win-b-xylolabs-pi-no-graphs",
+      "model_id": "qwen4-xylolabs-24gb-vram",
+      "state": "historical_requested_only",
+      "configuration": "Q4_0 KV \u00b7 CUDA graphs disabled \u00b7 same-pin full CUDA placement replay proved",
+      "support": {
+        "off": {
+          "status": "archived",
+          "reason": "Historical graph-disabled configuration. Current graph-default route is a separate cohort."
+        },
+        "low": {
+          "status": "archived",
+          "reason": "Historical graph-disabled configuration. Current graph-default route is a separate cohort."
+        },
+        "medium": {
+          "status": "archived",
+          "reason": "Historical graph-disabled configuration. Current graph-default route is a separate cohort."
+        },
+        "high": {
+          "status": "archived",
+          "reason": "Historical graph-disabled configuration. Current graph-default route is a separate cohort."
+        }
+      },
+      "baseline_receipts": {
+        "off": {
+          "path": "results/intelligence/dec20-windows-b-pi-xylolabs-pilot.json",
+          "verification": "Requested Off; no visible reasoning, effective rendering not independently confirmed."
+        }
+      },
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL + PI F16 GGUF adapter",
+      "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58 + PI 116267717257bdf6e771d005fe033cba0e4fcf7b",
+      "runtime": "llama.cpp b13526 CUDA12.4 \u00b7 Xylolabs full GPU requested",
+      "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+      "context_tokens": 64000
+    },
+    {
+      "id": "win-b-xylolabs-stock-no-graphs",
+      "model_id": "qwen4-xylolabs-24gb-vram",
+      "state": "historical_requested_only",
+      "configuration": "Q4_0 KV \u00b7 CUDA graphs disabled \u00b7 full CUDA",
+      "support": {
+        "off": {
+          "status": "archived",
+          "reason": "Historical graph-disabled configuration. Current graph-default route is a separate cohort."
+        },
+        "low": {
+          "status": "archived",
+          "reason": "Historical graph-disabled configuration. Current graph-default route is a separate cohort."
+        },
+        "medium": {
+          "status": "archived",
+          "reason": "Historical graph-disabled configuration. Current graph-default route is a separate cohort."
+        },
+        "high": {
+          "status": "archived",
+          "reason": "Historical graph-disabled configuration. Current graph-default route is a separate cohort."
+        }
+      },
+      "baseline_receipts": {
+        "off": {
+          "path": "results/intelligence/dec20-windows-b-xylolabs-bare-pilot.json",
+          "verification": "Requested Off; no visible reasoning, effective rendering not independently confirmed."
+        }
+      },
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL bare",
+      "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "runtime": "llama.cpp b13526 CUDA12.4",
+      "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+      "context_tokens": 64000
+    },
+    {
+      "id": "mac-c-qwen4-iq3-splash6",
+      "model_id": "qwen4-unsloth-gguf",
+      "state": "admission",
+      "configuration": "UD-IQ3_XXS \u00b7 INT8 KV \u00b7 DFlash2 \u00b7 planned 6 GiB experts / 16 GiB Metal cap \u00b7 prefix disk cache disabled",
+      "support": {
+        "off": {
+          "status": "blocked",
+          "reason": "Fresh live Hermes lease prevented isolated admission; no model was loaded. Guarded retry pending."
+        },
+        "low": {
+          "status": "blocked",
+          "reason": "Fresh live Hermes lease prevented isolated admission; no model was loaded. Guarded retry pending."
+        },
+        "medium": {
+          "status": "blocked",
+          "reason": "Fresh live Hermes lease prevented isolated admission; no model was loaded. Guarded retry pending."
+        },
+        "high": {
+          "status": "blocked",
+          "reason": "Fresh live Hermes lease prevented isolated admission; no model was loaded. Guarded retry pending."
+        }
+      },
+      "baseline_receipts": {},
+      "host": "Mac C",
+      "model": "Qwen4-35B-A3B \u00b7 Unsloth UD-IQ3_XXS",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "runtime": "Splash 1.8.0-m1 + DFlash2 (Apple8)",
+      "runtime_revision": "353e4daf44f681482a5d77e111e95aaf53284230",
+      "context_tokens": 65536,
+      "evidence": [
+        "results/fleet/evidence/mac-c-splash-180m1-dflash2-runtime.json"
+      ],
+      "admission": "Current guarded 6/16 GiB admission blocked by live production lease/recent session, before loading. Prior 8/24 GiB runtime and pin evidence retained; current safe retry pending."
+    },
+    {
+      "id": "mac-c-qwen4-iq3-llamacpp",
+      "model_id": "qwen4-unsloth-gguf",
+      "state": "admission",
+      "configuration": "UD-IQ3_XXS \u00b7 Q8_0 KV \u00b7 mixed Metal/29 CPU MoE layers \u00b7 lazy/mmap",
+      "support": {
+        "off": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {},
+      "host": "Mac C",
+      "model": "Qwen4-35B-A3B \u00b7 Unsloth UD-IQ3_XXS",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "runtime": "llama.cpp b13304 Metal",
+      "runtime_revision": "2dbf557c4",
+      "context_tokens": 65536,
+      "evidence": [
+        "results/fleet/evidence/mac-c-b13304-mixed-64k-reasoning-runtime.json"
+      ],
+      "admission": "Prior route verified; current safe admission, runtime update and distinct effective effort mapping must be established."
+    },
+    {
+      "id": "mac-b-qwen4-stock-splash",
+      "model_id": "qwen4-unsloth-gguf",
+      "state": "admission",
+      "configuration": "INT8 KV \u00b7 DFlash2 \u00b7 12 GiB experts \u00b7 22 GiB Metal cap \u00b7 prefix disk cache disabled",
+      "support": {
+        "off": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {},
+      "host": "Mac B",
+      "model": "Qwen4-35B-A3B \u00b7 stock Unsloth GGUF",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "runtime": "Splash 1.9.0 + DFlash2 + 12GiB experts",
+      "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
+      "context_tokens": 65536,
+      "admission": "Exact pinned target checksum verification and guarded admission underway."
+    }
+  ]
+}

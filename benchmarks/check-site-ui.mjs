@@ -246,21 +246,20 @@ async function main() {
   }
   const intelligenceData = JSON.parse(await readFile(join(docs, 'assets', 'intelligence-scorecard.json'), 'utf8'));
   const intelligenceSummary = intelligenceData.tables.find(table => table.id === 'weighted-intelligence-summary');
+  const reasoningSummary = intelligenceData.tables.find(table => table.id === 'matched-reasoning-pilot');
   const nativeSummary = intelligenceData.tables.find(table => table.id === 'native-hermes-intelligence');
   const fleetTotal = intelligenceData.tables.find(table => table.id === 'fleet-model-update-progress').rows.find(row => row[0].text === 'Fleet total');
-  const pilotIndex = intelligenceSummary.columns.indexOf('Pilot aggregate (unweighted %)');
-  const completedPilots = intelligenceSummary.rows.filter(row => typeof row[pilotIndex]?.sort === 'number' && row[pilotIndex]?.detail?.includes('/54 selected pilot cases')).length;
   for (const suite of ['overview', 'intelligence']) {
     await viewport(1600,900);
     const page = {key:'overview',path:`#${suite}`,ready:'.comparison table tbody tr'};
     await openPage(base,page);
     await eventually(`!!document.getElementById('${suite}/weighted-intelligence-summary')`, `${suite}: intelligence scorecard rendered`);
-    assert.equal(await evaluate(`document.querySelector('#benchmark-view .comparison').id`),`${suite}/weighted-intelligence-summary`,`${suite}: intelligence table first`);
+    assert.equal(await evaluate(`document.querySelector('#benchmark-view .comparison').id`),`${suite}/matched-reasoning-pilot`,`${suite}: matched reasoning table first`);
     assert.equal(await evaluate(`document.getElementById('${suite}/weighted-intelligence-summary').querySelectorAll('tbody tr:not(.comparison-group)').length`), intelligenceSummary.rows.length, `${suite}: all intelligence routes rendered`);
     assert.equal(await evaluate(`document.getElementById('${suite}/native-hermes-intelligence').querySelectorAll('tbody tr').length`), nativeSummary.rows.length, `${suite}: all native routes rendered`);
     if (suite === 'overview') {
       assert.ok(await evaluate(`!document.querySelector('#intelligence-landing').hidden && document.querySelector('#intelligence-landing').getBoundingClientRect().top < document.querySelector('main h1').getBoundingClientRect().top`), 'overview: visible landing heading precedes general title');
-      assert.equal(await evaluate(`document.querySelectorAll('#intelligence-landing table tbody tr').length`), completedPilots, 'overview: every completed pilot appears on landing');
+      assert.equal(await evaluate(`document.querySelector('#intelligence-landing table tbody').querySelectorAll('tr').length`), reasoningSummary.rows.length, 'overview: every current reasoning route appears on landing');
       assert.ok(await evaluate(`document.querySelector('#intelligence-landing a[href$="#intelligence"]') && document.querySelector('#intelligence-landing .intelligence-coverage-summary').innerText.includes(${JSON.stringify(`${fleetTotal[1].text} repository–system records`)})`), 'overview: scorecard link and coverage counts visible');
     } else {
       assert.ok(await evaluate(`document.querySelector('#intelligence-landing').hidden`), 'intelligence detail does not repeat landing summary');

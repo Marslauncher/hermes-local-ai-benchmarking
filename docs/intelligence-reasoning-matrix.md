@@ -1,0 +1,24 @@
+# Matched Off / Low / Medium / High intelligence pilot
+
+This matrix tracks one fixed 54-case direct-API pilot per verified standalone model, immutable checkpoint (including adapter/draft when applicable), runtime build, placement, context and requested/effective reasoning level. Prompt selection, exact canonical panel digest, deterministic grading, temperature zero and a maximum **1,024 total generated tokens** are held constant across effort settings. The pilot is a limited coverage comparison, with GPQA gated. Read the [dataset and grading methodology](intelligence-benchmark-methodology.md).
+
+- Accuracy is the observed normalized pass count divided by 54 independently graded cases, with strict-format counts retained in each evidence receipt. No weighted full intelligence score is emitted until its complete ten-category rubric is covered.
+- Generated decode is the median case rate and includes internal reasoning tokens. The measurement source and count appear in each cell. A higher setting can reach the total generation limit while still reasoning; length-finished and cap-count cases are explicitly available in the ledger. A separate larger-generation-budget sensitivity test must use its own protocol.
+- Effective effort requires renderer, runtime, explicit-token, or documented-level/observed-response evidence. Model-specific strengths are not presumed equivalent in compute across model families. Unsupported settings, aliases mapping to another effective level, infrastructure blockers and unfinished grades are visible separately. Measured failures remain in the denominator.
+- Native Hermes seven-workload tests and expanded academic benchmarks (such as AIME30) have independent evidence. They do not fill any 54-case reasoning cell.
+- CUDA graphs disabled, graph defaults, mixed host-memory placement, full CUDA and speculative draft routes are distinct. The historical Windows graph-disabled Off-requested pilots include 27–30 tok/s ranges. The graph-disabled setting was initially a benchmark-local recovery for the earlier mixed CPU/GPU b13417 stock Qwen4 illegal CUDA memory access (see the [December 17 graph recovery receipt](../results/inference-watch/2026-12-17-windows-b-b13417-cuda-graphs.json)); the updated full-CUDA b13526 routes retest the runtime default. A same-pin Windows 3090 B full-CUDA shared-code diagnostic independently measured approximately 29 tok/s with graphs disabled and 99 tok/s with default graphs, but used a different workload than these 54 cases. See [paired configuration evidence](../results/architecture-sweep/dec20-windows-b-xylolabs-bare-graph-default-shared.json) and [disabled control](../results/architecture-sweep/dec20-windows-b-xylolabs-bare-graphs-disabled-shared.json).
+
+The [route plan](../benchmarks/intelligence/reasoning-route-plan.json) has explicit exact route identities and effort support. The [generated durable ledger](../benchmarks/intelligence/reasoning-matrix.json) tracks all four cells and historical catalog admission on each of the five standalone systems. The catalog queue preserves previous configuration names and raw evidence, and pending host/model cells remain outstanding until safe fit and runtime support are established. Speculative draft checkpoints are assessed with their acting target. Cloud judges are outside local fleet inference. Previous paired-only measurements do not establish standalone eligibility.
+
+The current Windows 3090 B PI 54-case graph-default Off run scored 45/54 at 98.87 median generated tok/s, compared with the older graph-disabled requested-Off run (44/54, 26.66 tok/s). The newer renderer verified effective Off, all 54 cases produced a visible answer, and the exact placement and configuration proof records full CUDA weights, LoRA and KV. The older requested-Off run has unverified effective rendering. [New fixed-panel receipt](../results/intelligence/reasoning-win-b-xylolabs-pi-graphs-off.json), [actual placement, renderer and PCIe/GPU telemetry](../results/architecture-sweep/dec20-reasoning-win-b-pi-graphs-off-route.json), [historical graph-disabled receipt](../results/intelligence/dec20-windows-b-pi-xylolabs-pilot.json).
+
+To add a new receipt, retain the actual model/runtime revision, context, raw and semantic panel digest, generated-token cap, requested label, measured cases and graded counts. Record the matched route identifier, effective reasoning level and verification only where supported by actual evidence. Keep raw answer material private; release sanitized counts, answer digests, per-case performance and provenance. Update the route plan when the effective template or runtime changes.
+
+Regenerate the public ledger and scorecard:
+
+```sh
+python3 benchmarks/intelligence/build-reasoning-matrix.py
+python3 benchmarks/intelligence/build-scorecard.py
+python3 benchmarks/intelligence/build-reasoning-matrix.py --check
+python3 benchmarks/intelligence/build-scorecard.py --check
+```

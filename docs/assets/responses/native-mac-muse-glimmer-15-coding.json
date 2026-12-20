@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "title": "Coding · actual recorded output",
+  "model": "capability-muse-glimmer-15",
+  "host": "Mac B",
+  "runtime": "llama.cpp b13468 Metal · DFlash2",
+  "reasoning": "Medium, actual rendered learned strength 32 (not a reasoning token cap)",
+  "cohort": "Native Hermes seven-workload capability suite · fixture v1.0",
+  "score": "100/100",
+  "score_detail": "Recorded complete · objective task rubric and documented visual-review criteria where applicable",
+  "methodology_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/OVERVIEW.md",
+  "receipt_path": "results/capability-showdown/mac-muse-glimmer-15/coding/receipt.json",
+  "cases": [
+    {
+      "case_id": "coding",
+      "test_id": "coding",
+      "category": "Native Hermes capability",
+      "prompt": "You are running a synthetic capability evaluation in an isolated case directory. Read only the supplied case files, use the native Hermes tools as necessary, and write the requested output files in this directory. Avoid external side effects, except the explicitly permitted public WebSearch requests in that case. Do not modify input fixtures or the provided tools. Do not access real fleet addresses, credentials, production services, or other users’ files. Conclude with a short summary after writing and, where appropriate, validating your deliverable.\n\nA warehouse edge service receives out-of-order inventory events and occasionally sends duplicates. Build the core reconciliation component in Python 3. Write `reconcile.py` with a function `reconcile(initial, events)` returning a JSON-serializable dict. No third-party dependencies.\n\n- `initial` is a mapping of SKU strings to non-negative integer stock. Never mutate input.\n- An event is a mapping with `id`, `ts`, `sku`, and `delta`. A valid id/sku is a nonempty string, ts is a nonnegative integer, and delta is a nonzero integer. Booleans are not integers here. Unrecognized extra fields are harmless. Empty, malformed, or missing values are invalid.\n- Process events in ascending timestamp then ascending id (lexicographically). A malformed event is invalid and is never applied. A well-formed id that appears more than once among valid events is applied at most once, with the earliest `(ts, id)` entry chosen and original input order breaking identical timestamp/id ties. Repeated well-formed ids are duplicates even if the earlier event was rejected for negative stock. Count invalid rows before deduplication.\n- Start unseen SKUs at zero. Reject any event that would make a SKU negative; do not add an unseen SKU to the stock result on rejection. Applying a valid event records its id and updates stock, preserving zero quantities.\n- Return exactly these keys: `stock` (mapping), `applied` (ids in processing order), `rejected` (ids in processing order), `duplicate_count` (integer), and `invalid_count` (integer).\n\nUse `example.json` to understand the contract. Write at least two meaningful unit tests to `test_reconcile.py`. Ensure your implementation handles hidden adversarial edge cases and does not modify input. Deliver the files and run your tests if possible.\n",
+      "prompt_source_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/cases/coding/prompt.txt",
+      "response": "Delivered in the case directory:\n\n- `reconcile.py` — `reconcile(initial, events)` with no third-party dependencies. Validates events (nonempty string id/sku, non-bool nonnegative int ts, non-bool nonzero int delta, all keys present, mapping only), counts invalid rows before dedup, sorts valid events by (ts, id, input order), keeps only the earliest entry per id, rejects negative-stock transitions without adding unseen SKUs, preserves zero quantities, and never mutates inputs. Returns exactly `stock`, `applied`, `rejected`, `duplicate_count`, `invalid_count`.\n- `test_reconcile.py` — 5 unit tests covering the provided `example.json`, ordering/dedup/rejection, invalid-before-dedup handling, identical (ts, id) tie-breaking, and empty inputs.\n\nValidation: `python3 -m unittest -v test_reconcile.py` — all 5 tests pass.",
+      "response_available": true,
+      "response_sha256": "7a1a8008b90838fc51fcba07a64240208781c11e7d40e52cba699232260402ad",
+      "response_redactions": 0,
+      "grade": {
+        "status": "complete",
+        "score": 100,
+        "max_score": 100,
+        "criteria": [
+          {
+            "name": "Parseable reconciliation function",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Hidden contract cases",
+            "points": 75,
+            "max_points": 75,
+            "verified": true
+          },
+          {
+            "name": "Input immutability",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Independent authored unit tests",
+            "points": 5,
+            "max_points": 5,
+            "verified": true
+          }
+        ],
+        "explanation": "The score is the recorded native fixture rubric; each component below lists its independently assessed points."
+      },
+      "measurements": {
+        "wall_s": 164.162,
+        "first_token_s": 15.073,
+        "decode_tok_s": 30.837,
+        "e2e_tok_s": 24.354,
+        "input_tokens": 9321,
+        "output_tokens": 3998
+      },
+      "artifacts": [
+        {
+          "label": "provider-boundary.json",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/mac-muse-glimmer-15/coding/provider-boundary.json"
+        },
+        {
+          "label": "reconcile.py.txt",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/mac-muse-glimmer-15/coding/reconcile.py.txt"
+        },
+        {
+          "label": "test_reconcile.py.txt",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/mac-muse-glimmer-15/coding/test_reconcile.py.txt"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GPT-6.3 Astra · recorded Medium",
+      "receipt_path": "results/capability-showdown/astra-63/coding/receipt.json"
+    },
+    {
+      "label": "Claude Fable 5.2 · recorded Medium",
+      "receipt_path": "results/capability-showdown/fable-52/coding/receipt.json"
+    }
+  ],
+  "response_scope": "Actual visible model response and independently assessed synthetic task artifacts. A timeout or missing final is retained as recorded. No internal reasoning transcript or hidden answer key is included."
+}

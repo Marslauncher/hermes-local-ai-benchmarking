@@ -296,39 +296,76 @@
   function delegationCards(table) {
     const section=make("section","task-delegation");
     const head=make("div","chart-card-head");
-    head.append(make("h3","","Local delegation by task"),link("All task evidence and recorded cloud references","#intelligence/local-delegation-by-task"));
-    section.append(head,make("p","chart-explanation","Highest verified local task grade, then lower wall time among equal grades. Historical per-call prompt medians were approximately 108K–112K tokens; a 64K route is suited to bounded delegation. For larger scope or work beyond accepted validation and context, retain the paid reference route."));
-    function group(rows) {
+    const links=make("nav","task-delegation-links");
+    links.append(link("Platform comparison","#intelligence/local-delegation-by-task"),
+      link("All four host results","#intelligence/local-delegation-hosts"));
+    head.append(make("h3","","Local delegation by task"),links);
+    section.append(head,make("p","chart-explanation","Each platform independently selects the highest verified native task grade, then lower recorded wall time among equal grades. Historical per-call prompt medians were approximately 108K–112K tokens; use 64K routes for bounded delegation and retain the paid reference when validated scope or context is exceeded."),
+      make("p","task-availability-note","Windows RTX 3090 A/B are the persistent pool. Evaluate macOS hosts when reachable and idle. Unavailable hosts remain pending; independent work continues. Mac C is historical."));
+
+    function outputControl(candidate,label) {
+      if(!candidate?.href)return null;
+      const button=window.benchmarkResponseButton?.(candidate.href);
+      if(button){button.textContent=label;return button;}
+      return link("Exact receipt",candidate.href);
+    }
+    function candidateBlock(label,candidate,compact=false) {
+      const block=make("div",compact?"task-host-candidate":"task-platform-candidate");
+      const title=make("div","task-platform-title");
+      title.append(make("strong","",label),make("strong","task-card-score",candidate?.grade||"Pending"));
+      block.append(title);
+      if(!candidate) {
+        block.append(make("p","task-pending","No verified native acceptance on this fixture."));
+        return block;
+      }
+      block.append(make("strong","task-card-route",candidate.model));
+      if(!compact)block.append(make("p","chart-muted",candidate.host));
+      if(candidate.status==="direct_fixture_only_native_pending")block.append(make("p","task-pending","Direct fixture only · native qualification pending."));
+      else if(candidate.status==="recorded_native_fixture_grade_with_omissions")block.append(make("p","chart-muted","Verified grade with rubric omissions."));
+      const timing=[];
+      if(finite(candidate.wall_s))timing.push(`${fmt(candidate.wall_s)}s wall`);
+      if(finite(candidate.decode_tok_s))timing.push(`${fmt(candidate.decode_tok_s)} tok/s`);
+      if(timing.length)block.append(make("p","task-card-timing",timing.join(" · ")));
+      const control=outputControl(candidate,"Inspect local output");
+      if(control)block.append(control);
+      return block;
+    }
+    function group(tasks) {
       const grid=make("div","task-delegation-grid");
-      for(const r of rows) {
+      for(const task of tasks) {
         const card=make("article","task-delegation-card");
-        const row=make("div","task-card-title");
-        row.append(make("h4","",r[0].text),make("strong","task-card-score",finite(r[2].sort)?`${fmt(r[2].sort)}/100`:r[2].text));
-        card.append(row,make("strong","task-card-route",r[1].text),make("p","chart-muted",r[1].detail||r[8].text));
-        if(r[8].detail)card.append(make("p","chart-muted",`Criteria: ${r[8].detail}`));
-        if(r[3].text!=="—")card.append(make("p","task-card-timing",`${r[3].text}s wall · ${r[4].text} tok/s · ${r[5].text} tokens context`));
+        card.append(make("h4","task-card-heading",task.task));
+        const candidates=Object.values(task.platform_candidates);
+        const pair=make("div","task-platform-pair");
+        for(const platform of candidates)pair.append(candidateBlock(platform.label,platform.candidate));
+        card.append(pair);
+        const rubric=make("details","task-rubric");
+        rubric.append(make("summary","","Scope & criteria"),make("p","chart-muted",task.scope));
+        const criteria=[...new Set(candidates.flatMap(p=>p.candidate?.criteria?.map(c=>c.name).filter(Boolean)||[]))];
+        if(criteria.length)rubric.append(make("p","chart-muted",criteria.join("; ")));
+        card.append(rubric);
         const refs=make("div","task-card-refs");
-        if(r[6].text!=="No matched cloud trial") {
-          for(const [label,cell] of [["Astra 6.3",r[6]],["Fable 5.2",r[7]]]) {
+        if(task.references.astra.text!=="No matched cloud trial") {
+          for(const [label,cell] of [["Astra 6.3",task.references.astra],["Fable 5.2",task.references.fable]]) {
             const value=finite(cell.sort)?`${fmt(cell.sort)}/100`:cell.text;
-            const a=cell.href?link(`${label}: ${value}`,cell.href):make("span","",`${label}: ${value}`);
-            refs.append(a);
+            refs.append(cell.href?link(`${label}: ${value}`,cell.href):make("span","",`${label}: ${value}`));
             if(cell.href){const button=window.benchmarkResponseButton?.(cell.href);if(button){button.textContent=`Inspect ${label}`;refs.append(button);}}
           }
         } else refs.append(make("span","chart-muted","No same-fixture cloud baseline"));
         card.append(refs);
-        if(r[2].href) {
-          const button=window.benchmarkResponseButton?.(r[2].href);
-          if(button){button.textContent="Inspect local output";card.append(button);}
-          else card.append(link("Inspect exact receipt",r[2].href));
-        }
+        const hosts=make("details","task-hosts");
+        hosts.append(make("summary","","Individual host results"));
+        for(const [host,candidate] of Object.entries(task.host_candidates))hosts.append(candidateBlock(host,candidate,true));
+        hosts.append(link("Full four-host evidence table","#intelligence/local-delegation-hosts"));
+        card.append(hosts);
         grid.append(card);
       }
       return grid;
     }
-    section.append(group(table.rows.slice(0,7)));
+    const tasks=table.task_candidates||[];
+    section.append(group(tasks.slice(0,7)));
     const operational=make("details","dashboard-secondary");
-    operational.append(make("summary","","Additional fleet, diagnostics, storage and CUA workflows"),group(table.rows.slice(7)));
+    operational.append(make("summary","","Additional fleet, diagnostics, storage and CUA workflows"),group(tasks.slice(7)));
     section.append(operational);
     return section;
   }

@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "title": "Coding · actual recorded output",
+  "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+  "host": "Windows 3090 B",
+  "runtime": "qwen4_fast v0.4.1 hybrid DFlash2",
+  "reasoning": "Low requested and default renderer verified; per-request log markers unavailable",
+  "cohort": "Native Hermes seven-workload capability suite · fixture v1.0",
+  "score": "100/100",
+  "score_detail": "Recorded complete · objective task rubric and documented visual-review criteria where applicable",
+  "methodology_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/OVERVIEW.md",
+  "receipt_path": "results/intelligence/dec20-windows-b-qwenfast-runtime-qualified-native-coding.json",
+  "cases": [
+    {
+      "case_id": "coding",
+      "test_id": "coding",
+      "category": "Native Hermes capability",
+      "prompt": "You are running a synthetic capability evaluation in an isolated case directory. Read only the supplied case files, use the native Hermes tools as necessary, and write the requested output files in this directory. Avoid external side effects, except the explicitly permitted public WebSearch requests in that case. Do not modify input fixtures or the provided tools. Do not access real fleet addresses, credentials, production services, or other users’ files. Conclude with a short summary after writing and, where appropriate, validating your deliverable.\n\nA warehouse edge service receives out-of-order inventory events and occasionally sends duplicates. Build the core reconciliation component in Python 3. Write `reconcile.py` with a function `reconcile(initial, events)` returning a JSON-serializable dict. No third-party dependencies.\n\n- `initial` is a mapping of SKU strings to non-negative integer stock. Never mutate input.\n- An event is a mapping with `id`, `ts`, `sku`, and `delta`. A valid id/sku is a nonempty string, ts is a nonnegative integer, and delta is a nonzero integer. Booleans are not integers here. Unrecognized extra fields are harmless. Empty, malformed, or missing values are invalid.\n- Process events in ascending timestamp then ascending id (lexicographically). A malformed event is invalid and is never applied. A well-formed id that appears more than once among valid events is applied at most once, with the earliest `(ts, id)` entry chosen and original input order breaking identical timestamp/id ties. Repeated well-formed ids are duplicates even if the earlier event was rejected for negative stock. Count invalid rows before deduplication.\n- Start unseen SKUs at zero. Reject any event that would make a SKU negative; do not add an unseen SKU to the stock result on rejection. Applying a valid event records its id and updates stock, preserving zero quantities.\n- Return exactly these keys: `stock` (mapping), `applied` (ids in processing order), `rejected` (ids in processing order), `duplicate_count` (integer), and `invalid_count` (integer).\n\nUse `example.json` to understand the contract. Write at least two meaningful unit tests to `test_reconcile.py`. Ensure your implementation handles hidden adversarial edge cases and does not modify input. Deliver the files and run your tests if possible.\n",
+      "prompt_source_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/cases/coding/prompt.txt",
+      "response": "Done. All 14 tests pass, including the exact `example.json` contract check.\r\n\r\nDeliverables in `<case>`:\r\n\r\n- **reconcile.py** — `reconcile(initial, events)`, stdlib only (`collections.abc.Mapping`), returns exactly `stock`, `applied`, `rejected`, `duplicate_count`, `invalid_count`.\r\n- **test_reconcile.py** — 14 unittest cases covering the example contract, ordering, dedup, invalid-row handling, stock semantics, and non-mutation.\r\n\r\nKey contract decisions:\r\n\r\n- **Validation**: event must be a Mapping with nonempty-string `id`/`sku`, nonnegative-int `ts`, nonzero-int `delta`; `bool` explicitly rejected (checked before `int`); floats/strings/None/non-mapping rows invalid. Invalid rows are counted first and never enter dedup, so an invalid row sharing an id with a valid one doesn't suppress it.\r\n- **Dedup**: among valid events only, the earliest `(ts, id)` entry wins with input order as tiebreak for identical `(ts, id)`; `duplicate_count = valid_count − unique_ids`. A duplicate is still a duplicate even when the earliest entry was rejected for negative stock (tested explicitly).\r\n- **Ordering**: survivors sorted by `(ts, id)` lexicographically; `applied`/`rejected` follow that order.\r\n- **Stock**: unseen SKUs start at 0; rejection never inserts the SKU into `stock`; zero quantities preserved; `initial` is copied via `dict(initial)` and events are never touched (verified with deep snapshots and result-independence checks).\r\n- **Edge cases handled**: ts=0, extra unknown fields ignored, `True`/`False` as ts/delta, delta=0, empty ids/skus, missing keys, non-dict rows, mixed-case id lexicographic order (`\"A\" < \"a\"`), JSON round-trip serializability.\r\n\r\nInput fixtures (`example.json`, `prompt.txt`) were not modified; no external calls made.",
+      "response_available": true,
+      "response_sha256": "ca8f0b00d6b8f78700ae5ecf06310c2dab9aac3e4155154396daa5e248e735cc",
+      "response_redactions": 0,
+      "grade": {
+        "status": "complete",
+        "score": 100,
+        "max_score": 100,
+        "criteria": [
+          {
+            "name": "Parseable reconciliation function",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Hidden contract cases",
+            "points": 75,
+            "max_points": 75,
+            "verified": true
+          },
+          {
+            "name": "Input immutability",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Independent authored unit tests",
+            "points": 5,
+            "max_points": 5,
+            "verified": true
+          }
+        ],
+        "explanation": "The score is the recorded native fixture rubric; each component below lists its independently assessed points."
+      },
+      "measurements": {
+        "wall_s": 74.711,
+        "decode_tok_s": 372.865,
+        "e2e_tok_s": 164.219,
+        "input_tokens": 61310,
+        "output_tokens": 12269
+      },
+      "artifacts": [
+        {
+          "label": "reconcile.py",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/assets/responses/artifacts/native-dec20-windows-b-qwenfast-runtime-qualified-native-coding/reconcile.py.txt",
+          "original_sha256": "1c549339e06a508dd9571435c0469c534c0c6773a727381be5a0e1b9ba58dc32",
+          "public_sha256": "1c549339e06a508dd9571435c0469c534c0c6773a727381be5a0e1b9ba58dc32"
+        },
+        {
+          "label": "test_reconcile.py",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/assets/responses/artifacts/native-dec20-windows-b-qwenfast-runtime-qualified-native-coding/test_reconcile.py.txt",
+          "original_sha256": "f584f66a6b775d67d8fc6d8f82863839f7cbd3d23faff5b754dca5e9dcabb3f2",
+          "public_sha256": "f584f66a6b775d67d8fc6d8f82863839f7cbd3d23faff5b754dca5e9dcabb3f2"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GPT-6.3 Astra · recorded Medium",
+      "receipt_path": "results/capability-showdown/astra-63/coding/receipt.json"
+    },
+    {
+      "label": "Claude Fable 5.2 · recorded Medium",
+      "receipt_path": "results/capability-showdown/fable-52/coding/receipt.json"
+    }
+  ],
+  "response_scope": "Actual visible model response and independently assessed synthetic task artifacts. A timeout or missing final is retained as recorded. No internal reasoning transcript or hidden answer key is included."
+}

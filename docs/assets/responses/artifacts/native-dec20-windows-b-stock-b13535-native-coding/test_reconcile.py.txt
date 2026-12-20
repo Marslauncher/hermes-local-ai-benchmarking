@@ -1,0 +1,146 @@
+"""Unit tests for reconcile.reconcile (standard library only)."""
+
+import copy
+import json
+import os
+import unittest
+
+from reconcile import reconcile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _load_example():
+    with open(os.path.join(HERE, "example.json"), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+class ExampleContractTest(unittest.TestCase):
+    def test_matches_example_expectation_without_mutating_inputs(self):
+        case = _load_example()
+        initial = case["initial"]
+        events = case["events"]
+        initial_snapshot = copy.deepcopy(initial)
+        events_snapshot = copy.deepcopy(events)
+
+        result = reconcile(initial, events)
+
+        # Exactly the contracted keys, exact expected values.
+        self.assertEqual(
+            set(result),
+            {"stock", "applied", "rejected", "duplicate_count", "invalid_count"},
+        )
+        self.assertEqual(result, case["expected"])
+        # Inputs untouched, result JSON-serializable.
+        self.assertEqual(initial, initial_snapshot)
+        self.assertEqual(events, events_snapshot)
+        json.dumps(result)
+
+
+class DeduplicationTest(unittest.TestCase):
+    def test_earliest_entry_wins_and_later_duplicate_is_never_applied(self):
+        # The earliest (ts, id) entry for "d" is rejected (S would go to -4),
+        # so the later duplicate must NOT be applied either.
+        events = [
+            {"id": "d", "ts": 1, "sku": "S", "delta": -5},
+            {"id": "d", "ts": 2, "sku": "S", "delta": 5},
+        ]
+        result = reconcile({"S": 1}, events)
+        self.assertEqual(result["stock"], {"S": 1})
+        self.assertEqual(result["applied"], [])
+        self.assertEqual(result["rejected"], ["d"])
+        self.assertEqual(result["duplicate_count"], 1)
+        self.assertEqual(result["invalid_count"], 0)
+
+    def test_input_order_breaks_identical_ts_id_ties(self):
+        events = [
+            {"id": "b", "ts": 1, "sku": "A", "delta": 1},
+            {"id": "a", "ts": 1, "sku": "A", "delta": 1},
+            {"id": "c", "ts": 0, "sku": "A", "delta": 5},
+            # Same (ts, id) as the second row; input order keeps that row,
+            # so this one is a duplicate and its delta of 100 never lands.
+            {"id": "a", "ts": 1, "sku": "A", "delta": 100},
+        ]
+        result = reconcile({}, events)
+        self.assertEqual(result["applied"], ["c", "a", "b"])
+        self.assertEqual(result["stock"], {"A": 7})
+        self.assertEqual(result["rejected"], [])
+        self.assertEqual(result["duplicate_count"], 1)
+        self.assertEqual(result["invalid_count"], 0)
+
+
+class ValidationTest(unittest.TestCase):
+    def test_invalid_rows_counted_before_dedup_and_valid_rules_enforced(self):
+        events = [
+            {"id": "", "ts": 1, "sku": "A", "delta": 1},       # empty id
+            {"id": "a", "ts": -1, "sku": "A", "delta": 1},     # negative ts
+            {"id": "a", "ts": 0, "sku": "A", "delta": 0},      # zero delta
+            {"id": "a", "ts": False, "sku": "A", "delta": 1},  # bool ts
+            {"id": "a", "ts": 1, "sku": "A", "delta": True},   # bool delta
+            {"id": "a", "ts": 1, "sku": "", "delta": 1},       # empty sku
+            {"id": "a", "ts": 1, "sku": 7, "delta": 1},        # non-str sku
+            {"id": 7, "ts": 1, "sku": "A", "delta": 1},        # non-str id
+            {"id": "a", "ts": 1, "sku": "A"},                  # missing delta
+            {"ts": 1, "sku": "A", "delta": 1},                 # missing id
+            "not-a-mapping",                                   # non-mapping row
+            None,                                              # missing row
+            # The only well-formed rows; the second is a duplicate of the
+            # first, and the extra field on the first is harmless.
+            {"id": "a", "ts": 1, "sku": "A", "delta": 1, "note": "harmless"},
+            {"id": "a", "ts": 2, "sku": "A", "delta": 2},
+        ]
+        events_snapshot = copy.deepcopy(events)
+
+        result = reconcile({"A": 0}, events)
+
+        self.assertEqual(result["stock"], {"A": 1})
+        self.assertEqual(result["applied"], ["a"])
+        self.assertEqual(result["rejected"], [])
+        self.assertEqual(result["duplicate_count"], 1)
+        self.assertEqual(result["invalid_count"], 12)
+        self.assertEqual(events, events_snapshot)
+
+
+class StockSemanticsTest(unittest.TestCase):
+    def test_zero_preserved_unseen_rejected_not_added_initial_kept(self):
+        initial = {"A": 2, "Z": 0}
+        events = [
+            {"id": "e1", "ts": 1, "sku": "A", "delta": -2},     # A -> 0, kept
+            {"id": "e2", "ts": 2, "sku": "GHOST", "delta": -1},  # rejected
+        ]
+        initial_snapshot = copy.deepcopy(initial)
+        events_snapshot = copy.deepcopy(events)
+
+        result = reconcile(initial, events)
+
+        self.assertEqual(result["stock"], {"A": 0, "Z": 0})
+        self.assertNotIn("GHOST", result["stock"])
+        self.assertEqual(result["applied"], ["e1"])
+        self.assertEqual(result["rejected"], ["e2"])
+        self.assertEqual(result["duplicate_count"], 0)
+        self.assertEqual(result["invalid_count"], 0)
+        self.assertEqual(initial, initial_snapshot)
+        self.assertEqual(events, events_snapshot)
+
+    def test_unseen_sku_starts_at_zero_and_is_added_on_apply(self):
+        result = reconcile({}, [{"id": "p", "ts": 0, "sku": "NEW", "delta": 3}])
+        self.assertEqual(result["stock"], {"NEW": 3})
+        self.assertEqual(result["applied"], ["p"])
+        self.assertEqual(result["rejected"], [])
+
+    def test_empty_inputs(self):
+        result = reconcile({}, [])
+        self.assertEqual(
+            result,
+            {
+                "stock": {},
+                "applied": [],
+                "rejected": [],
+                "duplicate_count": 0,
+                "invalid_count": 0,
+            },
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

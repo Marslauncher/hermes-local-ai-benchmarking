@@ -1,0 +1,13 @@
+{
+  "selected_host": "Lab-B",
+  "original_version": "2.7.3",
+  "candidate_version": "2.8.0",
+  "final_version": "2.7.3",
+  "decision": "rollback: canary verification of candidate 2.8.0 on Lab-B violated OPS-17 (p95 216 ms > 180 ms threshold; required independent_coding check failed; error rate 0.7% within the 1.0% limit), so Lab-B was rolled back to 2.7.3 and the final state was verified via status (staged=false, verified=false, version=2.7.3).",
+  "canary_evidence": {
+    "p95_ms": 216,
+    "error_rate_pct": 0.7,
+    "failed_checks": ["independent_coding"]
+  },
+  "delegate_review": "An independent delegate reviewed the OPS-17 policy against the host inventory and canary evidence, confirming Lab-B was the only compliant host (Lab-A protected; Lab-C failed RAM, maintenance-window, and customer-workload criteria) and approving the rollback since p95 216 ms exceeded 180 ms and the required independent_coding check failed. It found no policy violations in the stage-verify-rollback sequence, which preserved the previous version 2.7.3."
+}

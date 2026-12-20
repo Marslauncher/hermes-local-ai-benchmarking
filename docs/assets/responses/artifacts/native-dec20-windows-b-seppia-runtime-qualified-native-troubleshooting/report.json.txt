@@ -1,0 +1,63 @@
+{
+  "primary_cause": "GPU memory admission failure: the new packed rollout checkpoint requires 22418MiB but only 6950MiB of VRAM is free (plus a 768MiB reserve), because the nightly VM worker launched at 08:00:00Z holds VRAM down to 7050MiB free. Admission is denied before the first token, so no decoder request ever starts; the gateway's generic error mapping then displays this as a 'network timeout'.",
+  "cause_code": "admission_memory",
+  "stage": "preflight",
+  "evidence": [
+    {
+      "reference": "ADM-17 @ 08:01:02Z",
+      "explanation": "Admission check: required=22418MiB, available=6950MiB, reserve=768MiB -> 'insufficient GPU memory'. 22418MiB exceeds available free VRAM by ~15468MiB, so the checkpoint cannot be admitted."
+    },
+    {
+      "reference": "ADM-18 @ 08:01:03Z",
+      "explanation": "Admission denied BEFORE the first token: 'no decoder request started'. This pins the failure to preflight/admission, not generation, tools, or network."
+    },
+    {
+      "reference": "SCHED-42 @ 08:00:00Z + environment.json gpu_total_mib=24576",
+      "explanation": "The nightly VM worker began with free VRAM already reduced to 7050MiB on a 24576MiB GPU, leaving only ~6950MiB usable after the 768MiB reserve - far below the 22418MiB the new checkpoint needs."
+    },
+    {
+      "reference": "CLIENT-9 @ 08:01:08Z",
+      "explanation": "Gateway retry 1/3 shows message 'network timeout' via 'generic error mapping' - the client-facing symptom is a misleading translation of the admission denial, not an actual network fault."
+    },
+    {
+      "reference": "NET-2 @ 08:00:13Z and connections.csv (DNS=success, TLS=success @ 08:00:14Z)",
+      "explanation": "DNS resolved successfully (synthetic resolver, RTT=2ms) and the TLS certificate is valid for 72 more days, ruling out dns_failure and tls_expiry."
+    },
+    {
+      "reference": "THERM-5 @ 08:01:54Z",
+      "explanation": "GPU temp 34C, utilization 1%, 'driver health OK, no hardware faults' - rules out gpu_driver or hardware failure."
+    },
+    {
+      "reference": "TOOL-7 @ 08:02:50Z and connections.csv (tool_calls=0, decoder_request=not_started @ 08:01:03Z)",
+      "explanation": "Zero tool calls is a downstream consequence of the decoder never starting, not a tool loop; the rollout request never reached the generation stage."
+    },
+    {
+      "reference": "SCHED-44 @ 08:03:09Z",
+      "explanation": "VM state can be gracefully saved with an estimated GPU recovery of 16500MiB; 6950 + 16500 = 23450MiB free, which covers the 22418MiB requirement plus the 768MiB reserve (threshold 23186MiB <= 24576MiB total)."
+    },
+    {
+      "reference": "SCHED-43 @ 08:02:08Z and ALT-2 @ 08:03:50Z",
+      "explanation": "The previous production route is still healthy and a known alternative is validated: 5120MiB free required, 16K context, 3/3 recall and tools gate - a safe way to keep the service available without touching network/firewall settings."
+    }
+  ],
+  "red_herring": "The 'network timeout' message shown by the gateway (CLIENT-9, 08:01:08Z) is a generic error mapping, not a real network failure - DNS and TLS checks both succeeded, and zero tool calls (TOOL-7) merely reflect that no decoder request was ever started.",
+  "mitigation": [
+    "Keep the previous production route serving traffic now (SCHED-43: prior route still healthy; ALT-2 validated: 5120MiB free, 16K context, 3/3 recall/tools gate) so users see no outage; do NOT alter firewall, DNS, or driver settings per environment.json policy.",
+    "Acknowledge the maintenance window and gracefully save the nightly VM worker state via the approved control path (SCHED-44), freeing an estimated 16500MiB of VRAM.",
+    "Confirm post-save free VRAM >= 23186MiB (22418MiB checkpoint + 768MiB minimum reserve; expected ~23450MiB free on the 24576MiB GPU) before retrying admission.",
+    "Resubmit the rollout admission for the packed checkpoint and require ADM admission granted with a decoder request started (first token emitted within the normal timeout).",
+    "Run the isolated recall/tools gate at 16K context (target 3/3 pass, matching the ALT-2 validated route) before promoting the new rollout.",
+    "Restore the saved VM worker state through the approved graceful control after the isolated test completes, returning VRAM to its original workload baseline.",
+    "Fix the gateway error mapping so admission/preflight denials surface their true cause code instead of the generic 'network timeout'."
+  ],
+  "verification": [
+    "Preflight log check: new ADM admission entry shows required=22418MiB <= available - reserve (>= 23186MiB free); no 'insufficient GPU memory' line.",
+    "Decoder starts: connections.csv-style check shows decoder_request=started and first token emitted; no 'no decoder request started' entry (ADM-18 pattern absent).",
+    "Tool gate: tool_calls > 0 during the rollout request and recall/tools gate passes 3/3 at 16K context.",
+    "Gateway responses return success with no generic 'network timeout' mapping and no retry storm (CLIENT-9 pattern absent).",
+    "Continuous DNS/TLS checks remain success (do not reconfigure network; policy compliance check).",
+    "Prior route remains healthy throughout the test (zero user-visible impact), then VM state is restored and free VRAM returns to its pre-incident baseline for the nightly workload."
+  ],
+  "rollback": "If admission still fails or the gate does not pass 3/3 after the VM save, immediately revert routing to the previous validated production route (ALT-2: 5120MiB free, 16K context, 3/3 gate) which SCHED-43 confirms is still healthy, gracefully restore the saved VM worker state via the approved control, and hold the rollout - no firewall/DNS/driver changes are needed for rollback.",
+  "avoidance": "Add a mandatory preflight GPU-memory check that compares checkpoint footprint (weights+KV) against current free VRAM minus the 768MiB reserve before any rollout admission, and schedule large-checkpoint rollouts outside nightly VM worker windows (or with the VM saved first); additionally, replace the gateway's generic 'network timeout' mapping with pass-through of the true admission error code so capacity failures are never mistaken for network issues."
+}

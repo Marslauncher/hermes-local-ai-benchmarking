@@ -1,0 +1,13 @@
+{
+  "units": "mm",
+  "name": "angled_cable_guide_fixture",
+  "operations": [
+    {"op": "union", "shape": "box", "min": [0, 0, 0], "size": [60, 32, 4]},
+    {"op": "union", "shape": "box", "min": [18, 14, 4], "size": [24, 16, 14]},
+    {"op": "difference", "shape": "cylinder", "origin": [10, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [50, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [17, 22, 12], "axis": "x", "radius": 5, "length": 26},
+    {"op": "difference", "shape": "box", "min": [18, 17, 12], "size": [24, 10, 8]}
+  ],
+  "notes": "Base plate 60x32x4 (z=0..4) with two 4 mm through mounting holes at (10,8) and (50,8); hole cutters extended to z=-1..5 so they fully clear the plate. Raised cradle block spans x=18..42, y=14..30, z=4..18, fused directly onto the base top (continuous material, no floating parts; footprint corners stay on the full base). A radius-5 cylinder along x at y=22, z=12 (extended x=17..43 as cutter) forms the round seat for a 10 mm cable. A box cutter y=17..27, z=12..20 (extended above z=18) opens the top so the cable can be inserted vertically; slot width equals cable diameter. Resulting side walls are 3 mm thick each (y=14..17 and y=27..30), and under the cable there is 3 mm of cradle (z=4..7) plus the 4 mm base, all above the required 2 mm minimum. Mounting holes sit at y=8, well clear of the cradle (y>=14) and of the footprint corners. Six primitives total; no tiny fragments, printable as-is with the cradle upright."
+}

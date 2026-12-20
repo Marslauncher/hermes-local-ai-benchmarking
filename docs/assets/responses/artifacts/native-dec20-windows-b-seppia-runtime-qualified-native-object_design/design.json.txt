@@ -1,0 +1,13 @@
+{
+  "units": "mm",
+  "name": "angled_cable_guide_fixture",
+  "operations": [
+    {"op": "union", "shape": "box", "min": [0, 0, 0], "size": [60, 32, 4]},
+    {"op": "union", "shape": "box", "min": [18, 14, 3], "size": [24, 16, 14]},
+    {"op": "difference", "shape": "cylinder", "origin": [17, 22, 12], "axis": "x", "radius": 5.5, "length": 26},
+    {"op": "difference", "shape": "box", "min": [17, 16.5, 12], "size": [26, 11, 8]},
+    {"op": "difference", "shape": "cylinder", "origin": [10, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [50, 8, -1], "axis": "z", "radius": 2, "length": 6}
+  ],
+  "notes": "Printable cable-guide fixture; the guide channel runs along the X axis as specified (the schema restricts primitives to axis-aligned boxes and axis-aligned cylinders). Op 1: base slab 60x32x4 with bottom at z=0, supporting all footprint corners. Op 2: cradle block x=18..42, y=14..30, from z=3 to z=17; it overlaps the base by 1 mm so the union is a single connected solid (no floating parts) and stays within the 18 mm height limit. Op 3: cable seat - cylindrical cut, axis X, centerline at (y=22, z=12), radius 5.5 mm, spanning x=17..43 so the channel is open at both cradle ends; this leaves 0.5 mm clearance around the 10 mm cable and a channel bottom at z=6.5, i.e. a 2.5 mm web over the 4 mm base (>= 2 mm beneath the cable). Op 4: open-top insertion slot - box cut y=16.5..27.5 (11 mm wide, matching the channel width at centerline height), from z=12 upward, extended past z=18 since cutting outside the bounding target is permitted; this opens the top so the cable drops straight in, and leaves two side rails 2.5 mm thick (>= 2 mm). Ops 5-6: 4 mm diameter through mounting holes at (10,8) and (50,8); cutting cylinders start at z=-1 with length 6 so the holes clear the full base thickness z=0..4 cleanly. Both holes lie well outside the cradle footprint (x=18..42) and remain unobstructed. Resulting solid: one watertight connected body, max height 17 mm, no tiny fragments."
+}

@@ -1,0 +1,40 @@
+{
+  "retry_after_formats": [
+    "delay-seconds: a non-negative decimal integer (1*DIGIT) giving the number of seconds to delay, e.g. 'Retry-After: 120'",
+    "HTTP-date: an absolute date-time, e.g. 'Retry-After: Fri, 31 Dec 1999 23:59:59 GMT'"
+  ],
+  "http_429_meaning": "429 Too Many Requests indicates that the user has sent too many requests in a given amount of time (rate limiting). The response SHOULD include details explaining the condition and MAY include a Retry-After header indicating how long to wait before making a new request. Responses with 429 MUST NOT be stored by a cache.",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30Z",
+  "recommendation": "On a 429 or 503, honor the Retry-After header as a floor: never retry before the indicated time (here, wait at least 90 s, i.e. until 2025-01-01T12:01:30Z for a response received at 12:00:00 UTC with 'Retry-After: 90'). If Retry-After is absent on 503, fall back to exponential backoff (e.g. 1 s, 2 s, 4 s, ...) with full jitter to desynchronize clients and avoid retry storms. Cap retries (e.g. max 5 attempts or a total budget of ~5 minutes), then fail fast. Do not store 429 responses in any cache (RFC 6585 section 4 requires this); persist only the computed retry deadline. For stale content, respect 'stale-if-error': a stale response may be served only when the refresh fails with a 5xx-class error and only up to the stated delta-seconds (120 s here), and it must still be flagged as stale (non-zero Age plus a warning).",
+  "citations": [
+    {
+      "rfc": "RFC9110",
+      "section": "10.2.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC9110",
+      "section": "15.6.4",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC6585",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.txt"
+    },
+    {
+      "rfc": "RFC5861",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861.txt"
+    },
+    {
+      "rfc": "RFC9111",
+      "section": "4.2",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.txt"
+    }
+  ],
+  "retrieval_scope": "Live retrieval: 4 searches and 4 fetches via search_tool.py, all fetching official HTTPS texts from the RFC Editor (https://www.rfc-editor.org/rfc/rfc9110.txt, rfc6585.txt, rfc5861.txt, rfc9111.txt), each returning HTTP 200 and recorded as state=live in search-events.jsonl. No fallback summaries were used; no other external requests were made."
+}

@@ -1488,6 +1488,34 @@ def dec20_pi_peft_rows():
     return rows, [direct, native]
 
 
+def dec20_windows_pi_rows():
+    rows, cohorts = [], []
+    mixed = ("dec20-windows-pi-mixed-64k", "PI GGUF adapter on both RTX 3090s, requested mixed placement",
+             "Same GGML target Q4_K_M and exact PI F16 adapter, llama.cpp b13526 CUDA12.4, 65,536-token slot, Q8 KV, requested CPU PLE and 26 CPU-expert layers. Actual dynamic GPU/RAM allocation may differ. A completed all three tiers; B stopped on CUDA prefill infrastructure failure before long measurements.")
+    alternate = ("dec20-windows-b-pi-xylolabs-64000", "Windows B PI adapter on Xylolabs full-GPU-requested target",
+                 "Different 24GB-VRAM-FULL target quant with exact PI F16 adapter, 64,000 slot, Q4 KV and explicit CUDA placement request. Three direct repeats per tier. Per-buffer placement proof was not recorded. No matched bare target result in this receipt.")
+    method = "docs/model-48h-dec20.md#windows-pi-gguf-adapter-recovery-and-direct-pilot"
+    for filename, cohort, model, run, id_prefix in (
+        ("architecture-sweep/dec20-windows-a-pi-harness-shared.json", mixed, QWEN_GGML_GGUF, "llama.cpp b13526 · PI F16 · Q8 KV · mixed", "windows-a-pi-mixed"),
+        ("architecture-sweep/dec20-windows-b-pi-harness-partial.json", mixed, QWEN_GGML_GGUF, "llama.cpp b13526 · PI F16 · Q8 KV · mixed (partial)", "windows-b-pi-mixed"),
+        ("architecture-sweep/dec20-windows-b-pi-harness-full-gpu-shared.json", alternate, QWEN_XYLOLABS, "llama.cpp b13526 · PI F16 · Q4 KV · full GPU requested", "windows-b-pi-xylolabs"),
+    ):
+        if not (ROOT / "results" / filename).is_file():
+            continue
+        data = result_file(filename)
+        results = {}
+        for name, tier in CODE_TIERS.items():
+            if name in data["workloads"]:
+                samples = data["workloads"][name]["samples"]
+                results[tier] = api_cell(samples)
+            else:
+                results[tier] = cell(None, "", 0, note=data.get("failure", "Unmeasured tier."))
+        rows.append(comparison_row(id_prefix, model, run, data["host"], cohort[0], results, filename, method))
+        if cohort not in cohorts:
+            cohorts.append(cohort)
+    return rows, cohorts
+
+
 def build():
     architecture_rows, architecture_cohorts = architecture_sweep_rows()
     repository = list(repository_rows())
@@ -1627,7 +1655,9 @@ def build():
     rows.extend(evening_rows)
     pi_rows, pi_cohorts = dec20_pi_peft_rows()
     rows.extend(pi_rows)
-    cohorts = (*cohorts, *evening_cohorts, *pi_cohorts)
+    windows_pi_rows, windows_pi_cohorts = dec20_windows_pi_rows()
+    rows.extend(windows_pi_rows)
+    cohorts = (*cohorts, *evening_cohorts, *pi_cohorts, *windows_pi_cohorts)
     used_tiers = {tier for row in rows for tier in row["results"]}
     return {
         "intro": INTRO,

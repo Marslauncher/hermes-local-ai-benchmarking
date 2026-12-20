@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "Rolling 48-hour tracked model source review, standalone fleet only. Snapshot while tests continue; pending remains pending.",
-  "updated_utc": "2026-12-20T06:05:35.557235+00:00",
+  "updated_utc": "2026-12-20T06:14:08.245166+00:00",
   "hosts": [
     "Mac A",
     "Mac B",
@@ -70,7 +70,7 @@
           "evidence": []
         },
         "Windows 3090 A": {
-          "status": "pending",
+          "status": "staging_exact_weight_pair",
           "reason": "Exact latest source manifest identified; verify loader and stage when host free.",
           "tests": {
             "shared_code": "pending",
@@ -84,7 +84,7 @@
           "evidence": []
         },
         "Windows 3090 B": {
-          "status": "pending",
+          "status": "pending_after_active_pi",
           "reason": "Exact latest source manifest identified; verify loader and stage when host free.",
           "tests": {
             "shared_code": "pending",
@@ -150,7 +150,7 @@
           "evidence": []
         },
         "Windows 3090 A": {
-          "status": "pending",
+          "status": "staging_exact_weight_pair",
           "reason": "Exact latest source manifest identified; verify loader and stage when host free.",
           "tests": {
             "shared_code": "pending",
@@ -164,7 +164,7 @@
           "evidence": []
         },
         "Windows 3090 B": {
-          "status": "pending",
+          "status": "pending_after_active_pi",
           "reason": "Exact latest source manifest identified; verify loader and stage when host free.",
           "tests": {
             "shared_code": "pending",
@@ -228,8 +228,8 @@
           "evidence": []
         },
         "Windows 3090 A": {
-          "status": "in_progress",
-          "reason": "Target bytes unchanged; B alternate updated base with PI adapter full GPU requested measured 9 direct requests, bare target control pending. A staged prior target.",
+          "status": "immutable_target_preverified_pending_optimized_route",
+          "reason": "Updated repo has identical 24GB-FULL target bytes. B PI-harness adapted route all 9 direct,54 panel and native coding100/100; bare target control pending. A unchanged prior target staged.",
           "tests": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -242,18 +242,22 @@
           "evidence": []
         },
         "Windows 3090 B": {
-          "status": "in_progress",
-          "reason": "Target bytes unchanged; B alternate updated base with PI adapter full GPU requested measured 9 direct requests, bare target control pending. A staged prior target.",
+          "status": "full_gpu_requested_with_pi_adapter_completed_direct_panel_coding",
+          "reason": "Updated repo has identical 24GB-FULL target bytes. B PI-harness adapted route all 9 direct,54 panel and native coding100/100; bare target control pending. A unchanged prior target staged.",
           "tests": {
             "shared_code": "adapter_route_measured_bare_control_pending",
-            "intelligence_pilot": "pending",
+            "intelligence_pilot": "completed_54_case_alternate_route_gpqa_blocked",
             "native_acceptance": "adapter_coding_measured_pending_publication",
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
             "windows_placement": "pending"
           },
-          "evidence": []
+          "evidence": [
+            "results/architecture-sweep/dec20-windows-b-pi-harness-full-gpu-shared.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-coding.json",
+            "results/intelligence/dec20-windows-b-pi-xylolabs-pilot.json"
+          ]
         }
       }
     },
@@ -623,7 +627,7 @@
         },
         "Windows 3090 A": {
           "status": "converted_route_in_progress",
-          "reason": "Original adapter metadata-only; converted exact F16 GGUF route measured independently. PEFT source native Windows not directly qualified.",
+          "reason": "Original adapter metadata-only; converted F16 GGUF representative A direct+panel complete; B direct+panel+native coding independently graded100/100. Original PEFT native Windows source remains separate unqualified.",
           "tests": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -637,7 +641,7 @@
         },
         "Windows 3090 B": {
           "status": "converted_route_in_progress",
-          "reason": "Original adapter metadata-only; converted exact F16 GGUF route measured independently. PEFT source native Windows not directly qualified.",
+          "reason": "Original adapter metadata-only; converted F16 GGUF representative A direct+panel complete; B direct+panel+native coding independently graded100/100. Original PEFT native Windows source remains separate unqualified.",
           "tests": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -700,32 +704,41 @@
           "evidence": []
         },
         "Windows 3090 A": {
-          "status": "in_progress",
-          "reason": "A 3x shared code complete, zero-provider native launch blocked, panel running. B matched mixed placement partial due CUDA error; full-GPU-requested alternate completed 9 direct runs and native local provider issuing calls.",
+          "status": "direct_and_panel_complete_native_retry_pending",
+          "reason": "A matched mixed 65,536/Q8, direct all 9 and 54 panel raw saved; original native zero provider launch blocked, new foreground gateway ready. B matched initial mixed route partial CUDA crash, recovery Xylolabs full-GPU requested64K/Q4 completed 9 direct,54 panel, native coding independently graded100/100. Further native and control queued.",
           "tests": {
-            "shared_code": "completed_3_repeats_each_tier_pending_publication",
-            "intelligence_pilot": "running",
-            "native_acceptance": "blocked_cli_recovery_pending",
-            "native_full_suite": "pending",
+            "shared_code": "completed_3_repeats_each_tier",
+            "intelligence_pilot": "completed_54_cases_gpqa_blocked",
+            "native_acceptance": "blocked_before_provider",
+            "native_full_suite": "recovery_pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
             "windows_placement": "pending"
           },
-          "evidence": []
+          "evidence": [
+            "results/architecture-sweep/dec20-windows-a-pi-harness-shared.json",
+            "results/intelligence/dec20-windows-a-pi-harness-pilot.json",
+            "results/intelligence/dec20-windows-a-pi-harness-native-admission.json"
+          ]
         },
         "Windows 3090 B": {
-          "status": "in_progress",
-          "reason": "A 3x shared code complete, zero-provider native launch blocked, panel running. B matched mixed placement partial due CUDA error; full-GPU-requested alternate completed 9 direct runs and native local provider issuing calls.",
+          "status": "direct_panel_and_native_coding_complete_remaining_native_running",
+          "reason": "A matched mixed 65,536/Q8, direct all 9 and 54 panel raw saved; original native zero provider launch blocked, new foreground gateway ready. B matched initial mixed route partial CUDA crash, recovery Xylolabs full-GPU requested64K/Q4 completed 9 direct,54 panel, native coding independently graded100/100. Further native and control queued.",
           "tests": {
-            "shared_code": "completed_full_gpu_requested_pending_publication",
-            "intelligence_pilot": "running",
-            "native_acceptance": "coding_recovery_completed_pending_publication",
-            "native_full_suite": "pending",
+            "shared_code": "partial_mixed_then_3_repeats_alternate",
+            "intelligence_pilot": "completed_54_case_alternate_route_gpqa_blocked",
+            "native_acceptance": "verified_native_coding_recovery",
+            "native_full_suite": "running",
             "filled_context": "pending",
             "reasoning_levels": "pending",
             "windows_placement": "pending"
           },
-          "evidence": []
+          "evidence": [
+            "results/architecture-sweep/dec20-windows-b-pi-harness-partial.json",
+            "results/architecture-sweep/dec20-windows-b-pi-harness-full-gpu-shared.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-coding.json",
+            "results/intelligence/dec20-windows-b-pi-xylolabs-pilot.json"
+          ]
         }
       }
     },
@@ -1063,19 +1076,22 @@
         },
         "Mac B": {
           "status": "intelligence_completed_native_running",
-          "reason": "54-case public pilot at Medium learned strength 32 completed; typed tool probe and native coding 100/100 complete. Six native capability cases ongoing; context and reasoning tiers pending.",
+          "reason": "RC7 direct panel complete (GPQA gated); typed tool and 4 native capability case grades published. Remaining suite and long-context tiers pending.",
           "tests": {
             "shared_code": "pending",
             "intelligence_pilot": "completed_54_cases_gpqa_blocked",
             "native_acceptance": "typed_tool_probe_passed",
-            "native_full_suite": "running_1_of_7_complete",
+            "native_full_suite": "running_4_of_7_complete",
             "filled_context": "pending",
             "reasoning_levels": "pending",
             "windows_placement": "not_applicable"
           },
           "evidence": [
             "results/intelligence/dec20-mac-b-muse-rc7-pilot.json",
-            "results/intelligence/dec20-mac-b-muse-rc7-native-coding.json"
+            "results/intelligence/dec20-mac-b-muse-rc7-native-coding.json",
+            "results/intelligence/dec20-mac-b-muse-rc7-native-agentic.json",
+            "results/intelligence/dec20-mac-b-muse-rc7-native-troubleshooting.json",
+            "results/intelligence/dec20-mac-b-muse-rc7-native-websearch.json"
           ]
         },
         "Mac C": {

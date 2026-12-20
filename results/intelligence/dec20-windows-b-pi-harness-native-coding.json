@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 B",
+  "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL + PI F16 GGUF adapter",
+  "model_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b",
+  "runtime": "llama.cpp b13526 CUDA12.4 \u00b7 full GPU requested",
+  "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+  "reasoning_requested": "Medium",
+  "reasoning_effective": "Medium requested; model telemetry separately observed",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-coding",
+      "title": "Native Hermes coding",
+      "category": "software",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 224.523,
+      "decode_tok_s": 26.644,
+      "evidence": "results/intelligence/dec20-windows-b-pi-harness-native-coding.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 1,
+    "planned": 7,
+    "status": "in_progress"
+  },
+  "target_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "adapter_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b",
+  "kv": "Q4_0",
+  "placement_evidence": "Full CUDA explicitly requested; measured free VRAM/RAM; per-buffer placement proof not recorded in this run.",
+  "native_receipt": {
+    "model_id": "pi-harness",
+    "category": "coding",
+    "host": "Windows 3090 B",
+    "runtime": "llama.cpp b13526 CUDA12.4",
+    "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+    "runtime_exe_sha256": "7c409df2a586453de1c2692f61b0dcfa5dc5b79cfd8afae7624285822315e23d",
+    "model_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Medium requested; model telemetry separately observed",
+    "artifacts": {
+      "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "weights_bytes": 21424199264,
+      "adapter_sha256": "ee70b39fb0f0afc794f21ba3784d0d4baee07d9a124e140aa51ccc6c0cca299a",
+      "adapter_bytes": 13768288,
+      "adapter_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b"
+    },
+    "runtime_flags": [
+      "-ngl",
+      "99",
+      "-ot",
+      "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16"
+    ],
+    "hermes_launch": "verified isolated foreground gateway",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T05:57:34.859099+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 224.523,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Medium",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 2,
+      "write_file": 2,
+      "patch": 2,
+      "terminal": 2
+    },
+    "tool_errors": 1,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "reconcile.py",
+      "test_reconcile.py"
+    ],
+    "input_tokens": 10412,
+    "output_tokens": 4759,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 65249,
+    "api_call_count": 8,
+    "provider_decode_requests": 8,
+    "decode_tok_s": 26.644,
+    "gateway_startup_s": 17.921,
+    "e2e_tok_s": 21.196,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "coding",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "coding_isolation": "restricted AST and builtins; outer tool process sandbox",
+      "fixture_files": {
+        "example.json": {
+          "sha256": "ff33149c17ff225f9afad70216ab5455217f1f64120f4f001e9247146e856796",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "hidden_tests": [
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "empty"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "new SKU"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "ordered and sorted"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "duplicates and rejected events"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "identical timestamp ID stable"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "same timestamp ID input tie"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "invalid fields and types"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "malformed duplicate"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "unseen rejection no key"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "preserve zero and independent keys"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "large integers"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "many out-of-order events"
+        }
+      ]
+    },
+    "checks": [
+      {
+        "max_points": 10,
+        "name": "Parseable reconciliation function",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 75,
+        "name": "Hidden contract cases",
+        "points": 75,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Input immutability",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 5,
+        "name": "Independent authored unit tests",
+        "points": 5,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 3484,
+        "file": "reconcile.py",
+        "sha256": "dad500f4d066f4eb3efdbde94ad3b6b268820c133e700a11338f15f319ce6f8b"
+      },
+      {
+        "bytes": 3581,
+        "file": "test_reconcile.py",
+        "sha256": "16a4ca5bea4525efbb9cc0085d6b577509a4feae43af9343120c2ef6a77628b4"
+      }
+    ]
+  }
+}

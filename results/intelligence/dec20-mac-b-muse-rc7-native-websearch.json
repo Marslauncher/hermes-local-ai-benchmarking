@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "host": "Mac B",
+  "model": "Muse Glimmer 1.5 30B \u00b7 official ExecuTorch INT4",
+  "model_revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+  "runtime": "Muse Inference 0.1.0rc7 \u00b7 Apple Metal ExecuTorch/Helion \u00b7 DFlash2",
+  "runtime_revision": "0cad95b10701044ebd21a02d49736fc519d7fbbc",
+  "reasoning_requested": "Medium",
+  "reasoning_effective": "Medium, official packaged template maps to learned strength32, verified native request",
+  "context_tokens": 65536,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-websearch",
+      "title": "Native Hermes websearch",
+      "category": "factual",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 83.086,
+      "decode_tok_s": 48.843,
+      "evidence": "results/intelligence/dec20-mac-b-muse-rc7-native-websearch.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 1,
+    "planned": 7,
+    "status": "in_progress"
+  },
+  "native_receipt": {
+    "runtime": "Muse Inference 0.1.0rc7 \u00b7 Apple Metal ExecuTorch/Helion \u00b7 DFlash2",
+    "runtime_release": "https://github.com/meta-models/muse-inference/releases/tag/v0.1.0rc7",
+    "runtime_revision": "0cad95b10701044ebd21a02d49736fc519d7fbbc",
+    "runtime_wheel_sha256": "bf16a1e9bb79dfa890cd3e6a3732c7974f99ad60f4bd2ee44e4c57a871271ec5",
+    "checkpoint": "Muse Glimmer 1.5 30B",
+    "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+    "checkpoint_revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+    "checkpoint_bytes": 16239454976,
+    "target_sha256": "43fa4068d0709a7c430ebed4ed8ee642a3778fc69f6767c6a038d0581ac37a6c",
+    "checkpoint_source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch/tree/e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+    "quant": "Official metal-int4-text ExecuTorch PTE with integrated drafter",
+    "placement": "Official Apple silicon Metal backend requested; unquantized full-attention KV",
+    "kv": "default unquantized",
+    "speculative_decoding": "DFlash2 enabled, 7 draft tokens per step",
+    "prefix_cache_entries": 1,
+    "temperature": "official defaults",
+    "reasoning_effective": "Medium, official packaged template maps to learned strength32, verified native request",
+    "hermes_revision": "1a58f0916756f0d91688f363e3fba24e8f45ae8e",
+    "hermes_python": "3.11.16",
+    "hermes_openai_sdk": "2.24.0",
+    "hermes_aiohttp": "3.14.3",
+    "context_tokens": 65536,
+    "provider": "custom",
+    "reported_model": "glimmer_1_5",
+    "harness": "native Hermes CLI",
+    "model_id": "mac-muse-glimmer-15-executorch-rc7",
+    "category": "websearch",
+    "host": "Mac B",
+    "started_utc": "2026-12-20T06:07:24.390873+00:00",
+    "ended_utc": "2026-12-20T06:08:47.482030+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 83.086,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Medium",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 3,
+      "terminal": 6,
+      "write_file": 1
+    },
+    "tool_errors": 1,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "report.json",
+      "search-events.jsonl"
+    ],
+    "input_tokens": 14519,
+    "output_tokens": 2381,
+    "reasoning_tokens": 461,
+    "cache_read_tokens": 78616,
+    "cache_write_tokens": 0,
+    "api_call_count": 10,
+    "decode_tok_s": 48.843,
+    "provider_decode_requests": 7,
+    "decode_measurement": "client streaming token window (TTFT excluded)",
+    "first_token_s": 6.716,
+    "reasoning_effort_sent": "medium",
+    "provider_requests": 10,
+    "provider_completed_requests": 10,
+    "e2e_tok_s": 28.657
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "websearch",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "fallback_sources": [],
+      "fetched_sources": [
+        "RFC5861",
+        "RFC6585",
+        "RFC9110",
+        "RFC9111"
+      ],
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+          "state": "verified"
+        },
+        "search_tool.py": {
+          "sha256": "c6922e280f496eff4c2d0a0feef9b34ca9d0a9c038b9489b39ce9e7311a32307",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "live_required_source_count": 3,
+      "live_sources": [
+        "RFC5861",
+        "RFC6585",
+        "RFC9110",
+        "RFC9111"
+      ],
+      "search_calls": 3
+    },
+    "checks": [
+      {
+        "max_points": 10,
+        "name": "Actual search tool use",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Required authoritative sources retrieved",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 12,
+        "name": "Both Retry-After forms",
+        "points": 12,
+        "verified": true
+      },
+      {
+        "max_points": 12,
+        "name": "429 meaning and cache handling",
+        "points": 12,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "503 Retry-After allowed",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Stale-if-error duration",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Retry time calculation",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Correct primary-source citations",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 5,
+        "name": "Bounded and jittered retry policy",
+        "points": 5,
+        "verified": true
+      },
+      {
+        "max_points": 5,
+        "name": "Retrieval scope honestly labeled",
+        "points": 5,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 1565,
+        "file": "report.json",
+        "sha256": "add0d4b336be7ddcf748cbf71a8647514c23ba35e043d4e3e10a626b91733bb7"
+      },
+      {
+        "bytes": 859,
+        "file": "search-events.jsonl",
+        "sha256": "a2fc9431fb860fa3dcaeaa076c1428f9b64ca6bc021903921138cf8014e74def"
+      }
+    ]
+  }
+}

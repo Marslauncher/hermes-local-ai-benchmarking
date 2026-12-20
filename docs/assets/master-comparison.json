@@ -612,6 +612,16 @@
       "id": "dec20-pi-peft-native",
       "label": "Mac A matched PI PEFT and bare Qwen4 native acceptance",
       "description": "One native inventory and dependency-stages trial per arm, requested Low, both passing typed tool and independent coding. Engine decode is weighted by generated token count over both tasks, not task wall throughput."
+    },
+    {
+      "id": "dec20-windows-pi-mixed-64k",
+      "label": "PI GGUF adapter on both RTX 3090s, requested mixed placement",
+      "description": "Same GGML target Q4_K_M and exact PI F16 adapter, llama.cpp b13526 CUDA12.4, 65,536-token slot, Q8 KV, requested CPU PLE and 26 CPU-expert layers. Actual dynamic GPU/RAM allocation may differ. A completed all three tiers; B stopped on CUDA prefill infrastructure failure before long measurements."
+    },
+    {
+      "id": "dec20-windows-b-pi-xylolabs-64000",
+      "label": "Windows B PI adapter on Xylolabs full-GPU-requested target",
+      "description": "Different 24GB-VRAM-FULL target quant with exact PI F16 adapter, 64,000 slot, Q4 KV and explicit CUDA placement request. Three direct repeats per tier. Per-buffer placement proof was not recorded. No matched bare target result in this receipt."
     }
   ],
   "rows": [
@@ -10944,6 +10954,114 @@
       "method": {
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-pi-peft-versus-bare-qwen4-at-64k"
+      }
+    },
+    {
+      "id": "windows-a-pi-mixed",
+      "model": "Qwen4-35B-A3B · GGML GGUF",
+      "modelId": "qwen4-ggml-gguf",
+      "run": "llama.cpp b13526 · PI F16 · Q8 KV · mixed",
+      "host": "Windows 3090 A",
+      "cohort": "dec20-windows-pi-mixed-64k",
+      "results": {
+        "1k": {
+          "decode": 26.86,
+          "input": "430",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 26.71,
+          "input": "2,822–2,824",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 29.64,
+          "input": "9,751–9,756",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-windows-a-pi-harness-shared.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#windows-pi-gguf-adapter-recovery-and-direct-pilot"
+      }
+    },
+    {
+      "id": "windows-b-pi-mixed",
+      "model": "Qwen4-35B-A3B · GGML GGUF",
+      "modelId": "qwen4-ggml-gguf",
+      "run": "llama.cpp b13526 · PI F16 · Q8 KV · mixed (partial)",
+      "host": "Windows 3090 B",
+      "cohort": "dec20-windows-pi-mixed-64k",
+      "results": {
+        "1k": {
+          "decode": 16.52,
+          "input": "430–432",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 16.17,
+          "input": "2,822–2,823",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": null,
+          "input": "",
+          "samples": 0,
+          "note": "CUDA illegal memory access during first long shared-code prefill; no native score; isolated process tree stopped, free GPU and four original VM workers restored"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-windows-b-pi-harness-partial.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#windows-pi-gguf-adapter-recovery-and-direct-pilot"
+      }
+    },
+    {
+      "id": "windows-b-pi-xylolabs",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llama.cpp b13526 · PI F16 · Q4 KV · full GPU requested",
+      "host": "Windows 3090 B",
+      "cohort": "dec20-windows-b-pi-xylolabs-64000",
+      "results": {
+        "1k": {
+          "decode": 27.13,
+          "input": "427–430",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "3k": {
+          "decode": 26.53,
+          "input": "2,823–2,826",
+          "samples": 3,
+          "cache": "13 cached"
+        },
+        "10k": {
+          "decode": 26.29,
+          "input": "9,752–9,756",
+          "samples": 3,
+          "cache": "13 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-windows-b-pi-harness-full-gpu-shared.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#windows-pi-gguf-adapter-recovery-and-direct-pilot"
       }
     }
   ]

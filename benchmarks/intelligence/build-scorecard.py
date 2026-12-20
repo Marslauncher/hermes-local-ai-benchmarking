@@ -124,7 +124,7 @@ def measured_runs():
 def route_key(run):
     return tuple(run.get(key) for key in (
         "host", "model", "model_revision", "runtime", "runtime_revision", "reasoning_requested",
-        "reasoning_effective", "context_tokens", "mode", "cohort", "panel_sha256", "temperature", "output_limit", "grading",
+        "reasoning_effective", "context_tokens", "mode", "cohort", "panel_content_sha256", "panel_sha256", "temperature", "output_limit", "grading",
     ))
 
 
@@ -160,6 +160,8 @@ def highlight_best(rows, columns):
 def intelligence_tables():
     grouped = defaultdict(list)
     for run in measured_runs():
+        if run.get("mode") == "Hermes native":
+            continue
         grouped[route_key(run)].append(run)
     summaries, cases = [], []
     for runs in grouped.values():
@@ -201,7 +203,7 @@ def intelligence_tables():
         coverage = len(category_scores)
         complete = coverage == len(CATEGORIES) and len(coverage_keys) == len(samples)
         weighted = sum(mean(category_scores[key]) * weight / 100 for key, _, weight in CATEGORIES) if complete else None
-        coverage_pin = {"samples": coverage_keys, "panel_sha256": run.get("panel_sha256"), "grading":run.get("grading"), "temperature":run.get("temperature"), "output_limit":run.get("output_limit"), "requested_reasoning":run.get("reasoning_requested"), "effective_reasoning":run.get("reasoning_effective"), "mode":run.get("mode"), "context": run.get("context_tokens")}
+        coverage_pin = {"samples": coverage_keys, "panel_content_sha256": run.get("panel_content_sha256") or run.get("panel_sha256"), "grading":run.get("grading"), "temperature":run.get("temperature"), "output_limit":run.get("output_limit"), "requested_reasoning":run.get("reasoning_requested"), "effective_reasoning":run.get("reasoning_effective"), "mode":run.get("mode"), "context": run.get("context_tokens")}
         coverage_hash = sha256(json.dumps(coverage_pin, separators=(",", ":"), sort_keys=True).encode()).hexdigest()[:12]
         cohort = f"{run['cohort']} · {coverage_hash}"
         pilot = [receipt.get("score_summary", {}) for receipt in runs if receipt.get("panel_sha256") and receipt.get("score_summary", {}).get("selected") == receipt.get("score_summary", {}).get("graded") and receipt.get("score_summary", {}).get("selected", 0) > 0]
@@ -272,11 +274,53 @@ def native_hermes_table():
                      text(f"{len(completed)}/{len(categories)}", sort=len(completed)), *scores,
                      numeric(median(decode) if decode else None, detail=f"{len(decode)} completed case(s)" if decode else None),
                      numeric(median(e2e) if e2e else None, detail=f"{len(e2e)} completed case(s)" if e2e else None)])
+    current = defaultdict(list)
+    for path in sorted((ROOT / "results/intelligence").glob("*.json")):
+        run = read_json(path)
+        if run.get("mode") != "Hermes native" or not run.get("native_receipt"):
+            continue
+        key = tuple(run.get(field) for field in ("host", "model", "model_revision", "runtime", "runtime_revision",
+                                                "context_tokens", "reasoning_requested", "reasoning_effective"))
+        current[key].append((path.relative_to(ROOT).as_posix(), run))
+    for records in current.values():
+        route = records[0][1]
+        by_case = {record["native_receipt"]["category"]: (relative, record) for relative, record in records}
+        if len(by_case) != len(records):
+            raise ValueError(f"Duplicate current native case for {route['host']} {route['model']}")
+        complete = []
+        decode = []
+        e2e = []
+        scores = []
+        for category in categories:
+            pair = by_case.get(category["id"])
+            if not pair:
+                scores.append(text("Pending", sort=None))
+                continue
+            relative, record = pair
+            test = record["tests"][0]
+            value = score(test)
+            receipt = record["native_receipt"]
+            if value is not None:
+                complete.append(value)
+                if valid_number(receipt.get("decode_tok_s")):
+                    decode.append(receipt["decode_tok_s"])
+                if valid_number(receipt.get("e2e_tok_s")):
+                    e2e.append(receipt["e2e_tok_s"])
+                scores.append(numeric(value, href=url(relative)))
+            else:
+                scores.append(text(test["status"].capitalize(), sort=None, href=url(relative),
+                                   **({"detail": test["blocker"]} if test.get("blocker") else {})))
+        rows.append([text(route["model"], detail=route["model_revision"][:12]), text(route["host"]),
+                     text(route["runtime"], detail=f"{route.get('context_tokens', 'Unknown')} tokens"), text(effort(route)),
+                     numeric(mean(complete) if len(complete) == len(categories) else None),
+                     text(f"{len(complete)}/{len(categories)}", sort=len(complete)), *scores,
+                     numeric(median(decode) if decode else None, detail=f"{len(decode)} completed case(s)" if decode else None),
+                     numeric(median(e2e) if e2e else None, detail=f"{len(e2e)} completed case(s)" if e2e else None)])
     highlight_best(rows, [4, *range(6, 6 + len(categories))])
     return table("native-hermes-intelligence", "Native Hermes capability grades · matched seven-workload suite",
         ["Model", "Host", "Runtime", "Reasoning", "Complete mean (/100)", "Completed cases",
          *(f"{c['label']} (/100)" for c in categories), "Median decode (tok/s)", "Median E2E (tok/s)"], rows,
-        "First-pass native Hermes grades on a consistent seven-case applied capability suite. Incomplete, blocked and timed-out rows stay visible with their evidence; a mean requires all seven graded cases to finish on the verified route. These applied grades are separate from academic intelligence category scores. Extended retries remain on the full comparison page. Decode and end-to-end rates remain separate; the medians use only complete verified cases with measured telemetry, and each sample count is shown.", source="benchmarks/capability-showdown/OVERVIEW.md")
+        "First-pass native Hermes grades on a consistent seven-case applied capability suite. Incomplete, blocked and timed-out rows stay visible with their evidence; a mean requires all seven graded cases to finish on the verified route. These applied grades are separate from academic intelligence category scores. Extended retries remain on the full comparison page. Current December 20 independently graded native cases are appended as host-specific routes with each remaining case visible as Pending. Decode and end-to-end rates remain separate; the medians use only complete verified cases with measured telemetry, and each sample count is shown.", source="benchmarks/capability-showdown/OVERVIEW.md")
 
 
 

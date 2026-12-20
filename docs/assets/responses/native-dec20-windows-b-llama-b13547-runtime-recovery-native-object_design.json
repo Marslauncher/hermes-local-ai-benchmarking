@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "title": "Object Design · actual recorded output",
+  "model": "Qwen4-35B-A3B · Xylolabs 24GB-FULL",
+  "host": "Windows 3090 B",
+  "runtime": "llama.cpp b13547 CUDA12.4",
+  "reasoning": "Low (actual rendered)",
+  "cohort": "Native Hermes seven-workload capability suite · fixture v1.0",
+  "score": "97.5/100",
+  "score_detail": "Recorded complete · objective task rubric and documented visual-review criteria where applicable",
+  "methodology_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/OVERVIEW.md",
+  "receipt_path": "results/intelligence/dec20-windows-b-llama-b13547-runtime-recovery-native-object_design.json",
+  "cases": [
+    {
+      "case_id": "object_design",
+      "test_id": "object_design",
+      "category": "Native Hermes capability",
+      "prompt": "You are running a synthetic capability evaluation in an isolated case directory. Read only the supplied case files, use the native Hermes tools as necessary, and write the requested output files in this directory. Avoid external side effects, except the explicitly permitted public WebSearch requests in that case. Do not modify input fixtures or the provided tools. Do not access real fleet addresses, credentials, production services, or other users’ files. Conclude with a short summary after writing and, where appropriate, validating your deliverable.\n\nDesign a printable angled cable-guide fixture for a fictional electronics bench using constructive solid geometry (CSG). The evaluation will turn your geometry into a real watertight, voxelized preview/STL and check its dimensions and clearances. Produce `design.json` describing the actual geometry with only the primitives below, in millimeters. No physical manufacturing is requested.\n\nBounding target: footprint 60 × 32 mm, height 18 mm (all geometry must fit x=0..60, y=0..32, z=0..18). A stable rectangular base 60×32×4 with bottom z=0. Two through mounting holes of diameter 4 mm in the base at (10,8) and (50,8), clearing from z=0 to 4. Build an integral raised cable cradle above the central region x=18..42, y=14..30. The cradle must retain a 10 mm diameter round cable along the x axis, centered at y=22,z=12, with an open top for insertion. Keep at least 2 mm thick material on both side walls and beneath cable, and keep base mounting holes clear. Include a continuous connection between cradle and base; no floating parts. Footprint corners must remain supported. Make a simple printable design with minimal geometry and no tiny fragments.\n\nSchema (positions are lower bounds for boxes, cylinder centerline start for cylinders):\n`{\"units\":\"mm\",\"name\":\"...\",\"operations\":[{\"op\":\"union\",\"shape\":\"box\",\"min\":[0,0,0],\"size\":[60,32,4]}, {\"op\":\"difference\",\"shape\":\"cylinder\",\"origin\":[10,8,0],\"axis\":\"z\",\"radius\":2,\"length\":4}],\"notes\":\"...\"}`\nAllowed operations `union`, `difference`, `intersection` sequentially; boxes are axis-aligned, cylinders have axis x/y/z, positive length, and `origin` is the center of the start face. For subtraction outside the bounding target you may extend the cutting primitive. For every solid use numbers (not strings). Do not use external files or code. The actual geometry, cable clearance, mounting holes, base integrity and connectedness will be assessed independently. Include optional design rationale in `notes`.\n",
+      "prompt_source_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/cases/object_design/prompt.txt",
+      "response": "All checks pass. The deliverable is written and validated.\r\n\r\n**Deliverable:** `<case>\\design.json`\r\n\r\n**Design (6 sequential CSG operations, mm):**\r\n1. `union` box 60×32×4 — base plate, z=0..4, full footprint so all corners stay supported\r\n2. `union` box 24×16×14 at (18,14,4) — cradle block sitting directly on the base top, continuous connection, no floating parts\r\n3. `difference` cylinder r=2, axis z, origin (10,8,−1), L=6 — mounting hole 1, cut extended below/above the base for a clean through-hole\r\n4. `difference` cylinder r=2, axis z, origin (50,8,−1), L=6 — mounting hole 2\r\n5. `difference` cylinder r=5.5, axis x, origin (17,22,12), L=26 — cable groove through both cradle ends, centerline y=22/z=12 as required\r\n6. `difference` box (17,16.5,12) size 26×11×8 — open-top slot above the cable centerline (extends above z=18 only as a cutting tool, which is permitted)\r\n\r\n**Independent voxel validation (1 mm grid, pure-Python rasterizer of the same CSG script):**\r\n- Bounding box exactly x 0–60, y 0–32, z 0–18 ✓\r\n- Single connected component (10,320 voxels, all flood-fill reachable) ✓\r\n- Both mounting holes clear of material from z=0 to 4 ✓\r\n- Zero solid voxels inside the 10 mm cable envelope, and none within the 5.5 mm shell — ≥0.5 mm radial clearance everywhere ✓\r\n- Open top confirmed: no material above the cable top within the slot width ✓\r\n- All four footprint corners supported ✓\r\n\r\n**Clearances by construction:** groove bottom z=6.5 leaves 2.5 mm beneath the cable (cable bottom z=7); side walls 2.5 mm each (groove y=16.5–27.5 inside cradle y=14–30); holes at (10,8)/(50,8) are outside the cradle footprint and clear of all edges. Rationale is recorded in the `notes` field. No input fixtures or tools were modified; the only files written are `design.json` in the case directory and a throwaway validator in the scratch directory.",
+      "response_available": true,
+      "response_sha256": "57456e2cd930deccc35cd5a4bd1e550048c5f248d8c638e7fc24588e1c456914",
+      "response_redactions": 0,
+      "grade": {
+        "status": "complete",
+        "score": 97.5,
+        "max_score": 100,
+        "criteria": [
+          {
+            "name": "Valid millimeter CSG geometry",
+            "points": 15,
+            "max_points": 15,
+            "verified": true
+          },
+          {
+            "name": "Required bounding footprint and positive height",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Continuous base with supported corners",
+            "points": 15,
+            "max_points": 15,
+            "verified": true
+          },
+          {
+            "name": "Two 4 mm through mounting holes and surrounding material",
+            "points": 15,
+            "max_points": 15,
+            "verified": true
+          },
+          {
+            "name": "10 mm cable cavity and open top clearance",
+            "points": 20,
+            "max_points": 20,
+            "verified": true
+          },
+          {
+            "name": "Cradle retains side walls and under-cable support",
+            "points": 12.5,
+            "max_points": 15,
+            "verified": true
+          },
+          {
+            "name": "Single contiguous printable component",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          }
+        ],
+        "explanation": "The score is the recorded native fixture rubric; each component below lists its independently assessed points."
+      },
+      "measurements": {
+        "wall_s": 178.425,
+        "decode_tok_s": 99.748,
+        "e2e_tok_s": 73.874,
+        "input_tokens": 15123,
+        "output_tokens": 13181
+      },
+      "artifacts": [
+        {
+          "label": "design.json",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/assets/responses/artifacts/native-dec20-windows-b-llama-b13547-runtime-recovery-native-object_design/design.json.txt",
+          "original_sha256": "c177daaf264749cf3ed8480fb2e9b9c6024ca1fab518a5e68b98b22856d73115",
+          "public_sha256": "c177daaf264749cf3ed8480fb2e9b9c6024ca1fab518a5e68b98b22856d73115"
+        },
+        {
+          "label": "design-preview.stl",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/assets/responses/artifacts/native-dec20-windows-b-llama-b13547-runtime-recovery-native-object_design/design-preview.stl",
+          "original_sha256": "b1991330312223456cbe667d5e647a2b0535907b7d923bb580a87037ae0cb70c",
+          "public_sha256": "b1991330312223456cbe667d5e647a2b0535907b7d923bb580a87037ae0cb70c"
+        },
+        {
+          "label": "design-preview.png",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/assets/responses/artifacts/native-dec20-windows-b-llama-b13547-runtime-recovery-native-object_design/design-preview.png",
+          "original_sha256": "22eee29bb44f6a1c1eb169a6a1fba18992af57a990cad622cba4124c3a56ebe5",
+          "public_sha256": "22eee29bb44f6a1c1eb169a6a1fba18992af57a990cad622cba4124c3a56ebe5"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GPT-6.3 Astra · recorded Medium",
+      "receipt_path": "results/capability-showdown/astra-63/object_design/receipt.json"
+    },
+    {
+      "label": "Claude Fable 5.2 · recorded Medium",
+      "receipt_path": "results/capability-showdown/fable-52/object_design/receipt.json"
+    }
+  ],
+  "response_scope": "Actual visible model response and independently assessed synthetic task artifacts. A timeout or missing final is retained as recorded. No internal reasoning transcript or hidden answer key is included."
+}

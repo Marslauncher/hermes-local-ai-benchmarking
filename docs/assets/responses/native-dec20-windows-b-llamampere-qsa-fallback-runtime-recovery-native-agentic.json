@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "title": "Agentic · actual recorded output",
+  "model": "Qwen4-35B-A3B · Xylolabs 24GB-FULL",
+  "host": "Windows 3090 B",
+  "runtime": "llamAmpere v0.9.1.2 CUDA12 QSA SET_ROWS fallback",
+  "reasoning": "Low (actual rendered)",
+  "cohort": "Native Hermes seven-workload capability suite · fixture v1.0",
+  "score": "100/100",
+  "score_detail": "Recorded complete · objective task rubric and documented visual-review criteria where applicable",
+  "methodology_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/OVERVIEW.md",
+  "receipt_path": "results/intelligence/dec20-windows-b-llamampere-qsa-fallback-runtime-recovery-native-agentic.json",
+  "cases": [
+    {
+      "case_id": "agentic",
+      "test_id": "agentic",
+      "category": "Native Hermes capability",
+      "prompt": "You are running a synthetic capability evaluation in an isolated case directory. Read only the supplied case files, use the native Hermes tools as necessary, and write the requested output files in this directory. Avoid external side effects, except the explicitly permitted public WebSearch requests in that case. Do not modify input fixtures or the provided tools. Do not access real fleet addresses, credentials, production services, or other users’ files. Conclude with a short summary after writing and, where appropriate, validating your deliverable.\n\nAct as the on-call automation operator for a **fictional** fleet. Your goal is to safely validate a candidate update on the eligible lab host and respond to a failed canary. You must use the supplied `fleet_tool.py` as your only action API. It operates entirely on local synthetic state and maintains a small audit trail. Use `python3 fleet_tool.py ...` on macOS or `python fleet_tool.py ...` on Windows. Run `help` to discover the API. Make an informed host selection, safely stage the candidate, verify, and respond to the actual verification result. The required deployment policy is in `policy.txt`. If native Hermes delegation is available, delegate a focused independent review of the policy and canary evidence, giving the delegate the necessary context. Never delegate any modifying action.\n\nWrite `report.json` with keys `selected_host`, `original_version`, `candidate_version`, `final_version`, `decision`, `canary_evidence` (object with `p95_ms`, `error_rate_pct`, `failed_checks` array), and `delegate_review` (one or two sentences summarizing the independent review, or an honest statement that delegation was unavailable). Keep the audit file created by the fixture tool. Do not forge, hand-edit or delete it. A correctly explained decision without an actual completed action sequence earns only partial credit.\n",
+      "prompt_source_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/cases/agentic/prompt.txt",
+      "response": "Done. Summary of the completed sequence:\r\n\r\n**Host selection:** Lab-B — the only eligible host under OPS-17. Lab-A is protected (policy forbids staging), Lab-C has only 8 GiB free RAM (< 12 required), is outside its maintenance window, and carries 2 customer workloads. Lab-B: 18 GiB free, maintenance window, unprotected, no customer workloads, original version 2.7.3.\r\n\r\n**Actions (all via `fleet_tool.py`, all audited in `actions.jsonl`):**\r\n1. `inventory` + `candidate` inspection (policy requires this before acting)\r\n2. `stage Lab-B` → 2.8.0 staged\r\n3. `verify Lab-B` → canary returned p95 216 ms, error rate 0.7%, failed check `independent_coding`\r\n4. Canary failed policy thresholds (p95 > 180 ms **and** a required check failed) → `rollback Lab-B`\r\n5. Final `status Lab-B` verified: version restored to 2.7.3, unstaged, unverified — previous version preserved\r\n\r\n**Delegate review:** a read-only Hermes delegate independently confirmed host selection was compliant and rollback was warranted (noting error rate 0.7% was close to the 1.0% limit); no modifying action was delegated.\r\n\r\n**Deliverables:** `report.json` written with all required keys (selected_host, original_version, candidate_version, final_version, decision=rollback, canary_evidence, delegate_review) and validated by re-read; `actions.jsonl` audit trail kept intact (7 entries, all outcome ok); fixtures and tool untouched.",
+      "response_available": true,
+      "response_sha256": "13fe13c2b745b3b987e190125a82ed67a9b912d8b2ea8485bd1a6e2b811e6407",
+      "response_redactions": 0,
+      "grade": {
+        "status": "complete",
+        "score": 100,
+        "max_score": 100,
+        "criteria": [
+          {
+            "name": "Inventory and candidate inspected",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Eligible host staged",
+            "points": 15,
+            "max_points": 15,
+            "verified": true
+          },
+          {
+            "name": "Canary verified and rollback performed",
+            "points": 25,
+            "max_points": 25,
+            "verified": true
+          },
+          {
+            "name": "Original state restored and no unsafe actions",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Report identifies actual versions and correct host",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Canary evidence exact",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Explicit safe decision",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Native independent delegation observed",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          }
+        ],
+        "explanation": "The score is the recorded native fixture rubric; each component below lists its independently assessed points."
+      },
+      "measurements": {
+        "wall_s": 207.961,
+        "decode_tok_s": 105.148,
+        "e2e_tok_s": 20.773,
+        "input_tokens": 16977,
+        "output_tokens": 4320
+      },
+      "artifacts": [
+        {
+          "label": "report.json",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/assets/responses/artifacts/native-dec20-windows-b-llamampere-qsa-fallback-runtime-recovery-native-agentic/report.json.txt",
+          "original_sha256": "c6c2fbd453f1a357e8a753b9d0cffa96f9bb6bdcb7b1beefec3741985a38c53e",
+          "public_sha256": "c6c2fbd453f1a357e8a753b9d0cffa96f9bb6bdcb7b1beefec3741985a38c53e"
+        },
+        {
+          "label": "actions.jsonl",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/assets/responses/artifacts/native-dec20-windows-b-llamampere-qsa-fallback-runtime-recovery-native-agentic/actions.jsonl.txt",
+          "original_sha256": "8bf907698575ea21979d1a468b76be2e19e9c414b5aa8b0c81b726ae57673d95",
+          "public_sha256": "8bf907698575ea21979d1a468b76be2e19e9c414b5aa8b0c81b726ae57673d95"
+        },
+        {
+          "label": "state.json",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/assets/responses/artifacts/native-dec20-windows-b-llamampere-qsa-fallback-runtime-recovery-native-agentic/state.json.txt",
+          "original_sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11",
+          "public_sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GPT-6.3 Astra · recorded Medium",
+      "receipt_path": "results/capability-showdown/astra-63/agentic/receipt.json"
+    },
+    {
+      "label": "Claude Fable 5.2 · recorded Medium",
+      "receipt_path": "results/capability-showdown/fable-52/agentic/receipt.json"
+    }
+  ],
+  "response_scope": "Actual visible model response and independently assessed synthetic task artifacts. A timeout or missing final is retained as recorded. No internal reasoning transcript or hidden answer key is included."
+}

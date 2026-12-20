@@ -20,7 +20,7 @@ def main():
     mac_models = [model for model in data["models"] if model.get("platform") == "macOS Apple Silicon"]
     primary = {(run["model_id"], run["category"]): run for run in data["runs"] if run.get("phase", "first_pass") == "first_pass"}
     lines = ["# Standalone Apple Silicon · matched capability and runtime comparisons", "",
-             "[Live master comparison and model cards](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/)", "",
+             "[Live master comparison and model cards](https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/)", "",
              "All cases use the fixed native Hermes seven-category suite. Mac A and Mac B use 48 GiB M5 Pro and Mac C uses 32 GiB M2 Pro. Each route runs separately on one host. The two same-model alternate routes provide the clearest runtime comparison because both members of each pair were measured on the same host. All primary artifact grades and incomplete or timed-out workflow boundaries remain intact. The linked [uniform coding contract audit](coding-diagnostic/README.md) records separate guarded-demo checks with their original primary grades preserved.", "",
              "## Route summary", "",
              "| Model route | System | Grades | Mean artifact points (/100) | Complete workflows | Median comparable decode (tok/s) | Median completed E2E (tok/s) | Total matched wall (s) |", "|---|---|---:|---:|---:|---:|---:|---:|"]
@@ -33,7 +33,7 @@ def main():
         completed = sum(run.get("status") == "complete" for run in runs)
         avg = statistics.mean(scores) if len(scores) == len(categories) else None
         total_wall = sum(wall) if len(wall) == len(categories) else None
-        row = [f"[{model['name']}](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/#{model['id']})", model["host"],
+        row = [f"[{model['name']}](https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/#{model['id']})", model["host"],
                f"{len(scores)}/{len(categories)}", number(avg), f"{completed}/{len(categories)}",
                number(statistics.median(decode) if decode else None, 3) + (f" (n={len(decode)})" if decode else ""),
                number(statistics.median(e2e) if e2e else None, 3), number(total_wall, 1)]

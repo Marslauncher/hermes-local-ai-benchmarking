@@ -12,7 +12,7 @@ python3 benchmarks/build-master-comparison.py
 python3 -m http.server 8765 --bind 127.0.0.1 --directory docs
 ```
 
-[Live benchmark website](https://marslauncher.github.io/mac-hermes-local-ai/) · [Local preview](http://127.0.0.1:8765/)
+[Live benchmark website](https://marslauncher.github.io/hermes-local-ai-benchmarking/) · [Local preview](http://127.0.0.1:8765/)
 
 Run the [repository coding workload](../docs/master-comparison-methodology.md#repository-coding-workload) against a single loopback inference server to compare decode, first-token latency, and static code and recall checks across context tiers.
 

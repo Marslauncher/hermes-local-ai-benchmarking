@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const docs = resolve(process.argv[2] ?? fileURLToPath(new URL('../docs/', import.meta.url)));
 const evidence = process.argv[3] ? resolve(process.argv[3]) : null;
 const chrome = process.env.PAGES_QA_CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const mount = '/mac-hermes-local-ai/';
+const mount = '/hermes-local-ai-benchmarking/';
 const pages = [
   { key: 'overview', path: '#master-comparison', ready: '.master-table tbody tr' },
   { key: 'capability-showdown', path: 'capability-showdown/', ready: 'table tbody tr' },

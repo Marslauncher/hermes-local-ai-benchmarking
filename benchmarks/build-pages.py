@@ -13,7 +13,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GITHUB = "https://github.com/Marslauncher/mac-hermes-local-ai"
+GITHUB = "https://github.com/Marslauncher/hermes-local-ai-benchmarking"
 OUTPUT = ROOT / "docs/assets/benchmark-data.json"
 
 # Method, reproduction scripts, and raw evidence remain in their original files.

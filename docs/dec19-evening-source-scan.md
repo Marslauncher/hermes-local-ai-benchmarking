@@ -1,6 +1,6 @@
 # December 19 evening source inventory
 
-The full authenticated source check completed at 01:29 UTC on December 20 (December 19 Central evening), with 215 sources, 2,272 references, 31 highlighted updates, 181 current sources and three access failures. The [live source table](https://marslauncher.github.io/mac-hermes-local-ai/source-watch/) records checked revisions, timestamps and previous history. Release metadata and immutable artifact manifests were reviewed for every updated source. No inference or model acquisition occurred in the source check itself.
+The full authenticated source check completed at 01:29 UTC on December 20 (December 19 Central evening), with 215 sources, 2,272 references, 31 highlighted updates, 181 current sources and three access failures. The [live source table](https://marslauncher.github.io/hermes-local-ai-benchmarking/source-watch/) records checked revisions, timestamps and previous history. Release metadata and immutable artifact manifests were reviewed for every updated source. No inference or model acquisition occurred in the source check itself.
 
 ## Priority Apple Silicon updates
 

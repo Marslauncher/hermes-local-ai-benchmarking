@@ -6,7 +6,7 @@ December 10, 2026 · Mac A and Mac B · Central time
 
 ## December 18, 2026 dual-link transport follow-up
 
-Two directly connected 80 Gb/s Thunderbolt 5 cables reached 16.46 GB/s forward and 16.36 GB/s reverse at 16 MiB using MLX/JACCL 0.33.0, with three repeats and successful payload checks on both ranks. The test measured data transfer. [Dual-link results and reproduction method](https://marslauncher.github.io/mac-hermes-local-ai/dual-tb5/) · [Raw receipts](../results/dual-tb5-2026-12-18/receipt.json) · [Benchmark script](../benchmarks/dual-tb5-2026-12-18/jaccl-throughput.py).
+Two directly connected 80 Gb/s Thunderbolt 5 cables reached 16.46 GB/s forward and 16.36 GB/s reverse at 16 MiB using MLX/JACCL 0.33.0, with three repeats and successful payload checks on both ranks. The test measured data transfer. [Dual-link results and reproduction method](https://marslauncher.github.io/hermes-local-ai-benchmarking/dual-tb5/) · [Raw receipts](../results/dual-tb5-2026-12-18/receipt.json) · [Benchmark script](../benchmarks/dual-tb5-2026-12-18/jaccl-throughput.py).
 
 ## Test equipment and checkpoints
 
@@ -109,7 +109,7 @@ Cross-model comparisons are useful for deciding what to run. The Ornith and Qwen
 
 December 14, 2026. Two 48 GiB M5 Pro MacBook Pros over Thunderbolt 5 RDMA.
 
-Both Macs reported 48 GiB of unified memory, enabled RDMA, and active Thunderbolt RDMA ports. MLX 0.32.4 initialized JACCL in strict mode with exactly two ranks. Each rank submitted a 4,096-element (16 KiB) vector, then verified that the elementwise sum was correct. The test used CPU streams for the collective and loaded no model weights. Both standalone Qwen4 APIs reported their configured 524,288-token window before and after the check. [Earlier paired transport and inference methodology](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/dual-model-testing.md#methodology-and-metrics) · [MLX JACCL documentation](https://ml-explore.github.io/mlx/build/html/usage/distributed.html)
+Both Macs reported 48 GiB of unified memory, enabled RDMA, and active Thunderbolt RDMA ports. MLX 0.32.4 initialized JACCL in strict mode with exactly two ranks. Each rank submitted a 4,096-element (16 KiB) vector, then verified that the elementwise sum was correct. The test used CPU streams for the collective and loaded no model weights. Both standalone Qwen4 APIs reported their configured 524,288-token window before and after the check. [Earlier paired transport and inference methodology](https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/dual-model-testing.md#methodology-and-metrics) · [MLX JACCL documentation](https://ml-explore.github.io/mlx/build/html/usage/distributed.html)
 
 | Requested package | Smallest relevant complete weights examined (GiB) | Paired model outcome |
 | --- | ---: | --- |

@@ -1,6 +1,6 @@
 "use strict";
 
-const repository = "https://github.com/Marslauncher/mac-hermes-local-ai";
+const repository = "https://github.com/Marslauncher/hermes-local-ai-benchmarking";
 const scriptIndex = `${repository}/tree/main/benchmarks`;
 const methodologyIndex = `${repository}/blob/main/docs/local-ai-testing-and-deployment.md`;
 const modelManifest = `${repository}/blob/main/benchmarks/model-manifest.json`;

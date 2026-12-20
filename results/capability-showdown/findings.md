@@ -22,7 +22,7 @@ The shared image task used model-authored SVG artwork rendered to PNG. No same-m
 
 A separate visually assessed score is shown alongside the objective score. Scores are based on a fixed cross-model rubric and anonymized shuffled safe renders. They are single-reviewer qualitative assessments. For example, the objective 100-point Qwen4 dashboard also received a visual score of 91, while the equally accepted MiniCPM artwork had a visual score of 58 despite its structural objective100. The distinction matters when considering design work.
 
-The [live comparison](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/) exposes each raw generated deliverable, objective acceptance rubric, separate design review and exact recorded inference/workflow timing. The [results CSV](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/results.csv) supports custom comparison.
+The [live comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/) exposes each raw generated deliverable, objective acceptance rubric, separate design review and exact recorded inference/workflow timing. The [results CSV](https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/results.csv) supports custom comparison.
 
 ## Final fleet restoration
 

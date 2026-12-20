@@ -8,7 +8,7 @@ import re
 import shutil
 
 ROOT=Path(__file__).resolve().parent
-BASE_URL='https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/capability-showdown/'
+BASE_URL='https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/'
 FILES={
  'coding':('reconcile.py','test_reconcile.py'),
  'agentic':('report.json','state.json','actions.jsonl'),

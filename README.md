@@ -1,18 +1,18 @@
 # Local coding models for Hermes on Apple Silicon
 
-[19 Dec 2026 · Paired adapter and fleet controls](https://marslauncher.github.io/mac-hermes-local-ai/paired-controls/) · [Method, pins and offline replay](docs/paired-controls/README.md). Partial coverage; separate from the seven-category comparison.
+[19 Dec 2026 · Paired adapter and fleet controls](https://marslauncher.github.io/hermes-local-ai-benchmarking/paired-controls/) · [Method, pins and offline replay](docs/paired-controls/README.md). Partial coverage; separate from the seven-category comparison.
 
-[Seven-category Hermes capability comparison](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/) · Frontier cloud and standalone RTX 3090 models, matched task scores and timing.
+[Seven-category Hermes capability comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/) · Frontier cloud and standalone RTX 3090 models, matched task scores and timing.
 
 Benchmark results and reproducible setup for two M5 Pro MacBook Pros with 48 GiB of unified memory each, tested independently and over Thunderbolt 5 RDMA.
 
-[Browse the sortable benchmark tables on GitHub Pages](https://marslauncher.github.io/mac-hermes-local-ai/) · [Master context comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison) · [Model catalog](https://marslauncher.github.io/mac-hermes-local-ai/#models)
+[Browse the sortable benchmark tables on GitHub Pages](https://marslauncher.github.io/hermes-local-ai-benchmarking/) · [Master context comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison) · [Model catalog](https://marslauncher.github.io/hermes-local-ai-benchmarking/#models)
 
 [Reasoning modes](#qwen4-reasoning-modes-in-hermes) · [Runtime and checkpoint comparisons](#qwen4-runtime-and-checkpoint-comparisons) · [Context scaling](#standalone-context-scaling) · [NVFP4](#qwen4-nvfp4-at-512k-and-1m) · [Paired inference](#paired-inference-over-thunderbolt-5) · [SSD offload](#ssd-expert-offload) · [Setup](#standalone-setup)
 
 [New inference upgrade benchmarks](docs/inference-watch.md) · [Optimization source sweep and tests](docs/optimization-paths.md) · [RTX 3090 placement and macOS optimization](docs/windows-placement-and-mac-optimization.md)
 
-[Architecture sweep and pinned trial queue](https://marslauncher.github.io/mac-hermes-local-ai/#architecture-sweep) · [Research and measured receipts](docs/architecture-sweep.md) · [Fleet benchmarks](https://marslauncher.github.io/mac-hermes-local-ai/#fleet) · [Source update table](https://marslauncher.github.io/mac-hermes-local-ai/source-watch/) · [Network dashboard lab](https://marslauncher.github.io/mac-hermes-local-ai/fleet-dashboard/)
+[Architecture sweep and pinned trial queue](https://marslauncher.github.io/hermes-local-ai-benchmarking/#architecture-sweep) · [Research and measured receipts](docs/architecture-sweep.md) · [Fleet benchmarks](https://marslauncher.github.io/hermes-local-ai-benchmarking/#fleet) · [Source update table](https://marslauncher.github.io/hermes-local-ai-benchmarking/source-watch/) · [Network dashboard lab](https://marslauncher.github.io/hermes-local-ai-benchmarking/fleet-dashboard/)
 
 ## Benchmark comparisons
 
@@ -107,7 +107,7 @@ NVFP4 reduced target KV page size by 42%. MLX reduced planned fixed runtime memo
 
 ### Paired inference over Thunderbolt 5
 
-**Dual Thunderbolt 5 transport (December 18):** strict MLX/JACCL 0.33.0 recorded 16.46 GB/s forward and 16.36 GB/s reverse at 16 MiB, +84.73% and +82.27% versus the faster matched single-cable controls. [Dual-link comparison and methodology](https://marslauncher.github.io/mac-hermes-local-ai/dual-tb5/) · [Raw samples from both ranks](results/dual-tb5-2026-12-18/receipt.json). The test measured transport throughput.
+**Dual Thunderbolt 5 transport (December 18):** strict MLX/JACCL 0.33.0 recorded 16.46 GB/s forward and 16.36 GB/s reverse at 16 MiB, +84.73% and +82.27% versus the faster matched single-cable controls. [Dual-link comparison and methodology](https://marslauncher.github.io/hermes-local-ai-benchmarking/dual-tb5/) · [Raw samples from both ranks](results/dual-tb5-2026-12-18/receipt.json). The test measured transport throughput.
 
 | Ornith 122B sharding | Median decode (tok/s)<br>~420 input tokens | Median decode (tok/s)<br>~2,800 input tokens | Median decode (tok/s)<br>~9,750 input tokens |
 |---|---:|---:|---:|

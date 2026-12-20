@@ -4,7 +4,7 @@
   const live = new URLSearchParams(location.search).get("mode") === "live";
   if (live && location.hostname === "127.0.0.1") {
     // The optional loopback collector serves this page and its assets only.
-    document.body.dataset.siteRoot = "https://marslauncher.github.io/mac-hermes-local-ai/";
+    document.body.dataset.siteRoot = "https://marslauncher.github.io/hermes-local-ai-benchmarking/";
     document.body.dataset.siteCurrentHref = `${location.origin}${location.pathname}${location.search}`;
   }
   const $ = id => document.getElementById(id);

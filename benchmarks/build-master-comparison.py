@@ -10,7 +10,7 @@ from statistics import median
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs/assets/master-comparison.json"
-GITHUB = "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main"
+GITHUB = "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main"
 INTRO = (
     "Compare decode throughput by measured input size. Filter to one workload for "
     "like-for-like comparisons. Column labels are approximate input tiers. Each cell "

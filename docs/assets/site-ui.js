@@ -293,7 +293,7 @@
     start.append(navToggle, brand);
     const actions = make('div', 'site-header-actions');
     const repository = make('a', 'site-repository-button');
-    repository.href = 'https://github.com/Marslauncher/mac-hermes-local-ai';
+    repository.href = 'https://github.com/Marslauncher/hermes-local-ai-benchmarking';
     repository.setAttribute('aria-label', 'GitHub repository');
     repository.title = 'GitHub repository';
     repository.append(make('span', 'site-repository-label', 'GitHub'), icon('external'));

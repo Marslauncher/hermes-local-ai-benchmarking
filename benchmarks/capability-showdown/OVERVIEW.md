@@ -1,6 +1,6 @@
 # Hermes capability comparison
 
-[Live comparison and model cards](https://marslauncher.github.io/mac-hermes-local-ai/capability-showdown/)
+[Live comparison and model cards](https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/)
 
 The shared suite evaluates coding, agentic work, web research, troubleshooting, image design, dashboard design and parametric object design. A model must work through the real Hermes Agent harness in an isolated case directory. Use the provided prompt and fixtures unchanged. The cloud baselines use the exact GPT-6.3 Astra and Claude Fable 5.2 identifiers with requested Medium effort. Subsequent standalone RTX 3090 and Apple Silicon runs use the same prompts, tools and grading, with requested and effective reasoning recorded separately. Each model has fresh case directories and separate sessions. Hardware platform and host are recorded for each model route. A single checkpoint family may appear in both Windows and macOS rows using distinct model IDs and actual runtime measurements. The published inputs are synthetic, and real networks are never used for the lab dashboard or fleet simulation.
 

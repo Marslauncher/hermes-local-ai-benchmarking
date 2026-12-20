@@ -10,7 +10,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 const chrome = process.env.PAGES_QA_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const site = resolve(process.argv[2] ?? "outputs/public-repo/docs");
 const outputDirectory = resolve(process.argv[3] ?? "work/pages-qa");
-const mount = "/mac-hermes-local-ai/";
+const mount = "/hermes-local-ai-benchmarking/";
 const documentRoot = resolve(site, "..");
 const modelData=JSON.parse(await readFile(join(site,'data.json'),'utf8')).models;
 const expectedModels=modelData.length;
@@ -87,7 +87,7 @@ async function navigate(width, height, mobile) {
     h1: document.querySelector("h1")?.textContent.trim(),
     headings: [...document.querySelectorAll("main h2, main h3")].slice(0, 8).map(h => h.textContent.trim()),
     visibleTables: [...document.querySelectorAll("main table")].filter(t => t.getClientRects().length).length,
-    githubEvidenceLinks: [...document.links].filter(a => a.href.includes("github.com/Marslauncher/mac-hermes-local-ai")).length
+    githubEvidenceLinks: [...document.links].filter(a => a.href.includes("github.com/Marslauncher/hermes-local-ai-benchmarking")).length
   }))()`);
 }
 

@@ -1,6 +1,6 @@
 # Master context comparison
 
-The [master table](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison) shows the recorded decode rate in tokens per second, the actual prompt size, and the number of samples contributing to each cell. Context labels identify the benchmark tiers. The token counts under each rate show what the model actually processed. The **Varied input** column holds workload aggregates that spanned several requests or lack recorded input counts.
+The [master table](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison) shows the recorded decode rate in tokens per second, the actual prompt size, and the number of samples contributing to each cell. Context labels identify the benchmark tiers. The token counts under each rate show what the model actually processed. The **Varied input** column holds workload aggregates that spanned several requests or lack recorded input counts.
 
 ## Matched workloads
 
@@ -18,7 +18,7 @@ Laya’s local routing test reports classification accuracy and latency. The hos
 
 ## Repository coding workload
 
-[Open the matched repository coding results](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/repo-context).
+[Open the matched repository coding results](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/repo-context).
 
 The client sends the same inventory import bug fix to each local model through its chat API. The prompt includes the function to repair, the data contract, and an acceptance example. To grow the context, the driver adds synthetic Python source files, tests, and operational notes around those three parts. This exercises a repository-editing workload with reproducible inputs.
 
@@ -53,7 +53,7 @@ python3 benchmarks/long-context/splash-context-bench.py benchmark-runs/swift-con
   --model-revision 660ec6cb76afef682697c24d03c331ee2d9c0d05
 ```
 
-[Native Hermes coding comparison](qwen4-nvfp4-and-swift.md#swift-hermes-coding-results) · [Swift checkpoint files](https://marslauncher.github.io/mac-hermes-local-ai/#models/qwen4-swift-gguf)
+[Native Hermes coding comparison](qwen4-nvfp4-and-swift.md#swift-hermes-coding-results) · [Swift checkpoint files](https://marslauncher.github.io/hermes-local-ai-benchmarking/#models/qwen4-swift-gguf)
 
 ## Paired repository coding runs
 

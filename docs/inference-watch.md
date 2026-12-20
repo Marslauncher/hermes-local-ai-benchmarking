@@ -40,7 +40,7 @@ The two arms used fresh prefixes and three measured samples per input tier. The 
 | Medium | 2,824 / 2,821 | 226.77 | **258.04** | +13.8% | 1.117 | 1.105 |
 | Long | 9,753 / 9,756 | 202.28 | **245.21** | +21.2% | 3.907 | 3.835 |
 
-The earlier published Mac B 512K control recorded 250.31, 211.84, and 226.19 tok/s. Ora exceeded those values by **21.0%, 21.8%, and 8.4%**, respectively. In the fresh comparison, total time for a cold 128-output-token request fell by 15.8%, 4.9%, and 3.6%. Splash's fixed runtime memory plan dropped from 25.17 GiB to 17.50 GiB, a 30.5% reduction. This is the runtime's fixed allocation estimate. [Fresh Mac B control samples](../results/inference-watch/mac-b-stock-ora-ab-shared-code.json) · [Ora samples](../results/inference-watch/mac-b-ora-ora-ab-shared-code.json) · [Earlier control](../results/long-context/worker-throughput.json) · [Sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/ora-quant)
+The earlier published Mac B 512K control recorded 250.31, 211.84, and 226.19 tok/s. Ora exceeded those values by **21.0%, 21.8%, and 8.4%**, respectively. In the fresh comparison, total time for a cold 128-output-token request fell by 15.8%, 4.9%, and 3.6%. Splash's fixed runtime memory plan dropped from 25.17 GiB to 17.50 GiB, a 30.5% reduction. This is the runtime's fixed allocation estimate. [Fresh Mac B control samples](../results/inference-watch/mac-b-stock-ora-ab-shared-code.json) · [Ora samples](../results/inference-watch/mac-b-ora-ora-ab-shared-code.json) · [Earlier control](../results/long-context/worker-throughput.json) · [Sortable comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/ora-quant)
 
 ### Native Hermes Low fixture results
 
@@ -115,7 +115,7 @@ The standalone ledger test used the same Mac B, growing software-project ledger,
 | 512K | 498,041 / 498,041 | 116.49 | 112.30 | −3.6 | 6/6 | 6/6 | 147.464 / 0.511 |
 | 1M | 996,109 / 996,109 | 99.23 | 104.96 | +5.8 | 3/6 | 3/6 | 368.569 / 1.056 |
 
-**512K remained the largest tier with complete recall.** The growing 512K Ora request reused 245,760 tokens against 124,384 for stock. At 1M it reused 495,616 against 248,928. The warm comparison at each of those tiers reused the same token count on both runs. Treat the growing first-token differences as observations under the recorded cache states. No active KV spill was recorded, and the standard 512K Hermes service passed readiness after the sweep. [Ora raw results](../results/inference-watch/mac-b-ora-int8-context.json) · [Cache reuse, timing, and memory summary](../results/inference-watch/mac-b-ora-int8-context-comparison.json) · [Sortable ledger comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-sweep)
+**512K remained the largest tier with complete recall.** The growing 512K Ora request reused 245,760 tokens against 124,384 for stock. At 1M it reused 495,616 against 248,928. The warm comparison at each of those tiers reused the same token count on both runs. Treat the growing first-token differences as observations under the recorded cache states. No active KV spill was recorded, and the standard 512K Hermes service passed readiness after the sweep. [Ora raw results](../results/inference-watch/mac-b-ora-int8-context.json) · [Cache reuse, timing, and memory summary](../results/inference-watch/mac-b-ora-int8-context-comparison.json) · [Sortable ledger comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/splash-sweep)
 
 ## Flint v1.1 standalone qualification
 
@@ -127,7 +127,7 @@ Flint v1.1 UD-Q4_K_XL at `3a53d35c54c9cc25c24d535df4d262e10ab04b33` loaded on Ma
 | Medium | 2,466 | 0.732 | 152.39 | 1.562 | 3 |
 | Long | 8,572 | 2.598 | 160.69 | 3.388 | 3 |
 
-Each request used a fresh prefix and a 128-output-token budget. A separate 8,546-input-token fixture asked for an exact identifier with a 48-output-token budget. Flint failed that recall check, so the run stopped before the planned fresh stock control, native Hermes trials, and larger contexts. The stock 512K production endpoint passed readiness after restoration. [Raw throughput and recall](../results/inference-watch/mac-b-flint-ab-shared-code.json) · [Qualification receipt](../results/inference-watch/mac-b-flint-qualification.json) · [Shared fixture driver](../scripts/mac-ai-bench.py) · [Sortable qualification results](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/flint-qualification)
+Each request used a fresh prefix and a 128-output-token budget. A separate 8,546-input-token fixture asked for an exact identifier with a 48-output-token budget. Flint failed that recall check, so the run stopped before the planned fresh stock control, native Hermes trials, and larger contexts. The stock 512K production endpoint passed readiness after restoration. [Raw throughput and recall](../results/inference-watch/mac-b-flint-ab-shared-code.json) · [Qualification receipt](../results/inference-watch/mac-b-flint-qualification.json) · [Shared fixture driver](../scripts/mac-ai-bench.py) · [Sortable qualification results](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/flint-qualification)
 
 ## Splash 1.8.1 versus 1.8.0 on Mac A
 
@@ -137,7 +137,7 @@ The tested `splash-1.8.1-arm64-macos26.tar.gz` archive had SHA-256 `a0870c23da7f
 
 ### Matched Qwen4 runtime throughput
 
-The shared-code fixture uses 8, 65, and 230 Python functions. Both releases ran three cold requests per tier with thinking off and up to 128 output tokens. All measured requests reported zero cached input tokens. The input counts differ slightly because each request uses a fresh label. [Shared fixture driver](../scripts/mac-ai-bench.py) · [1.8.0 samples](../results/inference-watch/mac-a-splash-1.8.0-shared-code.json) · [1.8.1 samples](../results/inference-watch/mac-a-splash-1.8.1-shared-code.json) · [Sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-181-runtime)
+The shared-code fixture uses 8, 65, and 230 Python functions. Both releases ran three cold requests per tier with thinking off and up to 128 output tokens. All measured requests reported zero cached input tokens. The input counts differ slightly because each request uses a fresh label. [Shared fixture driver](../scripts/mac-ai-bench.py) · [1.8.0 samples](../results/inference-watch/mac-a-splash-1.8.0-shared-code.json) · [1.8.1 samples](../results/inference-watch/mac-a-splash-1.8.1-shared-code.json) · [Sortable comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/splash-181-runtime)
 
 | Workload | Median input, 1.8.0 / 1.8.1 (tokens) | 1.8.0 decode (tok/s) | 1.8.1 decode (tok/s) | Decode change (%) | 1.8.0 first token (s) | 1.8.1 first token (s) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -178,7 +178,7 @@ Each release used the same synthetic project ledger, temperature 0, seed 321, th
 | 128K | 124,490 | 111.30 | 117.82 | 52.094 | 52.311 |
 | 256K | 249,007 | 109.93 | 114.77 | 111.858 | 111.621 |
 
-All cold requests reported zero cached tokens and recalled all three identifiers. Cold first-token latency stayed within 0.5% across the releases. [Per-request results](../results/inference-watch/mac-a-splash-181-vs-180-ledger.json) · [Sortable cold comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-181-ledger-cold)
+All cold requests reported zero cached tokens and recalled all three identifiers. Cold first-token latency stayed within 0.5% across the releases. [Per-request results](../results/inference-watch/mac-a-splash-181-vs-180-ledger.json) · [Sortable cold comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/splash-181-ledger-cold)
 
 #### Warm ledger follow-ups
 
@@ -188,7 +188,7 @@ All cold requests reported zero cached tokens and recalled all three identifiers
 | 128K | 124,489 | 118,784 | 120.25 | 119.60 | 2.679 | 2.677 |
 | 256K | 249,006 | 248,992 | 86.26 | 101.88 | 0.216 | 0.214 |
 
-All warm requests recalled all three identifiers. The 64K and 256K warm decode gains versus the fresh control were 12.1% and 18.1% in these single observations. The earlier stock sweep at a 1M serving cap reached 130.95 tok/s on the 256K follow-up with the same actual input and cache counts. The warm numbers need matched repeats to establish a release-level gain. [Per-request results](../results/inference-watch/mac-a-splash-181-vs-180-ledger.json) · [Earlier 1M-cap stock sweep](../results/long-context/primary-int8.json) · [Sortable warm comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-181-ledger-warm)
+All warm requests recalled all three identifiers. The 64K and 256K warm decode gains versus the fresh control were 12.1% and 18.1% in these single observations. The earlier stock sweep at a 1M serving cap reached 130.95 tok/s on the 256K follow-up with the same actual input and cache counts. The warm numbers need matched repeats to establish a release-level gain. [Per-request results](../results/inference-watch/mac-a-splash-181-vs-180-ledger.json) · [Earlier 1M-cap stock sweep](../results/long-context/primary-int8.json) · [Sortable warm comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/splash-181-ledger-warm)
 
 ### Splash release ledger at 512K and 1M
 
@@ -212,7 +212,7 @@ for window in (524_288, 1_048_576):
     warm_result = ledger.stream(base, warm, markers, "warm ledger")
 ```
 
-The recall score counts full marker strings in the reply. Marker order and checklist quality are outside this score. Both 512K requests per runtime use the same cap and calibrated input size. The 1.8.1 cold 1M request was calibrated at 996,109 tokens and stopped during prefill after two memory-pressure warnings. The system reported 8% free memory at the first warning. The production 524,288-token endpoint resumed. The stock control then repeated the measured 512K tier. A fresh 1M stock request was deferred for this run. [512K and 1M receipts](../results/inference-watch/mac-a-splash-181-vs-180-ledger-1m.json) · [Cold comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-181-ledger-1m-cold) · [Warm comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-181-ledger-1m-warm)
+The recall score counts full marker strings in the reply. Marker order and checklist quality are outside this score. Both 512K requests per runtime use the same cap and calibrated input size. The 1.8.1 cold 1M request was calibrated at 996,109 tokens and stopped during prefill after two memory-pressure warnings. The system reported 8% free memory at the first warning. The production 524,288-token endpoint resumed. The stock control then repeated the measured 512K tier. A fresh 1M stock request was deferred for this run. [512K and 1M receipts](../results/inference-watch/mac-a-splash-181-vs-180-ledger-1m.json) · [Cold comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/splash-181-ledger-1m-cold) · [Warm comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/splash-181-ledger-1m-warm)
 
 #### Measured 512K ledger requests at the 1M serving cap
 
@@ -238,7 +238,7 @@ Mac B independently repeated the release comparison using the same stock GGUF, I
 
 ### Matched Qwen4 runtime throughput on Mac B
 
-Each release ran three shared-code requests per tier with a 128-output-token budget and fresh prefixes. Both passed the separate exact identifier recall fixture. The 1.8.1 medium and long decode gains were 13.0% and 16.7% over the fresh stock 1.8.0 control. The earlier Mac B Ora comparison recorded 302.80, 258.04 and 245.21 tok/s at these tiers with a different quant and the same shared-code fixture. [1.8.0 samples](../results/inference-watch/mac-b-splash-1.8.0-shared-code.json) · [1.8.1 samples](../results/inference-watch/mac-b-splash-1.8.1-shared-code.json) · [Earlier Ora measurements](#ora-35-bpw-on-mac-b) · [Sortable release comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-181-runtime-mac-b)
+Each release ran three shared-code requests per tier with a 128-output-token budget and fresh prefixes. Both passed the separate exact identifier recall fixture. The 1.8.1 medium and long decode gains were 13.0% and 16.7% over the fresh stock 1.8.0 control. The earlier Mac B Ora comparison recorded 302.80, 258.04 and 245.21 tok/s at these tiers with a different quant and the same shared-code fixture. [1.8.0 samples](../results/inference-watch/mac-b-splash-1.8.0-shared-code.json) · [1.8.1 samples](../results/inference-watch/mac-b-splash-1.8.1-shared-code.json) · [Earlier Ora measurements](#ora-35-bpw-on-mac-b) · [Sortable release comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/splash-181-runtime-mac-b)
 
 | Workload | Median input, 1.8.0 / 1.8.1 (tokens) | 1.8.0 decode (tok/s) | 1.8.1 decode (tok/s) | Decode change (%) | 1.8.0 first token (s) | 1.8.1 first token (s) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -287,7 +287,7 @@ qwg serve ./target --host 127.0.0.1 --port 18460 \
 
 ### Qwegn 64K-cap shared-code throughput
 
-Three cold samples per workload used unique cache salts and up to 128 generated tokens. All three arms passed the separate exact-identifier recall fixture. Qwegn v0.53.0 improved decode 22.4%, 43.5%, and 42.0% over v0.52.1 at the short, medium, and long tiers. The fresh 64K Splash control decoded faster at every tier. [Per-request results](../results/inference-watch/mac-a-qwegn-qwp-ab.json) · [Sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/qwegn-64k-cap)
+Three cold samples per workload used unique cache salts and up to 128 generated tokens. All three arms passed the separate exact-identifier recall fixture. Qwegn v0.53.0 improved decode 22.4%, 43.5%, and 42.0% over v0.52.1 at the short, medium, and long tiers. The fresh 64K Splash control decoded faster at every tier. [Per-request results](../results/inference-watch/mac-a-qwegn-qwp-ab.json) · [Sortable comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/qwegn-64k-cap)
 
 | Workload | Median input, 0.52.1 / 0.53.0 / Splash (tokens) | Qwegn 0.52.1 decode (tok/s) | Qwegn 0.53.0 decode (tok/s) | Splash 1.8.0 decode (tok/s) | First token, 0.52.1 / 0.53.0 / Splash (s) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -353,7 +353,7 @@ The evening comparison used the same pinned target and draft for Qwegn 0.54.1 an
 | Qwegn 0.54.1 | Warm | 31,132 | 30,976 | 0.510 | 110.17 | 2.303 | 3/3 |
 | Qwegn 0.53.0 | Warm | 31,132 | 30,976 | 0.304 | 126.19 | 1.969 | 3/3 |
 
-Across these single samples, 0.54.1 decoded 2.26% faster cold and 12.70% slower warm. The earlier 64K stop remains a separate context result. [Cold comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/qwegn-ledger-32k-cold) · [Warm comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/qwegn-ledger-32k-warm)
+Across these single samples, 0.54.1 decoded 2.26% faster cold and 12.70% slower warm. The earlier 64K stop remains a separate context result. [Cold comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/qwegn-ledger-32k-cold) · [Warm comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/qwegn-ledger-32k-warm)
 
 ### Qwegn 0.54.2 runtime comparison at 32K
 
@@ -387,7 +387,7 @@ The standalone test used LuceLoop 26B Fast UD-Q8_K_XL with the Inco Inkling 2 Mi
 
 ### LuceLoop cold shared-code results
 
-Three fresh requests per tier had explicitly zero cached tokens and a 128-output-token budget. The draft accepted 838 of 2,304 proposals across these nine samples, or 36.37%. Splash reported 19.98 GiB of planned fixed runtime memory. LuceLoop failed the separate exact-identifier recall fixture. [Samples and memory plan](../results/inference-watch/mac-b-luceloop-fast-ab.json) · [Sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/luceloop-qualification)
+Three fresh requests per tier had explicitly zero cached tokens and a 128-output-token budget. The draft accepted 838 of 2,304 proposals across these nine samples, or 36.37%. Splash reported 19.98 GiB of planned fixed runtime memory. LuceLoop failed the separate exact-identifier recall fixture. [Samples and memory plan](../results/inference-watch/mac-b-luceloop-fast-ab.json) · [Sortable comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/luceloop-qualification)
 
 | Workload | Median input (tokens) | Median first streamed token (s) | Median decode (tok/s) | Median wall time (s) | Samples (count) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -429,7 +429,7 @@ The initial candidate is Qwen4-35B-A3B EXL3 v2 at 2.5 bits per routed expert wei
 
 The isolated CPU-side preparation uses CPython 3.11.15, ExLlamaV3 1.7.1 at source revision `0ae901ba08387d3b5d4237af0bd2d798ad75d22c`, the official CUDA 12.8 PyTorch 2.10.0 Windows wheel, and Triton for Windows 3.6.0.post26. The host reported driver 621.01 and compute capability 8.6. The wheel lock records the SHA-256 of each package. The model downloader verifies the three large safetensors files and verifies other data files against LFS hashes or the pinned Git object. Files from the model card that execute Python are outside this test. [ExLlamaV3 release files](https://github.com/turboderp-org/exllamav3/releases/tag/v1.7.1) · [PyTorch CUDA 12.8 package index](https://download.pytorch.org/whl/cu128/torch/) · [Triton compatibility](https://github.com/triton-lang/triton-windows/blob/readme/README.md) · [Pinned Triton wheel](https://pypi.org/project/triton-windows/3.6.0.post26/)
 
-The two arms use separate native ExLlamaV3 processes, one active request at a time, Q8 KV, the Engram table in host RAM, an empty starting context, deterministic greedy decoding with Qwen4 reasoning off, and the same three synthetic shared-code prompt sizes with three samples each. The second process enables the embedded MTP draft with two proposals. The native runner records streamed first-token latency, engine decode throughput, work time, generated and cached token counts, acceptance and rejection counts, and exact-text recall. It requires both the model verification marker and dedicated RTX 3090 availability. Native generation is an isolated runtime measurement. Hermes tool calls and delegation would require a separate validated serving and harness run. [Native ExLlamaV3 generator implementation](https://github.com/turboderp-org/exllamav3/blob/0ae901ba08387d3b5d4237af0bd2d798ad75d22c/exllamav3/generator/generator.py) · [Shared-code fixture](https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/scripts/mac-ai-bench.py)
+The two arms use separate native ExLlamaV3 processes, one active request at a time, Q8 KV, the Engram table in host RAM, an empty starting context, deterministic greedy decoding with Qwen4 reasoning off, and the same three synthetic shared-code prompt sizes with three samples each. The second process enables the embedded MTP draft with two proposals. The native runner records streamed first-token latency, engine decode throughput, work time, generated and cached token counts, acceptance and rejection counts, and exact-text recall. It requires both the model verification marker and dedicated RTX 3090 availability. Native generation is an isolated runtime measurement. Hermes tool calls and delegation would require a separate validated serving and harness run. [Native ExLlamaV3 generator implementation](https://github.com/turboderp-org/exllamav3/blob/0ae901ba08387d3b5d4237af0bd2d798ad75d22c/exllamav3/generator/generator.py) · [Shared-code fixture](https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/scripts/mac-ai-bench.py)
 
 ## Setup verification
 
@@ -451,7 +451,7 @@ Peak GPU memory allocated by PyTorch was 12.61 GiB plain and 13.10 GiB with MTP2
 
 #### Reproducing the native comparison
 
-Use CPython 3.11 and a dedicated environment on Windows. Install the pinned CUDA 12.8 wheels from the [dependency lock](../benchmarks/windows/exl3-v2.requirements.lock). Stage the target and generate its verification marker using the [checkpoint verifier](../benchmarks/windows/prepare-exl3-v2.py). The [optional ranged downloader](../benchmarks/windows/fetch-ranges.py) can resume large Xet files through `HERMES_EXL3_RANGE_HELPER`. Run the same [native driver](../benchmarks/windows/bench-exl3-v2.py) once per drafting mode after checking device headroom. Keep the one-slot 16,384-token context, host Engram storage, Q8 KV and sampling settings fixed. The [sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/windows-exl3-v2-mtp) groups both arms.
+Use CPython 3.11 and a dedicated environment on Windows. Install the pinned CUDA 12.8 wheels from the [dependency lock](../benchmarks/windows/exl3-v2.requirements.lock). Stage the target and generate its verification marker using the [checkpoint verifier](../benchmarks/windows/prepare-exl3-v2.py). The [optional ranged downloader](../benchmarks/windows/fetch-ranges.py) can resume large Xet files through `HERMES_EXL3_RANGE_HELPER`. Run the same [native driver](../benchmarks/windows/bench-exl3-v2.py) once per drafting mode after checking device headroom. Keep the one-slot 16,384-token context, host Engram storage, Q8 KV and sampling settings fixed. The [sortable comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/windows-exl3-v2-mtp) groups both arms.
 
 ### Qwen4 and SelfForge GGUF at 16K
 
@@ -463,7 +463,7 @@ Both Windows 3090 A runs used a 16,384-token window, Q8_0 KV, the same prompt an
 | Medium | 2,811 | 59.24 | 62.33 | 6.198 | 6.998 | 8.358 | 9.033 |
 | Long | 9,741 | 58.59 | 61.56 | 19.037 | 21.818 | 21.176 | 23.865 |
 
-Both arms passed exact recall with 9,720 input tokens and returned a correct result from the typed tool round trip. SelfForge used more host memory and finished the requests later at all three tiers. The GPU expert cache was faster in the separate Windows 3090 A experiment. Stock Qwen4 reached 89.48, 87.49, and 89.25 tok/s with the 8 GiB host-scheduled cache. SelfForge reached 87.78 and 89.91 tok/s in the first two tiers, then the host memory guard stopped it before the long tier. [Matched samples](../results/inference-watch/windows-a-gguf-16k-resident-experts.json) · [Expert-cache samples](../results/inference-watch/windows-a-gguf-16k-host-scheduled-cache.json) · [Sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/windows-gguf-16k)
+Both arms passed exact recall with 9,720 input tokens and returned a correct result from the typed tool round trip. SelfForge used more host memory and finished the requests later at all three tiers. The GPU expert cache was faster in the separate Windows 3090 A experiment. Stock Qwen4 reached 89.48, 87.49, and 89.25 tok/s with the 8 GiB host-scheduled cache. SelfForge reached 87.78 and 89.91 tok/s in the first two tiers, then the host memory guard stopped it before the long tier. [Matched samples](../results/inference-watch/windows-a-gguf-16k-resident-experts.json) · [Expert-cache samples](../results/inference-watch/windows-a-gguf-16k-host-scheduled-cache.json) · [Sortable comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/windows-gguf-16k)
 
 On Windows 3090 B, SelfForge passed exact recall and the typed tool round trip with all three CUDA placement configurations below. Stock Qwen4 stopped at CUDA synchronization during all three configurations, after at least two shared-code samples in each. Its uncompleted tiers have no matched comparison.
 
@@ -481,9 +481,9 @@ Use Windows with Python 3.14, curl, and an NVIDIA driver that supports the pinne
 
 | Repository fixture at the tested revision | Local filename |
 | --- | --- |
-| [Shared-code fixture](https://github.com/Marslauncher/mac-hermes-local-ai/blob/4d1ab5d3f7e74cab302b1aef686dac88de37f9d3/scripts/mac-ai-bench.py) | `public-shared-code.py` |
-| [Repository coding fixture](https://github.com/Marslauncher/mac-hermes-local-ai/blob/4d1ab5d3f7e74cab302b1aef686dac88de37f9d3/benchmarks/bench-repo-context.py) | `public-repo-context.py` |
-| [Cold and warm ledger](https://github.com/Marslauncher/mac-hermes-local-ai/blob/4d1ab5d3f7e74cab302b1aef686dac88de37f9d3/benchmarks/long-context/splash-context-bench.py) | `public-context-ledger.py` |
+| [Shared-code fixture](https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/4d1ab5d3f7e74cab302b1aef686dac88de37f9d3/scripts/mac-ai-bench.py) | `public-shared-code.py` |
+| [Repository coding fixture](https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/4d1ab5d3f7e74cab302b1aef686dac88de37f9d3/benchmarks/bench-repo-context.py) | `public-repo-context.py` |
+| [Cold and warm ledger](https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/4d1ab5d3f7e74cab302b1aef686dac88de37f9d3/benchmarks/long-context/splash-context-bench.py) | `public-context-ledger.py` |
 
 From the benchmark directory, run these separately on each host. The admission checks record host and GPU headroom before each arm.
 
@@ -502,7 +502,7 @@ Windows 3090 A ran the same two checkpoints at a 65,536-token configured cap, us
 | 10K | 9,169 | 9,167 | 48.66 | 61.27 | 25.876 | 28.152 | 33.807 | 34.403 |
 | 64K | 58,966 | 58,965 | 48.08 | 58.77 | 146.525 | 163.187 | 154.573 | 169.689 |
 
-SelfForge decoded 22–27% faster across these repository tiers. The first-token wait rose at all three tiers, and total time was lower at 3K and higher at 10K and 64K. This workload measures repository retrieval and a requested function signature, with separate evidence needed for broader agent coding performance. [Sortable repository comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/windows-gguf-repo-64k)
+SelfForge decoded 22–27% faster across these repository tiers. The first-token wait rose at all three tiers, and total time was lower at 3K and higher at 10K and 64K. This workload measures repository retrieval and a requested function signature, with separate evidence needed for broader agent coding performance. [Sortable repository comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/windows-gguf-repo-64k)
 
 #### Cold and warm ledger
 
@@ -517,7 +517,7 @@ Each model ran a fresh request and an edited follow-up with 192 generated tokens
 
 ### RTX 3090 repository prompts at 128K
 
-Windows 3090 A completed both previously pinned llama.cpp b13265 CUDA 12.4 runs at a 131,072-token cap. Both used Q8 KV, 26 CPU-expert layers, no expert cache, reasoning off, and three fresh requests per tier with a 384-token output cap. Each checkpoint passed all 12 repository checks. The controls and candidate used their exact previously staged weights, and both private runs restored available GPU memory after teardown. [Repository receipts](../results/inference-watch/windows-a-gguf-128k-repository.json) · [Sortable 128K comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/windows-gguf-repo-128k)
+Windows 3090 A completed both previously pinned llama.cpp b13265 CUDA 12.4 runs at a 131,072-token cap. Both used Q8 KV, 26 CPU-expert layers, no expert cache, reasoning off, and three fresh requests per tier with a 384-token output cap. Each checkpoint passed all 12 repository checks. The controls and candidate used their exact previously staged weights, and both private runs restored available GPU memory after teardown. [Repository receipts](../results/inference-watch/windows-a-gguf-128k-repository.json) · [Sortable 128K comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/windows-gguf-repo-128k)
 
 | Nominal tier | Qwen4 input (tokens) | SelfForge input (tokens) | Qwen4 decode (tok/s) | SelfForge decode (tok/s) | Qwen4 first token (s) | SelfForge first token (s) | Qwen4 wall time (s) | SelfForge wall time (s) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -549,7 +549,7 @@ Each tier ran three fresh requests with 128 output tokens per request and zero c
 | Medium | 2,811 | 5.304 | 533.30 | 27.21 | 9.933 | 3 |
 | Long | 9,741 | 14.682 | 667.10 | 37.93 | 18.105 | 3 |
 
-The measured context range reaches 9,741 input tokens. The 1M context claim and publisher 5090 numbers require separate validation. Reproduce the Windows request sequence with the [16K configuration template](../benchmarks/windows/liqdmetal.sm86.spec2-16k.template.json), [artifact manifest](../benchmarks/windows/sm86-artifact-manifest.json) and [fixture driver](../benchmarks/windows/bench-liqdmetal-16k.py). The [pinned HTTP wrapper](https://github.com/Niko1221/Strata/tree/68d642db54d4e41054f74ff09d9d173dbcaa446d/terminal/serve) opens a private localhost listener. [Sortable result](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/windows-strata-16k)
+The measured context range reaches 9,741 input tokens. The 1M context claim and publisher 5090 numbers require separate validation. Reproduce the Windows request sequence with the [16K configuration template](../benchmarks/windows/liqdmetal.sm86.spec2-16k.template.json), [artifact manifest](../benchmarks/windows/sm86-artifact-manifest.json) and [fixture driver](../benchmarks/windows/bench-liqdmetal-16k.py). The [pinned HTTP wrapper](https://github.com/Niko1221/Strata/tree/68d642db54d4e41054f74ff09d9d173dbcaa446d/terminal/serve) opens a private localhost listener. [Sortable result](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/windows-strata-16k)
 
 ### Strata Compact v3 on RTX 3090
 
@@ -563,7 +563,7 @@ The official Compact v3 QAT pack and its PLE table and tokenizer occupied 26,796
 
 All nine requests generated 128 tokens and reported zero cached input. Exact recall passed at 9,720 cold input tokens and the typed tool returned the expected result. Peak sampled GPU usage was 14,875 MiB, with 1,299 MiB in use before the test. Available VRAM returned to 23,027 MiB after the private listener closed. [Per-request metrics and teardown](../results/inference-watch/windows-b-strata-compact-v3-16k.json)
 
-Compact had 2.89–4.08× the median decode rate of the Liqdmetal configuration with the same host and shared-code prompts. The checkpoint layout, expert placement and native executable all differ between those stacks. The measurements cover direct generation, exact recall and a typed tool round trip. [Sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/windows-strata-16k) · [Pinned artifact manifest](../benchmarks/windows/sm86-artifact-manifest.json) · [Configuration template](../benchmarks/windows/compact-v3.sm86.template.json) · [Shared-code driver](../benchmarks/windows/bench-strata-16k.py)
+Compact had 2.89–4.08× the median decode rate of the Liqdmetal configuration with the same host and shared-code prompts. The checkpoint layout, expert placement and native executable all differ between those stacks. The measurements cover direct generation, exact recall and a typed tool round trip. [Sortable comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/windows-strata-16k) · [Pinned artifact manifest](../benchmarks/windows/sm86-artifact-manifest.json) · [Configuration template](../benchmarks/windows/compact-v3.sm86.template.json) · [Shared-code driver](../benchmarks/windows/bench-strata-16k.py)
 
 The 16K route passed direct HTTP testing. Hermes 0.23.6+3019.g5ba2a34 rejected all four native fixture sessions at its 64,000-token agent admission check, before inference or tool calls. Those attempts yielded no coding or delegation score. Native Hermes qualification requires a separate run with a verified server context of at least 64,000 tokens. [Native admission receipts](../results/inference-watch/windows-b-strata-compact-v3-16k-hermes-admission.json)
 
@@ -591,7 +591,7 @@ gmlx loaded the stock Qwen4 UD-Q4_K_XL GGUF with the Unsloth Q4_K_M conversion o
 | 16,384 | Medium | 2,825 | 1.100 | 117.11 | 2.185 | 3/3 |
 | 16,384 | Long | — | — | — | — | 1/3 |
 
-The host memory guard stopped both runs. With smaller runtime and prefix caches at 16K, the first long request completed at 121.81 tok/s on 9,753 input tokens. The guard interrupted the next request. Native Hermes, repository coding and long-context ledger qualification remain unmeasured for this route. The standalone 524,288-token Splash service resumed after each attempt. The comparison shows medians only for tiers with all three requests. [Raw timing, memory and speculation receipts](../results/inference-watch/mac-a-gmlx-0513-qualification.json) · [Sortable comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/gmlx-qualification)
+The host memory guard stopped both runs. With smaller runtime and prefix caches at 16K, the first long request completed at 121.81 tok/s on 9,753 input tokens. The guard interrupted the next request. Native Hermes, repository coding and long-context ledger qualification remain unmeasured for this route. The standalone 524,288-token Splash service resumed after each attempt. The comparison shows medians only for tiers with all three requests. [Raw timing, memory and speculation receipts](../results/inference-watch/mac-a-gmlx-0513-qualification.json) · [Sortable comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/gmlx-qualification)
 
 To reproduce, use the verified gmlx wheel with its headless dependencies in an isolated environment. The 16K run capped the MLX buffer cache at 1.5 GiB, the APC block pool at 384 blocks, and the checkpoint, anchor, and draft sidecar caches at 512, 256, and 128 MiB. The benchmark opens one loopback inference slot, checks production availability and macOS memory pressure, and restores the existing Splash service after the test. [Benchmark driver](../benchmarks/inference-watch/bench-gmlx.py)
 
@@ -776,7 +776,7 @@ The December 19 evening standalone trial (December 20 UTC) used fresh, sequentia
 
 ### Matched shared-code decode and first-token latency
 
-Each release ran three fresh requests per tier with reasoning Off and 128 generated tokens. All 18 requests reported zero cached input tokens and reliable decode samples. Both separate identifier recall checks passed. The prompt lengths vary slightly with the fresh request labels. [Shared fixture driver](../scripts/mac-ai-bench.py) · [Per-request and workflow evidence](../results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json) · [Sortable direct comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-190-expert16-direct)
+Each release ran three fresh requests per tier with reasoning Off and 128 generated tokens. All 18 requests reported zero cached input tokens and reliable decode samples. Both separate identifier recall checks passed. The prompt lengths vary slightly with the fresh request labels. [Shared fixture driver](../scripts/mac-ai-bench.py) · [Per-request and workflow evidence](../results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json) · [Sortable direct comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/splash-190-expert16-direct)
 
 | Workload | Median input, 1.8.2 / 1.9.0 (tokens) | Repeats per release | 1.8.2 decode (tok/s) | 1.9.0 decode (tok/s) | Decode change (%) | 1.8.2 first token (s) | 1.9.0 first token (s) | First-token change (%) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -788,7 +788,7 @@ The fresh matched control yields a 25–41% reduction in first-token latency, al
 
 ### 16K and 64K ledger recall and prefix reuse
 
-Each ledger size has one cold request and one edited warm follow-up per release, with the same actual input counts, cache state and 192 generated tokens. All eight responses recalled all three exact identifiers. The 65,536-token slot remained constant for both input tiers. [Ledger fixture functions](../benchmarks/long-context/splash-context-bench.py) · [Per-request and workflow evidence](../results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json) · [Sortable cold ledger](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-190-expert16-ledger-cold) · [Sortable warm ledger](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-190-expert16-ledger-warm)
+Each ledger size has one cold request and one edited warm follow-up per release, with the same actual input counts, cache state and 192 generated tokens. All eight responses recalled all three exact identifiers. The 65,536-token slot remained constant for both input tiers. [Ledger fixture functions](../benchmarks/long-context/splash-context-bench.py) · [Per-request and workflow evidence](../results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json) · [Sortable cold ledger](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/splash-190-expert16-ledger-cold) · [Sortable warm ledger](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/splash-190-expert16-ledger-warm)
 
 | Input tier | Cache state | Actual input (tokens) | Cached input (tokens) | 1.8.2 decode (tok/s) | 1.9.0 decode (tok/s) | 1.8.2 first token (s) | 1.9.0 first token (s) | Exact recall, 1.8.2 / 1.9.0 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -801,7 +801,7 @@ The 1.9.0 cold ledger first-token time fell by 23.46% at 16K and 26.10% at 64K. 
 
 ### Fresh native Hermes dependency-stages recovery
 
-Both original arms completed the typed API round trip and ledger before a sustained memory warning stopped the native continuation. Those guards emitted no native quality scores. Each runtime then reloaded independently with the same stock target, draft, 65,536-token cap, 16 GiB expert budget and stable Hermes revision `364f6582025d4c9c85690e1030924699f175b02d`. A fresh native dependency-stages task requested Low reasoning on each arm. Both passed the structured tool round trip, independent code acceptance, visible tests, and actual parent/child delegation with the child receipt preserved. The production 524,288-token service recovered after every arm. [Fixture and native runner](../benchmarks/swift/bench-swift-hermes.py) · [Per-request and workflow evidence](../results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json) · [Sortable native comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-190-expert16-native-fresh)
+Both original arms completed the typed API round trip and ledger before a sustained memory warning stopped the native continuation. Those guards emitted no native quality scores. Each runtime then reloaded independently with the same stock target, draft, 65,536-token cap, 16 GiB expert budget and stable Hermes revision `364f6582025d4c9c85690e1030924699f175b02d`. A fresh native dependency-stages task requested Low reasoning on each arm. Both passed the structured tool round trip, independent code acceptance, visible tests, and actual parent/child delegation with the child receipt preserved. The production 524,288-token service recovered after every arm. [Fixture and native runner](../benchmarks/swift/bench-swift-hermes.py) · [Per-request and workflow evidence](../results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json) · [Sortable native comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#master-comparison/splash-190-expert16-native-fresh)
 
 | Runtime | Native acceptance | Verified delegation | Wall time (s) | Engine decode (tok/s) | End-to-end (tok/s) | Generated (tokens) | Hermes reasoning (tokens) | API calls |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |

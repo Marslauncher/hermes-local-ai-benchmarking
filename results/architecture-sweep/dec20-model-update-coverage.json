@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "Rolling 48-hour tracked model source review, standalone fleet only. Snapshot while tests continue; pending remains pending.",
-  "updated_utc": "2026-12-20T06:14:08.245166+00:00",
+  "updated_utc": "2026-12-20T06:28:34Z",
   "hosts": [
     "Mac A",
     "Mac B",
@@ -12,6 +12,7 @@
   "test_families": [
     "shared_code",
     "intelligence_pilot",
+    "full_standardized",
     "native_acceptance",
     "native_full_suite",
     "filled_context",
@@ -35,7 +36,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": [
             "results/architecture-sweep/dec20-atomic-muse-splash-header-admission.json"
@@ -51,7 +53,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -65,7 +68,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -79,7 +83,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -93,7 +98,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -106,19 +112,23 @@
       "source_url": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/tree/8ef2a4b676103e8541a885c86f28203a9b0e49d4",
       "hosts": {
         "Mac A": {
-          "status": "staging",
-          "reason": "Exact Q4_K_M target and shared official BF16 draft verified by bounded header metadata and engine model-check. Actual load subject to current 23.7 GiB measured safety headroom; no new performance result yet.",
+          "status": "direct_pilot_native_acceptance_complete",
+          "reason": "Exact changed Q4_K_M and official BF16 assistant verified. 9 shared-code requests and 54-case pilot graded. Native typed tool and 2 independent acceptance cases passed. Separate 8,697-input short-output recall failed. Dedicated cold/warm 16K and64K ledger each retrieved all 3 records at Medium32 with 1,024-output cap. Production restored. Full seven native suite and additional reasoning/window tiers pending.",
           "tests": {
-            "shared_code": "pending",
-            "intelligence_pilot": "pending",
-            "native_acceptance": "pending",
+            "shared_code": "completed_9_samples_separate_recall_failed",
+            "intelligence_pilot": "completed_54_cases_gpqa_blocked",
+            "native_acceptance": "completed_typed_tool_and_2_cases",
             "native_full_suite": "pending",
-            "filled_context": "pending",
+            "filled_context": "measured_16k_64k_cold_warm_other_tiers_pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": [
-            "results/architecture-sweep/dec20-atomic-muse-splash-header-admission.json"
+            "results/architecture-sweep/dec20-mac-a-atomic-muse-uncensored.json",
+            "results/intelligence/dec20-mac-a-atomic-muse-uncensored-pilot.json",
+            "results/architecture-sweep/dec20-atomic-muse-splash-header-admission.json",
+            "results/architecture-sweep/dec20-mac-a-atomic-muse-uncensored-ledger.json"
           ]
         },
         "Mac B": {
@@ -131,7 +141,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -145,7 +156,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -159,7 +171,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -173,7 +186,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -195,7 +209,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -209,7 +224,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -223,7 +239,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -237,26 +254,30 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
         "Windows 3090 B": {
-          "status": "full_gpu_requested_with_pi_adapter_completed_direct_panel_coding",
-          "reason": "Updated repo has identical 24GB-FULL target bytes. B PI-harness adapted route all 9 direct,54 panel and native coding100/100; bare target control pending. A unchanged prior target staged.",
+          "status": "panel_and_3_native_cases_graded",
+          "reason": "Current Windows 3090 B alternate Xylolabs Q4 KV64K route with PI GGUF F16 representative completed three repeats each input tier, direct 54-case panel and 3 independently graded native cases. Current control and remaining modes pending.",
           "tests": {
             "shared_code": "adapter_route_measured_bare_control_pending",
             "intelligence_pilot": "completed_54_case_alternate_route_gpqa_blocked",
             "native_acceptance": "adapter_coding_measured_pending_publication",
-            "native_full_suite": "pending",
+            "native_full_suite": "running_or_incomplete_3_of_7",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": [
             "results/architecture-sweep/dec20-windows-b-pi-harness-full-gpu-shared.json",
             "results/intelligence/dec20-windows-b-pi-harness-native-coding.json",
-            "results/intelligence/dec20-windows-b-pi-xylolabs-pilot.json"
+            "results/intelligence/dec20-windows-b-pi-xylolabs-pilot.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-agentic.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-websearch.json"
           ]
         }
       }
@@ -277,23 +298,27 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
         "Mac B": {
-          "status": "pending_new_artifact",
-          "reason": "TQ_M 12,524,413,472 bytes SHA5005af703cd5d15c608d8c64f5b4afbe3eabe06ea750cf9b814ae5a5306b4197 plus assistant Q4_0 1,560,539,584 bytes SHA1a623646e0773a5de87ee206320216afadefe86ac28b037333e3b065d30cc693. tqLLM v3.5.0 exact macOS wheel+MLX0.32.4 verified, loader admission pending.",
+          "status": "blocked_unsupported_metal_gguf_architecture",
+          "reason": "TQ_M target + Q4_0 assistant and tqLLM3.5.0/MLX0.32.4 exact pins all downloaded/hash verified; safe memory post-suspend 27.276GB. Runtime exited before readiness: MLX dense forward requires qwen3 or qwen35 architecture. Source builtin_mlx.cpp shows Muse-specific Metal dispatch requires HF safetensor folder, not GGUF; corresponding DFlash2 requires config.json/model.safetensors. Exact TQ_M unsupported on current Metal route. Production restored released, normal; no inference score. Independent CUDA route separate.",
           "tests": {
-            "shared_code": "pending",
-            "intelligence_pilot": "pending",
-            "native_acceptance": "pending",
-            "native_full_suite": "pending",
-            "filled_context": "pending",
-            "reasoning_levels": "pending",
+            "shared_code": "blocked_incompatible_metal_gguf_loader",
+            "intelligence_pilot": "blocked_incompatible_metal_gguf_loader",
+            "full_standardized": "blocked_incompatible_metal_gguf_loader",
+            "native_acceptance": "blocked_incompatible_metal_gguf_loader",
+            "native_full_suite": "blocked_incompatible_metal_gguf_loader",
+            "filled_context": "blocked_incompatible_metal_gguf_loader",
+            "reasoning_levels": "blocked_incompatible_metal_gguf_loader",
             "windows_placement": "not_applicable"
           },
-          "evidence": []
+          "evidence": [
+            "results/architecture-sweep/dec20-mac-b-tq-m-loader-admission.json"
+          ]
         },
         "Mac C": {
           "status": "blocked_workload_and_memory",
@@ -305,7 +330,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -319,7 +345,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -333,7 +360,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -355,7 +383,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -369,7 +398,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -383,7 +413,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -397,7 +428,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "blocked"
+            "windows_placement": "blocked",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -411,7 +443,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "blocked"
+            "windows_placement": "blocked",
+            "full_standardized": "blocked"
           },
           "evidence": []
         }
@@ -433,7 +466,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -447,7 +481,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -461,7 +496,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -475,7 +511,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -489,7 +526,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -511,7 +549,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -525,7 +564,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -539,7 +579,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -553,7 +594,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -567,7 +609,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -589,7 +632,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": [
             "results/architecture-sweep/dec20-mac-a-pi-splash-matched.json",
@@ -607,7 +651,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -621,7 +666,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -635,7 +681,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -649,7 +696,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -671,7 +719,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -685,7 +734,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -699,45 +749,52 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
         "Windows 3090 A": {
-          "status": "direct_and_panel_complete_native_retry_pending",
-          "reason": "A matched mixed 65,536/Q8, direct all 9 and 54 panel raw saved; original native zero provider launch blocked, new foreground gateway ready. B matched initial mixed route partial CUDA crash, recovery Xylolabs full-GPU requested64K/Q4 completed 9 direct,54 panel, native coding independently graded100/100. Further native and control queued.",
+          "status": "direct_panel_native_coding_complete",
+          "reason": "All nine mixed placement direct samples and 54-case panel completed; recovered native coding 100/100 on verified GPU + RAM. Original CLI telemetry failure retained; final native event and engine logs recovered, wrapper wall not available. Remaining native and placement modes pending.",
           "tests": {
             "shared_code": "completed_3_repeats_each_tier",
             "intelligence_pilot": "completed_54_cases_gpqa_blocked",
-            "native_acceptance": "blocked_before_provider",
-            "native_full_suite": "recovery_pending",
+            "native_acceptance": "verified_native_coding_recovery",
+            "native_full_suite": "measured_1_of_7_remaining_pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "verified_gpu_host_ram_remaining_modes_pending",
+            "full_standardized": "pending"
           },
           "evidence": [
             "results/architecture-sweep/dec20-windows-a-pi-harness-shared.json",
             "results/intelligence/dec20-windows-a-pi-harness-pilot.json",
-            "results/intelligence/dec20-windows-a-pi-harness-native-admission.json"
+            "results/intelligence/dec20-windows-a-pi-harness-native-admission.json",
+            "results/architecture-sweep/dec20-windows-a-pi-harness-mixed-placement-proof.json",
+            "results/intelligence/dec20-windows-a-pi-harness-native-coding-recovered.json"
           ]
         },
         "Windows 3090 B": {
-          "status": "direct_panel_and_native_coding_complete_remaining_native_running",
-          "reason": "A matched mixed 65,536/Q8, direct all 9 and 54 panel raw saved; original native zero provider launch blocked, new foreground gateway ready. B matched initial mixed route partial CUDA crash, recovery Xylolabs full-GPU requested64K/Q4 completed 9 direct,54 panel, native coding independently graded100/100. Further native and control queued.",
+          "status": "panel_and_3_native_cases_graded",
+          "reason": "Current Windows 3090 B alternate Xylolabs Q4 KV64K route with PI GGUF F16 representative completed three repeats each input tier, direct 54-case panel and 3 independently graded native cases. Current control and remaining modes pending.",
           "tests": {
             "shared_code": "partial_mixed_then_3_repeats_alternate",
             "intelligence_pilot": "completed_54_case_alternate_route_gpqa_blocked",
             "native_acceptance": "verified_native_coding_recovery",
-            "native_full_suite": "running",
+            "native_full_suite": "running_or_incomplete_3_of_7",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": [
             "results/architecture-sweep/dec20-windows-b-pi-harness-partial.json",
             "results/architecture-sweep/dec20-windows-b-pi-harness-full-gpu-shared.json",
             "results/intelligence/dec20-windows-b-pi-harness-native-coding.json",
-            "results/intelligence/dec20-windows-b-pi-xylolabs-pilot.json"
+            "results/intelligence/dec20-windows-b-pi-xylolabs-pilot.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-agentic.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-websearch.json"
           ]
         }
       }
@@ -758,7 +815,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -772,7 +830,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -786,7 +845,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -800,7 +860,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -814,7 +875,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -836,7 +898,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -850,7 +913,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -864,7 +928,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -878,7 +943,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -892,7 +958,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -914,7 +981,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -928,7 +996,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -942,7 +1011,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -956,7 +1026,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -970,7 +1041,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -992,7 +1064,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1006,7 +1079,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -1020,7 +1094,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -1034,7 +1109,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1048,7 +1124,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -1070,28 +1147,34 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
         "Mac B": {
-          "status": "intelligence_completed_native_running",
-          "reason": "RC7 direct panel complete (GPQA gated); typed tool and 4 native capability case grades published. Remaining suite and long-context tiers pending.",
+          "status": "native_7_executed_7_graded",
+          "reason": "Full 54-case direct pilot and all seven native execution cases completed. 7 native cases graded complete; Chrome dashboard grader recovered independently. Official package maps Medium to strength32; native request verified, advertised context64K, underlying worker argument not independently observed. Production restored.",
           "tests": {
             "shared_code": "pending",
             "intelligence_pilot": "completed_54_cases_gpqa_blocked",
             "native_acceptance": "typed_tool_probe_passed",
-            "native_full_suite": "running_4_of_7_complete",
+            "native_full_suite": "completed_7_executed_7_graded",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": [
             "results/intelligence/dec20-mac-b-muse-rc7-pilot.json",
             "results/intelligence/dec20-mac-b-muse-rc7-native-coding.json",
             "results/intelligence/dec20-mac-b-muse-rc7-native-agentic.json",
             "results/intelligence/dec20-mac-b-muse-rc7-native-troubleshooting.json",
-            "results/intelligence/dec20-mac-b-muse-rc7-native-websearch.json"
+            "results/intelligence/dec20-mac-b-muse-rc7-native-websearch.json",
+            "results/architecture-sweep/dec20-mac-b-muse-rc7-lifecycle.json",
+            "results/intelligence/dec20-mac-b-muse-rc7-native-dashboards.json",
+            "results/intelligence/dec20-mac-b-muse-rc7-native-image_generation.json",
+            "results/intelligence/dec20-mac-b-muse-rc7-native-object_design.json"
           ]
         },
         "Mac C": {
@@ -1104,7 +1187,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -1118,7 +1202,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1132,7 +1217,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -1154,7 +1240,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1168,7 +1255,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1182,7 +1270,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -1196,7 +1285,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1210,7 +1300,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -1232,7 +1323,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1246,7 +1338,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -1260,7 +1353,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -1274,7 +1368,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1288,7 +1383,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -1310,7 +1406,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1324,7 +1421,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -1338,7 +1436,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -1352,7 +1451,8 @@
             "native_full_suite": "unsupported",
             "filled_context": "unsupported",
             "reasoning_levels": "unsupported",
-            "windows_placement": "unsupported"
+            "windows_placement": "unsupported",
+            "full_standardized": "unsupported"
           },
           "evidence": []
         },
@@ -1366,7 +1466,8 @@
             "native_full_suite": "unsupported",
             "filled_context": "unsupported",
             "reasoning_levels": "unsupported",
-            "windows_placement": "unsupported"
+            "windows_placement": "unsupported",
+            "full_standardized": "unsupported"
           },
           "evidence": []
         }
@@ -1388,7 +1489,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1402,7 +1504,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1416,7 +1519,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -1430,7 +1534,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1444,7 +1549,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -1466,7 +1572,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1480,7 +1587,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1494,7 +1602,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -1508,7 +1617,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1522,7 +1632,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -1544,7 +1655,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1558,7 +1670,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1572,7 +1685,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -1586,7 +1700,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1600,7 +1715,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -1622,7 +1738,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1636,7 +1753,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1650,7 +1768,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -1664,7 +1783,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1678,7 +1798,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
           "evidence": []
         }
@@ -1700,7 +1821,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1714,7 +1836,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1728,7 +1851,8 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
@@ -1742,7 +1866,8 @@
             "native_full_suite": "unsupported",
             "filled_context": "unsupported",
             "reasoning_levels": "unsupported",
-            "windows_placement": "unsupported"
+            "windows_placement": "unsupported",
+            "full_standardized": "unsupported"
           },
           "evidence": []
         },
@@ -1756,7 +1881,8 @@
             "native_full_suite": "unsupported",
             "filled_context": "unsupported",
             "reasoning_levels": "unsupported",
-            "windows_placement": "unsupported"
+            "windows_placement": "unsupported",
+            "full_standardized": "unsupported"
           },
           "evidence": []
         }
@@ -1778,7 +1904,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1792,7 +1919,8 @@
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
           },
           "evidence": []
         },
@@ -1806,37 +1934,57 @@
             "native_full_suite": "blocked",
             "filled_context": "blocked",
             "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable"
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
           },
           "evidence": []
         },
         "Windows 3090 A": {
-          "status": "staged_pending",
-          "reason": "Exact F16 updated adapter staged, queued behind Pi Harness arm.",
+          "status": "equivalent_payload_representative",
+          "reason": "GGUF F16 tensor payload and adapter metadata identical to the harness-hub representative (80 tensors, manifest SHA-256 5bc90b0852862a48fecbcdc95ffcb4ccb392e541f0fa86e389ca9b147049013a). Reuse its evidence on this matching host and protocol; no duplicate inference. Pending modes continue with the representative.",
           "tests": {
-            "shared_code": "pending",
-            "intelligence_pilot": "pending",
-            "native_acceptance": "pending",
-            "native_full_suite": "pending",
+            "shared_code": "completed_3_repeats_each_tier",
+            "intelligence_pilot": "completed_54_cases_gpqa_blocked",
+            "native_acceptance": "verified_native_coding_recovery",
+            "native_full_suite": "measured_1_of_7_remaining_pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "verified_gpu_host_ram_remaining_modes_pending",
+            "full_standardized": "pending"
           },
-          "evidence": []
+          "evidence": [
+            "results/architecture-sweep/dec20-pi-f16-gguf-tensor-equivalence.json",
+            "results/architecture-sweep/dec20-windows-a-pi-harness-shared.json",
+            "results/intelligence/dec20-windows-a-pi-harness-pilot.json",
+            "results/intelligence/dec20-windows-a-pi-harness-native-admission.json",
+            "results/architecture-sweep/dec20-windows-a-pi-harness-mixed-placement-proof.json",
+            "results/intelligence/dec20-windows-a-pi-harness-native-coding-recovered.json"
+          ],
+          "equivalent_representative_repository": "harness-hub/Qwen4-35B-A3B-pi-adapted-GGUF"
         },
         "Windows 3090 B": {
-          "status": "staged_pending",
-          "reason": "Exact F16 updated adapter staged, queued behind Pi Harness arm.",
+          "status": "equivalent_payload_representative",
+          "reason": "GGUF F16 tensor payload and adapter metadata identical to the harness-hub representative (80 tensors, manifest SHA-256 5bc90b0852862a48fecbcdc95ffcb4ccb392e541f0fa86e389ca9b147049013a). Reuse its evidence on this matching host and protocol; no duplicate inference. Pending modes continue with the representative.",
           "tests": {
-            "shared_code": "pending",
-            "intelligence_pilot": "pending",
-            "native_acceptance": "pending",
-            "native_full_suite": "pending",
+            "shared_code": "partial_mixed_then_3_repeats_alternate",
+            "intelligence_pilot": "completed_54_case_alternate_route_gpqa_blocked",
+            "native_acceptance": "verified_native_coding_recovery",
+            "native_full_suite": "running_or_incomplete_3_of_7",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending"
+            "windows_placement": "pending",
+            "full_standardized": "pending"
           },
-          "evidence": []
+          "evidence": [
+            "results/architecture-sweep/dec20-pi-f16-gguf-tensor-equivalence.json",
+            "results/architecture-sweep/dec20-windows-b-pi-harness-partial.json",
+            "results/architecture-sweep/dec20-windows-b-pi-harness-full-gpu-shared.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-coding.json",
+            "results/intelligence/dec20-windows-b-pi-xylolabs-pilot.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-agentic.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-websearch.json"
+          ],
+          "equivalent_representative_repository": "harness-hub/Qwen4-35B-A3B-pi-adapted-GGUF"
         }
       }
     }

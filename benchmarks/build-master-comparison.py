@@ -1516,6 +1516,61 @@ def dec20_windows_pi_rows():
     return rows, cohorts
 
 
+def dec20_atomic_muse_rows():
+    direct = ("dec20-atomic-muse-64k", "Mac A Atomic Muse shared-code at 64K",
+              "Exact Atomic Q4_K_M targets, Splash 1.9.0, official BF16 assistant DFlash2, INT8 KV, Medium strength32, 65,536-token cap. Three measured requests per input tier. Separate recall results are retained in each receipt.")
+    native = ("dec20-atomic-muse-native", "Mac A Atomic Muse native acceptance",
+              "One native inventory and dependency-stages trial per measured arm, requested Medium. Typed tool smoke separately uses Low. Engine decode is token-weighted across both native tasks.")
+    method = "docs/model-48h-dec20.md#mac-a-atomic-uncensored-muse-at-64k"
+    rows = []
+    for arm in ("uncensored", "standard"):
+        filename = f"architecture-sweep/dec20-mac-a-atomic-muse-{arm}.json"
+        if not (ROOT / "results" / filename).is_file():
+            continue
+        report = result_file(filename)
+        if report["runtime"] != "Splash 1.9.0 + official BF16 assistant DFlash2":
+            continue
+        model = (report["model"], f"muse-atomic-{arm}-q4-k-m")
+        run = "Splash 1.9.0 · BF16 assistant DFlash2 · INT8 KV · Medium 32"
+        recall = report["shared_code"].get("long_context_recall", {})
+        recall_note = f"Separate recall: {'passed' if recall['passed'] else 'failed'} at {recall.get('prompt_tokens', 'unknown')} input tokens." if isinstance(recall.get("passed"), bool) else "Separate recall pending."
+        rows.append(comparison_row(f"{direct[0]}-{arm}", model, run, report["host"], direct[0],
+                                   standard_api_results(report["shared_code"]), filename, method, note=recall_note))
+        trials = report["native"]["trials"]
+        valid = [trial for trial in trials if trial.get("splash_metrics_delta", {}).get("decode_wall_ms", 0) > 0]
+        if valid:
+            output = sum(trial["splash_metrics_delta"]["decode_output_tokens"] for trial in valid)
+            elapsed = sum(trial["splash_metrics_delta"]["decode_wall_ms"] for trial in valid) / 1000
+            accepted = sum(trial["passed"] for trial in trials)
+            measurement = cell(output / elapsed, "Varied multi-turn input", len(valid),
+                               note=f"{accepted}/{len(trials)} native cases accepted; token-weighted engine decode.")
+            rows.append(comparison_row(f"{native[0]}-{arm}", model, run, report["host"], native[0],
+                                       {"variable": measurement}, filename, method))
+    cold = ("dec20-atomic-muse-ledger-cold", "Mac A Atomic Muse filled context · cold",
+            "Dedicated ledger, zero cached tokens, Medium strength32 and 1,024 output cap. Provider decode includes generated reasoning tokens; first visible token is measured separately. Each filled window includes independent three-record recall.")
+    warm = ("dec20-atomic-muse-ledger-warm", "Mac A Atomic Muse filled context · warm",
+            "Same dedicated ledger and short edited follow-up, measured prefix reuse. Medium strength32, 1,024 output cap and independent three-record recall. Provider decode includes generated reasoning tokens.")
+    for arm in ("uncensored", "standard"):
+        filename = f"architecture-sweep/dec20-mac-a-atomic-muse-{arm}-ledger.json"
+        if not (ROOT / "results" / filename).is_file():
+            continue
+        report = result_file(filename)
+        model = (report["model"], f"muse-atomic-{arm}-q4-k-m")
+        run = "Splash 1.9.0 · BF16 assistant DFlash2 · INT8 KV · Medium 32"
+        for cohort, label in ((cold, "cold"), (warm, "warm")):
+            results = {}
+            for window, data in report["ledger"]["windows"].items():
+                sample = data[label]
+                tier = REPOSITORY_WINDOWS[int(window)]
+                results[tier] = cell(sample["decode_tok_s"], [sample["input_tokens"]], 1,
+                                     cache=[sample["cached_input_tokens"]],
+                                     note=f"Recall {sample['retrieved']}/{sample['expected']}; first visible token {sample['first_visible_s']:.3f} s.")
+            if results:
+                rows.append(comparison_row(f"{cohort[0]}-{arm}", model, run, report["host"], cohort[0],
+                                           results, filename, method))
+    return rows, [cohort for cohort in (direct, native, cold, warm) if any(row["cohort"] == cohort[0] for row in rows)]
+
+
 def build():
     architecture_rows, architecture_cohorts = architecture_sweep_rows()
     repository = list(repository_rows())
@@ -1657,7 +1712,9 @@ def build():
     rows.extend(pi_rows)
     windows_pi_rows, windows_pi_cohorts = dec20_windows_pi_rows()
     rows.extend(windows_pi_rows)
-    cohorts = (*cohorts, *evening_cohorts, *pi_cohorts, *windows_pi_cohorts)
+    atomic_muse_rows, atomic_muse_cohorts = dec20_atomic_muse_rows()
+    rows.extend(atomic_muse_rows)
+    cohorts = (*cohorts, *evening_cohorts, *pi_cohorts, *windows_pi_cohorts, *atomic_muse_cohorts)
     used_tiers = {tier for row in rows for tier in row["results"]}
     return {
         "intro": INTRO,

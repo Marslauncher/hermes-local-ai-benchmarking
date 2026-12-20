@@ -109,13 +109,16 @@ def aggregate(panel,rows):
 def main():
     a=argparse.ArgumentParser(description=__doc__)
     for k in ('endpoint','model','model-revision','host','runtime','runtime-revision'):a.add_argument('--'+k,required=True)
-    a.add_argument('--panel',type=Path,required=True); a.add_argument('--output',type=Path,required=True); a.add_argument('--context',type=int,required=True);a.add_argument('--reasoning',choices=('default','off','low','medium','high','xhigh'),default='off');a.add_argument('--effective-reasoning');a.add_argument('--max-output',type=int,default=1024); a.add_argument('--timeout',type=int,default=120); a.add_argument('--test',action='append');a.add_argument('--resume',action='store_true');o=a.parse_args()
+    a.add_argument('--panel',type=Path,required=True); a.add_argument('--output',type=Path,required=True); a.add_argument('--context',type=int,required=True);a.add_argument('--reasoning',choices=('default','off','low','medium','high','xhigh'),default='off');a.add_argument('--effective-reasoning');a.add_argument('--max-output',type=int,default=1024); a.add_argument('--timeout',type=int,default=120); a.add_argument('--test',action='append');a.add_argument('--resume',action='store_true');a.add_argument('--retry-blocked',action='store_true');a.add_argument('--max-new-cases',type=int);o=a.parse_args()
+    if o.max_new_cases is not None and o.max_new_cases<=0:a.error('--max-new-cases must be positive')
     u=urlparse(o.endpoint); assert u.scheme=='http' and u.hostname in ('127.0.0.1','localhost','::1') and u.port and u.path in ('','/'), 'A private local HTTP endpoint is required.'
     panel=json.loads(o.panel.read_text()); digest=hashlib.sha256(o.panel.read_bytes()).hexdigest(); meta={'schema_version':1,'host':o.host,'model':o.model,'model_revision':o.model_revision,'runtime':o.runtime,'runtime_revision':o.runtime_revision,'reasoning_requested':o.reasoning,'reasoning_effective':o.effective_reasoning,'context_tokens':o.context,'mode':'direct API','cohort':panel['cohort'],'panel_sha256':digest,'output_limit':o.max_output,'temperature':0,'started_utc':stamp(),'cases':[],'tests':[]}
     if o.output.exists():
-        assert o.resume; prev=json.loads(o.output.read_text()); assert all(prev[k]==meta[k] for k in ('host','model','model_revision','runtime_revision','reasoning_requested','context_tokens','panel_sha256','output_limit'));meta=prev
-    done={(r['test_id'],r['case_id']) for r in meta['cases']};o.output.parent.mkdir(parents=True,exist_ok=True)
+        assert o.resume; prev=json.loads(o.output.read_text()); assert all(prev[k]==meta[k] for k in ('host','model','model_revision','runtime_revision','reasoning_requested','reasoning_effective','context_tokens','mode','cohort','panel_sha256','output_limit','temperature'));meta=prev
+    if o.retry_blocked:meta['cases']=[r for r in meta['cases'] if r.get('status')!='blocked']
+    done={(r['test_id'],r['case_id']) for r in meta['cases']};o.output.parent.mkdir(parents=True,exist_ok=True);new_count=0
     for case in panel['cases']:
+        if o.max_new_cases is not None and new_count>=o.max_new_cases:break
         if o.test and case['test_id'] not in o.test:continue
         if (case['test_id'],case['case_id']) in done:continue
         row={k:case[k] for k in ('test_id','case_id','grader')}
@@ -123,6 +126,9 @@ def main():
             row.update(chat(o.endpoint.rstrip('/'),o.model,case['prompt'],o.reasoning,o.max_output,o.timeout)); row['strict_passed']=strict_grade(case,row['answer']);row['passed']=grade(case,row['answer']);row['status']='pending_code_grade' if row['passed'] is None else 'measured'
         except (OSError,ValueError,TimeoutError,RuntimeError) as error:
             row.update(status='blocked',passed=None,blocker=type(error).__name__+(' HTTP '+str(error.code) if isinstance(error,HTTPError) else ''))
-        meta['cases'].append(row);meta['tests']=aggregate(panel,meta['cases']);save(o.output,meta);print(case['test_id'],case['case_id'],row['status'],row.get('passed'),round(row.get('wall_s',0),3),flush=True)
-    meta['completed_utc']=stamp();save(o.output,meta)
+        meta['cases'].append(row);new_count+=1;meta['tests']=aggregate(panel,meta['cases']);save(o.output,meta);print(case['test_id'],case['case_id'],row['status'],row.get('passed'),round(row.get('wall_s',0),3),flush=True)
+    meta['tests']=aggregate(panel,meta['cases']);meta['updated_utc']=stamp()
+    if len(meta['cases'])==len(panel['cases']):meta['completed_utc']=stamp()
+    else:meta.pop('completed_utc',None)
+    save(o.output,meta)
 if __name__=='__main__':main()

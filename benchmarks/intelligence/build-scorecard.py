@@ -308,8 +308,13 @@ def native_hermes_table():
                     e2e.append(receipt["e2e_tok_s"])
                 scores.append(numeric(value, href=url(relative)))
             else:
+                detail = test.get("blocker")
+                recorded = receipt.get("score")
+                if valid_number(recorded) and test["status"] != "blocked":
+                    grade_status = record.get("grade", {}).get("status", test["status"])
+                    detail = f"{grade_status.capitalize()} rubric score {recorded:g}/100"
                 scores.append(text(test["status"].capitalize(), sort=None, href=url(relative),
-                                   **({"detail": test["blocker"]} if test.get("blocker") else {})))
+                                   **({"detail": detail} if detail else {})))
         rows.append([text(route["model"], detail=route["model_revision"][:12]), text(route["host"]),
                      text(route["runtime"], detail=f"{route.get('context_tokens', 'Unknown')} tokens"), text(effort(route)),
                      numeric(mean(complete) if len(complete) == len(categories) else None),
@@ -328,7 +333,7 @@ def coverage_table():
     relative = "results/architecture-sweep/dec20-model-update-coverage.json"
     dataset = read_json(ROOT / relative)
     headers = ["Updated repository", *dataset["hosts"]]
-    labels = {"shared_code": "Direct code", "intelligence_pilot": "Intelligence", "native_acceptance": "Native acceptance", "native_full_suite": "Native suite", "filled_context": "Context", "reasoning_levels": "Reasoning", "windows_placement": "Placement"}
+    labels = {"shared_code": "Direct code", "intelligence_pilot": "Intelligence pilot", "full_standardized": "Full benchmark", "native_acceptance": "Native acceptance", "native_full_suite": "Native suite", "filled_context": "Context", "reasoning_levels": "Reasoning", "windows_placement": "Placement"}
     rows = []
     for record in dataset["rows"]:
         cells = [text(record["repository"], detail=record["revision"][:12], href=record["source_url"])]
@@ -352,8 +357,11 @@ def main():
              "description": "Measured model accuracy and native Hermes task completion. Weighted intelligence uses a fixed ten-category rubric; matched coverage is required for numerical comparisons.",
              "methodology": url(METHOD),
              "scripts": [{"label": "Scorecard generator and receipt schema", "url": url("benchmarks/intelligence")},
+                         {"label": "48-hour benchmark queue generator", "url": url("benchmarks/architecture-sweep/build-dec20-update-queue.py")},
                          {"label": "Native Hermes capability suite", "url": url("benchmarks/capability-showdown")}],
              "results": [{"label": "Intelligence measurements", "url": url("results/intelligence")},
+                         {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
+                         {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
              "tables": [overview, native_hermes_table(), detail, coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"

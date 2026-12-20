@@ -2274,6 +2274,122 @@
           "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/architecture-sweep.md#rtx-3090-qwen4_fast-native-workflow-and-prefix-cache-results"
         }
       ]
+    },
+    {
+      "id": "muse-atomic-uncensored-q4-k-m",
+      "name": "Muse Glimmer 1.5 30B · Atomic uncensored",
+      "role": "Inference target",
+      "type": "Dense text transformer; hybrid local/full attention",
+      "format": "GGUF",
+      "quantization": "Q4_K_M",
+      "description": "Exact updated uncensored checkpoint of the Muse Glimmer family; language-only serving with the independently sourced BF16 DFlash2 assistant. All seven standardized pilot datasets graded; 41/54 normalized.",
+      "sizeBasis": "One GGUF target file; assistant separately listed.",
+      "revision": "8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+      "diskBytes": 16935316192,
+      "files": [
+        {
+          "label": "Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf",
+          "url": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/blob/8ef2a4b676103e8541a885c86f28203a9b0e49d4/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf",
+          "bytes": 16935316192
+        }
+      ],
+      "parameters": "30B model family; 52 layers in target config",
+      "context": "1,048,576 native metadata; 65,536 configured in measured standalone run",
+      "sources": [
+        {
+          "label": "Pinned checkpoint",
+          "url": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/tree/8ef2a4b676103e8541a885c86f28203a9b0e49d4"
+        },
+        {
+          "label": "Header and template proof",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-atomic-muse-splash-header-admission.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Measured direct and native acceptance",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-atomic-uncensored-muse-at-64k"
+        }
+      ]
+    },
+    {
+      "id": "muse-official-executorch-int4",
+      "name": "Muse Glimmer 1.5 30B · Official ExecuTorch INT4",
+      "role": "Inference target",
+      "type": "Dense text transformer; hybrid local/full attention",
+      "format": "ExecuTorch PTE",
+      "quantization": "Official Metal INT4 text",
+      "description": "Official integrated draft-bearing PTE, measured with Muse Inference RC7 on Mac B. Seven native Hermes categories independently graded.",
+      "sizeBasis": "One metal-int4-text model.pte artifact (contains integrated drafter); no vision PTE or separate runtime wheel.",
+      "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+      "diskBytes": 16239454976,
+      "files": [
+        {
+          "label": "metal-int4-text/model.pte",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch/blob/e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9/metal-int4-text/model.pte",
+          "bytes": 16239454976
+        }
+      ],
+      "parameters": "30B target model family",
+      "context": "65,536 configured and advertised in RC7 native route",
+      "sources": [
+        {
+          "label": "Pinned official checkpoint",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch/tree/e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9"
+        },
+        {
+          "label": "Pinned runtime",
+          "url": "https://github.com/meta-models/muse-inference/releases/tag/v0.1.0rc7"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Completed native suite",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-b-rc7-complete-seven-workload-native-hermes-suite"
+        }
+      ]
+    },
+    {
+      "id": "muse-official-assistant-bf16",
+      "name": "Muse Glimmer 1.5 · Official assistant BF16",
+      "role": "Speculative draft",
+      "type": "DFlash2 assistant",
+      "format": "safetensors",
+      "quantization": "BF16",
+      "description": "Official assistant loaded by Splash 1.9.0 with the Atomic GGUF target. Separate from the target checkpoint.",
+      "sizeBasis": "Model weights and config only.",
+      "revision": "f8417c127ef82fd30337acd210ea2a89c9f9f65c",
+      "diskBytes": 5544329597,
+      "files": [
+        {
+          "label": "config.json",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-assistant/blob/f8417c127ef82fd30337acd210ea2a89c9f9f65c/config.json",
+          "bytes": 1173
+        },
+        {
+          "label": "model.safetensors",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-assistant/blob/f8417c127ef82fd30337acd210ea2a89c9f9f65c/model.safetensors",
+          "bytes": 5544328424
+        }
+      ],
+      "parameters": "Assistant parameter count not independently verified",
+      "context": "Shared 65,536 target slot in measured route",
+      "sources": [
+        {
+          "label": "Pinned official assistant",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-assistant/tree/f8417c127ef82fd30337acd210ea2a89c9f9f65c"
+        },
+        {
+          "label": "Header and assistant proof",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-atomic-muse-splash-header-admission.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Atomic uncensored throughput",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-atomic-uncensored-muse-at-64k"
+        }
+      ]
     }
   ]
 }

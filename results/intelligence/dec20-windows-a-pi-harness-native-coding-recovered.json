@@ -1,0 +1,293 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Qwen4-35B-A3B \u00b7 PI F16 GGUF adapter",
+  "model_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b",
+  "runtime": "llama.cpp b13526 CUDA12.4 \u00b7 GPU + RAM verified",
+  "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+  "reasoning_requested": "Medium",
+  "reasoning_effective": null,
+  "context_tokens": 65536,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-coding",
+      "title": "Native Hermes coding",
+      "category": "software",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+      "status": "measured",
+      "score": 100,
+      "wall_s": null,
+      "decode_tok_s": 28.72,
+      "evidence": "results/intelligence/dec20-windows-a-pi-harness-native-coding-recovered.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 1,
+    "planned": 7,
+    "status": "in_progress"
+  },
+  "target_revision": "3491e7cd686ae33d406931faf76db98fc6cb9c06",
+  "adapter_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b",
+  "kv": "Q8_0",
+  "placement_evidence": "results/architecture-sweep/dec20-windows-a-pi-harness-mixed-placement-proof.json",
+  "native_receipt": {
+    "runtime": "llama.cpp b13526 CUDA12.4",
+    "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+    "runtime_exe_sha256": "7c409df2a586453de1c2692f61b0dcfa5dc5b79cfd8afae7624285822315e23d",
+    "model_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b",
+    "kv": "Q8_0",
+    "quant": "Q4_K_M",
+    "context_tokens": 65536,
+    "placement_requested": "CUDA + host RAM with fit",
+    "artifacts": {
+      "weights_revision": "3491e7cd686ae33d406931faf76db98fc6cb9c06",
+      "adapter_sha256": "ee70b39fb0f0afc794f21ba3784d0d4baee07d9a124e140aa51ccc6c0cca299a",
+      "adapter_bytes": 13768288,
+      "adapter_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b"
+    },
+    "runtime_flags": [
+      "-ngl",
+      "all",
+      "--fit",
+      "on",
+      "--fit-target",
+      "2048",
+      "-ot",
+      "per_layer_token_embd=CPU",
+      "--n-cpu-moe",
+      "26",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-lv",
+      "5"
+    ],
+    "host": "Windows 3090 A",
+    "model_id": "pi-harness",
+    "category": "coding",
+    "status": "complete",
+    "previous_receipt_status": {
+      "model_id": "pi-harness",
+      "category": "coding",
+      "host": "Windows 3090 A",
+      "status": "blocked",
+      "reasoning_requested": "Medium",
+      "error_type": "OperationalError"
+    },
+    "recovery": "Native CLI emitted successful final result; post-turn SQLite telemetry query raised OperationalError. Recovered only reported event usage and server timing scoped by log file creation UTC and native result timestamp. No new inference.",
+    "reasoning_requested": "Medium",
+    "wall_s": null,
+    "native_reported_duration_s": 322.221,
+    "native_reported_duration_scope": "Hermes final-event duration only, gateway startup and process wrapper wall unavailable after collector exception",
+    "cli_exit_code": 0,
+    "visible_final_answer": true,
+    "tool_calls": {
+      "terminal": 5,
+      "write_file": 2,
+      "patch": 4
+    },
+    "tool_errors": 1,
+    "input_tokens": 148986,
+    "output_tokens": 7317,
+    "cache_read_tokens": 135823,
+    "reasoning_tokens": null,
+    "provider_decode_requests": 12,
+    "decode_tok_s": 28.72,
+    "engine_timing_scope": [
+      {
+        "tokens": 44,
+        "decode_ms": 1637.71,
+        "end_relative_to_final_s": -299.21
+      },
+      {
+        "tokens": 4254,
+        "decode_ms": 146879.89,
+        "end_relative_to_final_s": -149.062
+      },
+      {
+        "tokens": 1410,
+        "decode_ms": 49316.04,
+        "end_relative_to_final_s": -86.51
+      },
+      {
+        "tokens": 188,
+        "decode_ms": 6474.1,
+        "end_relative_to_final_s": -77.787
+      },
+      {
+        "tokens": 87,
+        "decode_ms": 3052.49,
+        "end_relative_to_final_s": -70.358
+      },
+      {
+        "tokens": 201,
+        "decode_ms": 7168.42,
+        "end_relative_to_final_s": -58.016
+      },
+      {
+        "tokens": 237,
+        "decode_ms": 8271.97,
+        "end_relative_to_final_s": -45.585
+      },
+      {
+        "tokens": 84,
+        "decode_ms": 3735.5,
+        "end_relative_to_final_s": -37.067
+      },
+      {
+        "tokens": 58,
+        "decode_ms": 2015.43,
+        "end_relative_to_final_s": -33.728
+      },
+      {
+        "tokens": 239,
+        "decode_ms": 8320.62,
+        "end_relative_to_final_s": -23.696
+      },
+      {
+        "tokens": 83,
+        "decode_ms": 2880.53,
+        "end_relative_to_final_s": -16.75
+      },
+      {
+        "tokens": 432,
+        "decode_ms": 15016.7,
+        "end_relative_to_final_s": -0.396
+      }
+    ],
+    "generated_artifacts": [
+      "reconcile.py",
+      "test_reconcile.py"
+    ],
+    "score": 100
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "coding",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "coding_isolation": "restricted AST and builtins; outer tool process sandbox",
+      "fixture_files": {
+        "example.json": {
+          "sha256": "ff33149c17ff225f9afad70216ab5455217f1f64120f4f001e9247146e856796",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "hidden_tests": [
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "empty"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "new SKU"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "ordered and sorted"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "duplicates and rejected events"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "identical timestamp ID stable"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "same timestamp ID input tie"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "invalid fields and types"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "malformed duplicate"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "unseen rejection no key"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "preserve zero and independent keys"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "large integers"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "many out-of-order events"
+        }
+      ]
+    },
+    "checks": [
+      {
+        "max_points": 10,
+        "name": "Parseable reconciliation function",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 75,
+        "name": "Hidden contract cases",
+        "points": 75,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Input immutability",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 5,
+        "name": "Independent authored unit tests",
+        "points": 5,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 4432,
+        "file": "reconcile.py",
+        "sha256": "17ce3b62799c5e89ef9bb1c8c0f46bf45c9d3d18895c10dc9ed24aaaf7305ac6"
+      },
+      {
+        "bytes": 4533,
+        "file": "test_reconcile.py",
+        "sha256": "71f4242cc03506cb773f0e24c8fed2cd199617851595f0f312893e5fa37f5b51"
+      }
+    ]
+  }
+}

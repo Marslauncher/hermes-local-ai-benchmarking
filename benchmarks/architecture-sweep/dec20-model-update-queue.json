@@ -1,0 +1,3577 @@
+{
+  "schema_version": 1,
+  "scope": "Standalone rolling 48-hour model update sweep. Resume eligible unfinished cases after source refresh; no paired/RDMA inference.",
+  "source_review": "docs/model-48h-dec20.md",
+  "coverage_ledger": "results/architecture-sweep/dec20-model-update-coverage.json",
+  "exclusion_list": "benchmarks/source-watch/model-blacklist.json",
+  "coverage_snapshot_utc": "2026-12-20T06:28:34Z",
+  "test_protocol": {
+    "shared_code": {
+      "sample_count_per_tier": 3,
+      "workloads": [
+        "short",
+        "medium",
+        "long"
+      ],
+      "matched_output_budget_tokens": 128
+    },
+    "intelligence_pilot": "54 fixed cases; uniform grade; preserve gated GPQA and strict format separately",
+    "full_standardized": {
+      "expanded_panel": "benchmarks/intelligence/expanded-panel-manifest.json",
+      "planned_cases": 15079,
+      "status": "planned",
+      "rule": "Run the pinned expanded selection in bounded resumable batches; still requires independently scored workflow, engineering, context and factual coverage. Pilot completion never means full benchmark completion."
+    },
+    "native_acceptance": [
+      "typed tool round trip",
+      "independent coding",
+      "native delegation"
+    ],
+    "native_full_suite": [
+      "coding",
+      "agentic",
+      "websearch",
+      "troubleshooting",
+      "image generation",
+      "dashboards",
+      "object design"
+    ],
+    "filled_context_tokens": [
+      16384,
+      65536,
+      131072,
+      262144,
+      524288,
+      1048576
+    ],
+    "reasoning": [
+      "off",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ],
+    "windows_placement": [
+      "full_gpu",
+      "gpu_host_ram",
+      "gpu_host_ram_ssd",
+      "ram_only"
+    ],
+    "context_rule": "Fill actual context, measure cold and warm recall, decode, first-token time and system memory; extend only after matched quality and safe admission, through supported tiers.",
+    "reasoning_rule": "Verify rendered effort independently; aliases share one effective level, unsupported efforts remain explicit. Native and direct routes remain separate.",
+    "placement_rule": "Prove weight, draft and KV placement; an all-layer flag alone is not proof. Distinguish physical SSD reads, OS cache and mmap. Record structurally unsupported modes and reasons.",
+    "retention": "Original immutable-pinned measurements remain. Record blocked admissions and completed inaccurate answers distinctly."
+  },
+  "items": [
+    {
+      "repository": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
+      "model_revision": "b9bf6175d25bc2cbdda2bb2965ea1f9acb428845",
+      "model_source": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-GGUF/tree/b9bf6175d25bc2cbdda2bb2965ea1f9acb428845",
+      "verified_artifact_files": 15,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [
+        "9a4ca1aac6c4968f4900fb8cb970fff8929a41e2"
+      ],
+      "added_or_changed_files_across_verified_pins": [
+        "README.md"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "staging",
+          "admission_reason": "Exact Q4_K_M target and shared official BF16 draft verified by bounded header metadata and engine model-check. Actual load subject to current 23.7 GiB measured safety headroom; no new performance result yet.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
+          "published_evidence": [
+            "results/architecture-sweep/dec20-atomic-muse-splash-header-admission.json"
+          ]
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "metadata_only",
+          "admission_reason": "Current checkpoint files unchanged versus pinned prior native baseline; repeat with current verified runtime if eligible after changed candidates.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "staging_exact_weight_pair",
+          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "pending_after_active_pi",
+          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
+      "model_revision": "8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+      "model_source": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/tree/8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+      "verified_artifact_files": 16,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [
+        "be02fed9b4b2145d47068a2589e4cfcfef374b56"
+      ],
+      "added_or_changed_files_across_verified_pins": [
+        "Muse-Glimmer-1.5-30B-Uncensored-IQ2_M.gguf",
+        "Muse-Glimmer-1.5-30B-Uncensored-IQ2_S.gguf",
+        "Muse-Glimmer-1.5-30B-Uncensored-IQ2_XS.gguf",
+        "Muse-Glimmer-1.5-30B-Uncensored-IQ2_XXS.gguf",
+        "Muse-Glimmer-1.5-30B-Uncensored-IQ3_S.gguf",
+        "Muse-Glimmer-1.5-30B-Uncensored-IQ3_XXS.gguf",
+        "Muse-Glimmer-1.5-30B-Uncensored-IQ4_XS.gguf",
+        "Muse-Glimmer-1.5-30B-Uncensored-LoRA.gguf",
+        "Muse-Glimmer-1.5-30B-Uncensored-Q2_K.gguf",
+        "Muse-Glimmer-1.5-30B-Uncensored-Q3_K_M.gguf",
+        "Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf",
+        "Muse-Glimmer-1.5-30B-Uncensored-Q5_K_M.gguf",
+        "Muse-Glimmer-1.5-30B-Uncensored-Q6_K.gguf",
+        "Muse-Glimmer-1.5-30B-Uncensored-Q8_0.gguf",
+        "README.md",
+        "SHA256SUMS",
+        "results.json"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "direct_pilot_native_acceptance_complete",
+          "admission_reason": "Exact changed Q4_K_M and official BF16 assistant verified. 9 shared-code requests and 54-case pilot graded. Native typed tool and 2 independent acceptance cases passed. Separate 8,697-input short-output recall failed. Dedicated cold/warm 16K and64K ledger each retrieved all 3 records at Medium32 with 1,024-output cap. Production restored. Full seven native suite and additional reasoning/window tiers pending.",
+          "test_status": {
+            "shared_code": "completed_9_samples_separate_recall_failed",
+            "intelligence_pilot": "completed_54_cases_gpqa_blocked",
+            "native_acceptance": "completed_typed_tool_and_2_cases",
+            "native_full_suite": "pending",
+            "filled_context": "measured_16k_64k_cold_warm_other_tiers_pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-a-atomic-muse-uncensored.json",
+            "results/intelligence/dec20-mac-a-atomic-muse-uncensored-pilot.json",
+            "results/architecture-sweep/dec20-atomic-muse-splash-header-admission.json",
+            "results/architecture-sweep/dec20-mac-a-atomic-muse-uncensored-ledger.json"
+          ]
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "pending_changed_weights",
+          "admission_reason": "Changed target GGUF and LoRA; IQ3_S 12.52 GB and Q4_K_M 16.94 GB candidate, select based post-run guard. Verify current llama.cpp Muse architecture and native typed tools.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "staging_exact_weight_pair",
+          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "pending_after_active_pi",
+          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "Xylolabs/Qwen4-35B-A3B-GGUF",
+      "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "model_source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "verified_artifact_files": 38,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [
+        "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
+        "b7f7518488cb4205e648ca540b1b22690907c369"
+      ],
+      "added_or_changed_files_across_verified_pins": [
+        "BENCHMARKS.md",
+        "MANIFEST",
+        "NOTICE",
+        "README.md",
+        "accuracy-mean-kl-dark.png",
+        "accuracy-top1-dark.png"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "pending",
+          "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "Xylolabs/Qwen4-35B-A3B-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "metadata_only",
+          "admission_reason": "Prior 24GB full-GPU target unchanged; Windows qualification primary, Mac repeat pending if resources allow.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "Xylolabs/Qwen4-35B-A3B-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "Xylolabs/Qwen4-35B-A3B-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "immutable_target_preverified_pending_optimized_route",
+          "admission_reason": "Updated repo has identical 24GB-FULL target bytes. B PI-harness adapted route all 9 direct,54 panel and native coding100/100; bare target control pending. A unchanged prior target staged.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "Xylolabs/Qwen4-35B-A3B-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "panel_and_3_native_cases_graded",
+          "admission_reason": "Current Windows 3090 B alternate Xylolabs Q4 KV64K route with PI GGUF F16 representative completed three repeats each input tier, direct 54-case panel and 3 independently graded native cases. Current control and remaining modes pending.",
+          "test_status": {
+            "shared_code": "adapter_route_measured_bare_control_pending",
+            "intelligence_pilot": "completed_54_case_alternate_route_gpqa_blocked",
+            "native_acceptance": "adapter_coding_measured_pending_publication",
+            "native_full_suite": "running_or_incomplete_3_of_7",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "Xylolabs/Qwen4-35B-A3B-GGUF",
+          "published_evidence": [
+            "results/architecture-sweep/dec20-windows-b-pi-harness-full-gpu-shared.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-coding.json",
+            "results/intelligence/dec20-windows-b-pi-xylolabs-pilot.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-agentic.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-websearch.json"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "YTan2000/Muse-Glimmer-1.5-30B-TQ",
+      "model_revision": "75d3cb97f547d0ef5c77f651de86edc5b1770e2f",
+      "model_source": "https://huggingface.co/YTan2000/Muse-Glimmer-1.5-30B-TQ/tree/75d3cb97f547d0ef5c77f651de86edc5b1770e2f",
+      "verified_artifact_files": 7,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [],
+      "added_or_changed_files_across_verified_pins": [],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "pending",
+          "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "YTan2000/Muse-Glimmer-1.5-30B-TQ",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "blocked_unsupported_metal_gguf_architecture",
+          "admission_reason": "TQ_M target + Q4_0 assistant and tqLLM3.5.0/MLX0.32.4 exact pins all downloaded/hash verified; safe memory post-suspend 27.276GB. Runtime exited before readiness: MLX dense forward requires qwen3 or qwen35 architecture. Source builtin_mlx.cpp shows Muse-specific Metal dispatch requires HF safetensor folder, not GGUF; corresponding DFlash2 requires config.json/model.safetensors. Exact TQ_M unsupported on current Metal route. Production restored released, normal; no inference score. Independent CUDA route separate.",
+          "test_status": {
+            "shared_code": "blocked_incompatible_metal_gguf_loader",
+            "intelligence_pilot": "blocked_incompatible_metal_gguf_loader",
+            "full_standardized": "blocked_incompatible_metal_gguf_loader",
+            "native_acceptance": "blocked_incompatible_metal_gguf_loader",
+            "native_full_suite": "blocked_incompatible_metal_gguf_loader",
+            "filled_context": "blocked_incompatible_metal_gguf_loader",
+            "reasoning_levels": "blocked_incompatible_metal_gguf_loader",
+            "windows_placement": "not_applicable"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "full_standardized",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels"
+          ],
+          "execute_via_repository": "YTan2000/Muse-Glimmer-1.5-30B-TQ",
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-b-tq-m-loader-admission.json"
+          ]
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "YTan2000/Muse-Glimmer-1.5-30B-TQ",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "runtime_admission_pending",
+          "admission_reason": "No official native Windows wheel. A only Docker WSL distribution. B separate Ubuntu WSL2 stopped and available for bounded compatible CUDA qualification after current job.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "YTan2000/Muse-Glimmer-1.5-30B-TQ",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "runtime_admission_pending",
+          "admission_reason": "No official native Windows wheel. A only Docker WSL distribution. B separate Ubuntu WSL2 stopped and available for bounded compatible CUDA qualification after current job.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "YTan2000/Muse-Glimmer-1.5-30B-TQ",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "beamster/NemoChonk-Flash-422B-A24B-Preview-Sushi-STQ-2.4bpw",
+      "model_revision": "be5115d636d72e4d6d0404ac1fae4bd3a18835b6",
+      "model_source": "https://huggingface.co/beamster/NemoChonk-Flash-422B-A24B-Preview-Sushi-STQ-2.4bpw/tree/be5115d636d72e4d6d0404ac1fae4bd3a18835b6",
+      "verified_artifact_files": 42,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [
+        "98483156fc09eb3152fa52aa1eb5046feecbbfcd"
+      ],
+      "added_or_changed_files_across_verified_pins": [
+        "expert_detail.json",
+        "expert_usage.json"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "blocked_disk_memory",
+          "admission_reason": "Latest target exceeds current 53 GiB preflight disk headroom and conservative memory fit; an eligible reviewed SSD stream and enough staged disk are needed.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "beamster/NemoChonk-Flash-422B-A24B-Preview-Sushi-STQ-2.4bpw",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "metadata_only_memory_blocked",
+          "admission_reason": "Expert metadata added, no weight change; far exceeds safe local memory.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "beamster/NemoChonk-Flash-422B-A24B-Preview-Sushi-STQ-2.4bpw",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "beamster/NemoChonk-Flash-422B-A24B-Preview-Sushi-STQ-2.4bpw",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "blocked_memory",
+          "admission_reason": "111.73 GiB target alone, insufficient current verified safe resident GPU/RAM. Requires reviewed SSD expert streaming route.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "blocked",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "beamster/NemoChonk-Flash-422B-A24B-Preview-Sushi-STQ-2.4bpw",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "blocked_memory",
+          "admission_reason": "111.73 GiB target alone, insufficient current verified safe resident GPU/RAM. Requires reviewed SSD expert streaming route.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "blocked",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "beamster/NemoChonk-Flash-422B-A24B-Preview-Sushi-STQ-2.4bpw",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "beamster/NemoChonk-Nano-95B-A7B-Preview-Sushi-STQ-2bpw",
+      "model_revision": "78ded7744544c0573905e73121c1a80661106d46",
+      "model_source": "https://huggingface.co/beamster/NemoChonk-Nano-95B-A7B-Preview-Sushi-STQ-2bpw/tree/78ded7744544c0573905e73121c1a80661106d46",
+      "verified_artifact_files": 32,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [
+        "62cf8b858e6c3412410e639e13e1b8da72128a90"
+      ],
+      "added_or_changed_files_across_verified_pins": [
+        "expert_detail.json",
+        "expert_usage.json"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "admission_pending",
+          "admission_reason": "Target/quant larger than current measured safe headroom or requires verified placement. Exact latest weights must fit actual runtime budget or reviewed streaming route.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "beamster/NemoChonk-Nano-95B-A7B-Preview-Sushi-STQ-2bpw",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "metadata_only_memory_blocked",
+          "admission_reason": "Expert metadata added, no weight change; ~27GiB weights exceed measured safe headroom.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "beamster/NemoChonk-Nano-95B-A7B-Preview-Sushi-STQ-2bpw",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "beamster/NemoChonk-Nano-95B-A7B-Preview-Sushi-STQ-2bpw",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "runtime_admission_pending",
+          "admission_reason": "Specialized Sushi quant needs reviewed Windows CUDA-compatible loader; no verified native 3090 run yet.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "beamster/NemoChonk-Nano-95B-A7B-Preview-Sushi-STQ-2bpw",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "runtime_admission_pending",
+          "admission_reason": "Specialized Sushi quant needs reviewed Windows CUDA-compatible loader; no verified native 3090 run yet.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "beamster/NemoChonk-Nano-95B-A7B-Preview-Sushi-STQ-2bpw",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+      "model_revision": "f3fb9c7ea5b4f026692ac12c81666e7692a6ed2b",
+      "model_source": "https://huggingface.co/ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF/tree/f3fb9c7ea5b4f026692ac12c81666e7692a6ed2b",
+      "verified_artifact_files": 4,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [
+        "5b23cecc099385045e5a93341377e3996b42a536"
+      ],
+      "added_or_changed_files_across_verified_pins": [
+        ".gitattributes",
+        ".src_sha",
+        "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+        "NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf",
+        "README.md",
+        "convert.log",
+        "mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf",
+        "mtp-NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "admission_pending",
+          "admission_reason": "Target/quant larger than current measured safe headroom or requires verified placement. Exact latest weights must fit actual runtime budget or reviewed streaming route.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "blocked_memory",
+          "admission_reason": "New/changed MXFP4 and Q2_K targets 49.7 and 41.2GiB plus 3.29GiB MTP and mmproj; exceeds guarded host headroom; no verified safe streaming route for exact newly changed GGUF.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "pending",
+          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "pending",
+          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "harness-hub/Qwen4-35B-A3B-pi-adapted",
+      "model_revision": "a611deb0aa902252cea5898bdbef556713887fed",
+      "model_source": "https://huggingface.co/harness-hub/Qwen4-35B-A3B-pi-adapted/tree/a611deb0aa902252cea5898bdbef556713887fed",
+      "verified_artifact_files": 3,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [
+        "398220586019e3efe7328e760ddb659c7933699f"
+      ],
+      "added_or_changed_files_across_verified_pins": [
+        ".gitattributes",
+        "README.md",
+        "headline_sbp.png"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "screening_completed",
+          "admission_reason": "Exact PEFT adapter a611deb0 on stock Qwen4; matched direct and independent native acceptance complete. 54-case pilot grades available; GPQA gated. Full seven-category native suite, filled-context and multilevel reasoning remain pending.",
+          "test_status": {
+            "shared_code": "completed_3_repeats_each_tier",
+            "intelligence_pilot": "completed_54_cases_gpqa_blocked",
+            "native_acceptance": "completed_2_verified_cases",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "harness-hub/Qwen4-35B-A3B-pi-adapted",
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-a-pi-splash-matched.json",
+            "results/intelligence/dec20-mac-a-qwen4-pi-pilot.json",
+            "results/intelligence/dec20-mac-a-qwen4-base-pilot.json"
+          ]
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "metadata_only",
+          "admission_reason": "README/banner change, weight unchanged; new merged/LoRA GGUF sibling tracked separately.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "harness-hub/Qwen4-35B-A3B-pi-adapted",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "harness-hub/Qwen4-35B-A3B-pi-adapted",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "converted_route_in_progress",
+          "admission_reason": "Original adapter metadata-only; converted F16 GGUF representative A direct+panel complete; B direct+panel+native coding independently graded100/100. Original PEFT native Windows source remains separate unqualified.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "harness-hub/Qwen4-35B-A3B-pi-adapted",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "converted_route_in_progress",
+          "admission_reason": "Original adapter metadata-only; converted F16 GGUF representative A direct+panel complete; B direct+panel+native coding independently graded100/100. Original PEFT native Windows source remains separate unqualified.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "harness-hub/Qwen4-35B-A3B-pi-adapted",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "harness-hub/Qwen4-35B-A3B-pi-adapted-GGUF",
+      "model_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b",
+      "model_source": "https://huggingface.co/harness-hub/Qwen4-35B-A3B-pi-adapted-GGUF/tree/116267717257bdf6e771d005fe033cba0e4fcf7b",
+      "verified_artifact_files": 4,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [
+        "69b4e68492cc792736c22625511a07e394a830c9"
+      ],
+      "added_or_changed_files_across_verified_pins": [
+        ".gitattributes",
+        "Qwen4-35B-A3B-pi-adapted-Q8_0.gguf",
+        "Qwen4-35B-A3B-pi-adapted-lora-F16.gguf",
+        "README.md",
+        "banner.png",
+        "headline_sbp.png"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "pending_adapter",
+          "admission_reason": "Official F16 standalone GGUF adapter added; Mac A completed distinct PEFT source route, not this converted artifact.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "harness-hub/Qwen4-35B-A3B-pi-adapted-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "pending_adapter",
+          "admission_reason": "New 55.86GiB Q8_0 merged exceeds headroom; F16 LoRA ~14MB, root evaluating independent Mac A, same-host B repeat pending if resources permit.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "harness-hub/Qwen4-35B-A3B-pi-adapted-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "harness-hub/Qwen4-35B-A3B-pi-adapted-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "direct_panel_native_coding_complete",
+          "admission_reason": "All nine mixed placement direct samples and 54-case panel completed; recovered native coding 100/100 on verified GPU + RAM. Original CLI telemetry failure retained; final native event and engine logs recovered, wrapper wall not available. Remaining native and placement modes pending.",
+          "test_status": {
+            "shared_code": "completed_3_repeats_each_tier",
+            "intelligence_pilot": "completed_54_cases_gpqa_blocked",
+            "native_acceptance": "verified_native_coding_recovery",
+            "native_full_suite": "measured_1_of_7_remaining_pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "verified_gpu_host_ram_remaining_modes_pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "harness-hub/Qwen4-35B-A3B-pi-adapted-GGUF",
+          "published_evidence": [
+            "results/architecture-sweep/dec20-windows-a-pi-harness-shared.json",
+            "results/intelligence/dec20-windows-a-pi-harness-pilot.json",
+            "results/intelligence/dec20-windows-a-pi-harness-native-admission.json",
+            "results/architecture-sweep/dec20-windows-a-pi-harness-mixed-placement-proof.json",
+            "results/intelligence/dec20-windows-a-pi-harness-native-coding-recovered.json"
+          ]
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "panel_and_3_native_cases_graded",
+          "admission_reason": "Current Windows 3090 B alternate Xylolabs Q4 KV64K route with PI GGUF F16 representative completed three repeats each input tier, direct 54-case panel and 3 independently graded native cases. Current control and remaining modes pending.",
+          "test_status": {
+            "shared_code": "partial_mixed_then_3_repeats_alternate",
+            "intelligence_pilot": "completed_54_case_alternate_route_gpqa_blocked",
+            "native_acceptance": "verified_native_coding_recovery",
+            "native_full_suite": "running_or_incomplete_3_of_7",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "harness-hub/Qwen4-35B-A3B-pi-adapted-GGUF",
+          "published_evidence": [
+            "results/architecture-sweep/dec20-windows-b-pi-harness-partial.json",
+            "results/architecture-sweep/dec20-windows-b-pi-harness-full-gpu-shared.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-coding.json",
+            "results/intelligence/dec20-windows-b-pi-xylolabs-pilot.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-agentic.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-websearch.json"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "joshuaswarren/SelfForge-35B",
+      "model_revision": "96259d20f8aeee94ae5694587c353a9c1cbf81fc",
+      "model_source": "https://huggingface.co/joshuaswarren/SelfForge-35B/tree/96259d20f8aeee94ae5694587c353a9c1cbf81fc",
+      "verified_artifact_files": 35,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [
+        "7bad7ad6fdcc9b4e78c652d69016644efc3ee17d",
+        "c3f9d3f2ad113765f1015ecf44f75e0f402aeff6"
+      ],
+      "added_or_changed_files_across_verified_pins": [
+        ".gitattributes",
+        "README.md",
+        "SelfForge-35B-Gen6-F16-LoRA.gguf",
+        "SelfForge-35B-Gen6-MLX-4bit/README.md",
+        "SelfForge-35B-Gen6-MLX-4bit/chat_template.jinja",
+        "SelfForge-35B-Gen6-MLX-4bit/config.json",
+        "SelfForge-35B-Gen6-MLX-4bit/encoding_qwen4.py",
+        "SelfForge-35B-Gen6-MLX-4bit/generation_config.json",
+        "SelfForge-35B-Gen6-MLX-4bit/model-00001-of-00007.safetensors",
+        "SelfForge-35B-Gen6-MLX-4bit/model-00002-of-00007.safetensors",
+        "SelfForge-35B-Gen6-MLX-4bit/model-00003-of-00007.safetensors",
+        "SelfForge-35B-Gen6-MLX-4bit/model-00004-of-00007.safetensors",
+        "SelfForge-35B-Gen6-MLX-4bit/model-00005-of-00007.safetensors",
+        "SelfForge-35B-Gen6-MLX-4bit/model-00006-of-00007.safetensors",
+        "SelfForge-35B-Gen6-MLX-4bit/model-00007-of-00007.safetensors",
+        "SelfForge-35B-Gen6-MLX-4bit/model.safetensors.index.json",
+        "SelfForge-35B-Gen6-MLX-4bit/processing_qwen4.py",
+        "SelfForge-35B-Gen6-MLX-4bit/qwen4_detector.py",
+        "SelfForge-35B-Gen6-MLX-4bit/tokenization_qwen4.py",
+        "SelfForge-35B-Gen6-MLX-4bit/tokenizer.json",
+        "SelfForge-35B-Gen6-MLX-4bit/tokenizer_config.json",
+        "SelfForge-35B-Gen6-Q4_K_M.gguf",
+        "SelfForge-35B-Gen6-Q8_0.gguf",
+        "SelfForge-35B-gen3.2-IQ1_M.gguf",
+        "SelfForge-35B-gen3.2-IQ1_S.gguf",
+        "SelfForge-35B-gen3.2-IQ2_S.gguf",
+        "SelfForge-35B-gen3.2-IQ2_XS.gguf",
+        "SelfForge-35B-gen3.2-Q4_K_M.gguf",
+        "SelfForge-35B-gen4-F16-LoRA.gguf",
+        "SelfForge-35B-gen4-IQ2_XS.gguf",
+        "SelfForge-35B-gen4-MLX-4bit/README.md",
+        "SelfForge-35B-gen4-MLX-4bit/chat_template.jinja",
+        "SelfForge-35B-gen4-MLX-4bit/config.json",
+        "SelfForge-35B-gen4-MLX-4bit/generation_config.json",
+        "SelfForge-35B-gen4-MLX-4bit/model-00001-of-00007.safetensors",
+        "SelfForge-35B-gen4-MLX-4bit/model-00002-of-00007.safetensors",
+        "SelfForge-35B-gen4-MLX-4bit/model-00003-of-00007.safetensors",
+        "SelfForge-35B-gen4-MLX-4bit/model-00004-of-00007.safetensors",
+        "SelfForge-35B-gen4-MLX-4bit/model-00005-of-00007.safetensors",
+        "SelfForge-35B-gen4-MLX-4bit/model-00006-of-00007.safetensors",
+        "SelfForge-35B-gen4-MLX-4bit/model-00007-of-00007.safetensors",
+        "SelfForge-35B-gen4-MLX-4bit/model.safetensors.index.json",
+        "SelfForge-35B-gen4-MLX-4bit/tokenization_qwen4.py",
+        "SelfForge-35B-gen4-MLX-4bit/tokenizer.json",
+        "SelfForge-35B-gen4-MLX-4bit/tokenizer_config.json",
+        "SelfForge-35B-gen4-Q4_K_M.gguf",
+        "Swift-g32-heretic-IQ1_M.gguf",
+        "Swift-g32-heretic-IQ1_S.gguf",
+        "Swift-g32-heretic-IQ2_XS.gguf",
+        "Swift-g32-heretic-Q8_0.gguf",
+        "gen4/README.md",
+        "gen4/SelfForge-35B-gen4-IQ1_M.gguf",
+        "gen4/SelfForge-35B-gen4-IQ1_S.gguf"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "admission_pending",
+          "admission_reason": "Target/quant larger than current measured safe headroom or requires verified placement. Exact latest weights must fit actual runtime budget or reviewed streaming route.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "joshuaswarren/SelfForge-35B",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "blocked_memory",
+          "admission_reason": "Gen6 merged Q4_K_M33.08GiB and MLX4bit29.1GiB exceed measured headroom; specialist LoRA declared Gen6 base required, cannot substitute stock Qwen4. Review exact loader SSD/expert-placement support before staging.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "joshuaswarren/SelfForge-35B",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "joshuaswarren/SelfForge-35B",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "pending",
+          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "joshuaswarren/SelfForge-35B",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "pending",
+          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "joshuaswarren/SelfForge-35B",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "magnitudedev/DeepSeek-V4.1-Flash-1214-GGUF",
+      "model_revision": "4af51a45a574c17eff8f0565aa6d512eb5e05334",
+      "model_source": "https://huggingface.co/magnitudedev/DeepSeek-V4.1-Flash-1214-GGUF/tree/4af51a45a574c17eff8f0565aa6d512eb5e05334",
+      "verified_artifact_files": 23,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [
+        "65fe06a03248e46f2e53785862ceaef69d718408"
+      ],
+      "added_or_changed_files_across_verified_pins": [
+        "IQ2_XXS/DeepSeek-V4.1-Flash-1214-IQ2_XXS-00001-of-00006.gguf",
+        "IQ2_XXS/DeepSeek-V4.1-Flash-1214-IQ2_XXS-00002-of-00006.gguf",
+        "IQ2_XXS/DeepSeek-V4.1-Flash-1214-IQ2_XXS-00003-of-00006.gguf",
+        "IQ2_XXS/DeepSeek-V4.1-Flash-1214-IQ2_XXS-00004-of-00006.gguf",
+        "IQ2_XXS/DeepSeek-V4.1-Flash-1214-IQ2_XXS-00005-of-00006.gguf",
+        "IQ2_XXS/DeepSeek-V4.1-Flash-1214-IQ2_XXS-00006-of-00006.gguf",
+        "IQ3_XXS/DeepSeek-V4.1-Flash-1214-IQ3_XXS-00001-of-00007.gguf",
+        "IQ3_XXS/DeepSeek-V4.1-Flash-1214-IQ3_XXS-00002-of-00007.gguf",
+        "IQ3_XXS/DeepSeek-V4.1-Flash-1214-IQ3_XXS-00003-of-00007.gguf",
+        "IQ3_XXS/DeepSeek-V4.1-Flash-1214-IQ3_XXS-00004-of-00007.gguf",
+        "IQ3_XXS/DeepSeek-V4.1-Flash-1214-IQ3_XXS-00005-of-00007.gguf",
+        "IQ3_XXS/DeepSeek-V4.1-Flash-1214-IQ3_XXS-00006-of-00007.gguf",
+        "IQ3_XXS/DeepSeek-V4.1-Flash-1214-IQ3_XXS-00007-of-00007.gguf",
+        "README.md"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "blocked_disk_memory",
+          "admission_reason": "Latest target exceeds current 53 GiB preflight disk headroom and conservative memory fit; an eligible reviewed SSD stream and enough staged disk are needed.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "magnitudedev/DeepSeek-V4.1-Flash-1214-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "blocked_memory_disk",
+          "admission_reason": "Updated all target shards, full 6/7 shards exceed available storage/memory and combined use out of scope.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "magnitudedev/DeepSeek-V4.1-Flash-1214-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "magnitudedev/DeepSeek-V4.1-Flash-1214-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "ssd_eligibility_pending",
+          "admission_reason": "Current changed shards invalidate prior weight pin; large model requires explicit compatible SSD expert route and enough space. Earlier completion not carried forward as new.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "magnitudedev/DeepSeek-V4.1-Flash-1214-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "ssd_eligibility_pending",
+          "admission_reason": "Current changed shards invalidate prior weight pin; large model requires explicit compatible SSD expert route and enough space. Earlier completion not carried forward as new.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "magnitudedev/DeepSeek-V4.1-Flash-1214-GGUF",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "magnitudedev/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+      "model_revision": "b99721efdfe499cb2bd82ef70085ea26277194a2",
+      "model_source": "https://huggingface.co/magnitudedev/NemoChonk-Nano-95B-A7B-Preview-GGUF/tree/b99721efdfe499cb2bd82ef70085ea26277194a2",
+      "verified_artifact_files": 6,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [
+        "2e0a5d2a721596ef40c397bfe0aa0722b4920a2c"
+      ],
+      "added_or_changed_files_across_verified_pins": [
+        "IQ2_XXS/NemoChonk-Nano-95B-A7B-Preview-IQ2_XXS.gguf",
+        "IQ3_XXS/NemoChonk-Nano-95B-A7B-Preview-IQ3_XXS.gguf",
+        "README.md"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "admission_pending",
+          "admission_reason": "Target/quant larger than current measured safe headroom or requires verified placement. Exact latest weights must fit actual runtime budget or reviewed streaming route.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "magnitudedev/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "blocked_memory",
+          "admission_reason": "Changed IQ2_XXS27.68GiB/IQ3_XXS38.18GiB exceed guarded host headroom plus runtime/KV. Future verified SSD stream route needed.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "magnitudedev/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "magnitudedev/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "pending",
+          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "magnitudedev/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "pending",
+          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "magnitudedev/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "meta-models/Muse-Glimmer-1.5-30B",
+      "model_revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+      "model_source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/tree/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+      "verified_artifact_files": 13,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [],
+      "added_or_changed_files_across_verified_pins": [],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "admission_pending",
+          "admission_reason": "Target/quant larger than current measured safe headroom or requires verified placement. Exact latest weights must fit actual runtime budget or reviewed streaming route.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "blocked_memory",
+          "admission_reason": "Official full model source revision metadata updated; unquantized full weights exceed local headroom.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "converted_route_pending",
+          "admission_reason": "Full/source weights and converted quant distinguished; verify exact converted route and source-level eligibility rather than duplicate artifact measurement.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "converted_route_pending",
+          "admission_reason": "Full/source weights and converted quant distinguished; verify exact converted route and source-level eligibility rather than duplicate artifact measurement.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "meta-models/Muse-Glimmer-1.5-30B-ExecuTorch",
+      "model_revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+      "model_source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch/tree/e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+      "verified_artifact_files": 17,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [
+        "35b06e8412666ad27d6a640388c97e738ca0e702"
+      ],
+      "added_or_changed_files_across_verified_pins": [],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "pending",
+          "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B-ExecuTorch",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "native_7_executed_7_graded",
+          "admission_reason": "Full 54-case direct pilot and all seven native execution cases completed. 7 native cases graded complete; Chrome dashboard grader recovered independently. Official package maps Medium to strength32; native request verified, advertised context64K, underlying worker argument not independently observed. Production restored.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "completed_54_cases_gpqa_blocked",
+            "native_acceptance": "typed_tool_probe_passed",
+            "native_full_suite": "completed_7_executed_7_graded",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "native_acceptance",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B-ExecuTorch",
+          "published_evidence": [
+            "results/intelligence/dec20-mac-b-muse-rc7-pilot.json",
+            "results/intelligence/dec20-mac-b-muse-rc7-native-coding.json",
+            "results/intelligence/dec20-mac-b-muse-rc7-native-agentic.json",
+            "results/intelligence/dec20-mac-b-muse-rc7-native-troubleshooting.json",
+            "results/intelligence/dec20-mac-b-muse-rc7-native-websearch.json",
+            "results/architecture-sweep/dec20-mac-b-muse-rc7-lifecycle.json",
+            "results/intelligence/dec20-mac-b-muse-rc7-native-dashboards.json",
+            "results/intelligence/dec20-mac-b-muse-rc7-native-image_generation.json",
+            "results/intelligence/dec20-mac-b-muse-rc7-native-object_design.json"
+          ]
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B-ExecuTorch",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "runtime_admission_pending",
+          "admission_reason": "Exact text PTE unchanged from tested pin; confirm native Windows CUDA backend package availability before downloading. Apple Metal route separate.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B-ExecuTorch",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "runtime_admission_pending",
+          "admission_reason": "Exact text PTE unchanged from tested pin; confirm native Windows CUDA backend package availability before downloading. Apple Metal route separate.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B-ExecuTorch",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+      "model_revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+      "model_source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/tree/916bf4e6737f6e99751310a7d4c569f21da516aa",
+      "verified_artifact_files": 3,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [],
+      "added_or_changed_files_across_verified_pins": [],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "pending",
+          "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "metadata_only",
+          "admission_reason": "Same historical merged GGUF target; repeat eligible after new weight variants if resources permit.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "pending",
+          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "pending",
+          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "model_revision": "8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07",
+      "model_source": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/tree/8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07",
+      "verified_artifact_files": 5,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [
+        "734979ee6f2e51b194a223139ce58b00f7a6dde2"
+      ],
+      "added_or_changed_files_across_verified_pins": [
+        "README.md"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "admission_pending",
+          "admission_reason": "Target/quant larger than current measured safe headroom or requires verified placement. Exact latest weights must fit actual runtime budget or reviewed streaming route.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "metadata_only_memory_blocked",
+          "admission_reason": "README only, full source model weights exceed local headroom.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "converted_route_pending",
+          "admission_reason": "Full/source weights and converted quant distinguished; verify exact converted route and source-level eligibility rather than duplicate artifact measurement.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "converted_route_pending",
+          "admission_reason": "Full/source weights and converted quant distinguished; verify exact converted route and source-level eligibility rather than duplicate artifact measurement.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp",
+      "model_revision": "764746fac552478b10594a3bd6989e3b6e26b608",
+      "model_source": "https://huggingface.co/mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp/tree/764746fac552478b10594a3bd6989e3b6e26b608",
+      "verified_artifact_files": 13,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [],
+      "added_or_changed_files_across_verified_pins": [
+        "README.md"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "admission_pending",
+          "admission_reason": "Target/quant larger than current measured safe headroom or requires verified placement. Exact latest weights must fit actual runtime budget or reviewed streaming route.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "metadata_only_memory_blocked",
+          "admission_reason": "README only, full weight and MTP combination exceed safe headroom.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "unsupported_native_cuda",
+          "admission_reason": "MLX package requires Apple Silicon; no native sm86 loader.",
+          "test_status": {
+            "shared_code": "unsupported",
+            "intelligence_pilot": "unsupported",
+            "native_acceptance": "unsupported",
+            "native_full_suite": "unsupported",
+            "filled_context": "unsupported",
+            "reasoning_levels": "unsupported",
+            "windows_placement": "unsupported",
+            "full_standardized": "unsupported"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "unsupported_native_cuda",
+          "admission_reason": "MLX package requires Apple Silicon; no native sm86 loader.",
+          "test_status": {
+            "shared_code": "unsupported",
+            "intelligence_pilot": "unsupported",
+            "native_acceptance": "unsupported",
+            "native_full_suite": "unsupported",
+            "filled_context": "unsupported",
+            "reasoning_levels": "unsupported",
+            "windows_placement": "unsupported",
+            "full_standardized": "unsupported"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "ukisai/Swift-Inkling-2-Mini",
+      "model_revision": "2ac3c8d55072b6d6f0870c1a03b1d157f0e29e60",
+      "model_source": "https://huggingface.co/ukisai/Swift-Inkling-2-Mini/tree/2ac3c8d55072b6d6f0870c1a03b1d157f0e29e60",
+      "verified_artifact_files": 6,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [],
+      "added_or_changed_files_across_verified_pins": [
+        "README.md"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "pending",
+          "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Inkling-2-Mini",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "metadata_only",
+          "admission_reason": "README only, existing baseline pin retained; repeat if compatible runtime and safe headroom after changed models.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Inkling-2-Mini",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Inkling-2-Mini",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "converted_route_pending",
+          "admission_reason": "Full/source weights and converted quant distinguished; verify exact converted route and source-level eligibility rather than duplicate artifact measurement.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Inkling-2-Mini",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "converted_route_pending",
+          "admission_reason": "Full/source weights and converted quant distinguished; verify exact converted route and source-level eligibility rather than duplicate artifact measurement.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Inkling-2-Mini",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "ukisai/Swift-Inkling-2-Mini-GGUF",
+      "model_revision": "e5ebfb571e094cf85b17a3be3831eea33d1d5679",
+      "model_source": "https://huggingface.co/ukisai/Swift-Inkling-2-Mini-GGUF/tree/e5ebfb571e094cf85b17a3be3831eea33d1d5679",
+      "verified_artifact_files": 27,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [
+        "9200a6d7c23bbc6f9c4438788855b07ec7a645eb"
+      ],
+      "added_or_changed_files_across_verified_pins": [
+        "README.md"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "pending",
+          "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Inkling-2-Mini-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "metadata_only",
+          "admission_reason": "README only, existing baseline pin retained; repeat if compatible runtime and safe headroom after changed models.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Inkling-2-Mini-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Inkling-2-Mini-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "pending",
+          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Inkling-2-Mini-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "pending",
+          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Inkling-2-Mini-GGUF",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "ukisai/Swift-Qwen4-35B-A3B",
+      "model_revision": "1b5a2e9eaf9d57d36a89038e9dfcf17cf603e10f",
+      "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B/tree/1b5a2e9eaf9d57d36a89038e9dfcf17cf603e10f",
+      "verified_artifact_files": 38,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [],
+      "added_or_changed_files_across_verified_pins": [
+        "README.md"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "pending",
+          "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "metadata_only",
+          "admission_reason": "README only, existing baseline pins retained.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "converted_route_pending",
+          "admission_reason": "Full/source weights and converted quant distinguished; verify exact converted route and source-level eligibility rather than duplicate artifact measurement.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "converted_route_pending",
+          "admission_reason": "Full/source weights and converted quant distinguished; verify exact converted route and source-level eligibility rather than duplicate artifact measurement.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "ukisai/Swift-Qwen4-35B-A3B-GGUF",
+      "model_revision": "13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "verified_artifact_files": 44,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [
+        "660ec6cb76afef682697c24d03c331ee2d9c0d05"
+      ],
+      "added_or_changed_files_across_verified_pins": [
+        "README.md"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "pending",
+          "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "metadata_only",
+          "admission_reason": "README only, previous stored verified target and draft available. Same-host repeat pending after changed weight candidates.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "pending",
+          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "pending",
+          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B-GGUF",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "ukisai/Swift-Qwen4-35B-A3B-MLX-4bit",
+      "model_revision": "cf1fc96742a78e5728aa379c913ef8c5f2830595",
+      "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-MLX-4bit/tree/cf1fc96742a78e5728aa379c913ef8c5f2830595",
+      "verified_artifact_files": 11,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [
+        "128dfe69b4d6847795f60bc70ebced8ba08907c9"
+      ],
+      "added_or_changed_files_across_verified_pins": [
+        "README.md"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "pending",
+          "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B-MLX-4bit",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "metadata_only",
+          "admission_reason": "README only, existing baseline pins retained; standalone Mac B recheck when memory allows.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B-MLX-4bit",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B-MLX-4bit",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "unsupported_native_cuda",
+          "admission_reason": "MLX package requires Apple Silicon; no native sm86 loader.",
+          "test_status": {
+            "shared_code": "unsupported",
+            "intelligence_pilot": "unsupported",
+            "native_acceptance": "unsupported",
+            "native_full_suite": "unsupported",
+            "filled_context": "unsupported",
+            "reasoning_levels": "unsupported",
+            "windows_placement": "unsupported",
+            "full_standardized": "unsupported"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B-MLX-4bit",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "unsupported_native_cuda",
+          "admission_reason": "MLX package requires Apple Silicon; no native sm86 loader.",
+          "test_status": {
+            "shared_code": "unsupported",
+            "intelligence_pilot": "unsupported",
+            "native_acceptance": "unsupported",
+            "native_full_suite": "unsupported",
+            "filled_context": "unsupported",
+            "reasoning_levels": "unsupported",
+            "windows_placement": "unsupported",
+            "full_standardized": "unsupported"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B-MLX-4bit",
+          "published_evidence": []
+        }
+      ]
+    },
+    {
+      "repository": "verycoololiver/Qwen4-35B-A3B-Agent-LoRA-GGUF",
+      "model_revision": "69f4b632f49f1852e3074751c27ad5ad3949f5be",
+      "model_source": "https://huggingface.co/verycoololiver/Qwen4-35B-A3B-Agent-LoRA-GGUF/tree/69f4b632f49f1852e3074751c27ad5ad3949f5be",
+      "verified_artifact_files": 7,
+      "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
+      "known_evidence_pins": [],
+      "added_or_changed_files_across_verified_pins": [
+        "README.md",
+        "manifest.json",
+        "qwen4-35b-a3b-pi-all-efforts-f16.gguf",
+        "tools/verify_qwen4_gguf_lora.py"
+      ],
+      "hosts": [
+        {
+          "host": "Mac A",
+          "admission_status": "pending_adapter",
+          "admission_reason": "Updated GGUF adapter exact bytes; Splash local --lora accepts PEFT directory, so use a reviewed compatible GGUF-capable loader rather than substitute untested conversion.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "verycoololiver/Qwen4-35B-A3B-Agent-LoRA-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac B",
+          "admission_status": "pending_adapter",
+          "admission_reason": "Changed F16 PI all-efforts adapter, exact stock Qwen4 GGUF support documented. Root Mac A test first, Mac B native repeat pending after RC7/TQ.",
+          "test_status": {
+            "shared_code": "pending",
+            "intelligence_pilot": "pending",
+            "native_acceptance": "pending",
+            "native_full_suite": "pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "verycoololiver/Qwen4-35B-A3B-Agent-LoRA-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Mac C",
+          "admission_status": "blocked_workload_and_memory",
+          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "test_status": {
+            "shared_code": "blocked",
+            "intelligence_pilot": "blocked",
+            "native_acceptance": "blocked",
+            "native_full_suite": "blocked",
+            "filled_context": "blocked",
+            "reasoning_levels": "blocked",
+            "windows_placement": "not_applicable",
+            "full_standardized": "blocked"
+          },
+          "remaining_families": [
+            "shared_code",
+            "intelligence_pilot",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "full_standardized"
+          ],
+          "execute_via_repository": "verycoololiver/Qwen4-35B-A3B-Agent-LoRA-GGUF",
+          "published_evidence": []
+        },
+        {
+          "host": "Windows 3090 A",
+          "admission_status": "equivalent_payload_representative",
+          "admission_reason": "GGUF F16 tensor payload and adapter metadata identical to the harness-hub representative (80 tensors, manifest SHA-256 5bc90b0852862a48fecbcdc95ffcb4ccb392e541f0fa86e389ca9b147049013a). Reuse its evidence on this matching host and protocol; no duplicate inference. Pending modes continue with the representative.",
+          "test_status": {
+            "shared_code": "completed_3_repeats_each_tier",
+            "intelligence_pilot": "completed_54_cases_gpqa_blocked",
+            "native_acceptance": "verified_native_coding_recovery",
+            "native_full_suite": "measured_1_of_7_remaining_pending",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "verified_gpu_host_ram_remaining_modes_pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "harness-hub/Qwen4-35B-A3B-pi-adapted-GGUF",
+          "published_evidence": [
+            "results/architecture-sweep/dec20-pi-f16-gguf-tensor-equivalence.json",
+            "results/architecture-sweep/dec20-windows-a-pi-harness-shared.json",
+            "results/intelligence/dec20-windows-a-pi-harness-pilot.json",
+            "results/intelligence/dec20-windows-a-pi-harness-native-admission.json",
+            "results/architecture-sweep/dec20-windows-a-pi-harness-mixed-placement-proof.json",
+            "results/intelligence/dec20-windows-a-pi-harness-native-coding-recovered.json"
+          ]
+        },
+        {
+          "host": "Windows 3090 B",
+          "admission_status": "equivalent_payload_representative",
+          "admission_reason": "GGUF F16 tensor payload and adapter metadata identical to the harness-hub representative (80 tensors, manifest SHA-256 5bc90b0852862a48fecbcdc95ffcb4ccb392e541f0fa86e389ca9b147049013a). Reuse its evidence on this matching host and protocol; no duplicate inference. Pending modes continue with the representative.",
+          "test_status": {
+            "shared_code": "partial_mixed_then_3_repeats_alternate",
+            "intelligence_pilot": "completed_54_case_alternate_route_gpqa_blocked",
+            "native_acceptance": "verified_native_coding_recovery",
+            "native_full_suite": "running_or_incomplete_3_of_7",
+            "filled_context": "pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "pending",
+            "full_standardized": "pending"
+          },
+          "remaining_families": [
+            "shared_code",
+            "native_acceptance",
+            "native_full_suite",
+            "filled_context",
+            "reasoning_levels",
+            "windows_placement",
+            "full_standardized"
+          ],
+          "execute_via_repository": "harness-hub/Qwen4-35B-A3B-pi-adapted-GGUF",
+          "published_evidence": [
+            "results/architecture-sweep/dec20-pi-f16-gguf-tensor-equivalence.json",
+            "results/architecture-sweep/dec20-windows-b-pi-harness-partial.json",
+            "results/architecture-sweep/dec20-windows-b-pi-harness-full-gpu-shared.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-coding.json",
+            "results/intelligence/dec20-windows-b-pi-xylolabs-pilot.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-agentic.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-websearch.json"
+          ]
+        }
+      ]
+    }
+  ]
+}

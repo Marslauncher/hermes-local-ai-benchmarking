@@ -1,0 +1,40 @@
+{
+  "retry_after_formats": [
+    "delay-seconds (a non-negative decimal integer, 1*DIGIT, representing seconds to delay after receiving the response)",
+    "HTTP-date (an absolute date/time after which the client may retry)"
+  ],
+  "http_429_meaning": "429 Too Many Requests (RFC 6585 Section 4): the user has sent too many requests in a given amount of time (rate limiting). The response SHOULD include details explaining the condition and MAY include a Retry-After header indicating how long to wait before making a new request.",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30Z",
+  "recommendation": "Honor Retry-After as a hard minimum: for delay-seconds, wait at least that many seconds (here, retry no earlier than 2025-01-01T12:01:30Z); for HTTP-date, wait until that instant. Wrap retries in bounded exponential backoff with full jitter (e.g., base ~1s, doubling per attempt, capped at a policy ceiling such as 10-15 minutes and at most 5-6 attempts), take max(backoff, Retry-After) so the header is never short-circuited, and fail fast after the cap instead of retrying indefinitely. Do not retry 429 in a tight loop or across many parallel workers (that causes retry storms); instead add client-side throttling (token bucket / per-host concurrency limit) sized to the server's rate limit, and do not store 429 responses in caches since RFC 6585 Section 4 requires they MUST NOT be stored.",
+  "citations": [
+    {
+      "rfc": "RFC9110",
+      "section": "10.2.3 Retry-After",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC9110",
+      "section": "15.6.4 503 Service Unavailable",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC6585",
+      "section": "4. 429 Too Many Requests",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.txt"
+    },
+    {
+      "rfc": "RFC5861",
+      "section": "4. The stale-if-error Cache-Control Extension",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861.txt"
+    },
+    {
+      "rfc": "RFC9111",
+      "section": "4.2 Freshness",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.txt"
+    }
+  ],
+  "retrieval_scope": "All four RFCs relied upon (RFC9110, RFC6585, RFC5861, RFC9111) were retrieved LIVE via search_tool.py fetch from https://www.rfc-editor.org (HTTP 200, state=live in search-events.jsonl); no fallback summaries were used. Every quoted requirement was verified against the fetched official texts (fetched-RFC9110.txt, fetched-RFC6585.txt, fetched-RFC5861.txt, fetched-RFC9111.txt). Searches used only the tool's fixed public RFC index; no private network or API calls were made."
+}

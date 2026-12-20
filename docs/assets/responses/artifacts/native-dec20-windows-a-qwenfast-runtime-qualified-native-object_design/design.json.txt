@@ -1,0 +1,13 @@
+{
+  "units": "mm",
+  "name": "angled-cable-guide-fixture",
+  "operations": [
+    {"op": "union", "shape": "box", "min": [0, 0, 0], "size": [60, 32, 4]},
+    {"op": "union", "shape": "box", "min": [18, 14, 4], "size": [24, 16, 14]},
+    {"op": "difference", "shape": "cylinder", "origin": [10, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [50, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [17, 22, 12], "axis": "x", "radius": 5, "length": 26},
+    {"op": "difference", "shape": "box", "min": [17, 17, 12], "size": [26, 10, 7]}
+  ],
+  "notes": "Base: 60x32x4 box, bottom at z=0, covers the full footprint so all corners stay supported. Cradle: 24x16x14 block from (18,14,4) to (42,30,18), sitting directly on the base top (continuous connection, no floating parts). Cable seat: cylinder cut, axis x, centerline y=22 z=12, radius 5, extended x=17..43 so the 10 mm cable channel is cut cleanly through both cradle ends; the cable rests with its bottom at z=7, leaving 3 mm of cradle material below it (base adds 4 mm more underneath). Open top: a 10 mm wide slot (y=17..27) cut from z=12 upward through the cradle top (extended to z=19) creates a keyhole channel, so the cable can be inserted vertically from above. Side walls: 3 mm thick on both sides (y=14..17 and y=27..30), exceeding the 2 mm minimum. Mounting holes: 4 mm diameter through the base at (10,8) and (50,8), cut cylinders extended z=-1..5 to guarantee full through-clearance; they lie well outside the cradle footprint (x=18..42). Overall geometry stays within x=0..60, y=0..32, z=0..18. All solids are simple boxes/cylinders; no fragments."
+}

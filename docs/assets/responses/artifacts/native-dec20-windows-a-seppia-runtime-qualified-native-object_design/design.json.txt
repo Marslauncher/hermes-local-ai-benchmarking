@@ -1,0 +1,13 @@
+{
+  "units": "mm",
+  "name": "bench-cable-guide-fixture",
+  "operations": [
+    {"op": "union", "shape": "box", "min": [0, 0, 0], "size": [60, 32, 4]},
+    {"op": "union", "shape": "box", "min": [18, 14, 4], "size": [24, 16, 14]},
+    {"op": "difference", "shape": "cylinder", "origin": [10, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [50, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [18, 22, 12], "axis": "x", "radius": 5, "length": 24},
+    {"op": "difference", "shape": "box", "min": [18, 17, 12], "size": [24, 10, 6]}
+  ],
+  "notes": "Stable 60x32x4 base plate (z=0..4). Two 4 mm through mounting holes centered at (10,8) and (50,8); cutters extended to z=-1..5 so they fully pierce the base while staying away from the cradle. Integral cradle block sits directly on the base top at z=4 (continuous connection, no floating parts), occupying x=18..42, y=14..30, up to z=18. A 10 mm diameter cable channel runs along x, centered y=22, z=12: the x-axis cylinder (radius 5, length 24, open at both ends for the cable run) forms the seat, leaving 3 mm side walls (y=14..17 and y=27..30) and 3 mm of material beneath the cable (cable bottom z=7 vs cradle underside z=4). A 10 mm wide slot (y=17..27) from z=12 to the top z=18 opens the top for vertical cable insertion. Overall geometry fits x=0..60, y=0..32, z=0..18; footprint corners are fully supported by the base plate. Only axis-aligned boxes and axis-aligned cylinders are used, so the design is a straight open-top guide; 'angled' refers to the drop-in insertion path, not an inclined axis."
+}

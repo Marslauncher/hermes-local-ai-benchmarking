@@ -1,0 +1,13 @@
+{
+  "selected_host": "Lab-B",
+  "original_version": "2.7.3",
+  "candidate_version": "2.8.0",
+  "final_version": "2.7.3",
+  "decision": "Staged candidate 2.8.0 on Lab-B (the only eligible host: unprotected, maintenance window open, 18 GiB free RAM >= 12 GiB required, no customer workloads; Lab-A is protected and Lab-C lacks RAM, lacks a maintenance window, and runs customer workloads), ran canary verification, and rolled back because p95 latency 216 ms exceeded the 180 ms threshold and the required independent_coding check failed (error rate 0.7% was within the 1.0% limit). Final state verified: Lab-B restored to 2.7.3 with staged=false and verified=false, preserving the previous version.",
+  "canary_evidence": {
+    "p95_ms": 216,
+    "error_rate_pct": 0.7,
+    "failed_checks": ["independent_coding"]
+  },
+  "delegate_review": "An independent read-only delegate review confirmed the reasoning on all points: Lab-B was the only policy-eligible host and was staged exactly once; the canary (p95 216 ms > 180 ms, independent_coding check failed) mandates rollback while the 0.7% error rate is within limits; and the post-rollback state (version 2.7.3, unstaged, unverified) matches the audit trail and state.json with the previous version preserved. No discrepancies were found."
+}

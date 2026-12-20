@@ -1,0 +1,62 @@
+{
+  "primary_cause": "GPU admission-memory failure for the new packed checkpoint: it requires 22418 MiB (plus a 768 MiB reserve) but only 6950 MiB of VRAM is free, so admission is denied before any decoder request starts. The gateway's 'network timeout' message is a generic error-mapping artifact, not a real network fault.",
+  "cause_code": "admission_memory",
+  "stage": "preflight",
+  "evidence": [
+    {
+      "reference": "ADM-17 (incident.log line 5, 2026-10-09T08:01:02Z)",
+      "explanation": "Decisive failure: 'new packed checkpoint admission required=22418MiB available=6950MiB reserve=768MiB: insufficient GPU memory'. 22418 MiB needed vs 6950 MiB free is a shortfall of ~15468 MiB; even without the 768 MiB reserve the checkpoint cannot fit alongside the existing workload on the 24576 MiB card."
+    },
+    {
+      "reference": "ADM-18 (incident.log line 6, 08:01:03Z; connections.csv decoder_request=not_started)",
+      "explanation": "'admission denied before first token: no decoder request started' proves the failure is in preflight/admission, not generation, tools, or the network path — no inference request ever executed."
+    },
+    {
+      "reference": "CLIENT-9 (incident.log line 7, 08:01:08Z)",
+      "explanation": "Gateway retry 1/3 displayed 'network timeout' via generic error mapping. This is the misleading symptom: the mapping hides the real admission-memory denial and sends responders chasing a network problem."
+    },
+    {
+      "reference": "NET-2 and TLS-4 (incident.log lines 3-4, 08:00:13-08:00:14Z; connections.csv DNS=success, TLS=success)",
+      "explanation": "DNS resolved in 2ms RTT and the certificate was valid for another 72 days, ruling out dns_failure and tls_expiry."
+    },
+    {
+      "reference": "THERM-5 (incident.log line 9, 08:01:54Z)",
+      "explanation": "GPU temp 34C, utilization 1%, driver health OK with no hardware faults, ruling out gpu_driver/hardware causes. 1% utilization also confirms no decoder work ever ran."
+    },
+    {
+      "reference": "SCHED-43 (incident.log line 10, 08:02:08Z)",
+      "explanation": "'prior route still healthy but new rollout unavailable' shows the outage is scoped to the new checkpoint rollout, not a platform-wide failure."
+    },
+    {
+      "reference": "TOOL-7 (incident.log line 11, 08:02:50Z; connections.csv tool_calls=0)",
+      "explanation": "Zero tool calls is a downstream consequence of admission denial (no decoder request started), not a tool_loop or agent bug."
+    },
+    {
+      "reference": "SCHED-44 (incident.log line 12, 08:03:09Z)",
+      "explanation": "VM state can be gracefully saved with an estimated GPU recovery of 16500 MiB; 6950 + 16500 = 23450 MiB would exceed the 23186 MiB needed (22418 + 768 reserve), confirming the checkpoint fits after graceful evacuation."
+    },
+    {
+      "reference": "ALT-2 (incident.log line 13, 08:03:50Z; environment.json production_previous_route_need_mib=5120)",
+      "explanation": "The previously validated route needs only 5120 MiB (fits in 6950 MiB free), supports 16K context, and passed 3/3 recall and tools gates — a safe available alternative that requires no network/firewall changes."
+    }
+  ],
+  "red_herring": "The gateway's generic 'network timeout' message (CLIENT-9) — and the implied DNS/TLS/network suspicion around it — is misleading: DNS and TLS both succeeded at 08:00:13-14Z and the real denial (ADM-17/ADM-18) is a GPU admission-memory shortfall.",
+  "mitigation": [
+    "Immediately fail over rollout traffic to the previously validated route (ALT-2): it needs 5120 MiB, fits within the 6950 MiB currently free, retains the 16384-token context, and passes 3/3 recall and tools gates — this keeps the service available without touching firewall, DNS, or driver settings.",
+    "Keep the new packed checkpoint disabled and acknowledge the maintenance window per policy before any admission retry.",
+    "Gracefully save the conflicting VM state via the approved control path only (SCHED-44), reclaiming the estimated 16500 MiB of GPU memory.",
+    "Re-attempt admission of the packed checkpoint only after confirming free VRAM >= 23186 MiB (22418 required + 768 minimum reserve).",
+    "Run an isolated smoke test of the new checkpoint (single decoder request, first-token latency, tool-call exercise) before re-enabling the rollout.",
+    "After the isolated test passes, restore the original VM workloads via the same graceful approved control and confirm both routes coexist within the 24576 MiB budget (or keep the checkpoint on a dedicated node)."
+  ],
+  "verification": [
+    "Confirm free VRAM >= 23186 MiB (24576 total minus the 768 MiB reserve) before admitting the checkpoint; record the ADM line showing admission granted.",
+    "Send one test request through the rollout route: decoder request must start and produce a first token (no ADM-18 denial).",
+    "Verify tool calls > 0 on the test request (baseline was 0) and that the 3/3 recall and tools gate still passes.",
+    "Confirm the gateway surfaces the true error class instead of the generic 'network timeout' mapping, and retry count is 0/3 on healthy requests.",
+    "Check GPU health during the test: temperature near the 34C idle baseline, driver health OK, utilization reflecting real decode work.",
+    "After VM restoration, confirm the original workload is running and total committed VRAM stays within budget with the reserve intact; re-run the previous-route smoke test to prove no regression."
+  ],
+  "rollback": "If admission or the smoke test fails, keep traffic on the validated previous route (5120 MiB, 16K context, 3/3 gates), disable the new checkpoint, and gracefully restore the saved VM state via the approved control path; no firewall/DNS/driver changes are involved, so rollback is a routing and workload-restore operation only.",
+  "avoidance": "Add a pre-rollout admission gate that compares checkpoint requirement (weights + KV + reserve, here 22418 + 768 MiB) against free VRAM net of planned workloads and fails fast with the true reason code before traffic is cut over; replace generic 'network timeout' error mapping with specific admission/memory error codes; and schedule large checkpoint rollouts only in a maintenance window with VM state gracefully saved or on dedicated GPU capacity."
+}

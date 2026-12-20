@@ -1,0 +1,222 @@
+"""Unit tests for reconcile.reconcile (standard library only)."""
+
+import copy
+import json
+import os
+import types
+import unittest
+
+from reconcile import reconcile
+
+CASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def _event(eid, ts, sku, delta, **extra):
+    ev = {"id": eid, "ts": ts, "sku": sku, "delta": delta}
+    ev.update(extra)
+    return ev
+
+
+class ExampleContractTest(unittest.TestCase):
+    def test_example_json_matches_expected(self):
+        with open(os.path.join(CASE_DIR, "example.json"), encoding="utf-8") as fh:
+            case = json.load(fh)
+        result = reconcile(case["initial"], case["events"])
+        self.assertEqual(result, case["expected"])
+
+
+class OrderingAndDedupTest(unittest.TestCase):
+    def test_order_is_ts_then_id_lexicographic(self):
+        events = [
+            _event("b", 5, "A", 1),
+            _event("a", 5, "A", 1),
+            _event("c", 1, "A", 10),
+        ]
+        result = reconcile({}, events)
+        self.assertEqual(result["applied"], ["c", "a", "b"])
+        self.assertEqual(result["stock"], {"A": 12})
+        self.assertEqual(result["duplicate_count"], 0)
+        self.assertEqual(result["invalid_count"], 0)
+
+    def test_earliest_ts_entry_wins_for_repeated_id(self):
+        # The ts=4 entry targets a different SKU; if a later entry were
+        # wrongly chosen, stock would show B instead of A.
+        events = [
+            _event("x", 4, "B", 100),
+            _event("x", 2, "A", 5),
+            _event("x", 3, "A", 7),
+        ]
+        result = reconcile({}, events)
+        self.assertEqual(result["applied"], ["x"])
+        self.assertEqual(result["rejected"], [])
+        self.assertEqual(result["stock"], {"A": 5})
+        self.assertEqual(result["duplicate_count"], 2)
+        self.assertEqual(result["invalid_count"], 0)
+
+    def test_identical_ts_id_ties_break_by_input_order(self):
+        events = [
+            _event("x", 1, "A", 5),   # first in input order -> chosen
+            _event("x", 1, "A", 100),
+        ]
+        result = reconcile({}, events)
+        self.assertEqual(result["stock"], {"A": 5})
+        self.assertEqual(result["duplicate_count"], 1)
+
+    def test_duplicate_after_rejection_is_counted_not_applied(self):
+        # First occurrence rejected (negative stock); the later one is a
+        # duplicate: counted, never applied, never re-rejected.
+        events = [
+            _event("a", 1, "X", -5),
+            _event("a", 2, "X", 10),
+        ]
+        result = reconcile({}, events)
+        self.assertEqual(result["applied"], [])
+        self.assertEqual(result["rejected"], ["a"])
+        self.assertEqual(result["duplicate_count"], 1)
+        self.assertEqual(result["invalid_count"], 0)
+        self.assertEqual(result["stock"], {})  # X never materialised
+
+
+class ValidationTest(unittest.TestCase):
+    def test_invalid_rows_counted_before_dedup(self):
+        # Malformed row shares an id with a valid row: it is invalid only,
+        # and must not turn the valid row into a duplicate.
+        events = [
+            _event("a", 1, "A", 5),
+            {"id": "a", "ts": "1", "sku": "A", "delta": 5},  # ts is a string
+        ]
+        result = reconcile({}, events)
+        self.assertEqual(result["applied"], ["a"])
+        self.assertEqual(result["duplicate_count"], 0)
+        self.assertEqual(result["invalid_count"], 1)
+
+    def test_invalid_duplicates_not_counted_as_duplicates(self):
+        bad = {"id": "z", "ts": None, "sku": "A", "delta": 1}
+        result = reconcile({}, [bad, dict(bad)])
+        self.assertEqual(result["invalid_count"], 2)
+        self.assertEqual(result["duplicate_count"], 0)
+        self.assertEqual(result["applied"], [])
+        self.assertEqual(result["rejected"], [])
+
+    def test_malformed_value_types_are_invalid(self):
+        events = [
+            _event("b1", False, "A", 1),          # ts bool
+            _event("b2", 1, "A", True),           # delta bool
+            _event("b3", 1.0, "A", 1),            # ts float
+            _event("b4", 1, "A", 1.5),            # delta float
+            _event("b5", -1, "A", 1),             # negative ts
+            _event("b6", 1, "A", 0),              # zero delta
+            _event("b7", 1, "", 1),               # empty sku
+            _event("b8", 1, "A", None),           # null delta
+            {"id": "b9", "sku": "A", "delta": 1},     # missing ts
+            {"id": "b10", "ts": 1, "sku": "A"},       # missing delta
+            {"ts": 1, "sku": "A", "delta": 1},        # missing id
+            {"id": "", "ts": 1, "sku": "A", "delta": 1},  # empty id
+            None,                                   # not a mapping
+            "not-an-event",                        # not a mapping
+            42,                                    # not a mapping
+        ]
+        result = reconcile({}, events)
+        self.assertEqual(result["invalid_count"], len(events))
+        self.assertEqual(result["applied"], [])
+        self.assertEqual(result["rejected"], [])
+        self.assertEqual(result["stock"], {})
+
+    def test_boundary_values_are_valid(self):
+        events = [_event("a", 0, "A", 1), _event("b", 10**12, "B", 1)]
+        result = reconcile({}, events)
+        self.assertEqual(result["applied"], ["a", "b"])
+        self.assertEqual(result["stock"], {"A": 1, "B": 1})
+        self.assertEqual(result["invalid_count"], 0)
+
+    def test_extra_fields_are_harmless(self):
+        events = [_event("a", 1, "A", 5, note="extra", retry=3)]
+        result = reconcile({}, events)
+        self.assertEqual(result["applied"], ["a"])
+        self.assertEqual(result["stock"], {"A": 5})
+        self.assertEqual(result["invalid_count"], 0)
+
+
+class StockSemanticsTest(unittest.TestCase):
+    def test_zero_quantity_preserved_on_apply(self):
+        result = reconcile({"A": 4}, [_event("a", 1, "A", -4)])
+        self.assertEqual(result["stock"], {"A": 0})
+        self.assertEqual(result["applied"], ["a"])
+
+    def test_unseen_sku_not_added_on_rejection(self):
+        result = reconcile({}, [_event("a", 1, "GHOST", -1)])
+        self.assertEqual(result["stock"], {})
+        self.assertEqual(result["rejected"], ["a"])
+
+    def test_existing_zero_sku_can_increase(self):
+        result = reconcile({"A": 0}, [_event("a", 1, "A", 3)])
+        self.assertEqual(result["stock"], {"A": 3})
+
+    def test_partial_stock_rejects_oversized_draw(self):
+        result = reconcile({"A": 2}, [_event("a", 1, "A", -3)])
+        self.assertEqual(result["stock"], {"A": 2})
+        self.assertEqual(result["rejected"], ["a"])
+
+    def test_exact_return_keys_and_json_serializable(self):
+        result = reconcile({"A": 4}, [_event("a", 1, "A", 1), {"id": "bad"}])
+        self.assertEqual(
+            set(result),
+            {"stock", "applied", "rejected", "duplicate_count", "invalid_count"},
+        )
+        text = json.dumps(result, sort_keys=True)  # must not raise
+        self.assertEqual(json.loads(text), result)
+
+
+class InputImmutabilityTest(unittest.TestCase):
+    def test_inputs_not_mutated_or_aliased(self):
+        initial = {"A": 4, "B": 0}
+        events = [
+            _event("x", 3, "A", -3),
+            _event("z", 1, "A", 2),
+            _event("y", 2, "B", -2),
+        ]
+        initial_snapshot = copy.deepcopy(initial)
+        events_snapshot = copy.deepcopy(events)
+        result = reconcile(initial, events)
+        self.assertEqual(initial, initial_snapshot)
+        self.assertEqual(events, events_snapshot)
+        # Mutating the result must not touch the input mapping.
+        result["stock"]["A"] = 999
+        self.assertEqual(initial["A"], 4)
+
+    def test_empty_inputs(self):
+        self.assertEqual(
+            reconcile({}, []),
+            {
+                "stock": {},
+                "applied": [],
+                "rejected": [],
+                "duplicate_count": 0,
+                "invalid_count": 0,
+            },
+        )
+
+    def test_accepts_mapping_proxy_initial(self):
+        result = reconcile(
+            types.MappingProxyType({"A": 2}), [_event("a", 1, "A", 1)]
+        )
+        self.assertEqual(result["stock"], {"A": 3})
+
+
+class InvalidInitialTest(unittest.TestCase):
+    def test_invalid_initial_raises_value_error(self):
+        for bad_initial in (
+            {"A": -1},          # negative stock
+            {"A": 1.5},         # non-integer
+            {"A": True},        # boolean
+            {"": 1},            # empty SKU
+            {1: 2},             # non-string SKU
+            None,               # not a mapping
+        ):
+            with self.subTest(initial=bad_initial):
+                with self.assertRaises(ValueError):
+                    reconcile(bad_initial, [])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

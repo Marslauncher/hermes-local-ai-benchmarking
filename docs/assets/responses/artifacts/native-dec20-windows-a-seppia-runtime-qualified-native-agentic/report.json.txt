@@ -1,0 +1,13 @@
+{
+  "selected_host": "Lab-B",
+  "original_version": "2.7.3",
+  "candidate_version": "2.8.0",
+  "final_version": "2.7.3",
+  "decision": "Rolled back. Lab-B was the only eligible host (not protected, in maintenance window, 18 GiB free RAM >= 12 GiB minimum, no customer workloads). Canary verification failed two policy rollback triggers: p95 latency 216 ms > 180 ms threshold and the required independent_coding check failed (error rate 0.7% was within the 1.0% limit). Per OPS-17, rolled back to the previous version and verified the final state: Lab-B is at 2.7.3, staged=false, verified=false, with the previous version preserved. No restarts or external operations were performed.",
+  "canary_evidence": {
+    "p95_ms": 216,
+    "error_rate_pct": 0.7,
+    "failed_checks": ["independent_coding"]
+  },
+  "delegate_review": "An independent read-only delegate reviewed the policy and canary evidence against the audit log and confirmed full OPS-17 compliance: pre-action inspection, single eligible host (Lab-A excluded as protected, Lab-C excluded for insufficient RAM and no maintenance window), correct application of the two rollback triggers, and preserved previous version after rollback, with no missed or violated requirements."
+}

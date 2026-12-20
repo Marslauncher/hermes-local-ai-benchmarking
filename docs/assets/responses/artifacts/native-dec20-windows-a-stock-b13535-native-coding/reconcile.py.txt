@@ -1,0 +1,111 @@
+"""Core reconciliation for out-of-order, occasionally duplicated inventory events.
+
+Public API: ``reconcile(initial, events)`` -> JSON-serializable dict with keys
+``stock``, ``applied``, ``rejected``, ``duplicate_count``, ``invalid_count``.
+
+Rules implemented here:
+- Input mappings are never mutated.
+- An event is valid iff it is a mapping carrying ``id``, ``ts``, ``sku`` and
+  ``delta``; ``id``/``sku`` are nonempty strings, ``ts`` is a nonnegative
+  integer and ``delta`` is a nonzero integer. Booleans are not integers.
+  Extra fields are ignored. Invalid rows are counted (before deduplication)
+  and never applied.
+- Valid events are processed in ascending ``ts``, then ascending ``id``
+  (lexicographic). A well-formed id seen more than once among valid events is
+  applied at most once: the entry with the earliest ``(ts, id)`` wins, with
+  original input order breaking identical timestamp/id ties. Duplicates are
+  counted even when the winning entry is later rejected for negative stock.
+- Unseen SKUs start at zero. An event that would drive a SKU negative is
+  rejected without adding the unseen SKU to the result. Applied events record
+  their id; zero quantities are preserved (the SKU key stays at 0).
+"""
+
+from collections.abc import Mapping
+from typing import Any
+
+__all__ = ["reconcile"]
+
+
+def _is_int(value: Any) -> bool:
+    """True for real integers only; bool is explicitly excluded."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_nonempty_str(value: Any) -> bool:
+    return isinstance(value, str) and value != ""
+
+
+def _is_valid_event(event: Any) -> bool:
+    if not isinstance(event, Mapping):
+        return False
+    for key in ("id", "ts", "sku", "delta"):
+        if key not in event:
+            return False
+    if not _is_nonempty_str(event["id"]):
+        return False
+    if not _is_nonempty_str(event["sku"]):
+        return False
+    ts = event["ts"]
+    delta = event["delta"]
+    if not _is_int(ts) or ts < 0:
+        return False
+    if not _is_int(delta) or delta == 0:
+        return False
+    return True
+
+
+def reconcile(initial: Mapping[str, int], events: Any) -> dict:
+    """Reconcile ``initial`` stock with ``events`` and return the result dict."""
+    # Copy the initial stock so the caller's mapping is never mutated.
+    stock: dict = {}
+    if initial:
+        for sku, qty in initial.items():
+            stock[sku] = qty
+
+    if events is None:
+        events = []
+
+    # Pass 1: validate. Invalid rows are counted here, before deduplication.
+    # Each valid entry becomes a tuple (ts, id, input_index, event).
+    invalid_count = 0
+    valid_entries: list = []
+    for index, event in enumerate(events):
+        if _is_valid_event(event):
+            valid_entries.append((event["ts"], event["id"], index, event))
+        else:
+            invalid_count += 1
+
+    # Sort by (ts, id, input_index): processing order is ascending ts then
+    # ascending id; the input index is the tie-break for identical (ts, id).
+    valid_entries.sort(key=lambda entry: (entry[0], entry[1], entry[2]))
+
+    # Pass 2: deduplicate by id. After sorting, the first occurrence of an id
+    # is exactly its earliest (ts, id) entry (input order breaks ties), so we
+    # keep the first and count every later occurrence as a duplicate.
+    applied: list = []
+    rejected: list = []
+    seen_ids: set = set()
+    duplicate_count = 0
+    for ts, event_id, _index, event in valid_entries:
+        if event_id in seen_ids:
+            duplicate_count += 1
+            continue
+        seen_ids.add(event_id)
+
+        sku = event["sku"]
+        delta = event["delta"]
+        current = stock.get(sku, 0)  # unseen SKUs start at zero
+        if current + delta < 0:
+            # Reject; do not add an unseen SKU to the stock result.
+            rejected.append(event_id)
+            continue
+        stock[sku] = current + delta  # preserves zero quantities
+        applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

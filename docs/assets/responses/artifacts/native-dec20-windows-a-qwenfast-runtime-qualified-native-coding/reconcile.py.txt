@@ -1,0 +1,100 @@
+"""Core inventory reconciliation for out-of-order / duplicate events.
+
+Public API:
+    reconcile(initial, events) -> JSON-serializable dict
+
+No third-party dependencies. Inputs are never mutated.
+"""
+
+from collections.abc import Mapping
+
+
+def _is_int(value):
+    """True for genuine integers; booleans are NOT integers here."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _valid_event(event):
+    """Return (ok, reason). ok=True means the event is well-formed."""
+    if not isinstance(event, Mapping):
+        return False, "not a mapping"
+    if "id" not in event or "ts" not in event or "sku" not in event or "delta" not in event:
+        return False, "missing required field"
+    ev_id = event["id"]
+    sku = event["sku"]
+    ts = event["ts"]
+    delta = event["delta"]
+    if not isinstance(ev_id, str) or ev_id == "":
+        return False, "bad id"
+    if not isinstance(sku, str) or sku == "":
+        return False, "bad sku"
+    if not _is_int(ts) or ts < 0:
+        return False, "bad ts"
+    if not _is_int(delta) or delta == 0:
+        return False, "bad delta"
+    return True, "ok"
+
+
+def reconcile(initial, events):
+    """Reconcile out-of-order inventory events against initial stock.
+
+    Args:
+        initial: mapping of SKU -> non-negative integer stock (never mutated).
+        events:  iterable of event mappings with keys id, ts, sku, delta.
+
+    Returns a dict with exactly the keys:
+        stock           - mapping of SKU -> resulting stock
+        applied         - event ids that were applied, in processing order
+        rejected        - event ids rejected (would go negative), in processing order
+        duplicate_count - number of duplicate (second+) occurrences among valid events
+        invalid_count   - number of invalid events, counted before deduplication
+    """
+    # Work on a copy; never mutate the caller's mapping.
+    stock = dict(initial)
+
+    # Classify events once (input order preserved).
+    valid = []       # (index, ts, id, event)
+    invalid_count = 0
+    events = list(events or [])
+    for idx, event in enumerate(events):
+        ok, _reason = _valid_event(event)
+        if not ok:
+            invalid_count += 1
+            continue
+        valid.append((idx, event["ts"], event["id"], event))
+
+    # Sort by (ts asc, id asc); stable sort keeps original input order for
+    # identical (ts, id) ties, so the earliest input entry wins.
+    valid.sort(key=lambda item: (item[1], item[2]))
+
+    seen_ids = set()
+    duplicate_count = 0
+    applied = []
+    rejected = []
+
+    for _idx, _ts, ev_id, event in valid:
+        if ev_id in seen_ids:
+            # Duplicate of a well-formed id: never applied again, even if the
+            # earlier occurrence was rejected.
+            duplicate_count += 1
+            continue
+        seen_ids.add(ev_id)
+
+        sku = event["sku"]
+        delta = event["delta"]
+        current = stock.get(sku, 0)
+        if current + delta < 0:
+            # Rejected: stock unchanged, and an unseen SKU is never added.
+            rejected.append(ev_id)
+            continue
+
+        stock[sku] = current + delta
+        applied.append(ev_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

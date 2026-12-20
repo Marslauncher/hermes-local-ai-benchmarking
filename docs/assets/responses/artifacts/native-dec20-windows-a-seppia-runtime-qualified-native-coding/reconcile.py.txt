@@ -1,0 +1,154 @@
+"""Core reconciliation component for a warehouse edge service.
+
+Reconciles out-of-order inventory events (which may contain duplicates
+and malformed rows) against a starting stock mapping.
+
+Pure Python 3, no third-party dependencies.  Input structures are never
+mutated: the starting stock is copied and event rows are only read.
+"""
+
+__all__ = ["reconcile"]
+
+_MISSING = object()
+
+
+def _is_plain_int(value):
+    """True for real integers.  Booleans are explicitly *not* integers."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_nonempty_string(value):
+    return isinstance(value, str) and value != ""
+
+
+def _parse_event(event):
+    """Validate one event row.
+
+    Returns ``(id, ts, sku, delta)`` for a well-formed row, otherwise
+    ``None``.  A row is well formed when it behaves like a mapping, has a
+    nonempty string ``id`` and ``sku``, a nonnegative integer ``ts``, and
+    a nonzero integer ``delta``.  Booleans fail the integer checks.
+    Missing keys, empty strings, floats, ``None``, and non-mapping rows
+    are all invalid.  Unrecognized extra fields are ignored.
+    """
+    get = getattr(event, "get", None)
+    if not callable(get):
+        return None
+    try:
+        event_id = get("id", _MISSING)
+        ts = get("ts", _MISSING)
+        sku = get("sku", _MISSING)
+        delta = get("delta", _MISSING)
+    except Exception:
+        return None
+    if not _is_nonempty_string(event_id):
+        return None
+    if not _is_plain_int(ts) or ts < 0:
+        return None
+    if not _is_nonempty_string(sku):
+        return None
+    if not _is_plain_int(delta) or delta == 0:
+        return None
+    return (event_id, ts, sku, delta)
+
+
+def _copy_initial(initial):
+    """Validate and copy the starting stock mapping.
+
+    ``initial`` must map nonempty-string SKUs to nonnegative integers
+    (booleans rejected).  A fresh dict is returned so the input is never
+    mutated or aliased by the result.
+    """
+    items = getattr(initial, "items", None)
+    if not callable(items):
+        raise ValueError("initial must be a mapping of SKU -> stock")
+    try:
+        pairs = list(items())
+    except Exception as exc:
+        raise ValueError("initial must be a mapping of SKU -> stock") from exc
+    stock = {}
+    for sku, qty in pairs:
+        if not _is_nonempty_string(sku):
+            raise ValueError(
+                "initial SKUs must be nonempty strings, got %r" % (sku,)
+            )
+        if not _is_plain_int(qty) or qty < 0:
+            raise ValueError(
+                "initial stock for %r must be a nonnegative integer, got %r"
+                % (sku, qty)
+            )
+        stock[sku] = qty
+    return stock
+
+
+def reconcile(initial, events):
+    """Reconcile starting stock ``initial`` against inventory ``events``.
+
+    Contract:
+      * Events are processed in ascending ``ts``, then ascending ``id``
+        (lexicographic).  Rows sharing an identical ``(ts, id)`` keep
+        their original input order (stable sort), which breaks the tie.
+      * Malformed rows are invalid, counted in ``invalid_count`` before
+        any deduplication, and never applied.
+      * Among *valid* rows, an id seen more than once is applied at most
+        once: the earliest ``(ts, id)`` entry (input order for exact
+        ties) wins; every later occurrence is a duplicate counted in
+        ``duplicate_count`` and is neither applied nor rejected -- even
+        if the earliest entry was itself rejected for negative stock.
+      * Unseen SKUs start at zero.  An event that would drive a SKU
+        negative is rejected and does not materialise the SKU in the
+        result.  Successful applications record the id and update stock,
+        preserving zero quantities.
+
+    Returns a JSON-serializable dict with exactly the keys ``stock``,
+    ``applied``, ``rejected``, ``duplicate_count``, ``invalid_count``.
+    Neither input is mutated.
+    """
+    stock = _copy_initial(initial)
+
+    try:
+        rows = list(events)
+    except TypeError:
+        raise ValueError("events must be an iterable of event mappings") from None
+
+    # Pass 1: validate rows; invalid rows are counted before dedup.
+    valid_events = []
+    invalid_count = 0
+    for event in rows:
+        parsed = _parse_event(event)
+        if parsed is None:
+            invalid_count += 1
+        else:
+            valid_events.append(parsed)
+
+    # Pass 2: processing order = (ts asc, id asc).  Python's sort is
+    # stable, so rows with identical (ts, id) keep input order.
+    valid_events.sort(key=lambda row: (row[1], row[0]))
+
+    applied = []
+    rejected = []
+    duplicate_count = 0
+    seen_ids = set()
+
+    for event_id, _ts, sku, delta in valid_events:
+        if event_id in seen_ids:
+            # Duplicate of an id already handled (applied or rejected).
+            duplicate_count += 1
+            continue
+        seen_ids.add(event_id)
+        current = stock.get(sku, 0)  # unseen SKUs start at zero
+        new_qty = current + delta
+        if new_qty < 0:
+            # Rejected: never materialise the SKU in the stock result.
+            rejected.append(event_id)
+        else:
+            stock[sku] = new_qty
+            applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

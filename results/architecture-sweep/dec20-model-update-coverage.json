@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "Rolling 48-hour tracked model source review, standalone fleet only. Snapshot while tests continue; pending remains pending.",
-  "updated_utc": "2026-12-20T07:17:19Z",
+  "updated_utc": "2026-12-20T07:30:35Z",
   "hosts": [
     "Mac A",
     "Mac B",
@@ -79,13 +79,13 @@
           ]
         },
         "Windows 3090 A": {
-          "status": "standard_medium_graph_default_direct_complete",
-          "reason": "Exact standard Q4_K_M target at llama.cpp b13526 CUDA12.4, 64000 context Q4 KV, no speculation. Direct three repeats each tier measured, separate recall false. Verbose model buffers CUDA0 15416.82 MiB plus host 721.42 MiB and CUDA KV253.22 MiB; actual mixed placement. Intelligence and native/ledger in progress. Off/enable_thinking=false requested but reasoning content observed in every response, same-route apply-template probe maps this request to effective XHigh strength512; measured decode includes generated reasoning. Native Medium route observed 5 independently graded successful cases and 0 objective model-quality timeouts so far. Native Medium route observed 6 independently graded successful cases and 0 objective model-quality timeouts so far. Native Medium route observed 7 independently graded successful cases and 0 objective model-quality timeouts so far. Off-requested panel stopped after8 actual MMLU questions at effective XHigh512; uniformly regraded4/8, no full score; corrected Medium panel pending. Full native Medium completed seven independent graded cases. Actual native suite 55 strength32 calls and two auxiliary512 (one coding, one agentic); exact rendered evidence. Original16/16 Docker container IDs and original VM worker restored after native seven, six health checks settled healthy, zero isolated inference processes; corrected explicit Medium route separately scheduled. Corrected actual explicit Medium32 graph-default standard arm nine shared code samples completed with verified CUDA0 plus host weight buffers. All 128-token samples generated reasoning with no visible code; separate 1024-output recall pass. Optimized full pilot/native/ledger ongoing.",
+          "status": "direct_and_pilot_complete_medium32_graph_default",
+          "reason": "Exact standard Q4_K_M target at llama.cpp b13526 CUDA12.4, 64000 context Q4 KV, no speculation. Direct three repeats each tier measured, separate recall false. Verbose model buffers CUDA0 15416.82 MiB plus host 721.42 MiB and CUDA KV253.22 MiB; actual mixed placement. Intelligence and native/ledger in progress. Off/enable_thinking=false requested but reasoning content observed in every response, same-route apply-template probe maps this request to effective XHigh strength512; measured decode includes generated reasoning. Native Medium route observed 5 independently graded successful cases and 0 objective model-quality timeouts so far. Native Medium route observed 6 independently graded successful cases and 0 objective model-quality timeouts so far. Native Medium route observed 7 independently graded successful cases and 0 objective model-quality timeouts so far. Off-requested panel stopped after8 actual MMLU questions at effective XHigh512; uniformly regraded4/8, no full score; corrected Medium panel pending. Full native Medium completed seven independent graded cases. Actual native suite 55 strength32 calls and two auxiliary512 (one coding, one agentic); exact rendered evidence. Original16/16 Docker container IDs and original VM worker restored after native seven, six health checks settled healthy, zero isolated inference processes; corrected explicit Medium route separately scheduled. Corrected actual explicit Medium32 graph-default standard arm nine shared code samples completed with verified CUDA0 plus host weight buffers. All 128-token samples generated reasoning with no visible code; separate 1024-output recall pass. Optimized full pilot/native/ledger ongoing. Corrected explicit Medium32 graph-default 54-case matched direct panel graded41/54 normalized (strict38/50, HumanEval+3/4) on this host. Optimized native and filled-context pending.",
           "tests": {
             "shared_code": "completed_9_samples_medium_graph_default_recall_pass",
-            "intelligence_pilot": "off_xhigh_partial_8_of_54_corrected_medium_pending",
+            "intelligence_pilot": "completed_54_cases_gpqa_blocked_explicit_medium_graph_default",
             "native_acceptance": "verified_native_coding_delegation_tool_calls_dedicated_smoke_pending",
-            "native_full_suite": "completed_7_graded",
+            "native_full_suite": "graph_disabled_7_graded_optimized_pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
             "windows_placement": "verified_gpu_host_ram_remaining_modes_pending",
@@ -103,24 +103,26 @@
             "results/intelligence/dec20-windows-a-atomic-muse-standard-off-partial.json",
             "results/architecture-sweep/dec20-windows-a-atomic-muse-native-reasoning-proof.json",
             "results/architecture-sweep/dec20-windows-a-muse-standard-restoration.json",
-            "results/architecture-sweep/dec20-windows-a-atomic-muse-standard-medium-graph-default.json"
+            "results/architecture-sweep/dec20-windows-a-atomic-muse-standard-medium-graph-default.json",
+            "results/intelligence/dec20-windows-a-atomic-muse-standard-medium-pilot.json"
           ]
         },
         "Windows 3090 B": {
-          "status": "standard_medium_graph_default_direct_complete",
-          "reason": "Exact latest source manifest identified; verify loader and stage when host free. Corrected actual explicit Medium32 graph-default standard arm nine shared code samples completed with verified CUDA0 plus host weight buffers. All 128-token samples generated reasoning with no visible code; separate 1024-output recall pass. Optimized full pilot/native/ledger ongoing.",
+          "status": "direct_and_pilot_complete_medium32_graph_default",
+          "reason": "Exact latest source manifest identified; verify loader and stage when host free. Corrected actual explicit Medium32 graph-default standard arm nine shared code samples completed with verified CUDA0 plus host weight buffers. All 128-token samples generated reasoning with no visible code; separate 1024-output recall pass. Optimized full pilot/native/ledger ongoing. Corrected explicit Medium32 graph-default 54-case matched direct panel graded41/54 normalized (strict38/50, HumanEval+3/4) on this host. Optimized native and filled-context pending.",
           "tests": {
             "shared_code": "completed_9_samples_medium_graph_default_recall_pass",
-            "intelligence_pilot": "pending",
+            "intelligence_pilot": "completed_54_cases_gpqa_blocked_explicit_medium_graph_default",
             "native_acceptance": "pending",
-            "native_full_suite": "pending",
+            "native_full_suite": "optimized_native_pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
             "windows_placement": "verified_gpu_host_ram_remaining_modes_pending",
             "full_standardized": "pending"
           },
           "evidence": [
-            "results/architecture-sweep/dec20-windows-b-atomic-muse-standard-medium-graph-default.json"
+            "results/architecture-sweep/dec20-windows-b-atomic-muse-standard-medium-graph-default.json",
+            "results/intelligence/dec20-windows-b-atomic-muse-standard-medium-pilot.json"
           ]
         }
       }
@@ -665,7 +667,7 @@
       "hosts": {
         "Mac A": {
           "status": "screening_completed",
-          "reason": "Exact PEFT adapter a611deb0 on stock Qwen4; matched direct and independent native acceptance complete. 54-case pilot grades available; GPQA gated. Full seven-category native suite, filled-context and multilevel reasoning remain pending.",
+          "reason": "Exact PEFT adapter a611deb0 on stock Qwen4; matched direct and independent native acceptance complete. 54-case pilot grades available; GPQA gated. Full seven-category native suite, filled-context and multilevel reasoning remain pending. Expanded AIME2024 full30-family matched Off control and exact PI PEFT completed9/30 and11/30 normalized (strict3/30 and10/30), both lifecycles restored. Other expanded and full ten-category coverage pending.",
           "tests": {
             "shared_code": "completed_3_repeats_each_tier",
             "intelligence_pilot": "completed_54_cases_gpqa_blocked",
@@ -674,12 +676,15 @@
             "filled_context": "pending",
             "reasoning_levels": "pending",
             "windows_placement": "not_applicable",
-            "full_standardized": "pending"
+            "full_standardized": "aime_full_30_of_15079_measured_other_families_pending"
           },
           "evidence": [
             "results/architecture-sweep/dec20-mac-a-pi-splash-matched.json",
             "results/intelligence/dec20-mac-a-qwen4-pi-pilot.json",
-            "results/intelligence/dec20-mac-a-qwen4-base-pilot.json"
+            "results/intelligence/dec20-mac-a-qwen4-base-pilot.json",
+            "results/intelligence/dec20-mac-a-qwen4-base-expanded-aime.json",
+            "results/intelligence/dec20-mac-a-qwen4-pi-expanded-aime.json",
+            "results/architecture-sweep/dec20-mac-a-expanded-aime-lifecycle.json"
           ]
         },
         "Mac B": {
@@ -1055,14 +1060,14 @@
         },
         "Mac B": {
           "status": "direct_pilot_and_native_7_complete",
-          "reason": "Exact actual 54-case Low pilot 46/54, 7/7 native independent grades each100/100. Browser infrastructure recovered on same dashboard, original attempt separate. Actual SSD dynamic residency, process I/O and final restoration all recorded. Fresh 128K dedicated context ledger pending; higher projected tiers distinct.",
+          "reason": "Exact actual 54-case Low pilot 46/54, 7/7 native independent grades each100/100. Browser infrastructure recovered on same dashboard, original attempt separate. Actual SSD dynamic residency, process I/O and final restoration all recorded. Fresh 128K dedicated context ledger pending; higher projected tiers distinct. Fresh actual 128K cold/warm completed124513/124512 input,0/114688 cached,1024 output each entirely reasoning,22.984/26.900 provider decode, first generated token533.535/72.930s, no visible answer and exact recall0/3 both. Conditional256K suppressed and continuation exited; original Qwen4 production ready/released/normal. 512K/1M remain planner-only.",
           "tests": {
             "shared_code": "pending",
             "intelligence_pilot": "completed_54_cases_gpqa_blocked",
             "full_standardized": "pending",
             "native_acceptance": "completed_typed_tool_smoke_coding_delegation",
             "native_full_suite": "completed_7_graded",
-            "filled_context": "planner_only_actual_inference_pending",
+            "filled_context": "128k_cold_warm_measured_recall0_of3_both_256k_gate_suppressed",
             "reasoning_levels": "pending",
             "windows_placement": "not_applicable"
           },
@@ -1081,7 +1086,8 @@
             "results/intelligence/dec20-mac-b-nano-magnitude-native-dashboards.json",
             "results/intelligence/dec20-mac-b-nano-magnitude-native-object_design.json",
             "results/architecture-sweep/dec20-mac-b-nano-magnitude-lifecycle.json",
-            "results/architecture-sweep/dec20-mac-b-nano-placement-after-native.json"
+            "results/architecture-sweep/dec20-mac-b-nano-placement-after-native.json",
+            "results/architecture-sweep/dec20-mac-b-nano-128k-ledger-final.json"
           ],
           "staging_artifact": {
             "artifact_sha256": "94871ab5ac1f5dee757dd244dbf304eb9788f3568918d660b581b0c8ea8a5988",

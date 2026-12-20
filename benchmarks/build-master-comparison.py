@@ -1644,6 +1644,25 @@ def dec20_windows_muse_medium_rows():
     return rows, [cohort] if rows else []
 
 
+def dec20_nano_context_rows():
+    filename = "architecture-sweep/dec20-mac-b-nano-128k-ledger-final.json"
+    if not (ROOT / "results" / filename).is_file():
+        return [], []
+    report = result_file(filename)["ledger_results"]
+    model = ("NemoChonk Nano 95B-A7B Preview · Magnitude IQ2_XXS", "nemo-chonk-nano-magnitude-iq2xxs")
+    rows, cohorts = [], []
+    for label in ("cold", "warm"):
+        sample = report[label]
+        cohort = (f"dec20-nano-magnitude-128k-ledger-{label}", f"Mac B Nano SSD context ledger · {label} 128K",
+                  "Exact Magnitude IQ2_XXS, dynamic SSD cold experts, Low, temperature0, 1,024-output limit. Both cold and warm generated all 1,024 tokens in reasoning without a visible answer. Recall0/3; measured generated decode does not qualify useful Hermes recall. Conditional 256K stopped after failed recall, higher tiers metadata-only.")
+        result = cell(sample["decode_tok_s"], [sample["actual_input_tokens"]], 1,
+                      cache=[sample["cached_input_tokens"]], note=f"Recall0/3; no visible answer; first generated token {sample['first_token_s']:.3f} s.")
+        rows.append(comparison_row(f"dec20-nano-magnitude-128k-{label}", model, "Magnitude 0.3.43 ICN · Metal + SSD expert streaming · Low", "Mac B", cohort[0],
+                                   {"128k": result}, filename, "docs/model-48h-dec20.md#mac-b-nano-actual-standardized-intelligence-and-native-progress"))
+        cohorts.append(cohort)
+    return rows, cohorts
+
+
 def dec20_windows_b_graph_rows():
     cohort = ("dec20-windows-b-graph-default-control", "Windows B matched bare Xylolabs graph environment controls",
               "Exact same Xylolabs target and llama.cpp CUDA binary, 64,000 slot, Q4 KV, no draft, fully CUDA target/KV, three shared-code repeats each tier. Both original environment disabling CUDA graphs and MoE cache-in-graph and the native defaults are measured. This is a recovery diagnostic; the graph-default quality/native suite is separate.")
@@ -1813,7 +1832,9 @@ def build():
     rows.extend(gen6_native_rows)
     windows_muse_medium_rows, windows_muse_medium_cohorts = dec20_windows_muse_medium_rows()
     rows.extend(windows_muse_medium_rows)
-    cohorts = (*cohorts, *evening_cohorts, *pi_cohorts, *windows_pi_cohorts, *atomic_muse_cohorts, *windows_atomic_cohorts, *gen6_cohorts, *graph_cohorts, *gen6_native_cohorts, *windows_muse_medium_cohorts)
+    nano_rows, nano_cohorts = dec20_nano_context_rows()
+    rows.extend(nano_rows)
+    cohorts = (*cohorts, *evening_cohorts, *pi_cohorts, *windows_pi_cohorts, *atomic_muse_cohorts, *windows_atomic_cohorts, *gen6_cohorts, *graph_cohorts, *gen6_native_cohorts, *windows_muse_medium_cohorts, *nano_cohorts)
     used_tiers = {tier for row in rows for tier in row["results"]}
     return {
         "intro": INTRO,

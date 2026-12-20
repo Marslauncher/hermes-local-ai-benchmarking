@@ -672,6 +672,16 @@
       "id": "dec20-windows-muse-medium-graph-default",
       "label": "Both RTX 3090s · Atomic standard Muse Medium32, graph defaults",
       "description": "Exact standard Q4_K_M, b13526 CUDA12.4, verified Medium32, Q4 KV 64,000 slot, no draft, runtime-default graph/cache environment. Both have CUDA model weight plus host model buffer. Three repeats per input tier. The 128-token short samples are generated reasoning without visible code; separate 1,024-output recall passed."
+    },
+    {
+      "id": "dec20-nano-magnitude-128k-ledger-cold",
+      "label": "Mac B Nano SSD context ledger · cold 128K",
+      "description": "Exact Magnitude IQ2_XXS, dynamic SSD cold experts, Low, temperature0, 1,024-output limit. Both cold and warm generated all 1,024 tokens in reasoning without a visible answer. Recall0/3; measured generated decode does not qualify useful Hermes recall. Conditional 256K stopped after failed recall, higher tiers metadata-only."
+    },
+    {
+      "id": "dec20-nano-magnitude-128k-ledger-warm",
+      "label": "Mac B Nano SSD context ledger · warm 128K",
+      "description": "Exact Magnitude IQ2_XXS, dynamic SSD cold experts, Low, temperature0, 1,024-output limit. Both cold and warm generated all 1,024 tokens in reasoning without a visible answer. Recall0/3; measured generated decode does not qualify useful Hermes recall. Conditional 256K stopped after failed recall, higher tiers metadata-only."
     }
   ],
   "rows": [
@@ -11679,6 +11689,56 @@
         "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#matched-windows-atomic-standard-medium32"
       },
       "note": "128-token responses were reasoning only; separate 1,024-output recall passed."
+    },
+    {
+      "id": "dec20-nano-magnitude-128k-cold",
+      "model": "NemoChonk Nano 95B-A7B Preview · Magnitude IQ2_XXS",
+      "modelId": "nemo-chonk-nano-magnitude-iq2xxs",
+      "run": "Magnitude 0.3.43 ICN · Metal + SSD expert streaming · Low",
+      "host": "Mac B",
+      "cohort": "dec20-nano-magnitude-128k-ledger-cold",
+      "results": {
+        "128k": {
+          "decode": 22.984093,
+          "input": "124,513",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Recall0/3; no visible answer; first generated token 533.535 s."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-mac-b-nano-128k-ledger-final.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-b-nano-actual-standardized-intelligence-and-native-progress"
+      }
+    },
+    {
+      "id": "dec20-nano-magnitude-128k-warm",
+      "model": "NemoChonk Nano 95B-A7B Preview · Magnitude IQ2_XXS",
+      "modelId": "nemo-chonk-nano-magnitude-iq2xxs",
+      "run": "Magnitude 0.3.43 ICN · Metal + SSD expert streaming · Low",
+      "host": "Mac B",
+      "cohort": "dec20-nano-magnitude-128k-ledger-warm",
+      "results": {
+        "128k": {
+          "decode": 26.900202,
+          "input": "124,512",
+          "samples": 1,
+          "cache": "114,688 cached",
+          "note": "Recall0/3; no visible answer; first generated token 72.930 s."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-mac-b-nano-128k-ledger-final.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-b-nano-actual-standardized-intelligence-and-native-progress"
+      }
     }
   ]
 }

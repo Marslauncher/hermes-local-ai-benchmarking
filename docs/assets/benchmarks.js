@@ -819,6 +819,22 @@ function renderIntelligenceLanding(suite) {
     }
   }
 
+  const detailed = data.tables.find(table => table.id === "intelligence-case-results");
+  if (detailed) {
+    const columns = ["Model", "Host", "Reasoning", "Benchmark", "Normalized score (/100)", "Strict score (/100)", "Decode (tok/s)"];
+    const indices = columns.map(column => detailed.columns.indexOf(column));
+    const cohortIndex = detailed.columns.indexOf("Cohort");
+    const statusIndex = detailed.columns.indexOf("Status");
+    if ([...indices, cohortIndex, statusIndex].every(index => index >= 0)) {
+      const rows = detailed.rows.filter(row => row[cohortIndex].text.includes("public-intelligence-expanded") && row[statusIndex].text === "Measured")
+        .map(row => indices.map(index => row[index]));
+      if (rows.length) {
+        const table = { id: "landing-expanded-results", title: "Completed expanded benchmark families", columns, rows, rowHeaders: true };
+        intelligenceLanding.append(element("h3", "", table.title), createTable(table, rows, "intelligence/landing-expanded-results"));
+      }
+    }
+  }
+
   const native = data.tables.find(table => table.id === "native-hermes-intelligence");
   if (native) {
     const attemptedIndex = native.columns.indexOf("Full attempted mean (/100)");

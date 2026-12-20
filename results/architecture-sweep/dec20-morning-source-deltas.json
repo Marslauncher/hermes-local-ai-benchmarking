@@ -1,0 +1,2920 @@
+{
+  "schema_version": 1,
+  "checked_utc": "2026-12-20T13:36:40Z",
+  "source_report_utc": "2026-12-20T13:33:03Z",
+  "previous_source_report_utc": "2026-12-20T10:59:48Z",
+  "runtime_release_updates": [
+    {
+      "repository": "ggml-org/llama.cpp",
+      "previous_release": {
+        "version": "b13539",
+        "revision": "cd2112da81ab533ee19315bb1dc94c128f368a44",
+        "published_at": "2026-12-20T10:44:28Z",
+        "prerelease": true
+      },
+      "current_release": {
+        "version": "b13547",
+        "revision": "f8de65784b4bce0bf7e1782e15daa7f7e19c11aa",
+        "published_at": "2026-12-20T12:57:58Z",
+        "prerelease": true
+      },
+      "head": "18e1bd7e513971330432b4d0f5b217cf5237dbc1",
+      "release_metadata": {
+        "repository": "ggml-org/llama.cpp",
+        "tag": "b13547",
+        "published_at": "2026-12-20T12:57:58Z",
+        "prerelease": true,
+        "target_commitish": "f8de65784b4bce0bf7e1782e15daa7f7e19c11aa",
+        "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13547",
+        "summary_excerpt": "<details open>\n\nCUDA: add __launch_bounds__ to rms_norm_f32 (#34667)\n\n* CUDA: add __launch_bounds__ to rms_norm_f32\n\nrms_norm_f32 is launched with up to 1024 threads per block, but without\n__launch_bounds__ the compiler does not limit register usage. On sm_50\nsome 1024-thread instantiations use 72 registers/thread\n(72 * 1024 = 73728 > 65536 registers per SM), so the launch fails with\n\"too many resources requested for launch\".\n\nHit on a Tesla M10 (sm_50) running gpt-oss-20b playing with an EAGLE-3 draft,\nwhich goes through the fused rms_norm path.\n\n* CUDA: add __launch_bounds__ to all norm kernels\n\nUse __launch_bounds__(block_size, 1) on every kernel in norm.cu, as requested in review.\n\nAssisted-by: Claude Opus 5.5\n\n</details>\n\n**Website:**\n- <https://llama.app>\n\n**Attestations:**\n- <https://github.com/ggml-org/llama.cpp/attestations/84188021>\n\n**macOS/iOS:**\n- [macOS Apple Silicon (arm64)](https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-macos-arm64.tar.gz)\n- macOS Apple Silicon (arm64, KleidiAI enabled) [DISABLED](https://github.com/ggml-org/llama.cpp/pull/23780)\n- [iOS XCFramework](https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-xcframework.zip)\n\n**Linux:**\n- [Ubuntu x64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-ubuntu-x64.tar.gz)\n- [Ubuntu arm64 (CPU)](https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-ubuntu-arm64.tar.gz)\n- [Ubuntu 24.04 s39",
+        "assets": [
+          {
+            "name": "cudart-llama-b13547-bin-ubuntu-cuda-12.8-x64.tar.gz",
+            "size": 594373580,
+            "digest": "sha256:adfb29f0100b6a24e00664cac8ace2177129557e5eaeb01409c66c19ceb1e7d2",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/cudart-llama-b13547-bin-ubuntu-cuda-12.8-x64.tar.gz"
+          },
+          {
+            "name": "cudart-llama-b13547-bin-ubuntu-cuda-13.5-arm64.tar.gz",
+            "size": 559873846,
+            "digest": "sha256:95666df0ffebe5b4173ca7fc92a9f8bcf278179a9be954d09a1f7864a06030d7",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/cudart-llama-b13547-bin-ubuntu-cuda-13.5-arm64.tar.gz"
+          },
+          {
+            "name": "cudart-llama-b13547-bin-ubuntu-cuda-13.5-x64.tar.gz",
+            "size": 444080187,
+            "digest": "sha256:0a416a1ec125b612b1aebe9d62031b5eb7b534c7aeed675348aa758299a4bcca",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/cudart-llama-b13547-bin-ubuntu-cuda-13.5-x64.tar.gz"
+          },
+          {
+            "name": "cudart-llama-bin-win-cuda-12.4-x64.zip",
+            "size": 391443627,
+            "digest": "sha256:8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/cudart-llama-bin-win-cuda-12.4-x64.zip"
+          },
+          {
+            "name": "cudart-llama-bin-win-cuda-13.5-arm64.zip",
+            "size": 278821062,
+            "digest": "sha256:f89e7b2457f627d052dd99f42205ddfd01964454809754cdc649cffc74320dca",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/cudart-llama-bin-win-cuda-13.5-arm64.zip"
+          },
+          {
+            "name": "cudart-llama-bin-win-cuda-13.5-x64.zip",
+            "size": 426314199,
+            "digest": "sha256:c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/cudart-llama-bin-win-cuda-13.5-x64.zip"
+          },
+          {
+            "name": "llama-b13547-bin-android-arm64-snapdragon.tar.gz",
+            "size": 76379349,
+            "digest": "sha256:c703d331bcc0e91fb9948652d765d4e2267c78fea0690b5d978669bbe861af48",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-android-arm64-snapdragon.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-android-arm64.tar.gz",
+            "size": 88884349,
+            "digest": "sha256:da5948357760866dc96e6b08dad859dbfc00dfc0f10c84f017abefad07cc015c",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-android-arm64.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-linux-arm64-snapdragon.tar.gz",
+            "size": 30046050,
+            "digest": "sha256:f75914bbd27315da24c221c333a0c6df79c0304c65fbf31293ef239d414faa11",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-linux-arm64-snapdragon.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-macos-arm64.tar.gz",
+            "size": 17874294,
+            "digest": "sha256:22dac5e9e24c585d62f88e54766576877576492833910887f50c148f70853677",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-macos-arm64.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-ubuntu-26.04-s390x.tar.gz",
+            "size": 17615745,
+            "digest": "sha256:c379338a0574c4f0d97c7fb23e79e52a3a1a72faa06ce280573138d5025d6ec9",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-ubuntu-26.04-s390x.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-ubuntu-arm64.tar.gz",
+            "size": 20210488,
+            "digest": "sha256:d679d16103b78ae8a830fb8561f9e11063fab2e560a3cfe85940ae439cc33905",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-ubuntu-arm64.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-ubuntu-cuda-12.8-x64.tar.gz",
+            "size": 254572725,
+            "digest": "sha256:b00236ca70b7c7a01776fdadd8e27bd6ad144be0cba080a530c5a5b607aa3e22",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-ubuntu-cuda-12.8-x64.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-ubuntu-cuda-13.5-arm64.tar.gz",
+            "size": 233634413,
+            "digest": "sha256:9955144f82274d918b1d845da885f643c61a65a6c01b695a5b74f514d2f9a7c5",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-ubuntu-cuda-13.5-arm64.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-ubuntu-cuda-13.5-x64.tar.gz",
+            "size": 238505177,
+            "digest": "sha256:eaa99adb41997f112773d36d3dc4fce5105f07b2a164ba98b925835b4560b7e8",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-ubuntu-cuda-13.5-x64.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-ubuntu-openvino-2026.5.1-x64.tar.gz",
+            "size": 126428643,
+            "digest": "sha256:e5a0aa2eeabe855715e8f87aa9654078dc8b338f10a9a46b90fc9a44c539d7f8",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-ubuntu-openvino-2026.5.1-x64.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-ubuntu-s390x.tar.gz",
+            "size": 19298865,
+            "digest": "sha256:8026020bf17f6dbbabe983c4686468e6f75a91479d24e3e2382590ec30aa95ce",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-ubuntu-s390x.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-ubuntu-sycl-fp16-x64.tar.gz",
+            "size": 79186518,
+            "digest": "sha256:5e1974db064d82d9a348409bb298a450c2fd7035aaa4d347327becf872db3605",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-ubuntu-sycl-fp16-x64.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-ubuntu-sycl-fp32-x64.tar.gz",
+            "size": 79092212,
+            "digest": "sha256:7828ab0efacd19445bab2cb646af22e6b1e6796ed7c812f271de2b981d88bfdf",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-ubuntu-sycl-fp32-x64.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-ubuntu-vulkan-arm64.tar.gz",
+            "size": 24874549,
+            "digest": "sha256:404d1083f93b8b37cfa83c377da4aeb130102341b122a22c0cc0bb5887ed061d",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-ubuntu-vulkan-arm64.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-ubuntu-vulkan-x64.tar.gz",
+            "size": 29470643,
+            "digest": "sha256:51ba3ee77cbdf977bb4a324a86338677bc3c2cf763b9e4ece8e36c541e62a818",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-ubuntu-vulkan-x64.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-ubuntu-x64.tar.gz",
+            "size": 24803270,
+            "digest": "sha256:def176c2c32f622a9a1eab3b02a07f73d213533294aa42ef840aefb1eaa41c56",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-ubuntu-x64.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-ubuntu-zdnn-s390x.tar.gz",
+            "size": 15597528,
+            "digest": "sha256:e237b8f2d2462bbb8c88a0b8548ca3044cf86b336e43985e5a82797b6b31c7d5",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-ubuntu-zdnn-s390x.tar.gz"
+          },
+          {
+            "name": "llama-b13547-bin-win-cpu-arm64.zip",
+            "size": 15555762,
+            "digest": "sha256:29655d6cfd5b1d55b4c4e96628305906784ce37733a85174c758a325462e669a",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-win-cpu-arm64.zip"
+          },
+          {
+            "name": "llama-b13547-bin-win-cpu-x64.zip",
+            "size": 27730885,
+            "digest": "sha256:7329563060509840fcfcb8ff527b4f2e446464c8cdc309c338343000444ec77a",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-win-cpu-x64.zip"
+          },
+          {
+            "name": "llama-b13547-bin-win-cuda-12.4-x64.zip",
+            "size": 408432950,
+            "digest": "sha256:d9117259f4d987beeaa5bb501896fc08cd1cbb3c5a2c0646a76585be8ea6c937",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-win-cuda-12.4-x64.zip"
+          },
+          {
+            "name": "llama-b13547-bin-win-cuda-13.5-arm64.zip",
+            "size": 227578186,
+            "digest": "sha256:c042d1410b09098c6070f03c9307feb516676f678a2886064dc1cb4ff90c832d",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-win-cuda-13.5-arm64.zip"
+          },
+          {
+            "name": "llama-b13547-bin-win-cuda-13.5-x64.zip",
+            "size": 240508177,
+            "digest": "sha256:fa19c07d9f2c05aaf1c0c104a40d9fa00e1a76330e4d99c964fda2e64cdef7a8",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-win-cuda-13.5-x64.zip"
+          },
+          {
+            "name": "llama-b13547-bin-win-opencl-adreno-arm64.zip",
+            "size": 16831319,
+            "digest": "sha256:538c02113c852e84a4eb20c08d44d1d27feae669f04fff39b2cbfd4b921f5f64",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-win-opencl-adreno-arm64.zip"
+          },
+          {
+            "name": "llama-b13547-bin-win-openvino-2026.5.1-x64.zip",
+            "size": 110664909,
+            "digest": "sha256:1dbc691d12076ef8762d7b661d436cb58cfd6edeec201165c0dc419e95722a04",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-win-openvino-2026.5.1-x64.zip"
+          },
+          {
+            "name": "llama-b13547-bin-win-rocm-10.0-x64.zip",
+            "size": 460504977,
+            "digest": "sha256:e108955e6c8678db03d442a14c60b398535db12f2479ca22ad068ce1f553a600",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-win-rocm-10.0-x64.zip"
+          },
+          {
+            "name": "llama-b13547-bin-win-sycl-x64.zip",
+            "size": 179497245,
+            "digest": "sha256:b8bc5ba0bb61ec6e928d053e5d4fe3d6f5e77e6bf345d3c7ef93a2b7aa1180ee",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-win-sycl-x64.zip"
+          },
+          {
+            "name": "llama-b13547-bin-win-vulkan-arm64.zip",
+            "size": 19287890,
+            "digest": "sha256:1d4f91b3afb2a6d051401c85dd9e186612410e941d774a8b5cc71f5d2ff44298",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-win-vulkan-arm64.zip"
+          },
+          {
+            "name": "llama-b13547-bin-win-vulkan-x64.zip",
+            "size": 31112090,
+            "digest": "sha256:da9f7287425d513bf163f0851edd627f0e7b9b2c0d524a56143236a31a6a47e8",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-win-vulkan-x64.zip"
+          },
+          {
+            "name": "llama-b13547-ui.tar.gz",
+            "size": 2775177,
+            "digest": "sha256:fef297ff9dd1bb9f6d0009c88fddbbc9f35074306a49b959108682c1559c1bbd",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-ui.tar.gz"
+          },
+          {
+            "name": "llama-b13547-xcframework.zip",
+            "size": 81837727,
+            "digest": "sha256:506690440e0bd0607cd95e057dd10eb6cb40fd27169a3426941910db1eeb9119",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-xcframework.zip"
+          }
+        ]
+      }
+    },
+    {
+      "repository": "Incept5-AI/inferd",
+      "previous_release": {
+        "version": "v0.8.0",
+        "revision": "ebc8c3b18e8b204e03fa48d7dfede3e15c5b6358",
+        "published_at": "2026-12-18T14:01:47Z",
+        "prerelease": false
+      },
+      "current_release": {
+        "version": "v0.8.1",
+        "revision": "7b84ea768ceb6f27463a765e1187648ed2679f70",
+        "published_at": "2026-12-20T11:12:05Z",
+        "prerelease": false
+      },
+      "head": "6b2d8a7ccc557a919cade7245509b443955fe4ba",
+      "release_metadata": {
+        "repository": "Incept5-AI/inferd",
+        "tag": "v0.8.1",
+        "published_at": "2026-12-20T11:12:05Z",
+        "prerelease": false,
+        "target_commitish": "main",
+        "url": "https://github.com/Incept5-AI/inferd/releases/tag/v0.8.1",
+        "summary_excerpt": "**Mac: `inferd-0.8.1-macos27-arm64.tar.gz`. DGX Spark: `inferd-0.8.1-spark-cuda13-arm64.tar.gz` (CUDA 13.5, arm64; runs on the DGX OS 580 driver).** Checksums are at the end and in the `.sha256` files.\n\nTested before publishing, from these two files unless a line says otherwise:\n- Mac: built twice from a clean clone, every file of the two tarballs identical; the tarball's privacy scan and the\n  repository's privacy scan of every commit in this release: 0 findings.\n- Mac: `release_gate.sh` (host tests, front-end tests, logits at chunks 1 / 24 / 256 / 1536, bench, speculative = plain\n  decode) passed on a Mac Studio M5 Ultra 512 GB and 256 GB, two Mac mini M5 Pro, a Mac mini M6 and a Mac mini M4 Pro, plus\n  the Muse Glimmer 1.5 INT4 MLX build on a Mac mini M5 Pro; a fresh `./install.sh` on three Macs; the CI suite from a clean\n  clone.\n- Mac, same bits as 0.8.0 for every model 0.8.0 serves: logits byte-identical (6 of 6 runs, two Macs); served replies\n  identical to 0.8.0 (the base run twice as the noise control) for Qwen4-35B-A3B (GGUF, FP8 and MLX builds), Qwen3.8-27B,\n  DeepSeek V4.1 Flash 1214 (plain and drafted), Flash-Next, Inkling and NemoChonk-Nano. Muse Glimmer 1.5 (new): served\n  replies identical across restarts with and without the drafter; images on the Mac Studio. Its drafted verify path changed\n  in this release: logits within KL 0.0024 of the reference at chunks up to 1536, the KL gate under exact on four paths, and\n  speculative decoding identical to plain deco",
+        "assets": [
+          {
+            "name": "inferd-0.8.1-macos27-arm64.tar.gz",
+            "size": 23322884,
+            "digest": "sha256:d5b4ffa5656e63417db60d6c2e1a5dcebe4ee6a65dbf95ccf1fdbb1cb5ef767e",
+            "url": "https://github.com/Incept5-AI/inferd/releases/download/v0.8.1/inferd-0.8.1-macos27-arm64.tar.gz"
+          },
+          {
+            "name": "inferd-0.8.1-macos27-arm64.tar.gz.sha256",
+            "size": 100,
+            "digest": "sha256:7bf872c42bb22b5137170a471c9f05b2c794e5ec02d907275b391810fec34332",
+            "url": "https://github.com/Incept5-AI/inferd/releases/download/v0.8.1/inferd-0.8.1-macos27-arm64.tar.gz.sha256"
+          },
+          {
+            "name": "inferd-0.8.1-spark-cuda13-arm64.tar.gz",
+            "size": 378159381,
+            "digest": "sha256:8ddb639ecc041457154e9d97c15145c80394fcb036b29d136e354106c426f988",
+            "url": "https://github.com/Incept5-AI/inferd/releases/download/v0.8.1/inferd-0.8.1-spark-cuda13-arm64.tar.gz"
+          },
+          {
+            "name": "inferd-0.8.1-spark-cuda13-arm64.tar.gz.sha256",
+            "size": 105,
+            "digest": "sha256:bca3b15e9060923e225a9b6e57e977a1f21fa67cd26c5f6777f6f225bc50f227",
+            "url": "https://github.com/Incept5-AI/inferd/releases/download/v0.8.1/inferd-0.8.1-spark-cuda13-arm64.tar.gz.sha256"
+          }
+        ]
+      }
+    },
+    {
+      "repository": "vllm-project/vllm-metal",
+      "previous_release": {
+        "version": "v0.35.0.dev20261220094207",
+        "revision": "8d1400fe037b484224e07d7b905a151ff27cbfc4",
+        "published_at": "2026-12-20T09:47:10Z",
+        "prerelease": true
+      },
+      "current_release": {
+        "version": "v0.35.0.dev20261220121940",
+        "revision": "302a26e1a95da0de1d763d8a496d7095f4040266",
+        "published_at": "2026-12-20T12:23:48Z",
+        "prerelease": true
+      },
+      "head": "302a26e1a95da0de1d763d8a496d7095f4040266",
+      "release_metadata": {
+        "repository": "vllm-project/vllm-metal",
+        "tag": "v0.35.0.dev20261220121940",
+        "published_at": "2026-12-20T12:23:48Z",
+        "prerelease": true,
+        "target_commitish": "302a26e1a95da0de1d763d8a496d7095f4040266",
+        "url": "https://github.com/vllm-project/vllm-metal/releases/tag/v0.35.0.dev20261220121940",
+        "summary_excerpt": "## What's Changed\n* [Dependencies] Bump mlx-vlm to 0.8.5 by @ricky-chaoju in https://github.com/vllm-project/vllm-metal/pull/1636\n\n\n**Full Changelog**: https://github.com/vllm-project/vllm-metal/compare/v0.35.0.dev20261220094207...v0.35.0.dev20261220121940",
+        "assets": [
+          {
+            "name": "vllm_metal-0.35.0.dev20261220121940-cp312-cp312-macosx_15_0_arm64.whl",
+            "size": 2628119,
+            "digest": "sha256:22e7d43cf83f4b1388faf329b818fd6d6b53f75707bc8ecbfd8612bf2627382a",
+            "url": "https://github.com/vllm-project/vllm-metal/releases/download/v0.35.0.dev20261220121940/vllm_metal-0.35.0.dev20261220121940-cp312-cp312-macosx_15_0_arm64.whl"
+          },
+          {
+            "name": "vllm_metal-0.35.0.dev20261220121940-cp313-cp313-macosx_15_0_arm64.whl",
+            "size": 2628112,
+            "digest": "sha256:cd6d933e89b40727564e584522bfee6460720c15ff8c367b2b2032c092cbd59c",
+            "url": "https://github.com/vllm-project/vllm-metal/releases/download/v0.35.0.dev20261220121940/vllm_metal-0.35.0.dev20261220121940-cp313-cp313-macosx_15_0_arm64.whl"
+          }
+        ]
+      }
+    }
+  ],
+  "branch_updates": [
+    {
+      "repository": "ashalliants/ninfer-3090",
+      "old_head": "657f0d99380d0825565361a939c01c039d1f5721",
+      "new_head": "c4d7bfcc0f1cd3caf91fa8b41e78209d767830fa",
+      "diff": {
+        "repository": "ashalliants/ninfer-3090",
+        "base": "657f0d99380d0825565361a939c01c039d1f5721",
+        "head": "c4d7bfcc0f1cd3caf91fa8b41e78209d767830fa",
+        "status": "ahead",
+        "total_commits": 8,
+        "files": [
+          {
+            "path": "README.md",
+            "status": "modified"
+          },
+          {
+            "path": "docs/maintainer/glimmer-model.md",
+            "status": "modified"
+          },
+          {
+            "path": "docs/performance.md",
+            "status": "modified"
+          },
+          {
+            "path": "model-cards/Muse-Glimmer-1.5-30B-NInfer-3090/README.md",
+            "status": "modified"
+          },
+          {
+            "path": "src/ops/linear/ggml/ggml_dispatch.cpp",
+            "status": "modified"
+          },
+          {
+            "path": "src/ops/linear/ggml/ggml_launch.h",
+            "status": "modified"
+          },
+          {
+            "path": "src/ops/linear/ggml/ggml_q4k_gemm.cu",
+            "status": "added"
+          },
+          {
+            "path": "src/ops/linear/ggml/ggml_q4k_small_t.cu",
+            "status": "modified"
+          },
+          {
+            "path": "src/ops/linear/ggml/ggml_shapes.h",
+            "status": "modified"
+          },
+          {
+            "path": "src/ops/linear/ggml/sources.cmake",
+            "status": "modified"
+          },
+          {
+            "path": "tests/ops/linear/test_ggml.cpp",
+            "status": "modified"
+          }
+        ],
+        "commits": [
+          {
+            "sha": "1eaad87afccc38f567ab7230cd3dd95e64ec8a5a",
+            "subject": "ops(small-T Q4_K): 64-row tiles with the activations staged in shared memory"
+          },
+          {
+            "sha": "fa16a5cf66e66eae58d7c6a223ae1c866758ebb2",
+            "subject": "docs: Muse Glimmer 1.5's figures with the shared-memory verify route"
+          },
+          {
+            "sha": "90886673e06421d96392d15ea21eaa8a575cd10b",
+            "subject": "ops(prefill Q4_K): an int8 tensor-core GEMM for Muse Glimmer's prefill shapes"
+          },
+          {
+            "sha": "f32079ab02d1e001d9f083c41209faedd44c2840",
+            "subject": "docs: Muse Glimmer 1.5's prefill with the Q4_K prefill GEMM"
+          },
+          {
+            "sha": "ca2ceace2c2d0e03d3610ef33210a17c57c66eb0",
+            "subject": "review: configure the Q4_K routes' shared memory per device; current figures"
+          },
+          {
+            "sha": "2089be4bbbee5624e3f2bcb01192aa5801203402",
+            "subject": "docs(prefill Q4_K): the vocabulary head keeps MMQ beyond 16 columns"
+          },
+          {
+            "sha": "e0ae4cfc7dd3998fffc20980f84d09d209eeccca",
+            "subject": "docs: the prefill GEMM's coverage excludes the vocabulary head"
+          },
+          {
+            "sha": "c4d7bfcc0f1cd3caf91fa8b41e78209d767830fa",
+            "subject": "Merge pull request #807 from ashalliants/feat/glimmer-1.5-round"
+          }
+        ],
+        "url": "https://github.com/ashalliants/ninfer-3090/compare/657f0d99380d0825565361a939c01c039d1f5721...c4d7bfcc0f1cd3caf91fa8b41e78209d767830fa"
+      }
+    },
+    {
+      "repository": "ashhart/TensorFold",
+      "old_head": "f1d1f7d2a61986565eb06eb0644e9d659d8e2227",
+      "new_head": "b25cd2e8bb0d076a0d9f0e703138b7f01288ad7a",
+      "diff": {
+        "repository": "ashhart/TensorFold",
+        "base": "f1d1f7d2a61986565eb06eb0644e9d659d8e2227",
+        "head": "b25cd2e8bb0d076a0d9f0e703138b7f01288ad7a",
+        "status": "ahead",
+        "total_commits": 5,
+        "files": [
+          {
+            "path": "CHANGELOG.md",
+            "status": "modified"
+          },
+          {
+            "path": "docs/receipts/dsv41-exl3-decode-bedrock/README.md",
+            "status": "added"
+          },
+          {
+            "path": "docs/receipts/dsv41-exl3-decode-bedrock/author-perf-receipt.json",
+            "status": "added"
+          },
+          {
+            "path": "zig/build/exl3.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/build/exl3_walk_host.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/build/flashnext_glue_host.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/build/metal_prompt_sources.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/kernels/metal/core/exl3_fast_common.metal",
+            "status": "modified"
+          },
+          {
+            "path": "zig/kernels/metal/core/exl3_fast_decode.metal",
+            "status": "modified"
+          },
+          {
+            "path": "zig/kernels/metal/core/exl3_fast_moe.metal",
+            "status": "modified"
+          },
+          {
+            "path": "zig/kernels/metal/core/exl3_fast_moe_multi.metal",
+            "status": "added"
+          },
+          {
+            "path": "zig/kernels/metal/sources.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/src/core/contract/dsv41_exl3_fast_records.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/src/core/exl3_fast.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/src/core/exl3_fast_encode.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/src/core/exl3_fast_test.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/src/core/exl3_projection_gpu_test.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/src/families/deepseek_v41/metal/exl3_decode_lane.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/src/families/deepseek_v41/metal/exl3_lane.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/src/families/deepseek_v41/metal/gate_fast.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/src/families/deepseek_v41/metal/moe_exl3.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/src/families/flashnext/cuda_fp8_switch_test.zig",
+            "status": "added"
+          },
+          {
+            "path": "zig/src/families/flashnext/cuda_moe_native.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/tests/contract/exl3_fast_multi_ref.zig",
+            "status": "added"
+          },
+          {
+            "path": "zig/tests/contract/metal_dsv41_exl3_fast_decode_out.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/tests/contract/metal_dsv41_exl3_fast_multi.zig",
+            "status": "added"
+          },
+          {
+            "path": "zig/tests/contract/metal_dsv41_exl3_fast_plan.zig",
+            "status": "added"
+          },
+          {
+            "path": "zig/tests/contract/metal_dsv41_main.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/tests/dsv41_metal/exl3_fast_multi_test.zig",
+            "status": "added"
+          },
+          {
+            "path": "zig/tests/dsv41_metal/exl3_fast_test.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/tests/dsv41_metal/layer_test.zig",
+            "status": "modified"
+          },
+          {
+            "path": "zig/tests/exl3_prompt_fast_host.zig",
+            "status": "modified"
+          }
+        ],
+        "commits": [
+          {
+            "sha": "31dd05581622b075bc3209e6c761a138b6c80032",
+            "subject": "flashnext(cuda): add FP8 expert 64-row switch dispatch and bit-exact parity tests"
+          },
+          {
+            "sha": "fd7d6f623fea3da82dd40069a26e0a0912ddf871",
+            "subject": "changelog: #9968 under Unreleased"
+          },
+          {
+            "sha": "672a45c95da6c697fb3c6f52e8898632dfd39c16",
+            "subject": "exl3 metal: 0-ULP fast decode bedrock, overlap schedule, and coalesced multi-row MoE"
+          },
+          {
+            "sha": "4907645b06fae11e4dd74cc95f84af3fc223c772",
+            "subject": "docs(receipts): add M5 Ultra perf receipt for dsv41 EXL3 decode bedrock and multi-row MoE"
+          },
+          {
+            "sha": "b25cd2e8bb0d076a0d9f0e703138b7f01288ad7a",
+            "subject": "contract(metal): register exl3 fast narrow32 and multi-row MoE kernels and label historical receipt"
+          }
+        ],
+        "url": "https://github.com/ashhart/TensorFold/compare/f1d1f7d2a61986565eb06eb0644e9d659d8e2227...b25cd2e8bb0d076a0d9f0e703138b7f01288ad7a"
+      }
+    },
+    {
+      "repository": "beamivalice/sushi",
+      "old_head": "6bc1ab8c82f62b7c7f4e70815335528b7a93fbe5",
+      "new_head": "a18f8e6ad2963110832dea03ea194faacd5d6df9",
+      "diff": {
+        "repository": "beamivalice/sushi",
+        "base": "6bc1ab8c82f62b7c7f4e70815335528b7a93fbe5",
+        "head": "a18f8e6ad2963110832dea03ea194faacd5d6df9",
+        "status": "ahead",
+        "total_commits": 1,
+        "files": [
+          {
+            "path": "docs/server-webui.md",
+            "status": "modified"
+          },
+          {
+            "path": "docs/usage.md",
+            "status": "modified"
+          },
+          {
+            "path": "src/arch/config.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/arch/registry.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/cli.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/cli_serve.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/cli_test.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/cooler_side.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/downloads.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/model_discovery.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/model_load.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/models_api.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/webui/js/admin.js",
+            "status": "modified"
+          },
+          {
+            "path": "tests/test_webui_downloads.cjs",
+            "status": "modified"
+          }
+        ],
+        "commits": [
+          {
+            "sha": "a18f8e6ad2963110832dea03ea194faacd5d6df9",
+            "subject": "feat(cli,api,webui): add Sushi 2.0 deprecation warnings and labels (#1344)"
+          }
+        ],
+        "url": "https://github.com/beamivalice/sushi/compare/6bc1ab8c82f62b7c7f4e70815335528b7a93fbe5...a18f8e6ad2963110832dea03ea194faacd5d6df9"
+      }
+    },
+    {
+      "repository": "ddalcu/mlx-serve",
+      "old_head": "8ea6a22d3fa06ee75ec3cd6c49b17289b4d5a18e",
+      "new_head": "1cec878c8b65f4062a5fee51d8a0a826e9f3726e",
+      "diff": {
+        "repository": "ddalcu/mlx-serve",
+        "base": "8ea6a22d3fa06ee75ec3cd6c49b17289b4d5a18e",
+        "head": "1cec878c8b65f4062a5fee51d8a0a826e9f3726e",
+        "status": "ahead",
+        "total_commits": 8,
+        "files": [
+          {
+            "path": "docs/plugin-abi.md",
+            "status": "modified"
+          },
+          {
+            "path": "docs/plugin-media.md",
+            "status": "modified"
+          },
+          {
+            "path": "src/abi/plugin.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/engines/mlx/AGENTS.md",
+            "status": "modified"
+          },
+          {
+            "path": "src/engines/mlx/load.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/engines/mlx/methods/moe_decode.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/engines/mlx/modules/call.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/engines/mlx/prefill_interleave.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/engines/mlx/spec/dspark.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/engines/mlx/vision_encoder.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/host/chat/format_corpus_test.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/host/chat/template_load.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/kernels/digests.txt",
+            "status": "modified"
+          },
+          {
+            "path": "src/kernels/moe/moe_affine4_downred.metal",
+            "status": "modified"
+          },
+          {
+            "path": "src/kernels/moe/moe_affine4_gateup.metal",
+            "status": "modified"
+          },
+          {
+            "path": "src/kit.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/plugins/clef/config.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/plugins/deepseek_v41/media.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/plugins/deepseek_v41/plugin.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/plugins/deepseek_v41/vision.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/plugins/glm5_next/vision.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/plugins/muse_glimmer/config.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/plugins/muse_glimmer/plugin.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/plugins/muse_glimmer/proof_test.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/plugins/nemochonk/proof_test.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/plugins/qwen4_exp/config.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/plugins/qwen4_exp/contract_affine4.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/plugins/qwen4_exp/ple_table.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/plugins/qwen4_exp/plugin.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/plugins/qwen4_exp/proof_test.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/plugins/qwen4_exp/trunk/moe.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/plugins/qwen4_exp/trunk_load.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/sdk/bases/blocks/moe.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/sdk/blocks/moe/moe_affine4.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/sdk/quant/outside.zig",
+            "status": "modified"
+          },
+          {
+            "path": "src/sdk/weights/pack_index.zig",
+            "status": "added"
+          }
+        ],
+        "commits": [
+          {
+            "sha": "4b17a0194ce5279a4f0d7176b610f4ac7b6e0ccf",
+            "subject": "feat(qwen4_exp): let outside plugins run the Qwen4 trunk with host n-grams and image positions (#1803)"
+          },
+          {
+            "sha": "252c49346d2a99693f7bd93cc42a09d8cd9cd261",
+            "subject": "feat(deepseek_v41): load outside QuantTable vision projections (#1545)"
+          },
+          {
+            "sha": "36af6c794a084731dbf23fcbb867c302520367c2",
+            "subject": "perf(qwen4_exp): fold the gated shared expert into the affine-4 decode kernels (#1697)"
+          },
+          {
+            "sha": "ad6896c18b5cb862b354a1fde41a54587bf226c4",
+            "subject": "fix(muse_glimmer): sliding layers keep a ring and declare it to the hot cache (#1932)"
+          },
+          {
+            "sha": "e269c450fb459fc33d66b04725045889cfab1997",
+            "subject": "fix(dspark): judge drafting on the long average so cheap plain steps don't starve it (#1538)"
+          },
+          {
+            "sha": "a2bd0e4ad8f8ead2798263150f8862f1d4e39b0f",
+            "subject": "fix(scheduler): PLD slots yield to the batched group on Metal too"
+          },
+          {
+            "sha": "08f71692cf2ff4046311fc8db2ba22a041e7fb40",
+            "subject": "fix(chat): mark control tokens quoted in assistant reasoning and tool arguments (#1721)"
+          },
+          {
+            "sha": "1cec878c8b65f4062a5fee51d8a0a826e9f3726e",
+            "subject": "test(nemochonk): the eval-boundary test keeps the largest of three measured peaks"
+          }
+        ],
+        "url": "https://github.com/ddalcu/mlx-serve/compare/8ea6a22d3fa06ee75ec3cd6c49b17289b4d5a18e...1cec878c8b65f4062a5fee51d8a0a826e9f3726e"
+      }
+    },
+    {
+      "repository": "ggml-org/llama.cpp",
+      "old_head": "80d05b1e6341d6b2c40833417e9b9ce9ea82d3b7",
+      "new_head": "18e1bd7e513971330432b4d0f5b217cf5237dbc1",
+      "diff": {
+        "repository": "ggml-org/llama.cpp",
+        "base": "80d05b1e6341d6b2c40833417e9b9ce9ea82d3b7",
+        "head": "18e1bd7e513971330432b4d0f5b217cf5237dbc1",
+        "status": "ahead",
+        "total_commits": 2,
+        "files": [
+          {
+            "path": "ggml/src/ggml-cuda/mmq-config-ampere.cuh",
+            "status": "modified"
+          },
+          {
+            "path": "ggml/src/ggml-cuda/mmq-config-cdna.cuh",
+            "status": "modified"
+          },
+          {
+            "path": "ggml/src/ggml-cuda/mmq-config-rdna3-5.cuh",
+            "status": "modified"
+          },
+          {
+            "path": "ggml/src/ggml-cuda/mmq-config-rdna3.cuh",
+            "status": "modified"
+          },
+          {
+            "path": "ggml/src/ggml-cuda/mmq-config-rdna4.cuh",
+            "status": "modified"
+          },
+          {
+            "path": "ggml/src/ggml-cuda/mmq-load-tiles.cuh",
+            "status": "modified"
+          },
+          {
+            "path": "ggml/src/ggml-cuda/mmq.cu",
+            "status": "modified"
+          },
+          {
+            "path": "ggml/src/ggml-cuda/mmq.cuh",
+            "status": "modified"
+          },
+          {
+            "path": "ggml/src/ggml-cuda/norm.cu",
+            "status": "modified"
+          }
+        ],
+        "commits": [
+          {
+            "sha": "f8de65784b4bce0bf7e1782e15daa7f7e19c11aa",
+            "subject": "CUDA: add __launch_bounds__ to rms_norm_f32 (#34667)"
+          },
+          {
+            "sha": "18e1bd7e513971330432b4d0f5b217cf5237dbc1",
+            "subject": "CUDA: MMQ re-quant iq2_xs to q8_0 on load (#35243)"
+          }
+        ],
+        "url": "https://github.com/ggml-org/llama.cpp/compare/80d05b1e6341d6b2c40833417e9b9ce9ea82d3b7...18e1bd7e513971330432b4d0f5b217cf5237dbc1"
+      }
+    },
+    {
+      "repository": "Incept5-AI/inferd",
+      "old_head": "d1cd4286c08b7cfcbefb76edd48fea8f3538baf4",
+      "new_head": "6b2d8a7ccc557a919cade7245509b443955fe4ba",
+      "diff": {
+        "repository": "Incept5-AI/inferd",
+        "base": "d1cd4286c08b7cfcbefb76edd48fea8f3538baf4",
+        "head": "6b2d8a7ccc557a919cade7245509b443955fe4ba",
+        "status": "ahead",
+        "total_commits": 113,
+        "files": [
+          {
+            "path": ".github/workflows/checks.yml",
+            "status": "modified"
+          },
+          {
+            "path": ".github/workflows/host-tests.yml",
+            "status": "modified"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "status": "modified"
+          },
+          {
+            "path": "README.md",
+            "status": "modified"
+          },
+          {
+            "path": "backends/cuda/engine/build.sh",
+            "status": "modified"
+          },
+          {
+            "path": "backends/cuda/engine/frontend/serve.py",
+            "status": "modified"
+          },
+          {
+            "path": "backends/cuda/engine/frontend/structured.py",
+            "status": "modified"
+          },
+          {
+            "path": "backends/cuda/engine/frontend/test_thinking_budget.py",
+            "status": "added"
+          },
+          {
+            "path": "backends/cuda/engine/run_nc.sh",
+            "status": "modified"
+          },
+          {
+            "path": "backends/cuda/engine/src/ds_model.cu",
+            "status": "modified"
+          },
+          {
+            "path": "backends/cuda/engine/src/ds_model.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/cuda/engine/src/fn_kernels.cu",
+            "status": "modified"
+          },
+          {
+            "path": "backends/cuda/engine/src/json.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/cuda/engine/src/nc_model.cu",
+            "status": "modified"
+          },
+          {
+            "path": "backends/cuda/engine/src/nc_model.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/cuda/engine/src/scheduler.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/cuda/engine/tools/json_test.cpp",
+            "status": "added"
+          },
+          {
+            "path": "backends/cuda/engine/tools/nc_check.cpp",
+            "status": "modified"
+          },
+          {
+            "path": "backends/cuda/engine/tools/nc_port.py",
+            "status": "modified"
+          },
+          {
+            "path": "backends/cuda/engine/tools/nc_server.cpp",
+            "status": "modified"
+          },
+          {
+            "path": "backends/cuda/engine/tools/server.cu",
+            "status": "modified"
+          },
+          {
+            "path": "backends/cuda/package.sh",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/build.sh",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/docs/KNOBS.md",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/frontend/profiles/__init__.py",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/frontend/profiles/glimmer.py",
+            "status": "added"
+          },
+          {
+            "path": "backends/metal/frontend/profiles/nemochonk.py",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/frontend/serve.py",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/frontend/structured.py",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/frontend/test_glimmer_profile.py",
+            "status": "added"
+          },
+          {
+            "path": "backends/metal/frontend/test_template.py",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/frontend/test_thinking_budget.py",
+            "status": "added"
+          },
+          {
+            "path": "backends/metal/frontend/test_vision.py",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/frontend/vision.py",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/frontend/vision_torch.py",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/gate/refs/corpus/ARCHITECTURE.md",
+            "status": "added"
+          },
+          {
+            "path": "backends/metal/gate/refs/corpus/EXPERIMENTS.md",
+            "status": "added"
+          },
+          {
+            "path": "backends/metal/gate/refs/corpus/RESULTS.md",
+            "status": "added"
+          },
+          {
+            "path": "backends/metal/gate/refs/corpus/serve.py.txt",
+            "status": "added"
+          },
+          {
+            "path": "backends/metal/gate/refs/ref_logits.py",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/kernels/attn/attn_paged.metal",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/kernels/model/nemochonk.metal",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/kernels/moe/moe_gg_nax.metal",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/run.sh",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/src/core/config.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/src/core/kv_ledger.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/src/core/logits_proc.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/src/core/scheduler.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/src/core/srv_proto.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/src/dsv41_model.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/src/models/nemochonk/model.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/src/models/qwen35/attn_gqa.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/src/models/qwen35/config.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/src/models/qwen35/moe_qwen.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/src/models/qwen4/mtp.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/src/qwen35.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/src/spec/make.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/src/weights.h",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/test_run_start.sh",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/build_nc.sh",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/draft_auto_test.zsh",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/ds_server.mm",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/gguf_gg_test.mm",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/host_tests.sh",
+            "status": "added"
+          },
+          {
+            "path": "backends/metal/tools/host_tests.txt",
+            "status": "added"
+          },
+          {
+            "path": "backends/metal/tools/knob_lint.py",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/kvelastic_test.cc",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/load_plan.mm",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/lproc_test.cc",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/models.zsh",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/nc_hfview.py",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/nc_server.mm",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/nc_test.mm",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/package.sh",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/release_gate.sh",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/spill_test.cc",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/srvproto_test.cc",
+            "status": "modified"
+          },
+          {
+            "path": "backends/metal/tools/stephost_test.mm",
+            "status": "modified"
+          },
+          {
+            "path": "docs/API-COMPAT.md",
+            "status": "modified"
+          },
+          {
+            "path": "docs/ARCHITECTURE.md",
+            "status": "modified"
+          },
+          {
+            "path": "docs/EXPERIMENTS.md",
+            "status": "modified"
+          },
+          {
+            "path": "docs/MACHINES.md",
+            "status": "modified"
+          },
+          {
+            "path": "docs/MODEL-REVISIONS.md",
+            "status": "modified"
+          },
+          {
+            "path": "docs/MODELS.md",
+            "status": "modified"
+          },
+          {
+            "path": "docs/RESULTS.md",
+            "status": "modified"
+          },
+          {
+            "path": "docs/openapi.yaml",
+            "status": "modified"
+          },
+          {
+            "path": "tools/pkg_check.py",
+            "status": "added"
+          },
+          {
+            "path": "tools/test_pkg_check.py",
+            "status": "added"
+          }
+        ],
+        "commits": [
+          {
+            "sha": "ecf49e261ef70d1f0d5042d2ce84b9c9948764e5",
+            "subject": "release gate: a frozen prompt corpus (gate/refs/corpus: 0.7.8's three docs and its serve.py, byte for byte)"
+          },
+          {
+            "sha": "9c655968f3d018ee42989b2599c6db6529ee6449",
+            "subject": "nc_hfview.py: the value after --template is not a positional (DGX Spark MODEL=nc could not build its view)"
+          },
+          {
+            "sha": "5ef8d0e4e1d71b90ce882f6a9243e9d6dad17fe3",
+            "subject": "NemoChonk-Flash 422B-A24B through run.sh on a 512 GB Mac Studio (0.8.1)"
+          },
+          {
+            "sha": "374a08a89d0440d15b26400b2ecf599a759a17b1",
+            "subject": "Spark package.sh: ship frontend/vision.py in engine/frontend_nc (NemoChonk images on a DGX Spark tarball)"
+          },
+          {
+            "sha": "3083748526375c32795d68197e9c7863d56355b0",
+            "subject": "0.8.1 prep: version strings, CHANGELOG [0.8.1], README What's new and Get started"
+          },
+          {
+            "sha": "edf247a961cd8e771fbd96a6770f8db21ebdb050",
+            "subject": "nc_server: NC_SNAP_SYS system-prompt snapshots (Mac + Spark port)"
+          },
+          {
+            "sha": "c294e93c0263ebb4b6b6898174b1a2d4001b5f7d",
+            "subject": "nc_test / nc_check: NC_SPLIT_AT tool knob (an extra prefill chunk boundary, nc_server's NC_SNAP_SYS split) for the split-vs-unsplit KL gate"
+          },
+          {
+            "sha": "d6377b7041f596360f689ed4d10bf3543881baa3",
+            "subject": "nc_server: no NC_SNAP_SYS snapshot when the chunk ending at the system prompt would have under 17 rows (small-row kernels: the 8k KV8 KL leg failed on such a 4-row chunk, 18 Dec); NC_SPLIT_AT in nc_test / nc_check mirrors the rule"
+          },
+          {
+            "sha": "a0034d6b7594cc0212be9d9638cb6cb7e3d52819",
+            "subject": "0.8.1: CHANGELOG and README for NemoChonk system-prompt snapshots (NC_SNAP_SYS)"
+          },
+          {
+            "sha": "3bd019aed6131d14a76c4f2f80189c298c8458a8",
+            "subject": "packaging: tools/pkg_check.py, a computed completeness check of both release stagings"
+          },
+          {
+            "sha": "068776ddb089079495733c5a246272543bb35f31",
+            "subject": "vision_torch: a missing vision.py is an ImportError (image input unavailable), not a tower retried forever; test_vision_torch in CI"
+          },
+          {
+            "sha": "4e56a1e5c8d646ecdc57afe73567645feb00efb1",
+            "subject": "structured.py: the Spark copy is the Mac file again, byte for byte; CI compares the two"
+          },
+          {
+            "sha": "a310bebd4eb6a1bab1fb34a083f26b441829beb6",
+            "subject": "elastic KV: grow / reclaim events also go to the engine log (issue #24: the 32-entry list in /v1/memory was lost in a hang)"
+          },
+          {
+            "sha": "d5a3024c78f991ee9143edde1cd947090d58ad52",
+            "subject": "Spark front end: tool_choice \"none\" leaves tool markup as text and parallel_tool_calls false keeps the first call, as the Mac front end does"
+          },
+          {
+            "sha": "39cae6e47f431f7109f9815518925e1be174033a",
+            "subject": "docs: the 1,135-1,142 GB/s bandwidth figure is a peak (issue #9 re-measure: two modes, 512 GB Studio lower)"
+          },
+          {
+            "sha": "0abffdfad2c631595f30203945bfd387f5ab6614",
+            "subject": "cuda build.sh: rebuild by content key, not mtime; a failed compile stops the build"
+          },
+          {
+            "sha": "80a96bdf3d012bee78223d9b49ae4424e1ae3049",
+            "subject": "pkg_check.py: close files (ResourceWarning under the unit tests)"
+          },
+          {
+            "sha": "ea1c8aaaddb6786fff0244c06315a1b173fbd32a",
+            "subject": "knobs: register the 16 front-end / run.sh / install.sh settings the engine called unknown; knob_lint check 5"
+          },
+          {
+            "sha": "b048c6abb5e09dcea88ef8b3cc14ba2b6b95a08d",
+            "subject": "nc_port.py --check: CI fails when the generated Spark nc_server.cpp / nc_check.cpp drift from the Mac sources"
+          },
+          {
+            "sha": "5601e8c1a9a08d3dee57c7e2273961cea0fe63f2",
+            "subject": "build_nc.sh: compile every .air it links instead of reusing an existing one"
+          },
+          {
+            "sha": "60959aa02775a0fffed9194ac6a0c6b78cc0c232",
+            "subject": "cuda package.sh: header names the real target list (it lacked q4 / q4n / nc_server and frontend_nc)"
+          },
+          {
+            "sha": "3be57a41c9edd6b525b5e73f5eef407eeb2f4405",
+            "subject": "CHANGELOG [0.8.1] Fixed: Spark tool_choice none / parallel_tool_calls false, elastic KV event log, bandwidth caveat; API-COMPAT: the Spark front end's tool fields"
+          },
+          {
+            "sha": "580e37cbb684c4435bb7c945125bb938ead82bb8",
+            "subject": "MTP_CTX_SKIP=2: timing diagnostic, skip the MTP head's context pass on steps with prompt rows and no verify rows (opt-in, drafter-only)"
+          },
+          {
+            "sha": "817cf65ada7c3d33e5a717afcac429d03a9cc159",
+            "subject": "load_plan: count GGUF_NATIVE routed experts (and the MTP head's) in the served weights; Qwen4 native scratch from PREFILL_STEP"
+          },
+          {
+            "sha": "514c1480ec764a4c92aa5feb493f6f3c7df5ae37",
+            "subject": "gg_gqmm_nax: GGUF_NAX_REG (opt-in) register-resident epilogue index lists (_r variants; same arithmetic, same bits)"
+          },
+          {
+            "sha": "d6a946488c65cc73bc969569665410e2a6a61f28",
+            "subject": "load_plan: read PREFILL_STEP through the registry; native-path scratch from measured 1,024 / 2,048-row starts; KV column without the SSD n-gram table and the MTP head"
+          },
+          {
+            "sha": "d8f1d424631d693ec84aa429495c0c36913bbb47",
+            "subject": "Qwen4-35B-A3B MTP head: one draft a cycle (MTP_K 1, 2-row verify) by default on NAX GPUs under 40 cores"
+          },
+          {
+            "sha": "18edadea739d085dbedbb96f1e2094561b15567a",
+            "subject": "GGUF_NATIVE prefill on NAX GPUs: 32-row tiles from 4 rows an expert, 128-wide for Q4_K / Q5_K / IQ4_XS, register epilogue by default (same bytes); GGUF_NAX_TILE=1 fix for 16-row tiles"
+          },
+          {
+            "sha": "2fa897a8331ccba7d3dc3db9e166207333fdd412",
+            "subject": "run.sh: the drafter memory guard on the 32 GB class asks for one agent's context of KV after the server's margin"
+          },
+          {
+            "sha": "d6513a9a4a7a1bf3ecff5266bf88d49e85bb8230",
+            "subject": "GGUF_NATIVE prefill tiles: NVFP4 stacks (types 100 / 101) keep the 0.8.0 tile rule and plain epilogue unless set (not byte-compared across shapes)"
+          },
+          {
+            "sha": "4840295bcb3ea0a2b3449433e64f18ac45b97b3c",
+            "subject": "Qwen4-35B-A3B MTP head: GDN rollback tapes sized for the verify rows a step can carry (MTP_TAPES), not every prefill row"
+          },
+          {
+            "sha": "c587b9e756f4dd54e429507272f994b38a33e956",
+            "subject": "run.sh Qwen4 drafter table: the MTP head (MTP_K 1) for 1-4 agents on the M5 Pro class and 1-2 on the 32 GB class (draft_auto_test updated)"
+          },
+          {
+            "sha": "8e6a25bdaa6a5de998795606637d06c06328ee9e",
+            "subject": "run.sh: on the pro class a start without --agent-context keeps a DFlash2 drafter that leaves one agent's context of KV"
+          },
+          {
+            "sha": "d4714eb09a6c43006f1fc8fdf10ab21c9fef79ba",
+            "subject": "fn_kernels: QSA indexer scores on a (rows x blocks/256) grid (QSA_SPLIT, default 1)"
+          },
+          {
+            "sha": "089fe19e5695ca253c7806aed6d93c64b871d27a",
+            "subject": "dsv41: DS_CONE_SHRINK (opt-in): the exact prefill cone drops each layer's dead rows"
+          },
+          {
+            "sha": "187a0735f9881e8445642c75cb809e86f5a15492",
+            "subject": "run.sh: DS_STEP sets ds_server's step_tokens for DeepSeek (default 2048, unchanged)"
+          },
+          {
+            "sha": "56a47797f91a065655f206092055df53e1eb3f55",
+            "subject": "cuda ds: DS_CONE_SHRINK (opt-in): decoder layers after 20 skip rows no exact output needs"
+          },
+          {
+            "sha": "9fd713e95c921efb73d26cbe8d20614467ee2ab9",
+            "subject": "dsv41: DS_CONE_SHRINK on by default (Mac)"
+          },
+          {
+            "sha": "ef657a0b3b75788837f6c4048ed50a8982724ad9",
+            "subject": "run.sh: DeepSeek on a 512 GB Mac holds the 4-bit Engram tables in host memory (DS_ENGRAM_RESIDENT=1)"
+          },
+          {
+            "sha": "6bdd1687749a562980d003a3c3d6e344217b2118",
+            "subject": "cuda ds: DS_CONE_SHRINK tables in a region per layer (no stream sync per shrink)"
+          },
+          {
+            "sha": "e92e7d9e0db83fa248b730ffd7717b9d1cbcb77f",
+            "subject": "run.sh: DeepSeek context-copy drafts on with DSpark (DS_COPY_DRAFT 7, DS_COPY_POLICY 1)"
+          },
+          {
+            "sha": "33bd89c0db4495505267b5b1acbbe38071249a01",
+            "subject": "run.sh: DeepSeek with resident Engram tables takes 4096-row prompt chunks"
+          },
+          {
+            "sha": "2de15f039277b44eee95c0f0b75b1ff4c46ce382",
+            "subject": "ds_server: DS_COPY_HYBRID 2 gates hybrid copy tails on the request's copy acceptance; run.sh takes it"
+          },
+          {
+            "sha": "6f11f28991f599dcc46d5ee60ad5f8470e04cfdf",
+            "subject": "nc_server: prefill priority for short / resumed prompts (NC_PF_SHORT=2048, NC_PF_FLOOR=128; Mac + Spark port)"
+          },
+          {
+            "sha": "0f1739ce9016be1368da6c3dce699fca6b99b230",
+            "subject": "NemoChonk: staged, row-split GDP scan (NC_SCAN, opt-in until gated; Mac nc_gdp_scan2 + Spark k_gdp_scan2)"
+          },
+          {
+            "sha": "8c6f034514ae9e2901a4769ebf9cf1582c6abccd",
+            "subject": "nc_server: MTP batched drafting for up to 8 decoders / 16 verify rows (was 4 / 8); Spark verify steps on k_mv16 R=16 and without tensor-core experts"
+          },
+          {
+            "sha": "f9b2ca6fbdad4a9ac979af42b73b237513239972",
+            "subject": "Spark NemoChonk: k_xmma tiles of 16 x NC_XMMA_MT pairs (opt-in until gated): one dequantised weight slice serves MT row groups"
+          },
+          {
+            "sha": "3971bddd240677eb2a00c9316c3e58e594944179",
+            "subject": "Spark NemoChonk k_xmma: the next K slice's weights, scale and activations loaded into registers during this slice's mma (same values, same arithmetic)"
+          },
+          {
+            "sha": "44716955f97560e1e8a44285f147a77d7e6777ab",
+            "subject": "nc_server: NC_PF_IDLE=2048 prefill rows in rounds with no request decoding (prefill_rows otherwise)"
+          },
+          {
+            "sha": "9134889e5d5f7ffe85a74594f5ee3883b9b88580",
+            "subject": "Revert NC_SCAN (8689d7a): the staged, row-split GDP scan gained nothing on the Spark"
+          },
+          {
+            "sha": "e4dd985e5063e91cfaac8b9c157fece79681db23",
+            "subject": "Register the Spark NemoChonk knobs NC_MOE_MMA_DECODE_MIN, NC_SKINNY_MAX, NC_IX_TILE, NC_XMMA_MT (no more unknown-knob warnings from nc_server)"
+          },
+          {
+            "sha": "2a2c7696ca5af024f55a51983e53d3bd68c90129",
+            "subject": "Spark NemoChonk: NC_XMMA_MT default 4 (same bits: logits byte-identical to MT 1 on the 4-sequence ref panel and the 8k panel with a 512-token decode tail; DGX Spark)"
+          },
+          {
+            "sha": "d61a4d931b89e363765eefa7ffe6c4519f1b0453",
+            "subject": "Spark NemoChonk: DSA indexer top-k threshold by 8-bit radix select (NC_IX_RADIX=1): 4 passes over a row's scores instead of 32"
+          },
+          {
+            "sha": "6ed0cfc5e38fdc4782fd6a3e7eb6c0d644c4f912",
+            "subject": "Mac NemoChonk: NC_IX_RADIX port (nc_ix_topk_radix: the same top-k threshold by 8-bit radix select, threadgroup atomic histograms)"
+          },
+          {
+            "sha": "df0df7c442aa1aeb45367be5ff1759459a612960",
+            "subject": "Spark NemoChonk k_ix_score_t (NC_IX_TILE): the per-(row, key) dot spelled as k_ix_score compiles it (SASS: FMUL q1 ky, then FFMA q0 kx, q2 kz, q3 kw), so the tiled kernel can be byte-identical"
+          },
+          {
+            "sha": "6ab5fe5b817d04bbcb9b89301cccc6aa70afa42b",
+            "subject": "Spark NemoChonk: NC_IX_TILE default on (the tiled indexer scorer, now byte-identical)"
+          },
+          {
+            "sha": "43837a5734bb09a4d7880196bbba640dd30ac4b3",
+            "subject": "run_nc.sh: forward INFERD_EVENT_TIMEOUT to the front end (a ~500k cold prefill runs longer than its 1,800 s default)"
+          },
+          {
+            "sha": "f2b436810294d56d573a064dc42ef3219bafe426",
+            "subject": "nc_server: keepalive events during long prefills (NC_KEEPALIVE_S=30); serve.py takes them as engine events and passes nothing on"
+          },
+          {
+            "sha": "0204be846cdf1ae14ce11209ff705a9893b84767",
+            "subject": "nc_server: NC_PF_SHORT default 2048 -> 32768 (a 16k burst behind a cold 400k prompt goes first)"
+          },
+          {
+            "sha": "392865b554fdb05a37d7ebf781d30c9217570c80",
+            "subject": "nc_server: NC_PF_IDLE chunks are whole multiples of prefill_rows; a segment's last (seg % prefill_rows) rows keep a chunk of their own"
+          },
+          {
+            "sha": "58f190a7e0d1a7d0be6b40d3eac2511bd4fa03b5",
+            "subject": "Revert MTP batched drafting to 8 decoders (9b79212): no gain past the old limit on either platform"
+          },
+          {
+            "sha": "e1d750eddacdf707217770d49493dea89ada9972",
+            "subject": "Mac NemoChonk: nc_ix_score_t, the indexer scores tiled over 16 rows (NC_IX_TILE, shared knob, default on; Mac gate pending)"
+          },
+          {
+            "sha": "0b03177e5155cb705a8b444c07cae9b57890c27a",
+            "subject": "Merge public main (d1cd428: docs/data) into 0.8.1, so the release is a fast-forward"
+          },
+          {
+            "sha": "0b3cca45d45c0c01f123b0764108d365d4bb8c24",
+            "subject": "Merge triage-081 into 0.8.1"
+          },
+          {
+            "sha": "59ad17fb840f43590be613c3a91b77176dfc00be",
+            "subject": "Merge refactor-081 into 0.8.1"
+          },
+          {
+            "sha": "ff59f3d2f1fd2e58e79d28b524cd0eeb9865142c",
+            "subject": "Merge q4opt-clean into 0.8.1"
+          },
+          {
+            "sha": "b1d0351c708a70b296aae32572c637d269882c4f",
+            "subject": "Merge q4opt-spark-clean into 0.8.1"
+          },
+          {
+            "sha": "f0b6cfe68f63db3e8c546eb3f3544cb07bf512f5",
+            "subject": "Merge dsopt-clean into 0.8.1"
+          },
+          {
+            "sha": "50f90a55d7103130ae487f2b03da7080750ee972",
+            "subject": "Merge ncopt-clean into 0.8.1"
+          },
+          {
+            "sha": "74d943d2596a0408b8feca1904046075d3d8906b",
+            "subject": "0.8.1: CHANGELOG for the 19 Dec optimisation work (NemoChonk Spark / Mac prefill, prefill priority, DeepSeek Mac prefill and copy drafts, Qwen4 MTP_K 1 / native tiles / start sizing, Spark QSA_SPLIT, packaging checks)"
+          },
+          {
+            "sha": "b41fc6893244464c4fa824289505b0b8bd4715f8",
+            "subject": "CHANGELOG 0.8.1: MTP_K 1 stated plainly (drafted replies can differ from 0.8.0 at near-ties only; plain replies unchanged)"
+          },
+          {
+            "sha": "eb71a8bfd50ddb31ccf4e14fa2d3df4bedc1303f",
+            "subject": "KNOBS.md regenerated (registry_test --markdown): the correctness and ops section counts after the 0.8.1 merges"
+          },
+          {
+            "sha": "df331accaa7ef5ae9b4e54b439a91e1d52017087",
+            "subject": "MTP_TAPES off by default (0.8.1-rc.2): with 2+ sequences the Qwen4-35B-A3B MTP head's small rollback tapes gave degenerate replies"
+          },
+          {
+            "sha": "74670ed8749ea5af14a7d3d1eea137ffe5d6c89c",
+            "subject": "CHANGELOG 0.8.1: drop the MTP_TAPES line (off by default since df331ac: degenerate replies at 2+ sequences)"
+          },
+          {
+            "sha": "6f1a4f0e7a7b68daad4329522bd82011a702a9c1",
+            "subject": "Spark scheduler: admit() refuses an embeds_skip request by erasing it at the iterator, not pop_front() (use-after-free since PREFIX_WAIT, 0.8.0)"
+          },
+          {
+            "sha": "dbe12ce71041bfa7f4254a35d5ae9e288c36171f",
+            "subject": "CHANGELOG 0.8.1: the Spark crash on a repeated image request (fixed in 6f1a4f0; present since 0.8.0)"
+          },
+          {
+            "sha": "7aa2ce463fde8eb3ae86850183ed0f9ec7531651",
+            "subject": "CHANGELOG 0.8.1: the repeated-image fix as a one-line Fixed entry"
+          },
+          {
+            "sha": "1096fe1140ad20823c87402fdc0cfc991d8969d6",
+            "subject": "CHANGELOG 0.8.1: the M6 16 x 4k line says starts and serves, not runs at once (bf16 KV: 4-6 decode at a time)"
+          },
+          {
+            "sha": "419708cf7d8bc6c569aa8709bd854999f0eda7d4",
+            "subject": "CHANGELOG 0.8.1: Qwen4 Mac figures re-taken on rc.3 (MTP_TAPES off; opt2 runs 3530-3571)"
+          },
+          {
+            "sha": "5b4d7ccf1f35421a9bbb857cbe2b8c3e74ddc62e",
+            "subject": "Qwen35 BatchState carries io.spec_end: MTP draft passes no longer leave the target step with spec_end 0 (the MTP_TAPES corruption)"
+          },
+          {
+            "sha": "ed46a3b9a6d2b5762cf400536d373e608bb42ba5",
+            "subject": "srv_proto: MSG_NOSIGNAL on Linux (the Spark nc_server died of SIGPIPE when its front end went away mid-write); spill_test builds on Linux; CI runs the Metal host core on Linux"
+          },
+          {
+            "sha": "7ed5c9de920ca7c160c0b0f4cd1f8aabfeb94d6c",
+            "subject": "Spark json.h: bounds-checked strict parsing (unterminated strings / escapes, \\u, literals, numbers, depth); json_test in CI"
+          },
+          {
+            "sha": "ce256fb207e4182d46709f785aa34a48ca43524b",
+            "subject": "R6: one host-test list (tools/host_tests.txt) for build.sh, release_gate.sh, package.sh and CI; CI runs it under ASan + UBSan"
+          },
+          {
+            "sha": "da1ce350899008df31bafa4195c990d11cc38537",
+            "subject": "0.8.1-rc.4: MTP_TAPES on by default again (with cd68918's spec_end fix); CHANGELOG for MTP_TAPES, the nc_server SIGPIPE fix, strict Spark json.h and the one host-test list"
+          },
+          {
+            "sha": "74e120a50b8299f0bb7f5473fdc3d2e721dbab30",
+            "subject": "test_run_start.sh: DeepSeek on a 512 GB Mac takes 4096-row chunks with resident Engram tables (dsopt 33bd89c / ef657a0); the 256 GB arm keeps 2048"
+          },
+          {
+            "sha": "f2e0d49671d761646d9cd4227c70c06beb1ea42c",
+            "subject": "Muse Glimmer front-end profile: ATEM channels (to=self -> reasoning_content, to=user / commentary -> content, to=<tool> -> tool calls), streaming and whole; reasoning_effort mapped onto the template's low / medium / high / xhigh with a medium default (INFERD_GLIMMER_EFFORT), tool_choice required / named refused (400); served name muse-glimmer-1.5-30b"
+          },
+          {
+            "sha": "db9ed9b2c93f2c8a9b2fb18782cea00695882f0f",
+            "subject": "Muse Glimmer 1.5 vision: honour vision_config.use_ij_pos_encoding (row-major patch positions)"
+          },
+          {
+            "sha": "e762e2121896a7792e9abcac88e1d8406781f1a2",
+            "subject": "Qwen35 loader: refuse a checkpoint with no lm_head whose config says tie_word_embeddings false; accept a root-level lm_head.* beside language_model.*"
+          },
+          {
+            "sha": "331db9c5788e5dde175c848737ae8f5c17c4aadd",
+            "subject": "Muse Glimmer profile: thinking off (enable_thinking false, effort none / off) opens the reply on the user channel at effort low"
+          },
+          {
+            "sha": "0e6b114efc7432b2fc7fbe2f0f49e39496460072",
+            "subject": "thinking_budget: an opt-in cap on a thinking reply's reasoning (chat; Mac and DGX Spark)"
+          },
+          {
+            "sha": "c22975b33e100d7651c830d9ae8a5684d7248448",
+            "subject": "Merge glimmer15 (331db9c: Muse Glimmer 1.5 front-end profile, ij vision positions, lm_head loader guard, thinking-off) into 0.8.1-rc.5"
+          },
+          {
+            "sha": "a3855372f90f381438b22cbcd4711b80c3e87905",
+            "subject": "Merge tbudget (0e6b114: opt-in thinking_budget request field, Mac and Spark) into 0.8.1-rc.5"
+          },
+          {
+            "sha": "cd10cca30146e6fa54c8cf8091ac43a5db2b3709",
+            "subject": "CHANGELOG 0.8.1-rc.5: Muse Glimmer 1.5, the lm_head loader guard"
+          },
+          {
+            "sha": "8e4735d80bc880c1a365d0c8894df76a5f979360",
+            "subject": "package.sh: ship frontend/test_glimmer_profile.py (release_gate.sh runs it; rc.5's Mac package failed without it)"
+          },
+          {
+            "sha": "dd6042e8f1392390d356811cd42667726fb7a825",
+            "subject": "Merge glimmer15 8e4735d (package.sh ships test_glimmer_profile.py: r081h's Mac build failed without it) into 0.8.1-rc.5"
+          },
+          {
+            "sha": "1729a388d2be7dc592834855223c5fb96051c846",
+            "subject": "CHANGELOG 0.8.1 (notes only): Glimmer 1.5 tool calls and memory wording, the lm_head guard's scope (glimmer15 review)"
+          },
+          {
+            "sha": "4a9ab162b119fb03e4e11c4975f8caee410bdd95",
+            "subject": "CHANGELOG 0.8.1 (notes only): DeepSeek 1214 on a 256 GB Mac Studio, served gains (opt2 runs 3609, 3643-3678)"
+          },
+          {
+            "sha": "80fd96892dcf79fd0e1e31af931f0e3b8164f0cd",
+            "subject": "Muse Glimmer in Meta's Hugging Face layout: renames only, no Qwen +1 on the norms"
+          },
+          {
+            "sha": "52ec319e64365c99d8de83be10ae3c3b01c7a2db",
+            "subject": "Merge glimmer15 80fd968 (weights.h: an HF-named muse_glimmer checkpoint gets renames only, no Qwen norm +1; Meta's bf16 release served garbage) into 0.8.1-rc.6"
+          },
+          {
+            "sha": "81f8ac335f8b6007ee84893bf8b559d3fceb541e",
+            "subject": "CHANGELOG 0.8.1-rc.6: Muse Glimmer from Meta's bf16 HF release (80fd968)"
+          },
+          {
+            "sha": "a58dfc21f45bd47073b83a0ffd56b3a275832c91",
+            "subject": "Gemma-4 in Google's Hugging Face layout: renames only, no Qwen +1 on the norms (as Muse Glimmer)"
+          },
+          {
+            "sha": "c428241ffba93d7391de7134e84e39eb2377f4db",
+            "subject": "Merge glimmer15 a58dfc2 (weights.h: Gemma-4 from Google's HF folder gets renames only, no Qwen norm +1; it served garbage) into 0.8.1-rc.6"
+          },
+          {
+            "sha": "2f7e77a806a6d4274e611d322f23a9f1553e5432",
+            "subject": "CHANGELOG 0.8.1-rc.6: Gemma-4 from Google's HF folder (a58dfc2)"
+          },
+          {
+            "sha": "d3ebe68714dd49466fbd59fed3ed256f7fcb9a6a",
+            "subject": "test_template: Muse Glimmer's thinking control (atem) and a miniature Glimmer template"
+          },
+          {
+            "sha": "f971bcd034e9e6d08f37d1c9922f3a197580729d",
+            "subject": "Merge glimmer15 d3ebe68 (test_template: Glimmer thinking control) into 0.8.1-rc.7"
+          },
+          {
+            "sha": "c1a8b4a495c68dc49c9353b8dc33065cafffc617",
+            "subject": "CHANGELOG 0.8.1: restore the NemoChonk-Flash entry's head (lost in the rc.5 edit)"
+          },
+          {
+            "sha": "8e551be0200bd708172698b26c96d685fe808b91",
+            "subject": "CHANGELOG 0.8.1: Muse Glimmer 1.5 drafter is opt-in (main's text)"
+          },
+          {
+            "sha": "f5d5e8f9c2a0ccc38bb43152a270086baf6aa169",
+            "subject": "CHANGELOG 0.8.1: Muse Glimmer runs on 32 GB Macs (measured on the Mac mini M6)"
+          },
+          {
+            "sha": "98c29cb09db918d63811230c3220fbf201523cb8",
+            "subject": "Muse Glimmer verify attention on NAX tiles: attn_paged_nax for GQ 16 / Dh 128 with sliding-window masking"
+          },
+          {
+            "sha": "a9a625f225279d764b5f76dfe8fcd3bf56d08180",
+            "subject": "Merge nax16 98c29cb (Glimmer verify attention on NAX tiles) into 0.8.1-rc.8"
+          },
+          {
+            "sha": "b409f56b96440c7f7ec112ed616edc88422ed03c",
+            "subject": "CHANGELOG 0.8.1-rc.8: Glimmer drafted verify on the tiled kernel (nax16's measured text); WXA16_TILED=2 opt-in"
+          },
+          {
+            "sha": "7b84ea768ceb6f27463a765e1187648ed2679f70",
+            "subject": "CHANGELOG 0.8.1-rc.8: Glimmer drafted decode figures, timed server-side (nax16, gsum.py)"
+          },
+          {
+            "sha": "6b2d8a7ccc557a919cade7245509b443955fe4ba",
+            "subject": "spill_test: LeakSanitizer off in the lock test's forked child (Linux CI: the refusal's exit(1) became 23); no unused results"
+          }
+        ],
+        "url": "https://github.com/Incept5-AI/inferd/compare/d1cd4286c08b7cfcbefb76edd48fea8f3538baf4...6b2d8a7ccc557a919cade7245509b443955fe4ba"
+      }
+    },
+    {
+      "repository": "ml-explore/mlx",
+      "old_head": "7f0c3ee051dbb84e161da6eec4592d6e15d9b6db",
+      "new_head": "16ffd94aa39ff210f24cd30cd9a9503086640a8e",
+      "diff": {
+        "repository": "ml-explore/mlx",
+        "base": "7f0c3ee051dbb84e161da6eec4592d6e15d9b6db",
+        "head": "16ffd94aa39ff210f24cd30cd9a9503086640a8e",
+        "status": "ahead",
+        "total_commits": 3,
+        "files": [
+          {
+            "path": "mlx/backend/metal/CMakeLists.txt",
+            "status": "modified"
+          },
+          {
+            "path": "mlx/backend/metal/kernels/CMakeLists.txt",
+            "status": "modified"
+          },
+          {
+            "path": "mlx/backend/metal/kernels/qr.h",
+            "status": "added"
+          },
+          {
+            "path": "mlx/backend/metal/kernels/qr.metal",
+            "status": "added"
+          },
+          {
+            "path": "mlx/backend/metal/kernels/scaled_dot_product_attention.metal",
+            "status": "modified"
+          },
+          {
+            "path": "mlx/backend/metal/kernels/sdpa_vector.h",
+            "status": "modified"
+          },
+          {
+            "path": "mlx/backend/metal/linalg.cpp",
+            "status": "added"
+          },
+          {
+            "path": "mlx/backend/metal/primitives.cpp",
+            "status": "modified"
+          },
+          {
+            "path": "mlx/backend/metal/scaled_dot_product_attention.cpp",
+            "status": "modified"
+          },
+          {
+            "path": "mlx/linalg.cpp",
+            "status": "modified"
+          },
+          {
+            "path": "mlx/primitives.cpp",
+            "status": "modified"
+          },
+          {
+            "path": "python/tests/test_autograd.py",
+            "status": "modified"
+          },
+          {
+            "path": "python/tests/test_fast_sdpa.py",
+            "status": "modified"
+          },
+          {
+            "path": "python/tests/test_linalg.py",
+            "status": "modified"
+          }
+        ],
+        "commits": [
+          {
+            "sha": "be73c14b695b77800ed187152f81527024889ae9",
+            "subject": "Fix gradient of full (#5194)"
+          },
+          {
+            "sha": "7fc34b33dd0647c29bc2f82ce52d3e927672da91",
+            "subject": "[Metal] Expand D=512 vector SDPA for MLA and grouped-query decode (#5155)"
+          },
+          {
+            "sha": "16ffd94aa39ff210f24cd30cd9a9503086640a8e",
+            "subject": "[Metal] Add QR decomposition implementation (#5195)"
+          }
+        ],
+        "url": "https://github.com/ml-explore/mlx/compare/7f0c3ee051dbb84e161da6eec4592d6e15d9b6db...16ffd94aa39ff210f24cd30cd9a9503086640a8e"
+      }
+    },
+    {
+      "repository": "NousResearch/hermes-agent",
+      "old_head": "37ed0a66f956e69c7d05689d7cdaa23feedd1cee",
+      "new_head": "89d051cef4283d8006fb52186e751282c05f9d42",
+      "diff": {
+        "repository": "NousResearch/hermes-agent",
+        "base": "37ed0a66f956e69c7d05689d7cdaa23feedd1cee",
+        "head": "89d051cef4283d8006fb52186e751282c05f9d42",
+        "status": "ahead",
+        "total_commits": 2,
+        "files": [
+          {
+            "path": "apps/docs/content/en/reference/mcp-config-reference.md",
+            "status": "modified"
+          },
+          {
+            "path": "tests/tools/skills_hub/test_hermes_index.py",
+            "status": "modified"
+          },
+          {
+            "path": "tools/mcp/auth/flows.py",
+            "status": "modified"
+          },
+          {
+            "path": "tools/skills_hub_search.py",
+            "status": "modified"
+          }
+        ],
+        "commits": [
+          {
+            "sha": "61a02ae059b99d971b39c9a0b3babcc2f3bfea3a",
+            "subject": "fix(mcp): identify Hermes by the CIMD document on hermesagent.com (#171490)"
+          },
+          {
+            "sha": "89d051cef4283d8006fb52186e751282c05f9d42",
+            "subject": "perf(skills): skip unchanged index downloads (#171018)"
+          }
+        ],
+        "url": "https://github.com/NousResearch/hermes-agent/compare/37ed0a66f956e69c7d05689d7cdaa23feedd1cee...89d051cef4283d8006fb52186e751282c05f9d42"
+      }
+    },
+    {
+      "repository": "paperniuk/splash",
+      "old_head": "b02519b42c75a9a8bd1970406c86e79679d51c61",
+      "new_head": "d7599455f1a10f510fa52f75b7ae36a256e42d2d",
+      "diff": {
+        "repository": "paperniuk/splash",
+        "base": "b02519b42c75a9a8bd1970406c86e79679d51c61",
+        "head": "d7599455f1a10f510fa52f75b7ae36a256e42d2d",
+        "status": "ahead",
+        "total_commits": 1,
+        "files": [
+          {
+            "path": ".github/star-history/stars.svg",
+            "status": "modified"
+          }
+        ],
+        "commits": [
+          {
+            "sha": "d7599455f1a10f510fa52f75b7ae36a256e42d2d",
+            "subject": "docs: update the star history chart"
+          }
+        ],
+        "url": "https://github.com/paperniuk/splash/compare/b02519b42c75a9a8bd1970406c86e79679d51c61...d7599455f1a10f510fa52f75b7ae36a256e42d2d"
+      }
+    },
+    {
+      "repository": "sfumato-ai/seppia",
+      "old_head": "fbc0bd605dcb8b98e2829ca7d786028143205718",
+      "new_head": "d7bd46de8cd375ee76b61941c51c320937b793d2",
+      "diff": {
+        "repository": "sfumato-ai/seppia",
+        "base": "fbc0bd605dcb8b98e2829ca7d786028143205718",
+        "head": "d7bd46de8cd375ee76b61941c51c320937b793d2",
+        "status": "ahead",
+        "total_commits": 3,
+        "files": [
+          {
+            "path": "docs/HOUSE/GEMS_INDIANA_JONES.md",
+            "status": "modified"
+          },
+          {
+            "path": "src/models/qwen35/probe.cpp",
+            "status": "modified"
+          },
+          {
+            "path": "src/models/qwen4/probe.cpp",
+            "status": "modified"
+          },
+          {
+            "path": "tests/cpu/models_qwen35.cpp",
+            "status": "modified"
+          },
+          {
+            "path": "tests/cpu/models_qwen4.cpp",
+            "status": "modified"
+          }
+        ],
+        "commits": [
+          {
+            "sha": "5f743e3eb0dad71e28182d43b4a8db1e04f7e31d",
+            "subject": "docs(house): add canonical 20-repo competitor roster and latest-PR mandate to GEMS_INDIANA_JONES"
+          },
+          {
+            "sha": "52dd7e0859a1bb0702070e29a5bc62a0015f4de7",
+            "subject": "docs(house): include ouroborosofficial/nemochonk-engine in GEMS_INDIANA_JONES roster"
+          },
+          {
+            "sha": "d7bd46de8cd375ee76b61941c51c320937b793d2",
+            "subject": "fix(models): default Qwen4 and Qwen3.6 KV cache to fp8 on sm_89+ GPUs (#443)"
+          }
+        ],
+        "url": "https://github.com/sfumato-ai/seppia/compare/fbc0bd605dcb8b98e2829ca7d786028143205718...d7bd46de8cd375ee76b61941c51c320937b793d2"
+      }
+    },
+    {
+      "repository": "Ulycorp/Formic-Nest",
+      "old_head": "732160fa6ff0d5481e657e93ae23a6d08c92694b",
+      "new_head": "0736d35dc84a119a652a5fb9bb69e56d537e0b64",
+      "diff": {
+        "repository": "Ulycorp/Formic-Nest",
+        "base": "732160fa6ff0d5481e657e93ae23a6d08c92694b",
+        "head": "0736d35dc84a119a652a5fb9bb69e56d537e0b64",
+        "status": "ahead",
+        "total_commits": 2,
+        "files": [
+          {
+            "path": "formic/__init__.py",
+            "status": "modified"
+          },
+          {
+            "path": "pyproject.toml",
+            "status": "modified"
+          }
+        ],
+        "commits": [
+          {
+            "sha": "969c3ee7fe1be0b370bfc84fbfa648e4ef535787",
+            "subject": "0.5.3: macOS no longer blocked (Apple Silicon beta, validated on one M5 Max only)"
+          },
+          {
+            "sha": "0736d35dc84a119a652a5fb9bb69e56d537e0b64",
+            "subject": "0.5.4: macOS blocked again until the Mac version is validated (FORMIC_ALLOW_MACOS=1 lifts it)"
+          }
+        ],
+        "url": "https://github.com/Ulycorp/Formic-Nest/compare/732160fa6ff0d5481e657e93ae23a6d08c92694b...0736d35dc84a119a652a5fb9bb69e56d537e0b64"
+      }
+    },
+    {
+      "repository": "unslothai/unsloth",
+      "old_head": "5448f794e38af9b4cd9e08e83485fe8421df265e",
+      "new_head": "f93cbaf8a740900ae56138f087bacbc3e5888cb4",
+      "diff": {
+        "repository": "unslothai/unsloth",
+        "base": "5448f794e38af9b4cd9e08e83485fe8421df265e",
+        "head": "f93cbaf8a740900ae56138f087bacbc3e5888cb4",
+        "status": "ahead",
+        "total_commits": 9,
+        "files": [
+          {
+            "path": "studio/backend/core/inference/checkpoint.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/core/inference/completed_tools.py",
+            "status": "added"
+          },
+          {
+            "path": "studio/backend/core/inference/context_window.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/core/inference/cut_thought.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/core/inference/edit_draft.py",
+            "status": "added"
+          },
+          {
+            "path": "studio/backend/core/inference/external_provider.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/core/inference/external_tool_transport.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/core/inference/llama_cpp.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/core/inference/orchestrator.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/core/inference/prompt_usage.py",
+            "status": "added"
+          },
+          {
+            "path": "studio/backend/core/inference/stream_errors.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/core/inference/studio_tool_loop.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/core/inference/tool_call_parser.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/core/inference/tools.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/core/inference/warm_handoff.py",
+            "status": "added"
+          },
+          {
+            "path": "studio/backend/core/rag/conversation_archive.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/models/inference.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/routes/chat_history.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/routes/inference.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/tests/fixtures/launch_plan/golden.txt",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/tests/fixtures/launch_plan/golden_moe_pin_avail_off.txt",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/tests/test_checkpoint_compaction.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/tests/test_cloud_summary_compaction.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/tests/test_compaction_handoff.py",
+            "status": "added"
+          },
+          {
+            "path": "studio/backend/tests/test_compaction_trigger_percent.py",
+            "status": "added"
+          },
+          {
+            "path": "studio/backend/tests/test_completed_tool_handoff.py",
+            "status": "added"
+          },
+          {
+            "path": "studio/backend/tests/test_conversation_recall_injection.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/tests/test_cut_thought_compaction.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/tests/test_dsv41_bos_sink_guard.py",
+            "status": "added"
+          },
+          {
+            "path": "studio/backend/tests/test_edit_draft.py",
+            "status": "added"
+          },
+          {
+            "path": "studio/backend/tests/test_external_tool_edge_cases.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/tests/test_hip_hc_prompt_fuse.py",
+            "status": "added"
+          },
+          {
+            "path": "studio/backend/tests/test_late_system_turns_24554.py",
+            "status": "added"
+          },
+          {
+            "path": "studio/backend/tests/test_length_truncated_reasoning_continuation.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/tests/test_moe_prompt_group_batch.py",
+            "status": "added"
+          },
+          {
+            "path": "studio/backend/tests/test_openai_auto_switch.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/tests/test_openai_tool_passthrough.py",
+            "status": "modified"
+          },
+          {
+            "path": "studio/backend/tests/test_resident_moe_ubatch_ext.py",
+            "status": "added"
+          },
+          {
+            "path": "studio/frontend/src/components/assistant-ui/context-report.tsx",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/components/context-summary.tsx",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/features/chat/api/chat-adapter.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/features/chat/api/chat-settings-api.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/features/chat/chat-page.tsx",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/features/chat/components/auto-compact-control.tsx",
+            "status": "added"
+          },
+          {
+            "path": "studio/frontend/src/features/chat/components/context-usage-bar.tsx",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/features/chat/runtime-provider.tsx",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/features/chat/stores/chat-runtime-store.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/features/chat/utils/auto-compaction.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/features/chat/utils/chat-settings-storage.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/features/chat/utils/local-request-fields.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/features/chat/utils/queued-chat-run-settings.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/features/chat/utils/refresh-context-usage.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/features/chat/utils/thread-scoped-settings.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/features/settings/settings-search.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/features/settings/tabs/chat-tab.tsx",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/ar.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/cs.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/de.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/en.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/es-419.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/es.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/fa.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/fr.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/he.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/hi.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/id.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/it.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/ja.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/ko.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/nl.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/pl.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/pt-br.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/ru.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/sv.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/th.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/tr.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/uk.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/vi.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/zh-CN.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/src/i18n/locales/zh-TW.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/tests/auto-compact-percent-sync.test.ts",
+            "status": "added"
+          },
+          {
+            "path": "studio/frontend/tests/auto-compact-percent.test.ts",
+            "status": "added"
+          },
+          {
+            "path": "studio/frontend/tests/auto-compaction-settings.test.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/tests/chat-settings-sections.test.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/tests/cloud-compaction-mode.test.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/tests/cloud-compaction.test.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/tests/context-usage-compact.test.ts",
+            "status": "modified"
+          },
+          {
+            "path": "studio/frontend/tests/manual-compaction.test.ts",
+            "status": "modified"
+          }
+        ],
+        "commits": [
+          {
+            "sha": "f2812de302bbcc109bb6a94ecf7eab3295d20189",
+            "subject": "Studio: turn on the DeepSeek-V4.1-Flash-1214 BOS-sink guard when the llama.cpp build has it (#24657)"
+          },
+          {
+            "sha": "c3854e5c88fb57b505c97cdd2df425c1fadcbdc2",
+            "subject": "Studio: raise the resident MoE ubatch for Gemma-4 on RTX Spark by default, opt-in elsewhere (#24658)"
+          },
+          {
+            "sha": "ff8614209eed39ffa6e349b16cd77967489664ac",
+            "subject": "Set Studio auto-compaction per chat and model and apply the prompt threshold once (#24635)"
+          },
+          {
+            "sha": "5cf70ad74e5e241cac5dd8b250063287cc0fbefc",
+            "subject": "Studio: nudge a connected model whose turn ends in reasoning alone (#23900)"
+          },
+          {
+            "sha": "db54cc6a3e31128faeba7ba98c684297ae8eea95",
+            "subject": "Studio: batch 3072 for Qwen4 Q4 expert-cache prompts at -ub 1536 (#24656)"
+          },
+          {
+            "sha": "9fec4abd11949f95c1a8fda37ddf5446b5dd259d",
+            "subject": "Studio: keep the newest tool exchanges and the plan through chat compaction (#20507)"
+          },
+          {
+            "sha": "fc78cd0ff7f9e665328887e073dcd4b501430d79",
+            "subject": "fix(studio): preserve non-leading system messages on GGUF chat completions (#24554) (#24559)"
+          },
+          {
+            "sha": "db14080810e8b83ecde439e0ac983e55b3d7ff10",
+            "subject": "Studio: resume interrupted GGUF work and carry completed tool results across compaction (#24662)"
+          },
+          {
+            "sha": "f93cbaf8a740900ae56138f087bacbc3e5888cb4",
+            "subject": "Studio: fuse the Qwen4 prompt hyper-connection on ROCm gfx1201 and gfx1151 (#24667)"
+          }
+        ],
+        "url": "https://github.com/unslothai/unsloth/compare/5448f794e38af9b4cd9e08e83485fe8421df265e...f93cbaf8a740900ae56138f087bacbc3e5888cb4"
+      }
+    },
+    {
+      "repository": "vllm-project/vllm-metal",
+      "old_head": "8d1400fe037b484224e07d7b905a151ff27cbfc4",
+      "new_head": "302a26e1a95da0de1d763d8a496d7095f4040266",
+      "diff": {
+        "repository": "vllm-project/vllm-metal",
+        "base": "8d1400fe037b484224e07d7b905a151ff27cbfc4",
+        "head": "302a26e1a95da0de1d763d8a496d7095f4040266",
+        "status": "ahead",
+        "total_commits": 1,
+        "files": [
+          {
+            "path": "docs/supported_models.md",
+            "status": "modified"
+          },
+          {
+            "path": "pyproject.toml",
+            "status": "modified"
+          },
+          {
+            "path": "tests/attention/test_qwen4_hybrid.py",
+            "status": "modified"
+          },
+          {
+            "path": "tests/attention/test_qwen4_qsa.py",
+            "status": "modified"
+          },
+          {
+            "path": "vllm_metal/attention/runtime/hybrid.py",
+            "status": "modified"
+          }
+        ],
+        "commits": [
+          {
+            "sha": "302a26e1a95da0de1d763d8a496d7095f4040266",
+            "subject": "[Dependencies] Bump mlx-vlm to 0.8.5 (#1636)"
+          }
+        ],
+        "url": "https://github.com/vllm-project/vllm-metal/compare/8d1400fe037b484224e07d7b905a151ff27cbfc4...302a26e1a95da0de1d763d8a496d7095f4040266"
+      }
+    }
+  ],
+  "updated_model_repositories": [
+    {
+      "repository": "BaireDon/Qwen4-35B-A3B-QB2-GGUF",
+      "old_revision": "ffb224641d8e0c9fd80c639d510ed95ccac664e9",
+      "new_revision": "7e6a5a9feea26f58742f6401e1e561bc3c8a72dd",
+      "file_manifest_comparison": {
+        "repository": "BaireDon/Qwen4-35B-A3B-QB2-GGUF",
+        "old_revision": "ffb224641d8e0c9fd80c639d510ed95ccac664e9",
+        "new_revision": "7e6a5a9feea26f58742f6401e1e561bc3c8a72dd",
+        "classification": "metadata_comparison_unavailable",
+        "error_type": "HTTPError"
+      }
+    },
+    {
+      "repository": "Xylolabs/Qwen4-35B-A3B-GGUF",
+      "old_revision": "624d9b10d887c5e7bd068d36b9a18aa1cfdc4924",
+      "new_revision": "84e24d0c72fe84dcb78adc1de301781a56441958",
+      "file_manifest_comparison": {
+        "repository": "Xylolabs/Qwen4-35B-A3B-GGUF",
+        "old_revision": "624d9b10d887c5e7bd068d36b9a18aa1cfdc4924",
+        "new_revision": "84e24d0c72fe84dcb78adc1de301781a56441958",
+        "classification": "changed_weight_or_quant_payload",
+        "old_file_count": 50,
+        "new_file_count": 50,
+        "changes": [
+          {
+            "path": "BENCHMARKS.md",
+            "kind": "documentation_or_other",
+            "before": {
+              "sha": "844bd6815225d8ea7afe6384882f4709bf5e2a69",
+              "size": 10114,
+              "lfs": false
+            },
+            "after": {
+              "sha": "b3f25cb6cd13918963cbf1b98c1ae01e417a4d15",
+              "size": 10040,
+              "lfs": false
+            }
+          },
+          {
+            "path": "MANIFEST",
+            "kind": "documentation_or_other",
+            "before": {
+              "sha": "d7d5112cc478927ad41d5a1eb4728b5c8685996b",
+              "size": 5184,
+              "lfs": false
+            },
+            "after": {
+              "sha": "8efe2553913fe87f52bb86b930f3e1ee4701b47d",
+              "size": 5184,
+              "lfs": false
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-24GB-VRAM-FULL.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+              "size": 21424199264,
+              "lfs": true
+            },
+            "after": {
+              "sha": "d3d3542c2d2246c0429f08ac99b1cc936aee6b781912e793cacf17e19f9f4b5d",
+              "size": 22013585952,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-32GB-VRAM-FULL.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "f74568c708f4beff1f1320d5741d56b659b1f13e91e215e51851506459ea13ea",
+              "size": 29323423328,
+              "lfs": true
+            },
+            "after": {
+              "sha": "c77ed5970b68fb7a2433426e4292703075e2094900be874426c9052c090d1545",
+              "size": 29912810016,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-32GB-VRAM-Q8E-00001-of-00002.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "fd07a18bc8a0d8e22bddb5e361b208639564f4f1328056b43240d35f4c4b9f10",
+              "size": 44939075648,
+              "lfs": true
+            },
+            "after": {
+              "sha": "e93a3b46fcb8b9710a1be154f49ed9871334b83f24c77d8e8633bbf0a489802e",
+              "size": 44939075680,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-32GB-VRAM-Q8E-00002-of-00002.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "52e9ecd292c0cec2d12b68387bf6ba2357918b84b36c708bf774d077df859fdf",
+              "size": 6357241600,
+              "lfs": true
+            },
+            "after": {
+              "sha": "b41fe6cecf439226b0ccffe2eea989f42f3bdca45626527d2dc04956bf9300fb",
+              "size": 6946628224,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-IQ1_M.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "436416527808dba4483b5fbd420fd10d07c5838ce432f3fa805a9bb3661e99ea",
+              "size": 22316461664,
+              "lfs": true
+            },
+            "after": {
+              "sha": "c26a9998f9f50b741885e46c625000997e50cf3e59a936e3a298fef5421df196",
+              "size": 22905848352,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-IQ1_S.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "70b35b36ea104d55e8cd64f435f6c70dc7a814a33120cc1c8ddb56367558e17b",
+              "size": 21271219808,
+              "lfs": true
+            },
+            "after": {
+              "sha": "12b9c2aa24f840373d73c3eb035fba788d88a157c6e7d05b89748a2b85ff1a7b",
+              "size": 21860606496,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-IQ2_M.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "6a7dd13694a9351846469b73c17ba12560521d205681b0b915656351da53d4ac",
+              "size": 26579185248,
+              "lfs": true
+            },
+            "after": {
+              "sha": "a3ca8b4d2ccf64da096d37781ede25f69dd32b987e8fc712540b09057d85634a",
+              "size": 27168571936,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-IQ2_S.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "725e41bb68e7c6ec4a1a34c7c5a0f3aaf6f42fc2b5bfc85be5dfcc957e1c2cdc",
+              "size": 25514913376,
+              "lfs": true
+            },
+            "after": {
+              "sha": "778f9608af40fe81ab246372999982b1dcdfde4ec1d6a5ef2ed9146c0114a9f0",
+              "size": 26104300064,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-IQ2_XS.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "6ad898e3f300cf455e358d0bdf081d8520fc7d6398da4c6691207ae5c98db716",
+              "size": 24448945760,
+              "lfs": true
+            },
+            "after": {
+              "sha": "583be260935b72563c330ee8aa9ffe39f91548c3f3caca1a838c2cb38b459503",
+              "size": 25038332448,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-IQ2_XXS.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "b3cb2f9fd7f3d4620435df1745d38222b0629655754b29cc42ae7bec6aabd6a7",
+              "size": 23396265568,
+              "lfs": true
+            },
+            "after": {
+              "sha": "cc0c0fcbe34b20ad12e17dbfede10e22013246df362797bbb8a962f68db36078",
+              "size": 23985652256,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-IQ3_S.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "bea9db7c24fb505ea494ea48a6b71118a69524af239049993b9b638a47f5cba0",
+              "size": 29769092704,
+              "lfs": true
+            },
+            "after": {
+              "sha": "29f4d16e327746c5063e8127e69b13c687c42f6946fe643a2f92cdf1c44f9c81",
+              "size": 30358479392,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-IQ3_XXS.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "76d02714279566ef1e34ce77403287d41a817e309512ac2b41ef4d0d0972deaa",
+              "size": 28695121504,
+              "lfs": true
+            },
+            "after": {
+              "sha": "de83713ff481b1b5cf6260e4cd6ec6aeb9bd70280035381d3b71c0220503b76d",
+              "size": 29284508192,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-IQ4_NL.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "9eab383a2c2487e34bf2bdfde2f6381369b4989fa968f447b6f1ee9754d27c24",
+              "size": 32961121888,
+              "lfs": true
+            },
+            "after": {
+              "sha": "c8367c6382ebbcc4422801ab93f1b372388baef05a46ea9b8eb19d892b3f643a",
+              "size": 33550508576,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-IQ4_XS.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "78edd6c3383dcb7f0c52992b57e9996a44c74e0aebe79da44861d18daa947457",
+              "size": 31954357856,
+              "lfs": true
+            },
+            "after": {
+              "sha": "1a41550d2cdc767cf0f256c95fd9d53e21d04621a09d52de8a65e93bc425327c",
+              "size": 32543744544,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-Q2_K.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "079bbecb632899ad0a87650671d296ee74d48b76a33c5611719d8a7f2eda0a77",
+              "size": 27645890144,
+              "lfs": true
+            },
+            "after": {
+              "sha": "6fb3a01d889607dc6c613cebe05e6e4b4fecc14c834740ba684e764fb89340fa",
+              "size": 28235276832,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-Q3_K_M.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "8a6ed49565650229658552505951fe930039b64a016db5fd538ea5a4d94379c8",
+              "size": 30851386976,
+              "lfs": true
+            },
+            "after": {
+              "sha": "401e3e37b0720e4de970442c31d4db0b902e8454b4371f47dc0e6a616fd2e7ec",
+              "size": 31440773664,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-Q4_K_M.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "f407d44ed39ee70442c97ca9b37d7f6594427562114ac562631562214367a752",
+              "size": 35173707360,
+              "lfs": true
+            },
+            "after": {
+              "sha": "875077bbd8effbee844f3cbd12014c1bf1b7195fac0fad93f790e71a84d5a951",
+              "size": 35763094048,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-Q4_K_S.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "4dac7f9b8f6c5d2ebec403c10da3522f977c7a7ba6ce8410774ccf8e28dc5bf3",
+              "size": 33997114976,
+              "lfs": true
+            },
+            "after": {
+              "sha": "3a0b0561a4cf2a05da1364121bd92db2950c99ee701a78c13446fda98798add5",
+              "size": 34586501664,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-Q5_K_M.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "e22b0d66b1b34476a1bdd979e9933fee9a40d530989bc929198186ce16438dca",
+              "size": 42366418528,
+              "lfs": true
+            },
+            "after": {
+              "sha": "426633f08fe631c52480797b73da92f543e30fba8ad62dbe85761ab7d599a0ce",
+              "size": 42955805216,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-Q6_K-00001-of-00002.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "3309386fbd37c5579b11189d0a198266b9a049539fc0dfa69f658c8634a1afb8",
+              "size": 44930605184,
+              "lfs": true
+            },
+            "after": {
+              "sha": "0f9d87097e052fbd29dc2756db5345b82895f3bcde662067e8d3389c6342a4cc",
+              "size": 44930605216,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-Q6_K-00002-of-00002.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "1d28d8a56bce30ca2fcb881c7e8c3ed0e181cfe430ebc4444d1c10061631ff82",
+              "size": 6820794048,
+              "lfs": true
+            },
+            "after": {
+              "sha": "9cd4fe0c4e7ed9f24ad10280330bc5ecf92098410c72ec6f98cb519013ca140b",
+              "size": 7747822176,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "ccfb9011443abbd66eb2329e6e284c66017046142abbae5018d94e50c9a2e967",
+              "size": 44747082112,
+              "lfs": true
+            },
+            "after": {
+              "sha": "e1d922f728b608717a99a46394bbba5510b9f03d3e6267ac2e719c5ec19405bc",
+              "size": 44747082176,
+              "lfs": true
+            }
+          },
+          {
+            "path": "Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf",
+            "kind": "weights",
+            "before": {
+              "sha": "2ebefd92887228a8f7f5e7c089b1430645233b8f9e0e085ae0ccfc9f63981a95",
+              "size": 15142446272,
+              "lfs": true
+            },
+            "after": {
+              "sha": "86a8ecaabea6d90fffcd00f6b7f46936ccaa6fbc8c7fb316bad6cd1cbdb8c449",
+              "size": 16069474400,
+              "lfs": true
+            }
+          },
+          {
+            "path": "README.md",
+            "kind": "documentation_or_other",
+            "before": {
+              "sha": "97de0ed99bef60e05c5227036e705be2868591b7",
+              "size": 19597,
+              "lfs": false
+            },
+            "after": {
+              "sha": "e16406d8e86e8094c65f0f789b8730f78de40c42",
+              "size": 19547,
+              "lfs": false
+            }
+          },
+          {
+            "path": "accuracy-by-size.csv",
+            "kind": "documentation_or_other",
+            "before": {
+              "sha": "b9b83af1c7a8a13b7415a2f2b4af6f65915a3f8d",
+              "size": 4470,
+              "lfs": false
+            },
+            "after": {
+              "sha": "46f8dbcb94e6fef6bef8df4978acfd8d2887e19a",
+              "size": 5198,
+              "lfs": false
+            }
+          },
+          {
+            "path": "accuracy-mean-kl-dark.png",
+            "kind": "documentation_or_other",
+            "before": {
+              "sha": "7118a57b28fedf77df96d8c72d50c1c5f0dd4725230b40c763c4a755bed57a7b",
+              "size": 144254,
+              "lfs": true
+            },
+            "after": {
+              "sha": "a8d9525e25cf3db350c0f91c301328b75e41654bff53c3979ccb81465a6e33ce",
+              "size": 138924,
+              "lfs": true
+            }
+          },
+          {
+            "path": "accuracy-top1-dark.png",
+            "kind": "documentation_or_other",
+            "before": {
+              "sha": "430d7b4bc3750ea5df1600ffb52e2ca2fb7fd4d539b00fef95640397c3f082e2",
+              "size": 138237,
+              "lfs": true
+            },
+            "after": {
+              "sha": "85dba1f0e43ad0dab5e2fc667d002da2d50c85dd3a1a7c457bc8cf017db05797",
+              "size": 126843,
+              "lfs": true
+            }
+          }
+        ],
+        "unchanged_weight_payload_count": 11,
+        "old_weight_payload_count": 34,
+        "new_weight_payload_count": 34,
+        "source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/84e24d0c72fe84dcb78adc1de301781a56441958"
+      }
+    }
+  ],
+  "other_observations": [
+    {
+      "repository": "Weschera/mlx-exl3",
+      "kind": "github",
+      "status": "check_failed",
+      "errors": [
+        "/commits/main: API request did not complete",
+        "Default branch revision unavailable"
+      ]
+    },
+    {
+      "repository": "GetAwen/Qwen4-35B-A3B-VQ64",
+      "kind": "model",
+      "status": "check_failed",
+      "errors": [
+        "Hub: HTTP 401"
+      ]
+    },
+    {
+      "repository": "catonooka/Qwen4-35B-A3B-Heretic-Abliterated-EXL3-4bpw-HyperFold",
+      "kind": "model",
+      "status": "check_failed",
+      "errors": [
+        "Hub: HTTP 401"
+      ]
+    },
+    {
+      "repository": "mlx-community/Qwen4-35B-A3B-oQ3h-mtp",
+      "kind": "model",
+      "status": "check_failed",
+      "errors": [
+        "Hub: HTTP 401"
+      ]
+    },
+    {
+      "repository": "harness-hub/harness-leaderboard",
+      "kind": "space",
+      "head": "6b73af95be8504124d39c3cc73c58bb9aedc06c8",
+      "status": "metadata_update"
+    }
+  ],
+  "newly_tracked_sources": [
+    "https://github.com/bonellisystems/Qwen4-35B-A3B-1x-RTX3090",
+    "https://github.com/StuartRiffle/Flashbang",
+    "https://huggingface.co/StuartRiffle/Qwen4-35B-A3B-Flashbang",
+    "https://github.com/Gilmore-Concepts/qwen4-lowvram-calibration"
+  ],
+  "blacklist_applied": true,
+  "execution": "Authenticated metadata and immutable file-manifest comparison only; no model payload downloads or inference."
+}

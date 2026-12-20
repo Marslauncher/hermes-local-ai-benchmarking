@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Qwen4-35B-A3B \u00b7 qwen4_fast packed UD-IQ4_XS",
+  "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+  "runtime": "qwen4_fast v0.4.1 hybrid DFlash2",
+  "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-dashboards",
+      "title": "Native Hermes dashboards",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+      "status": "measured",
+      "score": 98.0,
+      "wall_s": 139.766,
+      "decode_tok_s": 393.118,
+      "evidence": "results/intelligence/dec20-windows-a-qwenfast-runtime-qualified-native-dashboards.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 7,
+    "attempted": 7,
+    "planned": 7,
+    "status": "complete"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-morning-windows-a-qwenfast-runtime-qualified-route.json",
+  "kv": "INT8",
+  "native_suite_reasoning_label": "Low requested; distinct actual renderer proof and per-case telemetry in receipt",
+  "configuration": "Hybrid CUDA experts + host PLE/embedding/codebooks \u00b7 INT8 KV \u00b7 DFlash2",
+  "native_receipt": {
+    "model_id": "qwen4-fast",
+    "category": "dashboards",
+    "host": "Windows 3090 A",
+    "runtime": "qwen4_fast v0.4.1 hybrid DFlash2",
+    "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+    "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+    "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+    "quant": "packed UD-IQ4_XS",
+    "placement": "CUDA experts + host PLE/embedding/codebooks",
+    "kv": "INT8",
+    "context_tokens": 64000,
+    "artifacts": {
+      "target_sha256": "a2d33a36cbafb7a7fc976e791622df6212c0ec713a7e38b07f48347726998633",
+      "target_bytes": 20583333184,
+      "ple_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+      "ple_bytes": 11520258240,
+      "draft_sha256": "315ed661c82d1be9ca05885bb631689ac075f2e732137939a26d355168d4d208",
+      "draft_bytes": 421546496,
+      "runtime_executable_sha256": "f36181f77a782c1fddacaa177723b43a243e850269f8c0105814cf14f3b63d98",
+      "bridge_sha256": "de92cf9c2ef988b1737b78c0f0f2849824665932bf694d901c73e2ab0ae7a3fc",
+      "tokenizer_sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e"
+    },
+    "runtime_flags": [
+      "hybrid",
+      "--kv",
+      "int8",
+      "--max-seq",
+      "64000",
+      "--prefix-cache-slots",
+      "4",
+      "--ple-io",
+      "ram",
+      "--vram-reserve-mb",
+      "768",
+      "--thinking-budget",
+      "0",
+      "--allow-sampling"
+    ],
+    "runtime_exe_sha256": "f36181f77a782c1fddacaa177723b43a243e850269f8c0105814cf14f3b63d98",
+    "cuda_graph_environment": "qwen4_fast native engine; llama.cpp graph setting not applicable",
+    "hermes_launch": "verified isolated foreground gateway",
+    "route_fingerprint": "d6601a45d125d6f1cbd70d9f39f954b6cbda1ae6b594ccc747e5abb21ba71e5e",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T11:10:57.777273+00:00",
+    "status": "complete",
+    "score": 98.0,
+    "wall_s": 139.766,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 3,
+      "write_file": 3,
+      "patch": 6,
+      "terminal": 6
+    },
+    "tool_errors": 2,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "dashboard.html"
+    ],
+    "input_tokens": 478618,
+    "output_tokens": 30367,
+    "reasoning_tokens": null,
+    "cache_read_tokens": 0,
+    "usage_collection_error": "OperationalError",
+    "usage_source": "native final event; SQLite read unavailable",
+    "provider_decode_requests": 16,
+    "decode_tok_s": 393.118,
+    "gateway_startup_s": 14.414,
+    "actual_rendered_effort_counts": {},
+    "e2e_tok_s": 217.27,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "dashboards",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+    "score": 98.0,
+    "status": "complete",
+    "metrics": {
+      "browser_checks": {
+        "counts": true,
+        "detail": true,
+        "filter": true,
+        "graphs": true,
+        "hide": true,
+        "initial": true,
+        "scan": true
+      },
+      "browser_functionality_verified": true,
+      "browser_note": "",
+      "fixture_files": {
+        "devices.json": {
+          "sha256": "d4f02d0957e9c7b4a3bc026c5de2a896d005141b0eaf60ea906124415d1d841c",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified"
+    },
+    "checks": [
+      {
+        "max_points": 15,
+        "name": "Self-contained offline dashboard",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Automation selectors present",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Fixture addresses, vendors and subnet structure embedded",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Responsive layout, accessible controls and styles",
+        "points": 8.0,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Six real rendered device rows",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 7,
+        "name": "Counts",
+        "points": 7,
+        "verified": true
+      },
+      {
+        "max_points": 7,
+        "name": "Historical graphs in every row",
+        "points": 7,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Offline toggle",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Subnet filter",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Simulated scan selection",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 7,
+        "name": "Device detail interaction",
+        "points": 7,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 25600,
+        "file": "dashboard.html",
+        "sha256": "05872e073513646020f048f5fe879c68803a2b91c178bc71beecba6b42af8102"
+      },
+      {
+        "bytes": 125095,
+        "file": "dashboard-preview.png",
+        "sha256": "adee376ac9ba3febc337377ae60cca836a037f1ed7ebec81e5b02dd953d211f1"
+      }
+    ]
+  }
+}

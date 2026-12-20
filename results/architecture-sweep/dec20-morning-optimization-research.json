@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "source_checked_utc": "2026-12-20T13:36:40Z",
+  "search_scope": "Recent X keyword searches for single RTX 3090 Qwen4 and Apple Silicon local inference optimization; direct X results could not be verified from the available index. Corroborated public repository/model cards reviewed as primary evidence.",
+  "candidate_evidence": [
+    {
+      "name": "Single RTX3090 Wave2.5 qwengine / Strata comparison",
+      "source": "https://github.com/bonellisystems/Qwen4-35B-A3B-1x-RTX3090",
+      "external_claims": {
+        "qwengine": "v2.1 pinned40c0f48d; NVFP4, WSL2/Docker, 256K KV, 39/41 claimed accuracy, 792.1/487.4 coding/chat tok/s",
+        "strata": "v0.2.33 pinned4f07a6b1; UD-IQ4_XS + RadixArk DFlash2 q4sel, 128K KV, 36/40 claimed accuracy, 307.1 solo tok/s"
+      },
+      "qualification": "Review Wave2.5 exact scripts/raw measurements, GPU power and placement, and repeat fixed 54/native quality and sustained common workload on each RTX3090 after current isolated lanes. External workload rates do not constitute measured fleet scores.",
+      "status": "source_verified_trial_pending"
+    },
+    {
+      "name": "Flashbang packaged Qwen4 quants and speculative draft",
+      "source": "https://github.com/StuartRiffle/Flashbang",
+      "model_source": "https://huggingface.co/StuartRiffle/Qwen4-35B-A3B-Flashbang",
+      "external_claims": "Source card describes Q2–Q6 packages derived from stock GGUF and optional speculative draft/abliteration variants; check compatibility and immutable package before deployment.",
+      "qualification": "Review stock package first, match target/draft, qualify native Hermès and fixed 54 panel; no unverified performance promotion.",
+      "status": "source_verified_trial_pending"
+    },
+    {
+      "name": "Layerwise low-VRAM calibration",
+      "source": "https://github.com/Gilmore-Concepts/qwen4-lowvram-calibration",
+      "external_claims": "Workflow describes layerwise BF16 calibration on a 24GB GPU; throughput/quality depends on derived artifact and reproducibility.",
+      "qualification": "Review generated checkpoint/calibration manifest before a distinct quant cohort; no speed claim from README.",
+      "status": "source_verified_trial_pending"
+    }
+  ],
+  "fleet_results": false
+}

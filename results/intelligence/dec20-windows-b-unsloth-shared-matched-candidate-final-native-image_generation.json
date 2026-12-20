@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 B",
+  "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL",
+  "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "runtime": "Unsloth b13171 mix CUDA12 portable + verified CUDA12.4 dependencies",
+  "runtime_revision": "247713b8dbb01733fbb512447fa05490b6b56aa3",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low requested; mixed rendered markers at sliced request boundary, see counts",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-image_generation",
+      "title": "Native Hermes image generation",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 267.778,
+      "decode_tok_s": 111.869,
+      "evidence": "results/intelligence/dec20-windows-b-unsloth-shared-matched-candidate-final-native-image_generation.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 1,
+    "planned": 7,
+    "status": "targeted_recovery_only"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-windows-unsloth-b13535-matched-shared-final.json",
+  "kv": "Q4_0",
+  "native_suite_reasoning_label": "Low \u00b7 independently repeated image-only recovery",
+  "original_failed_attempt": "results/intelligence/dec20-windows-b-unsloth-cuda-deps-runtime-recovery-native-image_generation.json",
+  "test_artifact_type": "SVG vector illustration requested",
+  "native_receipt": {
+    "model_id": "stock-control",
+    "category": "image_generation",
+    "host": "Windows 3090 B",
+    "runtime": "Unsloth b13171 mix CUDA12 portable + verified CUDA12.4 dependencies",
+    "runtime_revision": "247713b8dbb01733fbb512447fa05490b6b56aa3",
+    "runtime_exe_sha256": "05b8639251749cf9e7fdee72887a6aafef6e1e3ddd72585c8cb1fb5de9b727e6",
+    "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low requested; mixed rendered markers at sliced request boundary, see counts",
+    "artifacts": {
+      "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "weights_bytes": 21424199264,
+      "cuda_dependencies": {
+        "archive_sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+        "files": [
+          {
+            "name": "cublas64_12.dll",
+            "bytes": 100033536,
+            "sha256": "e40202fe4223c1cd2d2dce7beec59e1ed61c7801bd827309183be9b50e358f4c"
+          },
+          {
+            "name": "cublasLt64_12.dll",
+            "bytes": 473551360,
+            "sha256": "2a896460bef60ed57ef32b0875812f355a6984e671d638bb632f5e8c1d7a831f"
+          },
+          {
+            "name": "cudart64_12.dll",
+            "bytes": 553984,
+            "sha256": "d28e42265da7462162a54da6b7a99ea4fa2caf8139d862bb500db875d0b32dfc"
+          }
+        ]
+      }
+    },
+    "runtime_flags": [
+      "-ngl",
+      "99",
+      "-ot",
+      "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16",
+      "-lv",
+      "5",
+      "--reasoning-effort",
+      "low"
+    ],
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+    "hermes_launch": "verified isolated foreground gateway",
+    "route_fingerprint": "d7267128ca4b8ba3c2a9b132d037152f0f79641a0aacaf245970095d22840535",
+    "hermes_revision": "02b8f3353462c1c459ea987b9c665aba91518ca3",
+    "started_utc": "2026-12-20T16:37:32.620591+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 267.778,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "terminal": 6,
+      "read_file": 1,
+      "tool_search": 1,
+      "write_file": 4,
+      "patch": 2
+    },
+    "tool_errors": 1,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "artwork.svg",
+      "image-backend.json"
+    ],
+    "input_tokens": 25864,
+    "output_tokens": 23303,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 248092,
+    "api_call_count": 13,
+    "provider_decode_requests": 13,
+    "decode_tok_s": 111.869,
+    "gateway_startup_s": 19.043,
+    "actual_rendered_effort_counts": {
+      "off": 1,
+      "low": 12
+    },
+    "e2e_tok_s": 87.024,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "image_generation",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "image_modality": "SVG vector generation",
+      "native_raster": {
+        "backend": null,
+        "included_in_shared_score": false,
+        "status": "unavailable_or_unsupported"
+      }
+    },
+    "checks": [
+      {
+        "max_points": 15,
+        "name": "Valid standalone safe SVG",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Correct illustration canvas",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 25,
+        "name": "All required conceptual groups contain shapes",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Visible title and station branding",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Monitoring labels and markers",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 5,
+        "name": "Meaningful accessible title and description",
+        "points": 5,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Palette and illustration complexity",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Image rendered with usable coverage and visual variation",
+        "points": 15,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 13100,
+        "file": "artwork.svg",
+        "sha256": "a4e257d97867cae9576c5282e22f01376d17b19a57ba897d505a9f2f5292681f"
+      },
+      {
+        "bytes": 145446,
+        "file": "artwork-preview.png",
+        "sha256": "713aaf9b89187b2a571fec8926ae86986627a49532511f72bf0363152763ca3a"
+      }
+    ]
+  }
+}

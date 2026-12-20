@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+"""Build the intelligence scorecard from checked-in measurement receipts only."""
+
+import argparse
+from collections import defaultdict
+from hashlib import sha256
+import json
+import math
+from pathlib import Path
+from statistics import mean, median
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parents[2]
+GITHUB = "https://github.com/Marslauncher/hermes-local-ai-benchmarking"
+OUTPUT = ROOT / "docs/assets/intelligence-scorecard.json"
+METHOD = "docs/intelligence-benchmark-methodology.md"
+CATEGORIES = (
+    ("logical", "Logical reasoning", 15),
+    ("software", "Software engineering", 15),
+    ("math", "Mathematics", 12),
+    ("science", "Scientific reasoning", 10),
+    ("agentic", "Agentic capabilities", 12),
+    ("instruction", "Instruction following", 8),
+    ("engineering", "Engineering & electronics", 10),
+    ("network", "Networking & troubleshooting", 8),
+    ("context", "Long-context comprehension", 5),
+    ("factual", "Factual reliability", 5),
+)
+WEIGHTS = {key: weight for key, _, weight in CATEGORIES}
+
+
+def url(path):
+    relative = Path(path)
+    if relative.is_absolute() or not (ROOT / relative).resolve().is_relative_to(ROOT.resolve()):
+        raise ValueError(f"Invalid evidence path: {path}")
+    if not (ROOT / relative).exists():
+        raise ValueError(f"Evidence path does not exist: {path}")
+    kind = "tree" if (ROOT / relative).is_dir() else "blob"
+    return f"{GITHUB}/{kind}/main/{quote(relative.as_posix(), safe='/')}"
+
+
+def text(value, **extra):
+    return {"text": str(value) if value is not None else "Not recorded", **extra}
+
+
+def numeric(value, *, detail=None, href=None):
+    if value is None:
+        return text("—", sort=None, **({"detail": detail} if detail else {}))
+    cell = text(f"{value:.2f}", sort=value)
+    if detail:
+        cell["detail"] = detail
+    if href:
+        cell["href"] = href
+    return cell
+
+
+def valid_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def score(test):
+    if test["status"] != "measured":
+        return None
+    passed, total = test.get("passed"), test.get("total")
+    if passed is not None or total is not None:
+        if not (isinstance(passed, int) and isinstance(total, int) and 0 <= passed <= total and total > 0):
+            raise ValueError(f"Invalid measured counts for {test['id']}")
+        return 100 * passed / total
+    value = test.get("score")
+    if not (valid_number(value) and 0 <= value <= 100):
+        raise ValueError(f"Measured test lacks a real score: {test['id']}")
+    return value
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def historical_accuracy():
+    path = "results/inference-watch/2026-12-17-windows-3090-qwen4-fast-replay.json"
+    raw = read_json(ROOT / path)
+    for host, records in raw["accuracy"].items():
+        tests = []
+        for record in records:
+            suite = record["suite"]
+            category, title = {"humaneval": ("software", "HumanEval"), "gsm8k": ("math", "GSM8K")}[suite]
+            tests.append({
+                "id": suite, "title": title, "category": category,
+                "dataset_revision": "Upstream qwen4_fast grader at 09e4962c8b2b",
+                "sample_id": f"{suite}-{record['total']}-dec17-replay", "status": "measured",
+                "passed": record["passed"], "total": record["total"],
+                "decode_tok_s": record["average_decode_tok_s"], "evidence": path,
+            })
+        yield {"schema_version": 1, "host": host, "model": "Qwen4-35B-A3B IQ3_XXS",
+               "model_revision": raw["pins"]["iq3_checkpoint"].rsplit("/", 1)[-1],
+               "runtime": "qwen4_fast v0.4.1 · CUDA replay", "runtime_revision": "v0.4.1",
+               "reasoning_requested": None, "reasoning_effective": None, "context_tokens": None,
+               "mode": "Direct benchmark", "cohort": "Dec 17 public accuracy replay", "tests": tests}
+
+
+def measured_runs():
+    yield from historical_accuracy()
+    for path in sorted((ROOT / "results/intelligence").glob("*.json")):
+        receipt = read_json(path)
+        if receipt.get("schema_version") != 1:
+            raise ValueError(f"Unsupported intelligence receipt schema: {path.name}")
+        for key in ("host", "model", "model_revision", "runtime", "runtime_revision", "mode", "cohort", "tests"):
+            if not receipt.get(key):
+                raise ValueError(f"Missing {key}: {path.name}")
+        if not isinstance(receipt["tests"], list):
+            raise ValueError(f"Tests must be an array: {path.name}")
+        for test in receipt["tests"]:
+            for key in ("id", "title", "category", "dataset_revision", "sample_id", "status"):
+                if not test.get(key):
+                    raise ValueError(f"Missing test {key}: {path.name}")
+            if test["category"] not in WEIGHTS or test["status"] not in {"measured", "blocked", "incomplete", "unsupported"}:
+                raise ValueError(f"Unsupported test category/status: {path.name}")
+            test.setdefault("evidence", path.relative_to(ROOT).as_posix())
+            url(test["evidence"])
+            score(test)
+        yield receipt
+
+
+def route_key(run):
+    return tuple(run.get(key) for key in (
+        "host", "model", "model_revision", "runtime", "runtime_revision", "reasoning_requested",
+        "reasoning_effective", "context_tokens", "mode", "cohort", "panel_sha256", "temperature", "output_limit", "grading",
+    ))
+
+
+def effort(run):
+    requested = run.get("reasoning_requested")
+    effective = run.get("reasoning_effective")
+    if requested is None:
+        return "Not recorded"
+    if effective is None:
+        return f"{requested} requested · effective unknown"
+    return f"{requested} → {effective}" if requested != effective else str(requested)
+
+
+def table(id, title, headers, rows, notes, source=METHOD, *, groups=None):
+    result = {"id": id, "title": title, "columns": headers, "rows": rows,
+              "source": url(source), "notes": notes, "rowHeaders": True}
+    if groups:
+        result["groups"] = groups
+    return result
+
+
+def highlight_best(rows, columns):
+    for index in columns:
+        measured = [row[index] for row in rows if valid_number(row[index].get("sort"))]
+        if len(measured) < 2:
+            continue
+        best = max(round(cell["sort"], 2) for cell in measured)
+        tied = [cell for cell in measured if round(cell["sort"], 2) == best]
+        for cell in tied:
+            cell["rateMarker"] = "Best matched (tie)" if len(tied) > 1 else "Best matched"
+
+
+def intelligence_tables():
+    grouped = defaultdict(list)
+    for run in measured_runs():
+        grouped[route_key(run)].append(run)
+    summaries, cases = [], []
+    for runs in grouped.values():
+        run = runs[0]
+        samples = defaultdict(list)
+        for receipt in runs:
+            for test in receipt["tests"]:
+                sample_key = (test["id"], test["category"], test["dataset_revision"], test["sample_id"])
+                samples[sample_key].append(test)
+                value = score(test)
+                measured = test["status"] == "measured"
+                count = f"{test['passed']}/{test['total']}" if measured and test.get("total") is not None else None
+                strict_complete = measured and test.get("strict_completed") == test.get("total") and valid_number(test.get("strict_passed")) and test.get("total", 0) > 0
+                strict_score = 100 * test["strict_passed"] / test["total"] if strict_complete else None
+                cases.append([
+                    text(run["model"], detail=run["model_revision"][:12]), text(run["host"]),
+                    text(run["runtime"], detail=run["runtime_revision"][:12]), text(effort(run)),
+                    text(run["mode"]), text(run["context_tokens"], sort=run["context_tokens"]) if run.get("context_tokens") else text("Not recorded", sort=None),
+                    text(run["cohort"]), text(test["title"], detail=test["dataset_revision"]),
+                    text(dict((key, title) for key, title, _ in CATEGORIES)[test["category"]]),
+                    numeric(value, detail=count, href=url(test["evidence"])),
+                    numeric(strict_score, detail=f"{test['strict_passed']}/{test['total']}" if strict_complete else None),
+                    text(test["status"].capitalize(), **({"detail": test["blocker"]} if test.get("blocker") else {})),
+                    numeric(test.get("decode_tok_s") if measured else None),
+                    text("Receipt", href=url(test["evidence"])),
+                ])
+        category_scores = defaultdict(list)
+        category_notes = defaultdict(list)
+        coverage_keys = []
+        for key, tests in sorted(samples.items()):
+            verified = [score(test) for test in tests if test["status"] == "measured"]
+            if verified:
+                category_scores[key[1]].append(mean(verified))
+                coverage_keys.append(key)
+                count = (f"{tests[0]['passed']}/{tests[0]['total']}" if len(verified) == 1 and tests[0].get("total") is not None and tests[0].get("status") == "measured" else f"{len(verified)} run(s)")
+                category_notes[key[1]].append(f"{tests[0]['title']} · {count}")
+            else:
+                category_notes[key[1]].append(f"{tests[0]['title']} · {tests[-1]['status']}")
+        coverage = len(category_scores)
+        complete = coverage == len(CATEGORIES) and len(coverage_keys) == len(samples)
+        weighted = sum(mean(category_scores[key]) * weight / 100 for key, _, weight in CATEGORIES) if complete else None
+        coverage_pin = {"samples": coverage_keys, "panel_sha256": run.get("panel_sha256"), "grading":run.get("grading"), "temperature":run.get("temperature"), "output_limit":run.get("output_limit"), "requested_reasoning":run.get("reasoning_requested"), "effective_reasoning":run.get("reasoning_effective"), "mode":run.get("mode"), "context": run.get("context_tokens")}
+        coverage_hash = sha256(json.dumps(coverage_pin, separators=(",", ":"), sort_keys=True).encode()).hexdigest()[:12]
+        cohort = f"{run['cohort']} · {coverage_hash}"
+        pilot = [receipt.get("score_summary", {}) for receipt in runs if receipt.get("panel_sha256") and receipt.get("score_summary", {}).get("selected") == receipt.get("score_summary", {}).get("graded") and receipt.get("score_summary", {}).get("selected", 0) > 0]
+        pilot_total = sum(item["selected"] for item in pilot)
+        pilot_passed = sum(item["passed"] for item in pilot)
+        pilot_score = 100 * pilot_passed / pilot_total if pilot_total else None
+        row = [text(run["model"], detail=run["model_revision"][:12]), text(run["host"]),
+               text(run["runtime"], detail=run["runtime_revision"][:12]), text(effort(run)),
+               text(run["mode"]), text(run["context_tokens"], sort=run["context_tokens"]) if run.get("context_tokens") else text("Not recorded", sort=None),
+               text(cohort), numeric(weighted, detail="Full coverage" if complete else "Incomplete coverage"),
+               text(f"{coverage}/{len(CATEGORIES)}", sort=coverage), numeric(pilot_score, detail=f"{pilot_passed}/{pilot_total} selected pilot cases" if pilot_total else "Not a complete pilot"), *(numeric(
+                   mean(category_scores[key]) if key in category_scores else None,
+                   detail="; ".join(category_notes[key]) if category_notes[key] else "Unmeasured",
+               ) for key, _, _ in CATEGORIES)]
+        summaries.append((cohort, row))
+    rows = [row for _, row in summaries]
+    groups = [{"label": cohort, "rows": [row for name, row in summaries if name == cohort]}
+              for cohort in sorted({name for name, _ in summaries})]
+    for group in groups:
+        highlight_best(group["rows"], [7, *range(9, 20)])
+    overview = table("weighted-intelligence-summary", "Intelligence scorecard by matched coverage",
+        ["Model", "Host", "Runtime", "Reasoning", "Mode", "Context (tokens)", "Cohort / coverage ID", "Weighted score (/100)", "Categories measured", "Pilot aggregate (unweighted %)",
+         *(f"{title}\n(/100 · {weight}% weight)" for _, title, weight in CATEGORIES)], rows,
+        "Category numbers are measured accuracy on a 0–100 scale. The weighted total is calculated only when all ten categories and all declared samples are measured. Identical cohort and coverage IDs identify comparable scores. Dashes are unmeasured or blocked, not zero. The unweighted pilot reports passed/graded selected cases only, not a weighted intelligence total. Coverage identity also includes reasoning, mode, context, temperature, response cap and grading, so differing protocols are not highlighted together. Speed is reported independently.", groups=groups)
+    details = table("intelligence-case-results", "Intelligence benchmark measurements and receipts",
+        ["Model", "Host", "Runtime", "Reasoning", "Mode", "Context (tokens)", "Cohort", "Benchmark", "Category", "Normalized score (/100)", "Strict score (/100)", "Status", "Decode (tok/s)", "Raw evidence"], cases,
+        "The original HumanEval and GSM8K samples are the measured direct qwen4_fast accuracy replay (148/164 and 196/200 on each host); the raw receipt does not provide the exact reasoning effort or slot for these accuracy samples. They are not HumanEval+ or complete GSM8K. New evaluation receipts retain immutable dataset/sample and exact model/runtime pins. The public pilot uses deterministic explicit answer extraction; strict-format scores are separately displayed when fully available. HumanEval+ uses the independent code grader and has no separate strict-format score.")
+    return overview, details
+
+
+def native_hermes_table():
+    dataset = read_json(ROOT / "docs/capability-showdown/data.json")
+    categories = dataset["categories"]
+    grouped = defaultdict(list)
+    for run in dataset["runs"]:
+        if run.get("phase") == "first_pass":
+            grouped[run["model_id"]].append(run)
+    rows = []
+    for model in dataset["models"]:
+        primary = grouped[model["id"]]
+        if not primary:
+            continue
+        by_case = {run["category"]: run for run in primary}
+        if len(by_case) != len(primary):
+            raise ValueError(f"Duplicate primary case: {model['id']}")
+        completed = []
+        decode = []
+        e2e = []
+        scores = []
+        for category in categories:
+            run = by_case.get(category["id"])
+            if not run:
+                scores.append(text("Unmeasured", sort=None))
+                continue
+            if run["status"] == "complete" and run.get("exact_route_verified") and valid_number(run.get("score")):
+                completed.append(run["score"])
+                if valid_number(run.get("decode_tok_s")):
+                    decode.append(run["decode_tok_s"])
+                if valid_number(run.get("e2e_tok_s")):
+                    e2e.append(run["e2e_tok_s"])
+                scores.append(numeric(run["score"], href=run["evidence"]))
+            else:
+                detail = "Recorded rubric score " + str(run["score"]) if valid_number(run.get("score")) and run["status"] != "blocked" else None
+                scores.append(text(run["status"].capitalize(), sort=None, href=run["evidence"], **({"detail": detail} if detail else {})))
+        hosts = sorted({r.get("host") or model["host"] for r in primary})
+        rows.append([text(model["name"]), text(", ".join(hosts)), text(model["route"]), text(model["reasoning"]),
+                     numeric(mean(completed) if len(completed) == len(categories) else None),
+                     text(f"{len(completed)}/{len(categories)}", sort=len(completed)), *scores,
+                     numeric(median(decode) if decode else None, detail=f"{len(decode)} completed case(s)" if decode else None),
+                     numeric(median(e2e) if e2e else None, detail=f"{len(e2e)} completed case(s)" if e2e else None)])
+    highlight_best(rows, [4, *range(6, 6 + len(categories))])
+    return table("native-hermes-intelligence", "Native Hermes capability grades · matched seven-workload suite",
+        ["Model", "Host", "Runtime", "Reasoning", "Complete mean (/100)", "Completed cases",
+         *(f"{c['label']} (/100)" for c in categories), "Median decode (tok/s)", "Median E2E (tok/s)"], rows,
+        "First-pass native Hermes grades on a consistent seven-case applied capability suite. Incomplete, blocked and timed-out rows stay visible with their evidence; a mean requires all seven graded cases to finish on the verified route. These applied grades are separate from academic intelligence category scores. Extended retries remain on the full comparison page. Decode and end-to-end rates remain separate; the medians use only complete verified cases with measured telemetry, and each sample count is shown.", source="benchmarks/capability-showdown/OVERVIEW.md")
+
+
+
+def coverage_table():
+    relative = "results/architecture-sweep/dec20-model-update-coverage.json"
+    dataset = read_json(ROOT / relative)
+    headers = ["Updated repository", *dataset["hosts"]]
+    labels = {"shared_code": "Direct code", "intelligence_pilot": "Intelligence", "native_acceptance": "Native acceptance", "native_full_suite": "Native suite", "filled_context": "Context", "reasoning_levels": "Reasoning", "windows_placement": "Placement"}
+    rows = []
+    for record in dataset["rows"]:
+        cells = [text(record["repository"], detail=record["revision"][:12], href=record["source_url"])]
+        for host in dataset["hosts"]:
+            state = record["hosts"][host]
+            tests = "; ".join(f"{labels[key]}: {value.replace('_',' ')}" for key,value in state["tests"].items() if value not in {"pending", "not_applicable"})
+            cell = text(state["status"].replace("_", " ").capitalize(), detail=tests or state["reason"], tooltip=state["reason"])
+            if state["evidence"]:
+                cell["href"] = url(state["evidence"][0])
+            cells.append(cell)
+        rows.append(cells)
+    return table("fleet-model-update-coverage", "48-hour model update · standalone fleet coverage", headers, rows,
+        "Current incremental sweep across all 23 tracked model repositories. Cells show only recorded state and measured test completion; a pending or blocked test is not a model score. Host-specific admission reasons and every test-family mask are available in the linked coverage ledger. The entire fleet remains independent; no RDMA inference.", source=relative)
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    opts = parser.parse_args()
+    overview, detail = intelligence_tables()
+    suite = {"id": "intelligence", "title": "Intelligence and quality benchmarks",
+             "description": "Measured model accuracy and native Hermes task completion. Weighted intelligence uses a fixed ten-category rubric; matched coverage is required for numerical comparisons.",
+             "methodology": url(METHOD),
+             "scripts": [{"label": "Scorecard generator and receipt schema", "url": url("benchmarks/intelligence")},
+                         {"label": "Native Hermes capability suite", "url": url("benchmarks/capability-showdown")}],
+             "results": [{"label": "Intelligence measurements", "url": url("results/intelligence")},
+                         {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
+             "tables": [overview, native_hermes_table(), detail, coverage_table()]}
+    content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
+    if opts.check:
+        if not OUTPUT.exists() or OUTPUT.read_text() != content:
+            parser.exit(1, "Intelligence scorecard is stale. Run python3 benchmarks/intelligence/build-scorecard.py.\n")
+    else:
+        OUTPUT.write_text(content)
+    print(f"{len(overview['rows'])} intelligence routes, {len(suite['tables'][1]['rows'])} native Hermes routes, {len(detail['rows'])} measured or blocked standardized cases")
+
+
+if __name__ == "__main__":
+    main()

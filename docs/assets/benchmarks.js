@@ -104,7 +104,12 @@ function createTable(table, rows, key) {
   if (matchedRuntimes) matrix.classList.add("runtime-comparison");
   matrix.append(element("caption", "visually-hidden", table.title));
   const header = matrix.createTHead().insertRow();
-  const sections = (table.groups ?? [{ rows }]).map(group => ({
+  let groups = table.groups ?? [{ rows }];
+  if (table.groups && rows !== table.rows) {
+    const visible = new Set(rows.map(row => JSON.stringify(row)));
+    groups = groups.map(group => ({ ...group, rows: group.rows.filter(row => visible.has(JSON.stringify(row))) })).filter(group => group.rows.length);
+  }
+  const sections = groups.map(group => ({
     ...group,
     body: matrix.createTBody()
   }));
@@ -371,7 +376,8 @@ function updateNavigation(id) {
   const suite = suites.get(id);
   const searchNames = {
     models: "Search models and checkpoints",
-    "master-comparison": "Search models, runtimes, and workloads"
+    "master-comparison": "Search models, runtimes, and workloads",
+    intelligence: "Search intelligence benchmarks and capability grades"
   };
   const searchText = searchNames[id] ?? "Search tests and runtimes";
   searchLabel.textContent = searchText;
@@ -799,6 +805,18 @@ function render() {
   const suite = suites.get(route.suite);
   const fragment = document.createDocumentFragment();
   if (suite.id === "overview") {
+    if (suites.has("intelligence")) {
+      const intelligence = element("section", "intelligence-discovery");
+      intelligence.append(element("h2", "", "Model intelligence and real-world capability"),
+        element("p", "", "Measured academic accuracy and native Hermes task grades. A weighted intelligence total needs full matched coverage across ten categories; incomplete and blocked trials stay visible."));
+      const evidence = element("div", "intelligence-discovery-links");
+      evidence.append(evidenceLink("Intelligence scorecard and raw measurements", "#intelligence"),
+        evidenceLink("Updated model coverage across the fleet", "#intelligence/fleet-model-update-coverage"),
+        evidenceLink("Scoring methodology", suites.get("intelligence").methodology, true),
+        evidenceLink("Full Hermes capability comparison", "./capability-showdown/"));
+      intelligence.append(evidence);
+      fragment.append(intelligence);
+    }
     const featuredLink = element("p", "master-discovery");
     featuredLink.append(evidenceLink("Compare decode speed across context windows", "#master-comparison"));
     fragment.append(featuredLink);
@@ -823,7 +841,7 @@ function navigateToFragment() {
 }
 
 function orderOverview(tables, featured) {
-  const priority = ["matched-qwen4-runtimes", "qwen4-reasoning-modes-in-hermes"];
+  const priority = ["weighted-intelligence-summary", "native-hermes-intelligence", "matched-qwen4-runtimes", "qwen4-reasoning-modes-in-hermes"];
   for (const item of featured) {
     if (item.suite === "overview" && !priority.includes(item.table)) priority.push(item.table);
   }
@@ -834,10 +852,12 @@ function orderOverview(tables, featured) {
   return tables.slice().sort((a, b) => rank(a) - rank(b));
 }
 
-function configure(data) {
+function configure(data, intelligence) {
+  const featuredIntelligence = intelligence?.tables.filter(table => ["weighted-intelligence-summary", "native-hermes-intelligence"].includes(table.id)) ?? [];
   sourceSuites = data.suites.map(suite => suite.id === "overview"
-    ? { ...suite, tables: orderOverview(suite.tables, data.featured ?? []) }
+    ? { ...suite, tables: orderOverview([...featuredIntelligence, ...suite.tables], data.featured ?? []) }
     : suite);
+  if (intelligence) sourceSuites.push(intelligence);
   suites = new Map(sourceSuites.map(suite => [suite.id, suite]));
   const overview = suites.get("overview");
   const standalone = suites.get("standalone");
@@ -902,12 +922,17 @@ document.addEventListener("visibilitychange", () => void revalidateFleet());
 
 async function readBenchmarkData() {
   lastBenchmarkCheck = Date.now();
-  const response = await fetch("assets/benchmark-data.json", { cache: "no-cache" });
+  const [response, intelligenceResponse] = await Promise.all([
+    fetch("assets/benchmark-data.json", { cache: "no-cache" }),
+    fetch("assets/intelligence-scorecard.json", { cache: "no-cache" }).catch(error => { console.warn("Intelligence scorecard unavailable", error); return null; })
+  ]);
   if (!response.ok) throw new Error(`Benchmark data request failed with HTTP ${response.status}`);
   const payload = await response.text();
-  if (payload === benchmarkPayload) return false;
-  configure(JSON.parse(payload));
-  benchmarkPayload = payload;
+  const intelligencePayload = intelligenceResponse?.ok ? await intelligenceResponse.text() : "";
+  const combined = `${payload}\n${intelligencePayload}`;
+  if (combined === benchmarkPayload) return false;
+  configure(JSON.parse(payload), intelligencePayload ? JSON.parse(intelligencePayload) : null);
+  benchmarkPayload = combined;
   return true;
 }
 

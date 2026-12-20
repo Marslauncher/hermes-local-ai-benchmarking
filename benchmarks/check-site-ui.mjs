@@ -242,6 +242,27 @@ async function main() {
     await appearance('dark','blue','compact');
     report.push({page:page.key, desktop:[expanded.contentWidth,collapsed.contentWidth], light:light.bodyBackground, dark:collapsed.bodyBackground, responsiveViewports:6, passed:true});
   }
+  const intelligenceData = JSON.parse(await readFile(join(docs, 'assets', 'intelligence-scorecard.json'), 'utf8'));
+  const intelligenceSummary = intelligenceData.tables.find(table => table.id === 'weighted-intelligence-summary');
+  const nativeSummary = intelligenceData.tables.find(table => table.id === 'native-hermes-intelligence');
+  for (const suite of ['overview', 'intelligence']) {
+    await viewport(1600,900);
+    const page = {key:'overview',path:`#${suite}`,ready:'.comparison table tbody tr'};
+    await openPage(base,page);
+    await eventually(`!!document.getElementById('${suite}/weighted-intelligence-summary')`, `${suite}: intelligence scorecard rendered`);
+    assert.equal(await evaluate(`document.querySelector('#benchmark-view .comparison').id`),`${suite}/weighted-intelligence-summary`,`${suite}: intelligence table first`);
+    assert.equal(await evaluate(`document.getElementById('${suite}/weighted-intelligence-summary').querySelectorAll('tbody tr:not(.comparison-group)').length`), intelligenceSummary.rows.length, `${suite}: all intelligence routes rendered`);
+    assert.equal(await evaluate(`document.getElementById('${suite}/native-hermes-intelligence').querySelectorAll('tbody tr').length`), nativeSummary.rows.length, `${suite}: all native routes rendered`);
+    const first = `document.getElementById('${suite}/weighted-intelligence-summary').querySelector('thead button.sort-control')`;
+    await evaluate(`${first}.click()`);
+    assert.ok(await evaluate(`${first}.closest('th').hasAttribute('aria-sort')`),`${suite}: intelligence sort works`);
+    await inspectPage(page,`${suite}: intelligence desktop`);
+    await capture(`${suite}-intelligence-desktop`);
+    await viewport(390,844);
+    const mobile = await inspectPage(page,`${suite}: intelligence mobile`);
+    assert.ok(mobile.overflowingTables > 0,`${suite}: intelligence tables scroll locally`);
+    await capture(`${suite}-intelligence-mobile`);
+  }
   await viewport(1600,900);
   await openPage(base,pages[0]);
   await appearance('system','teal','compact');
@@ -260,5 +281,5 @@ try { await main(); } finally {
   client?.close();
   if (browser && browser.exitCode === null) { browser.kill(); await once(browser,'exit').catch(()=>{}); }
   await new Promise(resolve => { if (server) server.close(resolve); else resolve(); });
-  if (profile) await rm(profile,{recursive:true,force:true});
+  if (profile) await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:100});
 }

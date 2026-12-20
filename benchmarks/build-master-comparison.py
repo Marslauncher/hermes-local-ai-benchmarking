@@ -1458,6 +1458,36 @@ def dec19_release_and_alias_rows():
     return rows, cohorts
 
 
+def dec20_pi_peft_rows():
+    filename = "architecture-sweep/dec20-mac-a-pi-splash-matched.json"
+    if not (ROOT / "results" / filename).is_file():
+        return [], []
+    report = result_file(filename)
+    direct = ("dec20-pi-peft-direct", "Mac A matched PI PEFT and bare Qwen4 at 64K",
+              "Same verified stock target, DFlash2 draft, Splash 1.9.0, INT8 KV, 65,536-token cap and 12 GiB expert budget. Three fresh shared-code requests per input tier; different adapter application only.")
+    native = ("dec20-pi-peft-native", "Mac A matched PI PEFT and bare Qwen4 native acceptance",
+              "One native inventory and dependency-stages trial per arm, requested Low, both passing typed tool and independent coding. Engine decode is weighted by generated token count over both tasks, not task wall throughput.")
+    rows = []
+    for name, arm in report["arms"].items():
+        label = "PI PEFT" if name == "pi" else "Bare control"
+        config = f"Splash 1.9.0 · DFlash 2 · INT8 KV · 12 GiB experts · {label}"
+        method = "docs/model-48h-dec20.md#mac-a-pi-peft-versus-bare-qwen4-at-64k"
+        rows.append(comparison_row(f"{direct[0]}-{name}", QWEN, config, report["host"], direct[0],
+                                   standard_api_results(arm["shared_code"]), filename, method,
+                                   note="Three repeats per input tier; separate recall check."))
+        trials = arm["native"]["trials"]
+        valid = [trial for trial in trials if trial["splash_metrics_delta"].get("decode_wall_ms", 0) > 0]
+        output = sum(trial["splash_metrics_delta"]["decode_output_tokens"] for trial in valid)
+        elapsed = sum(trial["splash_metrics_delta"]["decode_wall_ms"] for trial in valid) / 1000
+        if elapsed:
+            accepted = sum(trial.get("passed", False) for trial in trials)
+            measurement = cell(output / elapsed, "Varied multi-turn input", len(valid),
+                               note=f"{accepted}/{len(trials)} native accepted, token-weighted engine decode.")
+            rows.append(comparison_row(f"{native[0]}-{name}", QWEN, config + " · Hermes Low", report["host"], native[0],
+                                       {"variable": measurement}, filename, method))
+    return rows, [direct, native]
+
+
 def build():
     architecture_rows, architecture_cohorts = architecture_sweep_rows()
     repository = list(repository_rows())
@@ -1595,7 +1625,9 @@ def build():
     )
     evening_rows, evening_cohorts = dec19_release_and_alias_rows()
     rows.extend(evening_rows)
-    cohorts = (*cohorts, *evening_cohorts)
+    pi_rows, pi_cohorts = dec20_pi_peft_rows()
+    rows.extend(pi_rows)
+    cohorts = (*cohorts, *evening_cohorts, *pi_cohorts)
     used_tiers = {tier for row in rows for tier in row["results"]}
     return {
         "intro": INTRO,

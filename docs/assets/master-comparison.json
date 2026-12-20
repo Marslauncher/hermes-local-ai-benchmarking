@@ -602,6 +602,16 @@
       "id": "qwen4-fast-64000-medium-high-alias",
       "label": "qwen4_fast Medium → High native alias",
       "description": "Single 64,000-token native dependency-stages observation per admitted Windows 3090 host. Requested Medium maps to High in the bridge. Acceptances and weighted engine decode are recorded. Historical Low used an earlier Hermes revision and remains in its original cohort."
+    },
+    {
+      "id": "dec20-pi-peft-direct",
+      "label": "Mac A matched PI PEFT and bare Qwen4 at 64K",
+      "description": "Same verified stock target, DFlash2 draft, Splash 1.9.0, INT8 KV, 65,536-token cap and 12 GiB expert budget. Three fresh shared-code requests per input tier; different adapter application only."
+    },
+    {
+      "id": "dec20-pi-peft-native",
+      "label": "Mac A matched PI PEFT and bare Qwen4 native acceptance",
+      "description": "One native inventory and dependency-stages trial per arm, requested Low, both passing typed tool and independent coding. Engine decode is weighted by generated token count over both tasks, not task wall throughput."
     }
   ],
   "rows": [
@@ -10812,6 +10822,128 @@
       "method": {
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/architecture-sweep.md#qwen4_fast-native-medium-alias-at-64000-context"
+      }
+    },
+    {
+      "id": "dec20-pi-peft-direct-base",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.9.0 · DFlash 2 · INT8 KV · 12 GiB experts · Bare control",
+      "host": "Mac A",
+      "cohort": "dec20-pi-peft-direct",
+      "results": {
+        "1k": {
+          "decode": 182.91,
+          "input": "429–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 189.7,
+          "input": "2,823–2,825",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 200.22,
+          "input": "9,753–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-mac-a-pi-splash-matched.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-pi-peft-versus-bare-qwen4-at-64k"
+      },
+      "note": "Three repeats per input tier; separate recall check."
+    },
+    {
+      "id": "dec20-pi-peft-native-base",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.9.0 · DFlash 2 · INT8 KV · 12 GiB experts · Bare control · Hermes Low",
+      "host": "Mac A",
+      "cohort": "dec20-pi-peft-native",
+      "results": {
+        "variable": {
+          "decode": 99.978112,
+          "input": "Varied multi-turn input",
+          "samples": 2,
+          "note": "2/2 native accepted, token-weighted engine decode."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-mac-a-pi-splash-matched.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-pi-peft-versus-bare-qwen4-at-64k"
+      }
+    },
+    {
+      "id": "dec20-pi-peft-direct-pi",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.9.0 · DFlash 2 · INT8 KV · 12 GiB experts · PI PEFT",
+      "host": "Mac A",
+      "cohort": "dec20-pi-peft-direct",
+      "results": {
+        "1k": {
+          "decode": 178.47,
+          "input": "427–430",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 184.4,
+          "input": "2,820–2,826",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 200.32,
+          "input": "9,752–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-mac-a-pi-splash-matched.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-pi-peft-versus-bare-qwen4-at-64k"
+      },
+      "note": "Three repeats per input tier; separate recall check."
+    },
+    {
+      "id": "dec20-pi-peft-native-pi",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.9.0 · DFlash 2 · INT8 KV · 12 GiB experts · PI PEFT · Hermes Low",
+      "host": "Mac A",
+      "cohort": "dec20-pi-peft-native",
+      "results": {
+        "variable": {
+          "decode": 99.83554,
+          "input": "Varied multi-turn input",
+          "samples": 2,
+          "note": "2/2 native accepted, token-weighted engine decode."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-mac-a-pi-splash-matched.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-pi-peft-versus-bare-qwen4-at-64k"
       }
     }
   ]

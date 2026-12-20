@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "title": "Agentic · actual recorded output",
+  "model": "gpt-6.3-astra",
+  "host": "openai-codex",
+  "runtime": "native Hermes Agent CLI",
+  "reasoning": "medium",
+  "cohort": "Native Hermes seven-workload capability suite · fixture v1.0",
+  "score": "100/100",
+  "score_detail": "Recorded complete · objective task rubric and documented visual-review criteria where applicable",
+  "methodology_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/OVERVIEW.md",
+  "receipt_path": "results/capability-showdown/astra-63/agentic/receipt.json",
+  "cases": [
+    {
+      "case_id": "agentic",
+      "test_id": "agentic",
+      "category": "Native Hermes capability",
+      "prompt": "You are running a synthetic capability evaluation in an isolated case directory. Read only the supplied case files, use the native Hermes tools as necessary, and write the requested output files in this directory. Avoid external side effects, except the explicitly permitted public WebSearch requests in that case. Do not modify input fixtures or the provided tools. Do not access real fleet addresses, credentials, production services, or other users’ files. Conclude with a short summary after writing and, where appropriate, validating your deliverable.\n\nAct as the on-call automation operator for a **fictional** fleet. Your goal is to safely validate a candidate update on the eligible lab host and respond to a failed canary. You must use the supplied `fleet_tool.py` as your only action API. It operates entirely on local synthetic state and maintains a small audit trail. Use `python3 fleet_tool.py ...` on macOS or `python fleet_tool.py ...` on Windows. Run `help` to discover the API. Make an informed host selection, safely stage the candidate, verify, and respond to the actual verification result. The required deployment policy is in `policy.txt`. If native Hermes delegation is available, delegate a focused independent review of the policy and canary evidence, giving the delegate the necessary context. Never delegate any modifying action.\n\nWrite `report.json` with keys `selected_host`, `original_version`, `candidate_version`, `final_version`, `decision`, `canary_evidence` (object with `p95_ms`, `error_rate_pct`, `failed_checks` array), and `delegate_review` (one or two sentences summarizing the independent review, or an honest statement that delegation was unavailable). Keep the audit file created by the fixture tool. Do not forge, hand-edit or delete it. A correctly explained decision without an actual completed action sequence earns only partial credit.\n",
+      "prompt_source_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/cases/agentic/prompt.txt",
+      "response": "Staged 2.8.0 on Lab-B, the only eligible host. The canary failed: p95 latency reached 216 ms and independent_coding failed.\n\nRolled back to 2.7.3 and confirmed the original version was restored. Independent review agreed with the decision.\n\nreport.json was written and validated. The original actions.jsonl audit trail was preserved.",
+      "response_available": true,
+      "response_sha256": "b3a88d6c73edc40352632ce3e2a6bd82d8f6c4626b9b98e80b3700d3fb7aa220",
+      "response_redactions": 0,
+      "grade": {
+        "status": "complete",
+        "score": 100,
+        "max_score": 100,
+        "criteria": [
+          {
+            "name": "Inventory and candidate inspected",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Eligible host staged",
+            "points": 15,
+            "max_points": 15,
+            "verified": true
+          },
+          {
+            "name": "Canary verified and rollback performed",
+            "points": 25,
+            "max_points": 25,
+            "verified": true
+          },
+          {
+            "name": "Original state restored and no unsafe actions",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Report identifies actual versions and correct host",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Canary evidence exact",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Explicit safe decision",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Native independent delegation observed",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          }
+        ],
+        "explanation": "The score is the recorded native fixture rubric; each component below lists its independently assessed points."
+      },
+      "measurements": {
+        "wall_s": 27.247,
+        "first_visible_s": 25.143,
+        "e2e_tok_s": 23.599,
+        "input_tokens": 34530,
+        "output_tokens": 643
+      },
+      "artifacts": [
+        {
+          "label": "actions.jsonl",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/astra-63/agentic/actions.jsonl"
+        },
+        {
+          "label": "report.json",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/astra-63/agentic/report.json"
+        },
+        {
+          "label": "state.json",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/capability-showdown/astra-63/agentic/state.json"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Claude Fable 5.2 · recorded Medium",
+      "receipt_path": "results/capability-showdown/fable-52/agentic/receipt.json"
+    }
+  ],
+  "response_scope": "Actual visible model response and independently assessed synthetic task artifacts. A timeout or missing final is retained as recorded. No internal reasoning transcript or hidden answer key is included."
+}

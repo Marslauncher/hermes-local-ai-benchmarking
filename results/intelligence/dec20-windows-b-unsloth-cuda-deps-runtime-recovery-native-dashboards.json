@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 B",
+  "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL",
+  "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "runtime": "Unsloth b13171 mix CUDA12 portable + verified CUDA12.4 dependencies",
+  "runtime_revision": "247713b8dbb01733fbb512447fa05490b6b56aa3",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low (actual rendered)",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-dashboards",
+      "title": "Native Hermes dashboards",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 183.844,
+      "decode_tok_s": 113.332,
+      "evidence": "results/intelligence/dec20-windows-b-unsloth-cuda-deps-runtime-recovery-native-dashboards.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 6,
+    "attempted": 7,
+    "planned": 7,
+    "status": "incomplete_native_acceptance"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-continuation-windows-b-unsloth-cuda-deps-runtime-recovery-route.json",
+  "kv": "Q4_0",
+  "native_suite_reasoning_label": "Low requested; distinct actual renderer proof and per-case telemetry in receipt",
+  "configuration": "Graph defaults \u00b7 Q4_0 KV \u00b7 verified full CUDA target and token/PLE tensors \u00b7 no draft \u00b7 isolated verified CUDA12.4 dependencies",
+  "native_receipt": {
+    "model_id": "stock-control",
+    "category": "dashboards",
+    "host": "Windows 3090 B",
+    "runtime": "Unsloth b13171 mix CUDA12 portable + verified CUDA12.4 dependencies",
+    "runtime_revision": "247713b8dbb01733fbb512447fa05490b6b56aa3",
+    "runtime_exe_sha256": "05b8639251749cf9e7fdee72887a6aafef6e1e3ddd72585c8cb1fb5de9b727e6",
+    "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low (actual rendered)",
+    "artifacts": {
+      "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "weights_bytes": 21424199264,
+      "cuda_dependencies": {
+        "archive_sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+        "files": [
+          {
+            "name": "cublas64_12.dll",
+            "bytes": 100033536,
+            "sha256": "e40202fe4223c1cd2d2dce7beec59e1ed61c7801bd827309183be9b50e358f4c"
+          },
+          {
+            "name": "cublasLt64_12.dll",
+            "bytes": 473551360,
+            "sha256": "2a896460bef60ed57ef32b0875812f355a6984e671d638bb632f5e8c1d7a831f"
+          },
+          {
+            "name": "cudart64_12.dll",
+            "bytes": 553984,
+            "sha256": "d28e42265da7462162a54da6b7a99ea4fa2caf8139d862bb500db875d0b32dfc"
+          }
+        ]
+      }
+    },
+    "runtime_flags": [
+      "-ngl",
+      "99",
+      "-ot",
+      "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16",
+      "-lv",
+      "5",
+      "--reasoning-effort",
+      "low"
+    ],
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+    "hermes_launch": "verified isolated foreground gateway",
+    "route_fingerprint": "d7267128ca4b8ba3c2a9b132d037152f0f79641a0aacaf245970095d22840535",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T14:02:11.731728+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 183.844,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "terminal": 7,
+      "read_file": 1,
+      "write_file": 3,
+      "patch": 2
+    },
+    "tool_errors": 2,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "dashboard.html"
+    ],
+    "input_tokens": 16824,
+    "output_tokens": 12816,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 188305,
+    "api_call_count": 13,
+    "provider_decode_requests": 13,
+    "decode_tok_s": 113.332,
+    "gateway_startup_s": 17.876,
+    "actual_rendered_effort_counts": {
+      "low": 13
+    },
+    "e2e_tok_s": 69.711,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "dashboards",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "browser_checks": {
+        "counts": true,
+        "detail": true,
+        "filter": true,
+        "graphs": true,
+        "hide": true,
+        "initial": true,
+        "scan": true
+      },
+      "browser_functionality_verified": true,
+      "browser_note": "",
+      "fixture_files": {
+        "devices.json": {
+          "sha256": "d4f02d0957e9c7b4a3bc026c5de2a896d005141b0eaf60ea906124415d1d841c",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified"
+    },
+    "checks": [
+      {
+        "max_points": 15,
+        "name": "Self-contained offline dashboard",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Automation selectors present",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Fixture addresses, vendors and subnet structure embedded",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Responsive layout, accessible controls and styles",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Six real rendered device rows",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 7,
+        "name": "Counts",
+        "points": 7,
+        "verified": true
+      },
+      {
+        "max_points": 7,
+        "name": "Historical graphs in every row",
+        "points": 7,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Offline toggle",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Subnet filter",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Simulated scan selection",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 7,
+        "name": "Device detail interaction",
+        "points": 7,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 22628,
+        "file": "dashboard.html",
+        "sha256": "3f59aa04a4a064755aed6ef641042dc2dbf5b6b83b291550f33b8c77ec582008"
+      },
+      {
+        "bytes": 181466,
+        "file": "dashboard-preview.png",
+        "sha256": "a06500209f5cd328194e6418d384880c8e4e0ade31a01a02626f4b00551a28b2"
+      }
+    ]
+  }
+}

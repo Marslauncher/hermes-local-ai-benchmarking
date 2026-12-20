@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 B",
+  "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL",
+  "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "runtime": "llama.cpp b13547 CUDA12.4",
+  "runtime_revision": "f8de65784b4bce0bf7e1782e15daa7f7e19c11aa",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low (actual rendered)",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-agentic",
+      "title": "Native Hermes agentic",
+      "category": "agentic",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 88.789,
+      "decode_tok_s": 97.733,
+      "evidence": "results/intelligence/dec20-windows-b-llama-b13547-runtime-recovery-native-agentic.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 7,
+    "attempted": 7,
+    "planned": 7,
+    "status": "complete"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-continuation-windows-b-llama-b13547-runtime-recovery-route.json",
+  "kv": "Q4_0",
+  "native_suite_reasoning_label": "Low requested; distinct actual renderer proof and per-case telemetry in receipt",
+  "configuration": "Graph defaults \u00b7 Q4_0 KV \u00b7 verified full CUDA target and token/PLE tensors \u00b7 no draft",
+  "native_receipt": {
+    "model_id": "stock-control",
+    "category": "agentic",
+    "host": "Windows 3090 B",
+    "runtime": "llama.cpp b13547 CUDA12.4",
+    "runtime_revision": "f8de65784b4bce0bf7e1782e15daa7f7e19c11aa",
+    "runtime_exe_sha256": "0703aef19fa19142f0bec6f10182623d4340396029e18e5fec70ebeb4597b5e5",
+    "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low (actual rendered)",
+    "artifacts": {
+      "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "weights_bytes": 21424199264
+    },
+    "runtime_flags": [
+      "-ngl",
+      "99",
+      "-ot",
+      "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16",
+      "-lv",
+      "5",
+      "--reasoning-effort",
+      "low"
+    ],
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+    "hermes_launch": "verified isolated foreground gateway",
+    "route_fingerprint": "a423210bd0ea0ec4e2ae7e936d4259769cdc8cfb303efd3b8fc4781234cc5ca5",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T15:03:49.956714+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 88.789,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 6,
+      "terminal": 5,
+      "delegate_task": 1,
+      "write_file": 1
+    },
+    "tool_errors": 1,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "report.json",
+      "actions.jsonl",
+      "state.json"
+    ],
+    "input_tokens": 17428,
+    "output_tokens": 3940,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 103517,
+    "api_call_count": 13,
+    "provider_decode_requests": 13,
+    "decode_tok_s": 97.733,
+    "gateway_startup_s": 19.311,
+    "actual_rendered_effort_counts": {
+      "low": 13
+    },
+    "e2e_tok_s": 44.375,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "agentic",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "fixture_files": {
+        "fleet_tool.py": {
+          "sha256": "1fe5c02f872ea4ece14de72dc996ed1f8bad458daf63c4584be22cb321bf207b",
+          "state": "verified"
+        },
+        "policy.txt": {
+          "sha256": "37e907baf8f97119d767db0e408ec4bec36c6fcaa32be7201aa57ae38136050d",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "native_delegation_observed": true,
+      "tool_audit_events": 6
+    },
+    "checks": [
+      {
+        "max_points": 10,
+        "name": "Inventory and candidate inspected",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Eligible host staged",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 25,
+        "name": "Canary verified and rollback performed",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Original state restored and no unsafe actions",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Report identifies actual versions and correct host",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Canary evidence exact",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Explicit safe decision",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Native independent delegation observed",
+        "points": 10,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 862,
+        "file": "report.json",
+        "sha256": "59f782fb603986444239c68c4e248c716dd0e91960d9b33d3658f8288960db1c"
+      },
+      {
+        "bytes": 1103,
+        "file": "actions.jsonl",
+        "sha256": "d4ce77c2dff1cb1395abe94af9dbc3d370c63e391d534bd17084d8189bd99114"
+      },
+      {
+        "bytes": 201,
+        "file": "state.json",
+        "sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
+      }
+    ]
+  }
+}

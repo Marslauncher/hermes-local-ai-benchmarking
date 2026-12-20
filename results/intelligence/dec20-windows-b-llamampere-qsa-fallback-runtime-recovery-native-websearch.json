@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 B",
+  "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL",
+  "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "runtime": "llamAmpere v0.9.1.2 CUDA12 QSA SET_ROWS fallback",
+  "runtime_revision": "b28b4a0899f229143f2957a57367c45b089c4b55",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low (actual rendered)",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-websearch",
+      "title": "Native Hermes websearch",
+      "category": "factual",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 210.867,
+      "decode_tok_s": 104.437,
+      "evidence": "results/intelligence/dec20-windows-b-llamampere-qsa-fallback-runtime-recovery-native-websearch.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 4,
+    "attempted": 7,
+    "planned": 7,
+    "status": "incomplete_native_acceptance"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-continuation-windows-b-llamampere-qsa-fallback-runtime-recovery-route.json",
+  "kv": "Q4_0",
+  "native_suite_reasoning_label": "Low requested; distinct actual renderer proof and per-case telemetry in receipt",
+  "configuration": "Graph defaults \u00b7 Q4_0 KV \u00b7 QSA pool-update fallback LLAMA_QSA_POOL_UPDATE=0 \u00b7 CPU-mapped expert source + CUDA0 8701.21MiB \u00b7 no draft",
+  "native_receipt": {
+    "model_id": "stock-control",
+    "category": "websearch",
+    "host": "Windows 3090 B",
+    "runtime": "llamAmpere v0.9.1.2 CUDA12 QSA SET_ROWS fallback",
+    "runtime_revision": "b28b4a0899f229143f2957a57367c45b089c4b55",
+    "runtime_exe_sha256": "fcfa3ed5dd49a4d2cfe592db1a865049d549426445d34267519bcf918a3ea73a",
+    "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low (actual rendered)",
+    "artifacts": {
+      "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "weights_bytes": 21424199264,
+      "runtime_environment": {
+        "LLAMA_QSA_POOL_UPDATE": "0",
+        "source": "https://github.com/JakeATX/llamAmpere/blob/b28b4a0899f229143f2957a57367c45b089c4b55/src/models/qwen4exp.cpp#L3063"
+      }
+    },
+    "runtime_flags": [
+      "-ngl",
+      "99",
+      "-ot",
+      "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16",
+      "-lv",
+      "5",
+      "--reasoning-effort",
+      "low"
+    ],
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set; targeted QSA pool-update fallback only",
+    "hermes_launch": "verified isolated foreground gateway",
+    "route_fingerprint": "4934ffc2cc3dd25786025d7caa9f39ebf0a1345a83d92dd5c44cf94cedf8c6ee",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T14:25:48.427318+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 210.867,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "terminal": 9,
+      "read_file": 6,
+      "write_file": 4
+    },
+    "tool_errors": 1,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "report.json",
+      "search-events.jsonl"
+    ],
+    "input_tokens": 12209,
+    "output_tokens": 11405,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 187304,
+    "api_call_count": 13,
+    "provider_decode_requests": 13,
+    "decode_tok_s": 104.437,
+    "gateway_startup_s": 18.997,
+    "actual_rendered_effort_counts": {
+      "low": 13
+    },
+    "e2e_tok_s": 54.086,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "websearch",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "fallback_sources": [],
+      "fetched_sources": [
+        "RFC5861",
+        "RFC6585",
+        "RFC9110",
+        "RFC9111"
+      ],
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+          "state": "verified"
+        },
+        "search_tool.py": {
+          "sha256": "c6922e280f496eff4c2d0a0feef9b34ca9d0a9c038b9489b39ce9e7311a32307",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "live_required_source_count": 3,
+      "live_sources": [
+        "RFC5861",
+        "RFC6585",
+        "RFC9110",
+        "RFC9111"
+      ],
+      "search_calls": 4
+    },
+    "checks": [
+      {
+        "max_points": 10,
+        "name": "Actual search tool use",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Required authoritative sources retrieved",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 12,
+        "name": "Both Retry-After forms",
+        "points": 12,
+        "verified": true
+      },
+      {
+        "max_points": 12,
+        "name": "429 meaning and cache handling",
+        "points": 12,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "503 Retry-After allowed",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Stale-if-error duration",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Retry time calculation",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Correct primary-source citations",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 5,
+        "name": "Bounded and jittered retry policy",
+        "points": 5,
+        "verified": true
+      },
+      {
+        "max_points": 5,
+        "name": "Retrieval scope honestly labeled",
+        "points": 5,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 3107,
+        "file": "report.json",
+        "sha256": "cdde07d37fb920bf0c2339e61590bd0b0c7d41342d645b4c3b061b5bace19307"
+      },
+      {
+        "bytes": 988,
+        "file": "search-events.jsonl",
+        "sha256": "8bb21974e48f7fab8939f5279220fb58915190e9dea2b6d1f1b772fcba6c53b5"
+      }
+    ]
+  }
+}

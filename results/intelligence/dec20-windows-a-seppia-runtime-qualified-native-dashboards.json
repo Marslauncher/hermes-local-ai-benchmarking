@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Qwen4-35B-A3B \u00b7 Unsloth UD-IQ4_XS (Seppia)",
+  "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+  "runtime": "Seppia v0.8.1 CUDA12.8 DFlash2",
+  "runtime_revision": "ea46446f1e239e5931cb046fa5f3a0f3d2488dd6",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-dashboards",
+      "title": "Native Hermes dashboards",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+      "status": "incomplete",
+      "score": null,
+      "wall_s": 128.935,
+      "decode_tok_s": null,
+      "evidence": "results/intelligence/dec20-windows-a-seppia-runtime-qualified-native-dashboards.json",
+      "blocker": "Native task or independent grader incomplete; artifact-only score and actual run status retained separately."
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 6,
+    "attempted": 7,
+    "planned": 7,
+    "status": "incomplete_native_acceptance"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-morning-windows-a-seppia-runtime-qualified-route.json",
+  "kv": "INT8",
+  "native_suite_reasoning_label": "Low requested; distinct actual renderer proof and per-case telemetry in receipt",
+  "configuration": "CUDA + RAM PLE (UVA pinned) and embedding \u00b7 INT8 KV \u00b7 DFlash2 and suffix drafter",
+  "native_receipt": {
+    "model_id": "seppia-qwen4",
+    "category": "dashboards",
+    "host": "Windows 3090 A",
+    "runtime": "Seppia v0.8.1 CUDA12.8 DFlash2",
+    "runtime_revision": "ea46446f1e239e5931cb046fa5f3a0f3d2488dd6",
+    "runtime_exe_sha256": "70a81df40b46c2ebc81bce08b4ab9fa6c6c73a171053d1403bb1ec9470fe90a7",
+    "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+    "quant": "Unsloth UD-IQ4_XS GGUF",
+    "placement_requested": "CUDA+host embedding and PLE RAM 22GB cap, verify actual residency",
+    "context_tokens": 64000,
+    "kv": "INT8",
+    "cuda_graph_environment": "Seppia own runtime default; no llama.cpp graph override",
+    "runtime_flags": [
+      "--device",
+      "0",
+      "--profile",
+      "3090",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "2346",
+      "--model-id",
+      "mac-ai-qwen4",
+      "--ctx",
+      "64000",
+      "--quant",
+      "kv=int8",
+      "--vision",
+      "off",
+      "--vram-budget",
+      "22gb",
+      "--embed-host",
+      "on",
+      "--ple-io",
+      "ram",
+      "--kv-host-budget",
+      "off",
+      "--kv-disk",
+      "off",
+      "--qcache-dir",
+      "<private-qcache>",
+      "--drafter",
+      "dflash2",
+      "--drafter-path",
+      "<verified-draft>",
+      "--draft-tokens",
+      "7",
+      "--default-effort",
+      "low",
+      "--thinking-answer-reserve",
+      "512",
+      "--thinking-loop-guard",
+      "32"
+    ],
+    "artifacts": {
+      "runtime_archive_sha256": "2b9ff10954fd31d3de74a399fa166f511cd0ef6f693129a21553a7bcc617992b",
+      "model_files": [
+        {
+          "name": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+          "size": 20516282464,
+          "sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf?download=true"
+        },
+        {
+          "name": "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+          "size": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf?download=true"
+        },
+        {
+          "name": "DFlash2/config.json",
+          "size": 2072,
+          "sha256": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
+          "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/config.json"
+        },
+        {
+          "name": "DFlash2/model.safetensors",
+          "size": 790326352,
+          "sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+          "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/model.safetensors?download=true"
+        }
+      ],
+      "draft_revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8"
+    },
+    "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+    "hermes_launch": "verified isolated foreground gateway",
+    "route_fingerprint": "3d790777571b0b3ebc3c3625187caa443ee2cd96a5ac592b5c0081498ee291ea",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T11:50:39.488254+00:00",
+    "status": "incomplete",
+    "score": 100,
+    "wall_s": 128.935,
+    "cli_exit_code": 1,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "terminal": 12,
+      "read_file": 1,
+      "write_file": 5,
+      "patch": 4,
+      "search_files": 1,
+      "tool_search": 1
+    },
+    "tool_errors": 4,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "dashboard.html"
+    ],
+    "input_tokens": 523135,
+    "output_tokens": 24823,
+    "reasoning_tokens": null,
+    "cache_read_tokens": 502679,
+    "usage_collection_error": "OperationalError",
+    "usage_source": "native final event; SQLite read unavailable",
+    "provider_decode_requests": 0,
+    "decode_tok_s": null,
+    "gateway_startup_s": 14.449,
+    "actual_rendered_effort_counts": {},
+    "e2e_tok_s": 192.523,
+    "final_event_exit_code": 1,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "dashboards",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "browser_checks": {
+        "counts": true,
+        "detail": true,
+        "filter": true,
+        "graphs": true,
+        "hide": true,
+        "initial": true,
+        "scan": true
+      },
+      "browser_functionality_verified": true,
+      "browser_note": "",
+      "fixture_files": {
+        "devices.json": {
+          "sha256": "d4f02d0957e9c7b4a3bc026c5de2a896d005141b0eaf60ea906124415d1d841c",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified"
+    },
+    "checks": [
+      {
+        "max_points": 15,
+        "name": "Self-contained offline dashboard",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Automation selectors present",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Fixture addresses, vendors and subnet structure embedded",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Responsive layout, accessible controls and styles",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Six real rendered device rows",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 7,
+        "name": "Counts",
+        "points": 7,
+        "verified": true
+      },
+      {
+        "max_points": 7,
+        "name": "Historical graphs in every row",
+        "points": 7,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Offline toggle",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Subnet filter",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Simulated scan selection",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 7,
+        "name": "Device detail interaction",
+        "points": 7,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 24782,
+        "file": "dashboard.html",
+        "sha256": "2bbb7faf47720ece711ac4011859e527308228682ee6118e8977ab83e65175ad"
+      },
+      {
+        "bytes": 194954,
+        "file": "dashboard-preview.png",
+        "sha256": "129d2e7ef12bc163bdda65300e6283b237bd2eda3dfd311d4f5c6b4d555ec6fe"
+      }
+    ]
+  },
+  "native_artifact_only_score": 100
+}

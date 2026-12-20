@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 B",
+  "model": "Qwen4-35B-A3B \u00b7 Unsloth UD-IQ4_XS (Seppia)",
+  "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+  "runtime": "Seppia v0.8.1 CUDA12.8 DFlash2",
+  "runtime_revision": "ea46446f1e239e5931cb046fa5f3a0f3d2488dd6",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-image_generation",
+      "title": "Native Hermes image generation",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 63.698,
+      "decode_tok_s": null,
+      "evidence": "results/intelligence/dec20-windows-b-seppia-runtime-qualified-native-image_generation.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 6,
+    "attempted": 7,
+    "planned": 7,
+    "status": "incomplete_native_acceptance"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-morning-windows-b-seppia-runtime-qualified-route.json",
+  "kv": "INT8",
+  "native_suite_reasoning_label": "Low requested; distinct actual renderer proof and per-case telemetry in receipt",
+  "configuration": "CUDA + RAM PLE (UVA pinned) and embedding \u00b7 INT8 KV \u00b7 DFlash2 and suffix drafter",
+  "native_receipt": {
+    "model_id": "seppia-qwen4",
+    "category": "image_generation",
+    "host": "Windows 3090 B",
+    "runtime": "Seppia v0.8.1 CUDA12.8 DFlash2",
+    "runtime_revision": "ea46446f1e239e5931cb046fa5f3a0f3d2488dd6",
+    "runtime_exe_sha256": "70a81df40b46c2ebc81bce08b4ab9fa6c6c73a171053d1403bb1ec9470fe90a7",
+    "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+    "quant": "Unsloth UD-IQ4_XS GGUF",
+    "placement_requested": "CUDA+host embedding and PLE RAM 22GB cap, verify actual residency",
+    "context_tokens": 64000,
+    "kv": "INT8",
+    "cuda_graph_environment": "Seppia own runtime default; no llama.cpp graph override",
+    "runtime_flags": [
+      "--device",
+      "0",
+      "--profile",
+      "3090",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "63080",
+      "--model-id",
+      "mac-ai-qwen4",
+      "--ctx",
+      "64000",
+      "--quant",
+      "kv=int8",
+      "--vision",
+      "off",
+      "--vram-budget",
+      "22gb",
+      "--embed-host",
+      "on",
+      "--ple-io",
+      "ram",
+      "--kv-host-budget",
+      "off",
+      "--kv-disk",
+      "off",
+      "--qcache-dir",
+      "<private-qcache>",
+      "--drafter",
+      "dflash2",
+      "--drafter-path",
+      "<verified-draft>",
+      "--draft-tokens",
+      "7",
+      "--default-effort",
+      "low",
+      "--thinking-answer-reserve",
+      "512",
+      "--thinking-loop-guard",
+      "32"
+    ],
+    "artifacts": {
+      "runtime_archive_sha256": "2b9ff10954fd31d3de74a399fa166f511cd0ef6f693129a21553a7bcc617992b",
+      "model_files": [
+        {
+          "name": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+          "size": 20516282464,
+          "sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf?download=true"
+        },
+        {
+          "name": "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+          "size": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf?download=true"
+        },
+        {
+          "name": "DFlash2/config.json",
+          "size": 2072,
+          "sha256": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
+          "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/config.json"
+        },
+        {
+          "name": "DFlash2/model.safetensors",
+          "size": 790326352,
+          "sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+          "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/model.safetensors?download=true"
+        }
+      ],
+      "draft_revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8"
+    },
+    "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+    "hermes_launch": "verified isolated foreground gateway",
+    "route_fingerprint": "485678ea9a9d63513df853696868f600d5423316c6a668d0000bfeed60fe9f8d",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T11:33:35.545297+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 63.698,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "write_file": 5,
+      "terminal": 6
+    },
+    "tool_errors": 2,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "artwork.svg",
+      "image-backend.json"
+    ],
+    "input_tokens": 6526,
+    "output_tokens": 7001,
+    "reasoning_tokens": 697,
+    "cache_read_tokens": 126120,
+    "api_call_count": 12,
+    "provider_decode_requests": 0,
+    "decode_tok_s": null,
+    "gateway_startup_s": 17.926,
+    "actual_rendered_effort_counts": {},
+    "e2e_tok_s": 109.909,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "image_generation",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "image_modality": "SVG vector generation",
+      "native_raster": {
+        "backend": null,
+        "included_in_shared_score": false,
+        "status": "unavailable_or_unsupported"
+      }
+    },
+    "checks": [
+      {
+        "max_points": 15,
+        "name": "Valid standalone safe SVG",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Correct illustration canvas",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 25,
+        "name": "All required conceptual groups contain shapes",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Visible title and station branding",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Monitoring labels and markers",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 5,
+        "name": "Meaningful accessible title and description",
+        "points": 5,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Palette and illustration complexity",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Image rendered with usable coverage and visual variation",
+        "points": 15,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 9624,
+        "file": "artwork.svg",
+        "sha256": "66aea73749848c04dc186bc02db1ef8e83dafc1ac7bfe9aa6bf824118f6d80b4"
+      },
+      {
+        "bytes": 104516,
+        "file": "artwork-preview.png",
+        "sha256": "584739f3a8708931583f4fc9d7189c9693667e8f787c90124972ece01c55bbef"
+      }
+    ]
+  },
+  "test_artifact_type": "SVG vector illustration requested"
+}

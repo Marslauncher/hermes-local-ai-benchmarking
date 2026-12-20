@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Qwen4-35B-A3B \u00b7 Unsloth UD-IQ4_XS (Seppia)",
+  "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+  "runtime": "Seppia v0.8.1 CUDA12.8 DFlash2",
+  "runtime_revision": "ea46446f1e239e5931cb046fa5f3a0f3d2488dd6",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-coding",
+      "title": "Native Hermes coding",
+      "category": "software",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+      "status": "measured",
+      "score": 15,
+      "wall_s": 97.459,
+      "decode_tok_s": null,
+      "evidence": "results/intelligence/dec20-windows-a-seppia-runtime-qualified-native-coding.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 6,
+    "attempted": 7,
+    "planned": 7,
+    "status": "incomplete_native_acceptance"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-morning-windows-a-seppia-runtime-qualified-route.json",
+  "kv": "INT8",
+  "native_suite_reasoning_label": "Low requested; distinct actual renderer proof and per-case telemetry in receipt",
+  "configuration": "CUDA + RAM PLE (UVA pinned) and embedding \u00b7 INT8 KV \u00b7 DFlash2 and suffix drafter",
+  "native_receipt": {
+    "model_id": "seppia-qwen4",
+    "category": "coding",
+    "host": "Windows 3090 A",
+    "runtime": "Seppia v0.8.1 CUDA12.8 DFlash2",
+    "runtime_revision": "ea46446f1e239e5931cb046fa5f3a0f3d2488dd6",
+    "runtime_exe_sha256": "70a81df40b46c2ebc81bce08b4ab9fa6c6c73a171053d1403bb1ec9470fe90a7",
+    "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+    "quant": "Unsloth UD-IQ4_XS GGUF",
+    "placement_requested": "CUDA+host embedding and PLE RAM 22GB cap, verify actual residency",
+    "context_tokens": 64000,
+    "kv": "INT8",
+    "cuda_graph_environment": "Seppia own runtime default; no llama.cpp graph override",
+    "runtime_flags": [
+      "--device",
+      "0",
+      "--profile",
+      "3090",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "2346",
+      "--model-id",
+      "mac-ai-qwen4",
+      "--ctx",
+      "64000",
+      "--quant",
+      "kv=int8",
+      "--vision",
+      "off",
+      "--vram-budget",
+      "22gb",
+      "--embed-host",
+      "on",
+      "--ple-io",
+      "ram",
+      "--kv-host-budget",
+      "off",
+      "--kv-disk",
+      "off",
+      "--qcache-dir",
+      "<private-qcache>",
+      "--drafter",
+      "dflash2",
+      "--drafter-path",
+      "<verified-draft>",
+      "--draft-tokens",
+      "7",
+      "--default-effort",
+      "low",
+      "--thinking-answer-reserve",
+      "512",
+      "--thinking-loop-guard",
+      "32"
+    ],
+    "artifacts": {
+      "runtime_archive_sha256": "2b9ff10954fd31d3de74a399fa166f511cd0ef6f693129a21553a7bcc617992b",
+      "model_files": [
+        {
+          "name": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+          "size": 20516282464,
+          "sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf?download=true"
+        },
+        {
+          "name": "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+          "size": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf?download=true"
+        },
+        {
+          "name": "DFlash2/config.json",
+          "size": 2072,
+          "sha256": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
+          "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/config.json"
+        },
+        {
+          "name": "DFlash2/model.safetensors",
+          "size": 790326352,
+          "sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+          "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/model.safetensors?download=true"
+        }
+      ],
+      "draft_revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8"
+    },
+    "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+    "hermes_launch": "verified isolated foreground gateway",
+    "route_fingerprint": "3d790777571b0b3ebc3c3625187caa443ee2cd96a5ac592b5c0081498ee291ea",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T11:44:31.505775+00:00",
+    "status": "complete",
+    "score": 15,
+    "wall_s": 97.459,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 3,
+      "write_file": 2,
+      "patch": 1,
+      "terminal": 2
+    },
+    "tool_errors": 1,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "reconcile.py",
+      "test_reconcile.py"
+    ],
+    "input_tokens": 146273,
+    "output_tokens": 20365,
+    "reasoning_tokens": null,
+    "cache_read_tokens": 122290,
+    "usage_collection_error": "OperationalError",
+    "usage_source": "native final event; SQLite read unavailable",
+    "provider_decode_requests": 0,
+    "decode_tok_s": null,
+    "gateway_startup_s": 19.661,
+    "actual_rendered_effort_counts": {},
+    "e2e_tok_s": 208.96,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "coding",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+    "score": 15,
+    "status": "complete",
+    "metrics": {
+      "coding_isolation": "restricted AST and builtins; outer tool process sandbox",
+      "fixture_files": {
+        "example.json": {
+          "sha256": "ff33149c17ff225f9afad70216ab5455217f1f64120f4f001e9247146e856796",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "hidden_tests": []
+    },
+    "checks": [
+      {
+        "max_points": 10,
+        "name": "Parseable reconciliation function",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 75,
+        "name": "Hidden contract cases",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Input immutability",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "max_points": 5,
+        "name": "Independent authored unit tests",
+        "points": 5,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 5396,
+        "file": "reconcile.py",
+        "sha256": "0a856e142ebe84e757d1a2f5c3038115b8fb8fd6323e1fac585e7c8d402ab3e6"
+      },
+      {
+        "bytes": 8752,
+        "file": "test_reconcile.py",
+        "sha256": "cca2f7c0d36269f64002433f8b543475ce85e57ed3e11a3150c28fabe4c37735"
+      }
+    ]
+  }
+}

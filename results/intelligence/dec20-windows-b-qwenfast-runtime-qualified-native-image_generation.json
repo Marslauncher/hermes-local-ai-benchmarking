@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 B",
+  "model": "Qwen4-35B-A3B \u00b7 qwen4_fast packed UD-IQ4_XS",
+  "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+  "runtime": "qwen4_fast v0.4.1 hybrid DFlash2",
+  "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-image_generation",
+      "title": "Native Hermes image generation",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 147.494,
+      "decode_tok_s": 349.997,
+      "evidence": "results/intelligence/dec20-windows-b-qwenfast-runtime-qualified-native-image_generation.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 6,
+    "attempted": 7,
+    "planned": 7,
+    "status": "incomplete_native_acceptance"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-morning-windows-b-qwenfast-runtime-qualified-route.json",
+  "kv": "INT8",
+  "native_suite_reasoning_label": "Low requested; distinct actual renderer proof and per-case telemetry in receipt",
+  "configuration": "Hybrid CUDA experts + host PLE/embedding/codebooks \u00b7 INT8 KV \u00b7 DFlash2",
+  "native_receipt": {
+    "model_id": "qwen4-fast",
+    "category": "image_generation",
+    "host": "Windows 3090 B",
+    "runtime": "qwen4_fast v0.4.1 hybrid DFlash2",
+    "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+    "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+    "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+    "quant": "packed UD-IQ4_XS",
+    "placement": "CUDA experts + host PLE/embedding/codebooks",
+    "kv": "INT8",
+    "context_tokens": 64000,
+    "artifacts": {
+      "target_sha256": "a2d33a36cbafb7a7fc976e791622df6212c0ec713a7e38b07f48347726998633",
+      "target_bytes": 20583333184,
+      "ple_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+      "ple_bytes": 11520258240,
+      "draft_sha256": "315ed661c82d1be9ca05885bb631689ac075f2e732137939a26d355168d4d208",
+      "draft_bytes": 421546496,
+      "runtime_executable_sha256": "f36181f77a782c1fddacaa177723b43a243e850269f8c0105814cf14f3b63d98",
+      "bridge_sha256": "de92cf9c2ef988b1737b78c0f0f2849824665932bf694d901c73e2ab0ae7a3fc",
+      "tokenizer_sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e"
+    },
+    "runtime_flags": [
+      "hybrid",
+      "--kv",
+      "int8",
+      "--max-seq",
+      "64000",
+      "--prefix-cache-slots",
+      "4",
+      "--ple-io",
+      "ram",
+      "--vram-reserve-mb",
+      "768",
+      "--thinking-budget",
+      "0",
+      "--allow-sampling"
+    ],
+    "runtime_exe_sha256": "f36181f77a782c1fddacaa177723b43a243e850269f8c0105814cf14f3b63d98",
+    "cuda_graph_environment": "qwen4_fast native engine; llama.cpp graph setting not applicable",
+    "hermes_launch": "verified isolated foreground gateway",
+    "route_fingerprint": "d6601a45d125d6f1cbd70d9f39f954b6cbda1ae6b594ccc747e5abb21ba71e5e",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T11:06:15.889282+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 147.494,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "tool_search": 1,
+      "terminal": 9,
+      "read_file": 1,
+      "write_file": 4
+    },
+    "tool_errors": 3,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "artwork.svg",
+      "image-backend.json"
+    ],
+    "input_tokens": 467960,
+    "output_tokens": 33032,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 0,
+    "api_call_count": 14,
+    "provider_decode_requests": 14,
+    "decode_tok_s": 349.997,
+    "gateway_startup_s": 18.05,
+    "actual_rendered_effort_counts": {},
+    "e2e_tok_s": 223.955,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "image_generation",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "image_modality": "SVG vector generation",
+      "native_raster": {
+        "backend": null,
+        "included_in_shared_score": false,
+        "status": "unavailable_or_unsupported"
+      }
+    },
+    "checks": [
+      {
+        "max_points": 15,
+        "name": "Valid standalone safe SVG",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Correct illustration canvas",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 25,
+        "name": "All required conceptual groups contain shapes",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Visible title and station branding",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Monitoring labels and markers",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 5,
+        "name": "Meaningful accessible title and description",
+        "points": 5,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Palette and illustration complexity",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Image rendered with usable coverage and visual variation",
+        "points": 15,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 9713,
+        "file": "artwork.svg",
+        "sha256": "021df376a62f5265021f97cebfed93718830c9046fa57e049c2a112f68258853"
+      },
+      {
+        "bytes": 103084,
+        "file": "artwork-preview.png",
+        "sha256": "782d485fd3deeecfb6afe8a49741ffd8057d1ebd500408240755c4e7779a0081"
+      }
+    ]
+  },
+  "test_artifact_type": "SVG vector illustration requested"
+}

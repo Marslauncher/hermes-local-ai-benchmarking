@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL",
+  "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "runtime": "llama.cpp b13535 CUDA12.4",
+  "runtime_revision": "7e99755453eb8bde3054c969bc737ae8c5433268",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low (actual rendered)",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-websearch",
+      "title": "Native Hermes websearch",
+      "category": "factual",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 125.513,
+      "decode_tok_s": 101.25,
+      "evidence": "results/intelligence/dec20-windows-a-stock-b13535-native-websearch.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 7,
+    "attempted": 7,
+    "planned": 7,
+    "status": "complete"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-morning-windows-a-stock-b13535-route.json",
+  "kv": "Q4_0",
+  "native_suite_reasoning_label": "Low requested; distinct actual renderer proof and per-case telemetry in receipt",
+  "configuration": "Graph defaults \u00b7 Q4_0 KV \u00b7 verified full CUDA target and token/PLE tensors \u00b7 no draft",
+  "native_receipt": {
+    "model_id": "stock-control",
+    "category": "websearch",
+    "host": "Windows 3090 A",
+    "runtime": "llama.cpp b13535 CUDA12.4",
+    "runtime_revision": "7e99755453eb8bde3054c969bc737ae8c5433268",
+    "runtime_exe_sha256": "88d1b1b35d94f4d8ba0fef75a89008e46106d01d745ca510f5b9033c7e2d97d2",
+    "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low (actual rendered)",
+    "artifacts": {
+      "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "weights_bytes": 21424199264
+    },
+    "runtime_flags": [
+      "-ngl",
+      "99",
+      "-ot",
+      "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16",
+      "-lv",
+      "5",
+      "--reasoning-effort",
+      "low"
+    ],
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+    "hermes_launch": "verified isolated foreground gateway",
+    "route_fingerprint": "c4cd93395a7ab342a00d157c209139e4b0c3ce026cf0dfe3184e38c18dfe2210",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T10:21:05.036678+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 125.513,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "terminal": 11,
+      "read_file": 2,
+      "write_file": 3
+    },
+    "tool_errors": 1,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "report.json",
+      "search-events.jsonl"
+    ],
+    "input_tokens": 15077,
+    "output_tokens": 8119,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 186199,
+    "api_call_count": 14,
+    "provider_decode_requests": 14,
+    "decode_tok_s": 101.25,
+    "gateway_startup_s": 15.697,
+    "actual_rendered_effort_counts": {
+      "low": 14
+    },
+    "e2e_tok_s": 64.687,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "websearch",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "fallback_sources": [],
+      "fetched_sources": [
+        "RFC5861",
+        "RFC6585",
+        "RFC9110",
+        "RFC9111"
+      ],
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+          "state": "verified"
+        },
+        "search_tool.py": {
+          "sha256": "c6922e280f496eff4c2d0a0feef9b34ca9d0a9c038b9489b39ce9e7311a32307",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "live_required_source_count": 3,
+      "live_sources": [
+        "RFC5861",
+        "RFC6585",
+        "RFC9110",
+        "RFC9111"
+      ],
+      "search_calls": 4
+    },
+    "checks": [
+      {
+        "max_points": 10,
+        "name": "Actual search tool use",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Required authoritative sources retrieved",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 12,
+        "name": "Both Retry-After forms",
+        "points": 12,
+        "verified": true
+      },
+      {
+        "max_points": 12,
+        "name": "429 meaning and cache handling",
+        "points": 12,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "503 Retry-After allowed",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Stale-if-error duration",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Retry time calculation",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Correct primary-source citations",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 5,
+        "name": "Bounded and jittered retry policy",
+        "points": 5,
+        "verified": true
+      },
+      {
+        "max_points": 5,
+        "name": "Retrieval scope honestly labeled",
+        "points": 5,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 2732,
+        "file": "report.json",
+        "sha256": "ea9c52c7a4684af70921ebbaa746d30003734cb49bb65d83e87ed3a5aa546e9b"
+      },
+      {
+        "bytes": 989,
+        "file": "search-events.jsonl",
+        "sha256": "40f70ee406168c59b6315e4d24027f5ae061f3c74f8080cf81eaaff508fa606c"
+      }
+    ]
+  }
+}

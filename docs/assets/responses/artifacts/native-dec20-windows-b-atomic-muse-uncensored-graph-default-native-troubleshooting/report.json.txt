@@ -1,0 +1,48 @@
+{
+  "primary_cause": "GPU admission memory shortage: packed checkpoint needs 22418 MiB plus 768 MiB reserve, but only 6950 MiB free while nightly VM worker is resident",
+  "cause_code": "admission_memory",
+  "stage": "preflight",
+  "evidence": [
+    {
+      "reference": "2026-10-09T08:01:02Z [ADM-17]",
+      "explanation": "Admission required=22418MiB, available=6950MiB, reserve=768MiB: insufficient GPU memory. Required total 22418+768=23186 MiB, a deficit of 16236 MiB against 6950 MiB free."
+    },
+    {
+      "reference": "2026-10-09T08:01:03Z [ADM-18] and connections.csv 08:01:03 decoder_request=not_started",
+      "explanation": "Admission denied before first token and no decoder request started, placing failure in preflight/admission, not generation or tools."
+    },
+    {
+      "reference": "2026-10-09T08:00:00Z [SCHED-42] and 2026-10-09T08:03:09Z [SCHED-44]",
+      "explanation": "Nightly VM worker began with free VRAM=7050MiB; gracefully saving its state is estimated to recover 16500MiB. 6950+16500=23450 MiB would exceed the 23186 MiB threshold by 264 MiB, identifying the VM as the competing workload."
+    },
+    {
+      "reference": "2026-10-09T08:00:13Z [NET-2] and 2026-10-09T08:00:14Z [TLS-4]",
+      "explanation": "DNS resolve succeeded (RTT=2ms) and TLS connection was accepted with certificate valid for 72d, ruling out dns_failure and tls_expiry."
+    },
+    {
+      "reference": "2026-10-09T08:01:54Z [THERM-5] and 2026-10-09T08:02:50Z [TOOL-7]",
+      "explanation": "GPU temp 34C, utilization 1%, driver health OK with no hardware faults rules out gpu_driver; tool calls = 0 because no decoder request ever started, not a tool_loop."
+    },
+    {
+      "reference": "2026-10-09T08:03:50Z [ALT-2] and environment.json production_previous_route_need_mib=5120",
+      "explanation": "Safe alternative validated: previous route needs only 5120 MiB free (6950 MiB currently free, surplus 1830 MiB), 16K context, 3/3 recall and tools gate, so it can stay available without changing network/firewall settings."
+    }
+  ],
+  "red_herring": "CLIENT-9 at 08:01:08 gateway 'network timeout' (retry 1/3) - generic error mapping only; DNS/TLS succeeded and decoder had not started",
+  "mitigation": [
+    "Keep production on the validated previous route (ALT-2) immediately: it needs only 5120 MiB free, fits the current 6950 MiB free, and requires no network/firewall, DNS, driver, or VM changes.",
+    "Acknowledge the maintenance window and gracefully save the nightly VM worker state via the approved control only (SCHED-44); do not force-kill it.",
+    "Confirm GPU free VRAM reaches at least 23186 MiB (22418 MiB checkpoint/KV + 768 MiB reserve) after the VM save - expected about 23450 MiB if 16500 MiB is recovered.",
+    "In isolation, retry admission of the packed checkpoint only after the threshold is met; require admission success before first token.",
+    "Restore the VM worker from its saved state after the isolated admission/generation test passes."
+  ],
+  "verification": [
+    "Free VRAM >= 23186 MiB (22418 + 768 reserve) before retrying admission; after VM save expect >= 23450 MiB.",
+    "Admission ADM succeeds and a decoder request starts, with first token generated (not not_started).",
+    "DNS resolve succeeds and TLS certificate remains valid (72d at 08:00:14Z) - unchanged, no network/firewall changes made.",
+    "On the previous route: 16K (16384) context works, recall gate 3/3, and tool calls > 0 for a rollout request.",
+    "GPU temp/utilization and driver health remain normal (baseline 34C, no hardware faults) and prior route remains healthy (SCHED-43)."
+  ],
+  "rollback": "Restore the saved VM state and return production to the previous route (ALT-2, 5120 MiB, 16K context); if isolated admission still fails below 23186 MiB free, leave the packed checkpoint unadmitted and keep the previous route in production.",
+  "avoidance": "Do not retry the packed checkpoint while the VM worker is resident, do not alter firewall, DNS or GPU driver settings, and do not force-kill the VM - use only graceful save via approved control and restore it after the isolated test."
+}

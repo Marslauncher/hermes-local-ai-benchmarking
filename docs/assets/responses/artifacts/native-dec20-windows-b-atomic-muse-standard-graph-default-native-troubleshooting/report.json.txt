@@ -1,0 +1,57 @@
+{
+  "primary_cause": "Admission denied in preflight: candidate checkpoint needs 22418 MiB plus 768 MiB reserve (23186 MiB) but only 6950 MiB was free because the nightly VM worker was holding GPU memory.",
+  "cause_code": "admission_memory",
+  "stage": "preflight",
+  "evidence": [
+    {
+      "reference": "incident.log 2026-10-09T08:01:02Z [ADM-17] and environment.json",
+      "explanation": "Admission required 22418 MiB with 6950 MiB available and a 768 MiB reserve: shortfall is 23186-6950=16236 MiB. The model fits the 24576 MiB GPU in total (23186 MiB needed), so this is a free-memory admission failure, not an oversized model."
+    },
+    {
+      "reference": "incident.log 2026-10-09T08:01:03Z [ADM-18]; connections.csv 08:01:03 decoder_request=not_started",
+      "explanation": "Admission was denied before the first token and no decoder request started, placing the failure in preflight/admission rather than generation or tools."
+    },
+    {
+      "reference": "incident.log 2026-10-09T08:00:00Z [SCHED-42]",
+      "explanation": "The nightly VM worker began at 08:00:00 with only 7050 MiB free, leaving the GPU occupied when the rollout was admitted one minute later."
+    },
+    {
+      "reference": "incident.log 2026-10-09T08:03:09Z [SCHED-44]",
+      "explanation": "The VM state can be gracefully saved with an estimated 16500 MiB GPU recovery: 6950+16500=23450 MiB, only 264 MiB above the 23186 MiB requirement. Actual free memory must be re-measured, not assumed from the estimate."
+    },
+    {
+      "reference": "incident.log 2026-10-09T08:00:13Z [NET-2], 08:00:14Z [TLS-4]; connections.csv 08:00:13 DNS=success, 08:00:14 TLS=success",
+      "explanation": "DNS resolved in 2 ms and TLS was accepted with 72 days remaining, so network, DNS, and TLS were healthy before admission failed."
+    },
+    {
+      "reference": "incident.log 2026-10-09T08:01:54Z [THERM-5] and 08:02:08Z [SCHED-43]",
+      "explanation": "GPU temperature was 34C, utilisation 1%, driver health OK with no hardware faults, and the prior route was still healthy, ruling out a GPU/driver failure."
+    },
+    {
+      "reference": "incident.log 2026-10-09T08:02:50Z [TOOL-7]; connections.csv 08:02:50 tool_calls=0",
+      "explanation": "No tool calls occurred because no decoder request ever started; this is a consequence of the admission denial, not a tool loop."
+    },
+    {
+      "reference": "incident.log 2026-10-09T08:03:50Z [ALT-2] and environment.json production_previous_route_*",
+      "explanation": "A validated safe alternative exists: the previous route needs only 5120 MiB (current free 6950 MiB leaves 1830 MiB margin), with 16384-token context and a 3/3 recall and tools gate passed."
+    }
+  ],
+  "red_herring": "The client 'network timeout' at 2026-10-09T08:01:08Z [CLIENT-9] is only a generic error mapping for retries 1/3 and 2/3; DNS and TLS had already succeeded and the request never reached generation.",
+  "mitigation": [
+    "Keep production on the previous validated route as the safe alternative: it needs 5120 MiB, fits the current 6950 MiB free, uses 16384-token context, and passed 3/3 recall and tools gates. Make no firewall, DNS, driver, or network changes.",
+    "Acknowledge the maintenance window and, only via the approved graceful control, save the nightly VM worker state (per [SCHED-44] and environment.json policy); do not kill the VM abruptly.",
+    "Re-measure actual free VRAM after the save. Proceed only if free VRAM is at least 23186 MiB (22418 MiB candidate plus 768 MiB reserve). If it is below 23186 MiB, abort the candidate admission and keep the previous route.",
+    "Re-run admission for the candidate checkpoint in preflight and require an explicit admission-accepted result before starting any decoder request.",
+    "Run the candidate only as an isolated test first, with the previous route still available, then promote it only after the verification steps pass."
+  ],
+  "verification": [
+    "Confirm free VRAM >= 23186 MiB (22418 + 768 reserve) after the VM save; the [SCHED-44] estimate gives 23450 MiB, a margin of only 264 MiB, so use the measured value.",
+    "Confirm admission accepted and a decoder request starts, with first-token generation succeeding (not 'not_started').",
+    "Confirm DNS success and TLS success again (certificate still valid, e.g. >= 72 days as at 08:00:14Z) and that no firewall or network setting was changed.",
+    "Confirm the candidate passes the same gates as the previous route: 16384-token context, 3/3 recall, and tool calls functioning (not 0 for a live request).",
+    "Confirm GPU health: temperature and utilisation in normal range and driver health OK, with no hardware faults, as at 08:01:54Z [THERM-5].",
+    "Confirm the previous route remains healthy while testing, and that retries no longer surface the misleading generic 'network timeout' for an admission failure."
+  ],
+  "rollback": "If admission, first-token generation, or the 3/3 recall/tools gates fail, or measured free VRAM is below 23186 MiB, stop the candidate, return production to the previous validated 5120 MiB route, and restore the nightly VM worker from its gracefully saved state via the approved control. Do not retry admission until free VRAM again meets 23186 MiB.",
+  "avoidance": "Add a preflight admission check that requires free VRAM >= candidate requirement + 768 MiB reserve before rollout and blocks with the specific admission error (not a generic 'network timeout'); schedule the nightly VM worker outside rollout windows or reserve its 16500 MiB, and keep the previous validated route warm as the fallback."
+}

@@ -1,0 +1,75 @@
+import copy
+import json
+import unittest
+
+from reconcile import reconcile
+
+
+class TestReconcile(unittest.TestCase):
+    def test_example(self):
+        with open("example.json", encoding="utf-8") as f:
+            data = json.load(f)
+        self.assertEqual(reconcile(data["initial"], data["events"]), data["expected"])
+
+    def test_duplicate_after_rejection_and_invalid_before_dedup(self):
+        # "a" earliest (ts=1) is rejected for negative stock; the later
+        # "a" (ts=2) is a duplicate and must not be reconsidered.
+        # The invalid "a" row counts as invalid, not as a duplicate.
+        result = reconcile(
+            {"A": 1},
+            [
+                {"id": "a", "ts": 2, "sku": "A", "delta": 5},
+                {"id": "a", "ts": 1, "sku": "A", "delta": -5},
+                {"id": "a", "ts": 0, "sku": "A", "delta": 0},
+                {"id": "b", "ts": 3, "sku": "C", "delta": -1},
+            ],
+        )
+        self.assertEqual(
+            result,
+            {
+                "stock": {"A": 1},
+                "applied": [],
+                "rejected": ["a", "b"],
+                "duplicate_count": 1,
+                "invalid_count": 1,
+            },
+        )
+
+    def test_zero_preserved_unseen_rejection_and_input_immutability(self):
+        initial = {"A": 2, "Z": 0}
+        events = [
+            {"id": "x", "ts": 1, "sku": "A", "delta": -2, "extra": True},
+            {"id": "y", "ts": 2, "sku": "NEW", "delta": -1},
+            {"id": "z", "ts": 3, "sku": "NEW", "delta": 4},
+            {"id": "bad1", "ts": True, "sku": "A", "delta": 1},
+            {"id": "bad2", "ts": 4, "sku": "A", "delta": False},
+            {"id": "", "ts": 5, "sku": "A", "delta": 1},
+            "not-a-mapping",
+        ]
+        initial_copy = copy.deepcopy(initial)
+        events_copy = copy.deepcopy(events)
+        result = reconcile(initial, events)
+        self.assertEqual(result["stock"], {"A": 0, "Z": 0, "NEW": 4})
+        self.assertEqual(result["applied"], ["x", "z"])
+        self.assertEqual(result["rejected"], ["y"])
+        self.assertEqual(result["invalid_count"], 4)
+        self.assertEqual(initial, initial_copy)
+        self.assertEqual(events, events_copy)
+
+    def test_identical_ts_id_tie_broken_by_input_order(self):
+        # Same (ts, id): first in input wins even though second would apply.
+        result = reconcile(
+            {"A": 1},
+            [
+                {"id": "d", "ts": 1, "sku": "A", "delta": -5},
+                {"id": "d", "ts": 1, "sku": "A", "delta": 1},
+            ],
+        )
+        self.assertEqual(result["applied"], [])
+        self.assertEqual(result["rejected"], ["d"])
+        self.assertEqual(result["duplicate_count"], 1)
+        self.assertEqual(result["stock"], {"A": 1})
+
+
+if __name__ == "__main__":
+    unittest.main()

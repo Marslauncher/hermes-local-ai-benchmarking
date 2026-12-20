@@ -1,0 +1,83 @@
+"""Reconciliation of out-of-order, possibly duplicated inventory events."""
+
+from collections.abc import Mapping
+
+
+def _is_int(value):
+    # bool is a subclass of int; type(...) is int excludes booleans.
+    return type(value) is int
+
+
+def _is_valid_event(event):
+    if not isinstance(event, Mapping):
+        return False
+    if "id" not in event or "ts" not in event or "sku" not in event or "delta" not in event:
+        return False
+    if not isinstance(event["id"], str) or not event["id"]:
+        return False
+    if not isinstance(event["sku"], str) or not event["sku"]:
+        return False
+    if not _is_int(event["ts"]) or event["ts"] < 0:
+        return False
+    if not _is_int(event["delta"]) or event["delta"] == 0:
+        return False
+    return True
+
+
+def reconcile(initial, events):
+    # Copy initial stock; never mutate the caller's mapping.
+    stock = dict(initial) if isinstance(initial, Mapping) else {}
+
+    valid = []  # (ts, id, original_index, event)
+    invalid_count = 0
+
+    for index, event in enumerate(events):
+        if _is_valid_event(event):
+            valid.append((event["ts"], event["id"], index, event))
+        else:
+            invalid_count += 1
+
+    # duplicate_count: extra valid occurrences beyond the first per id.
+    seen_ids = set()
+    duplicate_count = 0
+    for _, event_id, _, _ in valid:
+        if event_id in seen_ids:
+            duplicate_count += 1
+        else:
+            seen_ids.add(event_id)
+
+    # Ascending (ts, id). Python's sort is stable, so identical
+    # (ts, id) entries retain original input order.
+    valid.sort(key=lambda item: (item[0], item[1]))
+
+    # Deduplicate: keep only the earliest entry per id (in sorted order).
+    # This happens before negative-stock rejection, so a later duplicate
+    # is never reconsidered even if the earliest entry was rejected.
+    winners = []
+    seen = set()
+    for item in valid:
+        if item[1] not in seen:
+            seen.add(item[1])
+            winners.append(item)
+
+    applied = []
+    rejected = []
+    for _, event_id, _, event in winners:
+        sku = event["sku"]
+        current = stock.get(sku, 0)
+        new_value = current + event["delta"]
+        if new_value < 0:
+            rejected.append(event_id)
+            # Do not add an unseen SKU to stock on rejection;
+            # existing SKUs keep their prior value untouched.
+        else:
+            stock[sku] = new_value
+            applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

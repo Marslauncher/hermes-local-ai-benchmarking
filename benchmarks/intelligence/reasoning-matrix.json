@@ -2053,15 +2053,609 @@
           "evidence": "results/architecture-sweep/dec20-morning-mac-b-lfm25-mlx-lifecycle.json"
         }
       }
+    },
+    {
+      "id": "win-a-xylolabs-stock-unsloth-b13171-cuda-deps",
+      "model_id": "qwen4-xylolabs-24gb-vram",
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-FULL",
+      "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "runtime": "Unsloth b13171 mix CUDA12 portable + verified CUDA12.4 dependencies",
+      "runtime_revision": "247713b8dbb01733fbb512447fa05490b6b56aa3",
+      "context_tokens": 64000,
+      "state": "current",
+      "configuration": "Graph defaults · Q4_0 KV · verified full CUDA target and token/PLE tensors · no draft · isolated verified CUDA12.4 dependencies",
+      "admission": "Exact recovery route completed supported levels and native attempts; independent qualification/promotion remains pending.",
+      "evidence": [
+        "results/architecture-sweep/dec20-continuation-windows-a-unsloth-cuda-deps-runtime-recovery-route.json",
+        "results/architecture-sweep/dec20-continuation-windows-a-unsloth-runtime-qualified-initial-route.json",
+        "results/architecture-sweep/dec20-continuation-windows-a-stage-unsloth-cuda-dependencies.json",
+        "results/architecture-sweep/dec20-continuation-windows-a-unsloth-runtime-qualified-initial-route.json",
+        "results/architecture-sweep/dec20-continuation-windows-a-stage-unsloth-cuda-dependencies.json",
+        "results/architecture-sweep/dec20-continuation-windows-a-unsloth-cuda-deps-runtime-recovery-restoration.json"
+      ],
+      "artifacts": {
+        "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+        "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+        "weights_bytes": 21424199264,
+        "cuda_dependencies": {
+          "archive_sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+          "files": [
+            {
+              "name": "cublas64_12.dll",
+              "bytes": 100033536,
+              "sha256": "e40202fe4223c1cd2d2dce7beec59e1ed61c7801bd827309183be9b50e358f4c"
+            },
+            {
+              "name": "cublasLt64_12.dll",
+              "bytes": 473551360,
+              "sha256": "2a896460bef60ed57ef32b0875812f355a6984e671d638bb632f5e8c1d7a831f"
+            },
+            {
+              "name": "cudart64_12.dll",
+              "bytes": 553984,
+              "sha256": "d28e42265da7462162a54da6b7a99ea4fa2caf8139d862bb500db875d0b32dfc"
+            }
+          ]
+        }
+      },
+      "levels": {
+        "off": {
+          "status": "measured",
+          "reason": "Exact Off renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 38,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 27,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 135.48693635108745,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 5,
+          "at_output_cap_cases": 5,
+          "receipt": "results/intelligence/reasoning-win-a-xylolabs-stock-unsloth-b13171-cuda-deps-off.json",
+          "completed_utc": "2026-12-20T13:45:02.200801+00:00"
+        },
+        "low": {
+          "status": "measured",
+          "reason": "Exact Low renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 45,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 39,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 136.73621401529962,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 5,
+          "at_output_cap_cases": 5,
+          "receipt": "results/intelligence/reasoning-win-a-xylolabs-stock-unsloth-b13171-cuda-deps-low.json",
+          "completed_utc": "2026-12-20T13:47:00.032084+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Independent Medium renderer rejected HTTP400 top-level/both and HTTP500 kwargs.",
+          "evidence": "results/architecture-sweep/dec20-continuation-windows-a-unsloth-cuda-deps-runtime-recovery-route.json"
+        },
+        "high": {
+          "status": "measured",
+          "reason": "Exact High renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 41,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 30,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 136.13213735561507,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 8,
+          "at_output_cap_cases": 8,
+          "receipt": "results/intelligence/reasoning-win-a-xylolabs-stock-unsloth-b13171-cuda-deps-high.json",
+          "completed_utc": "2026-12-20T13:49:55.505199+00:00"
+        }
+      }
+    },
+    {
+      "id": "win-a-xylolabs-stock-llamampere-v0912-qsa-fallback",
+      "model_id": "qwen4-xylolabs-24gb-vram",
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-FULL",
+      "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "runtime": "llamAmpere v0.9.1.2 CUDA12 QSA SET_ROWS fallback",
+      "runtime_revision": "b28b4a0899f229143f2957a57367c45b089c4b55",
+      "context_tokens": 64000,
+      "state": "current",
+      "configuration": "Graph defaults · Q4_0 KV · QSA pool-update fallback LLAMA_QSA_POOL_UPDATE=0 · CPU-mapped expert source + CUDA0 8701.21MiB · no draft",
+      "admission": "Exact recovery route completed supported levels and native attempts; independent qualification/promotion remains pending.",
+      "evidence": [
+        "results/architecture-sweep/dec20-continuation-windows-a-llamampere-qsa-fallback-runtime-recovery-route.json",
+        "results/architecture-sweep/dec20-continuation-windows-a-llamampere-runtime-qualified-initial-route.json",
+        "results/architecture-sweep/dec20-continuation-windows-a-llamampere-runtime-qualified-initial-route.json",
+        "results/architecture-sweep/dec20-continuation-windows-a-llamampere-qsa-fallback-runtime-recovery-restoration.json"
+      ],
+      "artifacts": {
+        "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+        "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+        "weights_bytes": 21424199264,
+        "runtime_environment": {
+          "LLAMA_QSA_POOL_UPDATE": "0",
+          "source": "https://github.com/JakeATX/llamAmpere/blob/b28b4a0899f229143f2957a57367c45b089c4b55/src/models/qwen4exp.cpp#L3063"
+        }
+      },
+      "levels": {
+        "off": {
+          "status": "measured",
+          "reason": "Exact Off renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 40,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 29,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 108.81007572246409,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 6,
+          "at_output_cap_cases": 6,
+          "receipt": "results/intelligence/reasoning-win-a-xylolabs-stock-llamampere-v0912-qsa-fallback-off.json",
+          "completed_utc": "2026-12-20T14:18:41.242114+00:00"
+        },
+        "low": {
+          "status": "measured",
+          "reason": "Exact Low renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 45,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 36,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 109.48554790746775,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-win-a-xylolabs-stock-llamampere-v0912-qsa-fallback-low.json",
+          "completed_utc": "2026-12-20T14:22:45.740522+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Actual Medium renderer produces High in each wire path; independent Medium unsupported.",
+          "evidence": "results/architecture-sweep/dec20-continuation-windows-a-llamampere-qsa-fallback-runtime-recovery-route.json"
+        },
+        "high": {
+          "status": "measured",
+          "reason": "Exact High renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 42,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 31,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 110.70305837417399,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 3,
+          "at_output_cap_cases": 3,
+          "receipt": "results/intelligence/reasoning-win-a-xylolabs-stock-llamampere-v0912-qsa-fallback-high.json",
+          "completed_utc": "2026-12-20T14:28:01.814521+00:00"
+        }
+      }
+    },
+    {
+      "id": "win-a-xylolabs-stock-llama-b13547-graphs",
+      "model_id": "qwen4-xylolabs-24gb-vram",
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-FULL",
+      "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "runtime": "llama.cpp b13547 CUDA12.4",
+      "runtime_revision": "f8de65784b4bce0bf7e1782e15daa7f7e19c11aa",
+      "context_tokens": 64000,
+      "state": "current",
+      "configuration": "Graph defaults · Q4_0 KV · verified full CUDA target and token/PLE tensors · no draft",
+      "admission": "Exact recovery route completed supported levels and native attempts; independent qualification/promotion remains pending.",
+      "evidence": [
+        "results/architecture-sweep/dec20-continuation-windows-a-llama-b13547-runtime-recovery-route.json",
+        "results/architecture-sweep/dec20-continuation-windows-a-llama-b13547-runtime-recovery-restoration.json"
+      ],
+      "artifacts": {
+        "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+        "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+        "weights_bytes": 21424199264
+      },
+      "levels": {
+        "off": {
+          "status": "measured",
+          "reason": "Exact Off renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 38,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 24,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 104.1726180033859,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-win-a-xylolabs-stock-llama-b13547-graphs-off.json",
+          "completed_utc": "2026-12-20T15:05:12.317308+00:00"
+        },
+        "low": {
+          "status": "measured",
+          "reason": "Exact Low renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 44,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 37,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 103.8944295803501,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 5,
+          "at_output_cap_cases": 5,
+          "receipt": "results/intelligence/reasoning-win-a-xylolabs-stock-llama-b13547-graphs-low.json",
+          "completed_utc": "2026-12-20T15:07:53.131060+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Independent Medium renderer rejected HTTP400 top-level/both and HTTP500 kwargs.",
+          "evidence": "results/architecture-sweep/dec20-continuation-windows-a-llama-b13547-runtime-recovery-route.json"
+        },
+        "high": {
+          "status": "measured",
+          "reason": "Exact High renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 42,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 27,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 104.58041329655569,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 9,
+          "at_output_cap_cases": 9,
+          "receipt": "results/intelligence/reasoning-win-a-xylolabs-stock-llama-b13547-graphs-high.json",
+          "completed_utc": "2026-12-20T15:11:39.970698+00:00"
+        }
+      }
+    },
+    {
+      "id": "win-b-xylolabs-stock-unsloth-b13171-cuda-deps",
+      "model_id": "qwen4-xylolabs-24gb-vram",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-FULL",
+      "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "runtime": "Unsloth b13171 mix CUDA12 portable + verified CUDA12.4 dependencies",
+      "runtime_revision": "247713b8dbb01733fbb512447fa05490b6b56aa3",
+      "context_tokens": 64000,
+      "state": "current",
+      "configuration": "Graph defaults · Q4_0 KV · verified full CUDA target and token/PLE tensors · no draft · isolated verified CUDA12.4 dependencies",
+      "admission": "Exact recovery route completed supported levels and native attempts; independent qualification/promotion remains pending.",
+      "evidence": [
+        "results/architecture-sweep/dec20-continuation-windows-b-unsloth-cuda-deps-runtime-recovery-route.json",
+        "results/architecture-sweep/dec20-continuation-windows-b-unsloth-runtime-qualified-initial-route.json",
+        "results/architecture-sweep/dec20-continuation-windows-b-stage-unsloth-cuda-dependencies.json",
+        "results/architecture-sweep/dec20-continuation-windows-b-unsloth-runtime-qualified-initial-route.json",
+        "results/architecture-sweep/dec20-continuation-windows-b-stage-unsloth-cuda-dependencies.json",
+        "results/architecture-sweep/dec20-continuation-windows-b-unsloth-cuda-deps-runtime-recovery-restoration.json"
+      ],
+      "artifacts": {
+        "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+        "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+        "weights_bytes": 21424199264,
+        "cuda_dependencies": {
+          "archive_sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+          "files": [
+            {
+              "name": "cublas64_12.dll",
+              "bytes": 100033536,
+              "sha256": "e40202fe4223c1cd2d2dce7beec59e1ed61c7801bd827309183be9b50e358f4c"
+            },
+            {
+              "name": "cublasLt64_12.dll",
+              "bytes": 473551360,
+              "sha256": "2a896460bef60ed57ef32b0875812f355a6984e671d638bb632f5e8c1d7a831f"
+            },
+            {
+              "name": "cudart64_12.dll",
+              "bytes": 553984,
+              "sha256": "d28e42265da7462162a54da6b7a99ea4fa2caf8139d862bb500db875d0b32dfc"
+            }
+          ]
+        }
+      },
+      "levels": {
+        "off": {
+          "status": "measured",
+          "reason": "Exact Off renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 38,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 27,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 135.69245776155185,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 5,
+          "at_output_cap_cases": 5,
+          "receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-unsloth-b13171-cuda-deps-off.json",
+          "completed_utc": "2026-12-20T13:43:53.714419+00:00"
+        },
+        "low": {
+          "status": "measured",
+          "reason": "Exact Low renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 45,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 39,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 136.5031403616331,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 5,
+          "at_output_cap_cases": 5,
+          "receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-unsloth-b13171-cuda-deps-low.json",
+          "completed_utc": "2026-12-20T13:45:55.054281+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Independent Medium renderer rejected HTTP400 top-level/both and HTTP500 kwargs.",
+          "evidence": "results/architecture-sweep/dec20-continuation-windows-b-unsloth-cuda-deps-runtime-recovery-route.json"
+        },
+        "high": {
+          "status": "measured",
+          "reason": "Exact High renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 41,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 30,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 135.78877492718402,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 8,
+          "at_output_cap_cases": 8,
+          "receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-unsloth-b13171-cuda-deps-high.json",
+          "completed_utc": "2026-12-20T13:48:54.350255+00:00"
+        }
+      }
+    },
+    {
+      "id": "win-b-xylolabs-stock-llamampere-v0912-qsa-fallback",
+      "model_id": "qwen4-xylolabs-24gb-vram",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-FULL",
+      "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "runtime": "llamAmpere v0.9.1.2 CUDA12 QSA SET_ROWS fallback",
+      "runtime_revision": "b28b4a0899f229143f2957a57367c45b089c4b55",
+      "context_tokens": 64000,
+      "state": "current",
+      "configuration": "Graph defaults · Q4_0 KV · QSA pool-update fallback LLAMA_QSA_POOL_UPDATE=0 · CPU-mapped expert source + CUDA0 8701.21MiB · no draft",
+      "admission": "Exact recovery route completed supported levels and native attempts; independent qualification/promotion remains pending.",
+      "evidence": [
+        "results/architecture-sweep/dec20-continuation-windows-b-llamampere-qsa-fallback-runtime-recovery-route.json",
+        "results/architecture-sweep/dec20-continuation-windows-b-llamampere-runtime-qualified-initial-route.json",
+        "results/architecture-sweep/dec20-continuation-windows-b-llamampere-runtime-qualified-initial-route.json",
+        "results/architecture-sweep/dec20-continuation-windows-b-llamampere-qsa-fallback-runtime-recovery-restoration.json"
+      ],
+      "artifacts": {
+        "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+        "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+        "weights_bytes": 21424199264,
+        "runtime_environment": {
+          "LLAMA_QSA_POOL_UPDATE": "0",
+          "source": "https://github.com/JakeATX/llamAmpere/blob/b28b4a0899f229143f2957a57367c45b089c4b55/src/models/qwen4exp.cpp#L3063"
+        }
+      },
+      "levels": {
+        "off": {
+          "status": "measured",
+          "reason": "Exact Off renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 40,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 29,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 106.58324297131568,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 6,
+          "at_output_cap_cases": 6,
+          "receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-llamampere-v0912-qsa-fallback-off.json",
+          "completed_utc": "2026-12-20T14:11:42.370221+00:00"
+        },
+        "low": {
+          "status": "measured",
+          "reason": "Exact Low renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 45,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 36,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 106.08966231019836,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-llamampere-v0912-qsa-fallback-low.json",
+          "completed_utc": "2026-12-20T14:15:11.431938+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Actual Medium renderer produces High in each wire path; independent Medium unsupported.",
+          "evidence": "results/architecture-sweep/dec20-continuation-windows-b-llamampere-qsa-fallback-runtime-recovery-route.json"
+        },
+        "high": {
+          "status": "measured",
+          "reason": "Exact High renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 42,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 31,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 109.75146570931669,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 3,
+          "at_output_cap_cases": 3,
+          "receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-llamampere-v0912-qsa-fallback-high.json",
+          "completed_utc": "2026-12-20T14:19:22.989477+00:00"
+        }
+      }
+    },
+    {
+      "id": "win-b-xylolabs-stock-llama-b13547-graphs",
+      "model_id": "qwen4-xylolabs-24gb-vram",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-FULL",
+      "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "runtime": "llama.cpp b13547 CUDA12.4",
+      "runtime_revision": "f8de65784b4bce0bf7e1782e15daa7f7e19c11aa",
+      "context_tokens": 64000,
+      "state": "current",
+      "configuration": "Graph defaults · Q4_0 KV · verified full CUDA target and token/PLE tensors · no draft",
+      "admission": "Exact recovery route completed supported levels and native attempts; independent qualification/promotion remains pending.",
+      "evidence": [
+        "results/architecture-sweep/dec20-continuation-windows-b-llama-b13547-runtime-recovery-route.json",
+        "results/architecture-sweep/dec20-continuation-windows-b-llama-b13547-runtime-recovery-restoration.json"
+      ],
+      "artifacts": {
+        "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+        "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+        "weights_bytes": 21424199264
+      },
+      "levels": {
+        "off": {
+          "status": "measured",
+          "reason": "Exact Off renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 38,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 25,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 103.09101190368236,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-llama-b13547-graphs-off.json",
+          "completed_utc": "2026-12-20T14:52:54.525124+00:00"
+        },
+        "low": {
+          "status": "measured",
+          "reason": "Exact Low renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 44,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 37,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 102.28324955978417,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 5,
+          "at_output_cap_cases": 5,
+          "receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-llama-b13547-graphs-low.json",
+          "completed_utc": "2026-12-20T14:55:38.904527+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Independent Medium renderer rejected HTTP400 top-level/both and HTTP500 kwargs.",
+          "evidence": "results/architecture-sweep/dec20-continuation-windows-b-llama-b13547-runtime-recovery-route.json"
+        },
+        "high": {
+          "status": "measured",
+          "reason": "Exact High renderer verified; full 54-case responses and independent grades. See exact route evidence.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 42,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 27,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 102.89771758583635,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 9,
+          "at_output_cap_cases": 9,
+          "receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-llama-b13547-graphs-high.json",
+          "completed_utc": "2026-12-20T14:59:33.396618+00:00"
+        }
+      }
     }
   ],
   "summary": {
-    "current_routes": 27,
-    "current_cells": 108,
+    "current_routes": 33,
+    "current_cells": 132,
     "current_statuses": {
-      "measured": 49,
+      "measured": 67,
       "aliased": 3,
-      "unsupported": 29,
+      "unsupported": 35,
       "pending": 23,
       "blocked": 4
     },
@@ -2089,16 +2683,16 @@
         "blocked": 4
       },
       "Windows 3090 A": {
-        "routes": 7,
-        "unsupported": 6,
+        "routes": 10,
+        "unsupported": 9,
         "pending": 8,
-        "measured": 14
+        "measured": 23
       },
       "Windows 3090 B": {
-        "routes": 7,
-        "unsupported": 7,
+        "routes": 10,
+        "unsupported": 10,
         "pending": 4,
-        "measured": 17
+        "measured": 26
       }
     },
     "catalog_models": 33,
@@ -5185,7 +5779,10 @@
           "route_ids": [
             "win-a-xylolabs-stock-graphs",
             "win-a-xylolabs-pi-graphs",
-            "win-a-xylolabs-stock-b13535-graphs"
+            "win-a-xylolabs-stock-b13535-graphs",
+            "win-a-xylolabs-stock-unsloth-b13171-cuda-deps",
+            "win-a-xylolabs-stock-llamampere-v0912-qsa-fallback",
+            "win-a-xylolabs-stock-llama-b13547-graphs"
           ],
           "historical_configurations": [
             {
@@ -5231,7 +5828,10 @@
               "route_ids": [
                 "win-a-xylolabs-stock-graphs",
                 "win-a-xylolabs-pi-graphs",
-                "win-a-xylolabs-stock-b13535-graphs"
+                "win-a-xylolabs-stock-b13535-graphs",
+                "win-a-xylolabs-stock-unsloth-b13171-cuda-deps",
+                "win-a-xylolabs-stock-llamampere-v0912-qsa-fallback",
+                "win-a-xylolabs-stock-llama-b13547-graphs"
               ]
             },
             "low": {
@@ -5239,7 +5839,10 @@
               "route_ids": [
                 "win-a-xylolabs-stock-graphs",
                 "win-a-xylolabs-pi-graphs",
-                "win-a-xylolabs-stock-b13535-graphs"
+                "win-a-xylolabs-stock-b13535-graphs",
+                "win-a-xylolabs-stock-unsloth-b13171-cuda-deps",
+                "win-a-xylolabs-stock-llamampere-v0912-qsa-fallback",
+                "win-a-xylolabs-stock-llama-b13547-graphs"
               ]
             },
             "medium": {
@@ -5247,7 +5850,10 @@
               "route_ids": [
                 "win-a-xylolabs-stock-graphs",
                 "win-a-xylolabs-pi-graphs",
-                "win-a-xylolabs-stock-b13535-graphs"
+                "win-a-xylolabs-stock-b13535-graphs",
+                "win-a-xylolabs-stock-unsloth-b13171-cuda-deps",
+                "win-a-xylolabs-stock-llamampere-v0912-qsa-fallback",
+                "win-a-xylolabs-stock-llama-b13547-graphs"
               ]
             },
             "high": {
@@ -5255,7 +5861,10 @@
               "route_ids": [
                 "win-a-xylolabs-stock-graphs",
                 "win-a-xylolabs-pi-graphs",
-                "win-a-xylolabs-stock-b13535-graphs"
+                "win-a-xylolabs-stock-b13535-graphs",
+                "win-a-xylolabs-stock-unsloth-b13171-cuda-deps",
+                "win-a-xylolabs-stock-llamampere-v0912-qsa-fallback",
+                "win-a-xylolabs-stock-llama-b13547-graphs"
               ]
             }
           }
@@ -5266,7 +5875,10 @@
           "route_ids": [
             "win-b-xylolabs-stock-graphs",
             "win-b-xylolabs-pi-graphs",
-            "win-b-xylolabs-stock-b13535-graphs"
+            "win-b-xylolabs-stock-b13535-graphs",
+            "win-b-xylolabs-stock-unsloth-b13171-cuda-deps",
+            "win-b-xylolabs-stock-llamampere-v0912-qsa-fallback",
+            "win-b-xylolabs-stock-llama-b13547-graphs"
           ],
           "historical_configurations": [
             {
@@ -5320,7 +5932,10 @@
               "route_ids": [
                 "win-b-xylolabs-stock-graphs",
                 "win-b-xylolabs-pi-graphs",
-                "win-b-xylolabs-stock-b13535-graphs"
+                "win-b-xylolabs-stock-b13535-graphs",
+                "win-b-xylolabs-stock-unsloth-b13171-cuda-deps",
+                "win-b-xylolabs-stock-llamampere-v0912-qsa-fallback",
+                "win-b-xylolabs-stock-llama-b13547-graphs"
               ]
             },
             "low": {
@@ -5328,7 +5943,10 @@
               "route_ids": [
                 "win-b-xylolabs-stock-graphs",
                 "win-b-xylolabs-pi-graphs",
-                "win-b-xylolabs-stock-b13535-graphs"
+                "win-b-xylolabs-stock-b13535-graphs",
+                "win-b-xylolabs-stock-unsloth-b13171-cuda-deps",
+                "win-b-xylolabs-stock-llamampere-v0912-qsa-fallback",
+                "win-b-xylolabs-stock-llama-b13547-graphs"
               ]
             },
             "medium": {
@@ -5336,7 +5954,10 @@
               "route_ids": [
                 "win-b-xylolabs-stock-graphs",
                 "win-b-xylolabs-pi-graphs",
-                "win-b-xylolabs-stock-b13535-graphs"
+                "win-b-xylolabs-stock-b13535-graphs",
+                "win-b-xylolabs-stock-unsloth-b13171-cuda-deps",
+                "win-b-xylolabs-stock-llamampere-v0912-qsa-fallback",
+                "win-b-xylolabs-stock-llama-b13547-graphs"
               ]
             },
             "high": {
@@ -5344,7 +5965,10 @@
               "route_ids": [
                 "win-b-xylolabs-stock-graphs",
                 "win-b-xylolabs-pi-graphs",
-                "win-b-xylolabs-stock-b13535-graphs"
+                "win-b-xylolabs-stock-b13535-graphs",
+                "win-b-xylolabs-stock-unsloth-b13171-cuda-deps",
+                "win-b-xylolabs-stock-llamampere-v0912-qsa-fallback",
+                "win-b-xylolabs-stock-llama-b13547-graphs"
               ]
             }
           }

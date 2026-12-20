@@ -2010,15 +2010,58 @@
           "evidence": "results/architecture-sweep/dec20-morning-mac-a-lfm25-mlx-lifecycle.json"
         }
       }
+    },
+    {
+      "id": "mac-b-lfm25-mlx-default",
+      "model_id": "lfm25-24b-mlx",
+      "host": "Mac B",
+      "model": "LFM2.5-24B-A2B · official MLX 4-bit",
+      "model_revision": "667408d494bde191c2cb9dd4f4549827816b9275",
+      "runtime": "MLX-LM 0.32.2 + MLX 0.33.0 · LFM2.5-24B-A2B 4-bit · default always-thinking · dynamic KV8/group64 · no speculation",
+      "runtime_revision": "mlx-lm 93e6d4a6447b3080861985947f0820e76fcb957d + mlx e3bfb83227c593f289824ee011d1e13e1f44ceb7",
+      "context_tokens": 65536,
+      "state": "current",
+      "configuration": "MLX-LM 0.32.2 + MLX 0.33.0 · dynamic KV8/group64 · no speculation · model default always-thinking",
+      "admission": "Exact default always-thinking 54-case panel complete after independent private HF cache initialization fixed startup error. Native acceptance2/2, shared9 measured; long recall failed; restored.",
+      "evidence": [
+        "results/architecture-sweep/dec20-morning-mac-b-lfm25-mlx-lifecycle.json",
+        "results/intelligence/dec20-mac-b-lfm25-mlx-default-pilot.json",
+        "results/architecture-sweep/dec20-morning-mac-b-lfm25-mlx-shared-code.json",
+        "results/architecture-sweep/dec20-morning-mac-b-lfm25-mlx-native.json",
+        "results/architecture-sweep/dec20-morning-mac-b-lfm25-mlx-initial-lifecycle.json",
+        "results/architecture-sweep/dec20-morning-mac-b-lfm25-mlx-initial-startup-diagnosis.json"
+      ],
+      "levels": {
+        "off": {
+          "status": "unsupported",
+          "reason": "Pinned LFM tokenizer renders Off/Low/Medium/High and default identically (always thinking). No independent modes; actual default pilot separately measured.",
+          "evidence": "results/architecture-sweep/dec20-morning-mac-b-lfm25-mlx-lifecycle.json"
+        },
+        "low": {
+          "status": "unsupported",
+          "reason": "Pinned LFM tokenizer renders Off/Low/Medium/High and default identically (always thinking). No independent modes; actual default pilot separately measured.",
+          "evidence": "results/architecture-sweep/dec20-morning-mac-b-lfm25-mlx-lifecycle.json"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Pinned LFM tokenizer renders Off/Low/Medium/High and default identically (always thinking). No independent modes; actual default pilot separately measured.",
+          "evidence": "results/architecture-sweep/dec20-morning-mac-b-lfm25-mlx-lifecycle.json"
+        },
+        "high": {
+          "status": "unsupported",
+          "reason": "Pinned LFM tokenizer renders Off/Low/Medium/High and default identically (always thinking). No independent modes; actual default pilot separately measured.",
+          "evidence": "results/architecture-sweep/dec20-morning-mac-b-lfm25-mlx-lifecycle.json"
+        }
+      }
     }
   ],
   "summary": {
-    "current_routes": 26,
-    "current_cells": 104,
+    "current_routes": 27,
+    "current_cells": 108,
     "current_statuses": {
       "measured": 49,
       "aliased": 3,
-      "unsupported": 25,
+      "unsupported": 29,
       "pending": 23,
       "blocked": 4
     },
@@ -2035,8 +2078,8 @@
         "pending": 6
       },
       "Mac B": {
-        "routes": 5,
-        "unsupported": 5,
+        "routes": 6,
+        "unsupported": 9,
         "measured": 9,
         "pending": 5,
         "aliased": 1
@@ -2062,9 +2105,9 @@
     "catalog_host_candidates": 165,
     "future_catalog_host_candidates": 132,
     "catalog_states": {
-      "exact_route": 19,
+      "exact_route": 20,
       "historical_only": 32,
-      "route_selection_pending": 93,
+      "route_selection_pending": 92,
       "one_time_route": 1,
       "alternate_route_required": 18,
       "standalone_admission_pending": 2
@@ -5782,26 +5825,36 @@
           }
         },
         "Mac B": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
-          "route_ids": [],
+          "status": "exact_route",
+          "reason": "See linked exact current route(s), including unsupported efforts and outstanding cells.",
+          "route_ids": [
+            "mac-b-lfm25-mlx-default"
+          ],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
-              "route_ids": []
+              "status": "see_route",
+              "route_ids": [
+                "mac-b-lfm25-mlx-default"
+              ]
             },
             "low": {
-              "status": "pending",
-              "route_ids": []
+              "status": "see_route",
+              "route_ids": [
+                "mac-b-lfm25-mlx-default"
+              ]
             },
             "medium": {
-              "status": "pending",
-              "route_ids": []
+              "status": "see_route",
+              "route_ids": [
+                "mac-b-lfm25-mlx-default"
+              ]
             },
             "high": {
-              "status": "pending",
-              "route_ids": []
+              "status": "see_route",
+              "route_ids": [
+                "mac-b-lfm25-mlx-default"
+              ]
             }
           }
         },

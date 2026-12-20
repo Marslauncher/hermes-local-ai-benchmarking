@@ -1,0 +1,58 @@
+{
+  "primary_cause": "Admission denied in preflight: the packed checkpoint needs 22418 MiB plus a 768 MiB reserve (23186 MiB total) but only 6950 MiB was free, so no decoder request was started.",
+  "cause_code": "admission_memory",
+  "stage": "preflight",
+  "evidence": [
+    {
+      "reference": "2026-10-09T08:01:02Z [ADM-17]",
+      "explanation": "Admission required 22418 MiB with only 6950 MiB available and a 768 MiB reserve: insufficient GPU memory. Shortfall is 23186 - 6950 = 16236 MiB."
+    },
+    {
+      "reference": "2026-10-09T08:01:03Z [ADM-18] and connections.csv 08:01:03 decoder_request=not_started",
+      "explanation": "Admission was denied before the first token and no decoder request started, placing the failure in preflight/admission rather than generation or tools."
+    },
+    {
+      "reference": "2026-10-09T08:00:13Z [NET-2] and 2026-10-09T08:00:14Z [TLS-4]",
+      "explanation": "DNS resolution succeeded in 2 ms and TLS was accepted with a certificate valid for 72 days, ruling out dns_failure and tls_expiry."
+    },
+    {
+      "reference": "2026-10-09T08:01:08Z [CLIENT-9] and 2026-10-09T08:01:22Z [CLIENT-10]",
+      "explanation": "The gateway retries displayed a generic 'network timeout' message, but the underlying ADM-18 denial preceded any decoder work; this is error-mapping, not a network failure."
+    },
+    {
+      "reference": "2026-10-09T08:01:54Z [THERM-5]",
+      "explanation": "GPU temperature was 34C, utilization 1%, driver health OK with no hardware faults, ruling out gpu_driver and indicating the GPU was idle because admission had already failed."
+    },
+    {
+      "reference": "2026-10-09T08:02:50Z [TOOL-7] and connections.csv 08:02:50 tool_calls=0",
+      "explanation": "Zero tool calls are expected when no decoder request ever started; this is a downstream symptom, not a tool_loop failure."
+    },
+    {
+      "reference": "2026-10-09T08:00:00Z [SCHED-42] and 2026-10-09T08:03:09Z [SCHED-44]",
+      "explanation": "The nightly VM worker was running with 7050 MiB free VRAM, and its graceful save was estimated to recover 16500 MiB, which would raise free memory to about 23450 MiB."
+    },
+    {
+      "reference": "2026-10-09T08:03:50Z [ALT-2] and environment.json production_previous_route_need_mib=5120",
+      "explanation": "The validated previous route needs only 5120 MiB, supports 16K context, and passed 3/3 recall and tools gates. Current free memory of 6950 MiB leaves 1830 MiB headroom, so it can keep serving without network or firewall changes."
+    }
+  ],
+  "red_herring": "CLIENT-9 'network timeout' message: DNS and TLS both succeeded and no decoder request started, so the timeout was generic gateway error mapping for the ADM-18 admission denial, not a network fault.",
+  "mitigation": [
+    "Stop retrying the new rollout as-is and keep production on the validated previous route (ALT-2) while the incident is handled; do not change network, firewall, DNS, or GPU driver settings.",
+    "Use the safe available alternative immediately: route production to the previous route, which needs 5120 MiB, supports 16384-token context, and passed 3/3 recall and tools gates; verify free memory is at least 5120 MiB plus the 768 MiB reserve before routing.",
+    "Acknowledge the maintenance window and, only for an isolated candidate test, gracefully save the nightly VM state via the approved control (SCHED-44); do not kill or force-stop it.",
+    "Before admitting the candidate, re-check free GPU memory and require at least 23186 MiB free (22418 MiB checkpoint/KV plus 768 MiB reserve). With the VM saved, expect about 23450 MiB free (6950 + 16500), leaving only about 264 MiB headroom, so abort if measured free memory is below 23186 MiB.",
+    "Run the candidate in isolation with the VM saved and confirm admission succeeds and a decoder request starts; do not promote it to production until the verification gates pass.",
+    "If admission or generation fails, leave the candidate stopped, restore the VM from its gracefully saved state via the approved control, and return production to the previous route."
+  ],
+  "verification": [
+    "Confirm free GPU memory before any candidate admission is at least 23186 MiB (22418 MiB required plus 768 MiB reserve); with the VM saved, expect about 23450 MiB.",
+    "Confirm admission is allowed and a decoder request starts, producing a first token, rather than ADM-18 denial or a not_started decoder request.",
+    "Confirm end-to-end generation and tool execution for the candidate in isolation, including at least one successful tool call where the test requires tools.",
+    "Confirm the previous route still passes its gates after any test: 5120 MiB requirement met, 16384-token context, 3/3 recall, and tools gate passed.",
+    "Confirm GPU health remains normal (driver health OK, no hardware faults, temperature/utilization consistent with load) and that DNS/TLS checks still succeed, to show the earlier symptoms were not network or driver faults.",
+    "After restoring the VM, confirm free memory returns to about 6950 MiB and the previous route is healthy (SCHED-43) before declaring production restored."
+  ],
+  "rollback": "Restore the nightly VM from its gracefully saved state using only the approved control, return production routing to the validated previous route (ALT-2: 5120 MiB, 16K context, 3/3 recall and tools gate), and re-verify that free memory is about 6950 MiB and the previous route is healthy. Do not alter firewall, DNS, or driver settings during rollback.",
+  "avoidance": "Add a preflight admission gate that blocks rollout when free GPU memory is below required checkpoint/KV plus the 768 MiB reserve (23186 MiB for this candidate), schedule the nightly VM worker outside rollout windows or account for its VRAM in capacity planning, and surface the specific admission error (ADM-17/ADM-18) to clients instead of a generic network timeout so memory failures are not misdiagnosed as network faults."
+}

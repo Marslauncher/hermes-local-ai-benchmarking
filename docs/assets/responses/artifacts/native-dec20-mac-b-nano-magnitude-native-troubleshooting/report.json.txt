@@ -1,0 +1,46 @@
+{
+  "primary_cause": "The packed checkpoint cannot pass GPU admission: 22418 MiB is required and 768 MiB must remain reserved, but only 6950 MiB is free. Preflight denies the request before generation.",
+  "cause_code": "admission_memory",
+  "stage": "preflight",
+  "evidence": [
+    {
+      "reference": "2026-10-09T08:01:02Z [ADM-17] and environment.json",
+      "explanation": "Admission requires 22418 MiB with a 768 MiB reserve, so the minimum free memory is 23186 MiB; available memory is only 6950 MiB, a deficit of 16236 MiB."
+    },
+    {
+      "reference": "2026-10-09T08:01:03Z [ADM-18] and connections.csv decoder_request=not_started",
+      "explanation": "Admission was denied before the first token and no decoder request started, placing the failure in preflight rather than generation or tools."
+    },
+    {
+      "reference": "2026-10-09T08:00:13Z [NET-2] and 2026-10-09T08:00:14Z [TLS-4]",
+      "explanation": "Synthetic DNS resolution succeeded in 2 ms and the certificate was valid for 72 days, so DNS and TLS expiry are not the cause."
+    },
+    {
+      "reference": "2026-10-09T08:01:08Z [CLIENT-9]",
+      "explanation": "The gateway's 'network timeout' is a generic retry/error mapping, not evidence of a network failure; it obscures the underlying admission denial."
+    },
+    {
+      "reference": "2026-10-09T08:02:50Z [TOOL-7]",
+      "explanation": "Zero tool calls is a downstream symptom because no decoder request started; it does not indicate a tool loop."
+    },
+    {
+      "reference": "2026-10-09T08:03:50Z [ALT-2] and environment.json",
+      "explanation": "The previous route is a validated safe alternative: it needs 5120 MiB, supports a 16384-token context, and passed the 3/3 recall and tools gate."
+    }
+  ],
+  "red_herring": "CLIENT-9's displayed 'network timeout' is misleading generic retry mapping; DNS and TLS succeeded, and the zero tool calls reflect preflight denial rather than a tool fault.",
+  "mitigation": [
+    "Acknowledge the maintenance window and keep the known previous route serving normal workloads; save VM state only through the approved graceful control.",
+    "Use the validated previous route as the safe availability alternative: 5120 MiB required, 16384-token context, and 3/3 recall and tools gate, without changing network or firewall settings.",
+    "If the new packed checkpoint must be tested in isolation, gracefully reclaim at least 16236 MiB of additional free GPU memory so available memory is at least 23186 MiB (22418 MiB required plus 768 MiB reserve), then rerun admission preflight.",
+    "Do not alter DNS, TLS, firewall, or driver settings; after the isolated test, restore the original VM state and workload allocation through the graceful control."
+  ],
+  "verification": [
+    "Confirm preflight admission succeeds only when available GPU memory is at least 23186 MiB, preserving the 768 MiB reserve.",
+    "Confirm the decoder request starts and produces a first token before any tool call is expected; zero tool calls before generation is not a failure criterion.",
+    "Verify the previous route remains healthy with at least 5120 MiB available for its workload, a 16384-token context, and 3/3 recall and tools gate passes.",
+    "Verify synthetic DNS and TLS checks remain successful and GPU/driver health remains normal; do not treat the generic gateway 'network timeout' message as a network diagnosis."
+  ],
+  "rollback": "Restore the saved original VM state via the approved graceful control, return the original GPU memory allocation and workloads to the healthy previous route, and leave network/firewall, DNS, TLS, and driver settings unchanged.",
+  "avoidance": "Avoid gateway retries, decoder/tool execution, or network/firewall changes as fixes; they cannot correct insufficient admission memory and may disrupt normal workloads."
+}

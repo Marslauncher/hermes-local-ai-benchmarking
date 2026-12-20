@@ -1,0 +1,100 @@
+"""Core inventory reconciliation.
+
+Pure Python 3, no third-party dependencies.
+"""
+
+from collections.abc import Mapping
+
+
+def _is_int(value):
+    """True for real integers only; booleans are not integers here."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_valid_event(event):
+    if not isinstance(event, Mapping):
+        return False
+    # All required fields must be present.
+    if "id" not in event or "ts" not in event or "sku" not in event or "delta" not in event:
+        return False
+    event_id = event["id"]
+    ts = event["ts"]
+    sku = event["sku"]
+    delta = event["delta"]
+    if not isinstance(event_id, str) or len(event_id) == 0:
+        return False
+    if not isinstance(sku, str) or len(sku) == 0:
+        return False
+    if not _is_int(ts) or ts < 0:
+        return False
+    if not _is_int(delta) or delta == 0:
+        return False
+    return True
+
+
+def reconcile(initial, events):
+    # Copy initial stock; never mutate the caller's mapping.
+    if isinstance(initial, Mapping):
+        stock = dict(initial)
+    else:
+        # Spec guarantees a mapping; be defensive rather than crash
+        # on a None/empty-like input in edge cases.
+        stock = dict(initial) if initial else {}
+
+    # events may be None defensively; spec guarantees an iterable.
+    if events is None:
+        events_iterable = []
+    else:
+        events_iterable = events
+
+    # Collect valid events with their original input index.
+    # Invalid rows are counted before deduplication and never
+    # participate in deduplication or application.
+    valid = []  # list of (index, event)
+    invalid_count = 0
+    for index, event in enumerate(events_iterable):
+        if _is_valid_event(event):
+            valid.append((index, event))
+        else:
+            invalid_count += 1
+
+    # Deduplicate by id among valid events only.
+    # Keep earliest (ts, id); since id is the dedup key, earliest ts
+    # wins, and original input order breaks identical (ts, id) ties.
+    # Sorting by (ts, id, index) and taking the first per id implements
+    # exactly that choice.
+    by_id = {}
+    for index, event in sorted(valid, key=lambda pair: (pair[1]["ts"], pair[1]["id"], pair[0])):
+        event_id = event["id"]
+        if event_id not in by_id:
+            by_id[event_id] = (index, event)
+
+    duplicate_count = len(valid) - len(by_id)
+
+    # Process unique events in ascending (ts, id). by_id values were
+    # selected in that order already, but sort explicitly for clarity.
+    unique_sorted = sorted(by_id.values(), key=lambda pair: (pair[1]["ts"], pair[1]["id"], pair[0]))
+
+    applied = []
+    rejected = []
+
+    for _index, event in unique_sorted:
+        sku = event["sku"]
+        delta = event["delta"]
+        current = stock.get(sku, 0)
+        new_value = current + delta
+        if new_value < 0:
+            # Reject; do not add an unseen SKU, and do not change
+            # an existing SKU's quantity.
+            rejected.append(event["id"])
+        else:
+            stock[sku] = new_value
+            applied.append(event["id"])
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

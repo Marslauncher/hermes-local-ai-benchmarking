@@ -1,0 +1,108 @@
+"""Core reconciliation of out-of-order inventory events.
+
+Public API:
+    reconcile(initial, events) -> dict
+
+`initial` maps SKU strings to non-negative integer stock.
+`events` is a sequence of event mappings with keys id, ts, sku, delta
+(extra keys are ignored). The function never mutates its inputs.
+
+Semantics:
+- An event is valid iff:
+    * id and sku are nonempty strings,
+    * ts is a nonnegative integer (booleans are not integers),
+    * delta is a nonzero integer (booleans are not integers).
+  Malformed rows are invalid: counted once each, never applied, and
+  they do not participate in deduplication.
+- Valid events are processed in ascending (ts, id); ties keep original
+  input order (stable sort). A well-formed id is applied at most once:
+  the earliest (ts, id) entry wins, and every later occurrence of the
+  same id is a duplicate -- even if the winning entry was rejected for
+  negative stock.
+- Unseen SKUs start at zero. An event that would drive a SKU negative
+  is rejected; the SKU is not added to the stock result on rejection.
+  Zero quantities are preserved in the stock mapping.
+"""
+
+from collections.abc import Mapping
+
+_REQUIRED_FIELDS = ("id", "ts", "sku", "delta")
+
+
+def _is_int(value):
+    """True for genuine integers; booleans are excluded."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _valid_event(event):
+    if not isinstance(event, Mapping):
+        return False
+    for field in _REQUIRED_FIELDS:
+        if field not in event:
+            return False
+    event_id = event["id"]
+    sku = event["sku"]
+    ts = event["ts"]
+    delta = event["delta"]
+    if not isinstance(event_id, str) or event_id == "":
+        return False
+    if not isinstance(sku, str) or sku == "":
+        return False
+    if not _is_int(ts) or ts < 0:
+        return False
+    if not _is_int(delta) or delta == 0:
+        return False
+    return True
+
+
+def reconcile(initial, events):
+    """Reconcile inventory `initial` against inventory `events`.
+
+    Returns a JSON-serializable dict with exactly the keys:
+    stock, applied, rejected, duplicate_count, invalid_count.
+    """
+    # Copy the initial stock so inputs are never mutated; ints are
+    # immutable so a shallow copy is safe.
+    stock = dict(initial)
+
+    valid_events = []
+    invalid_count = 0
+    for event in events:
+        if _valid_event(event):
+            valid_events.append(event)
+        else:
+            # Invalid rows are counted before deduplication and
+            # never take part in it.
+            invalid_count += 1
+
+    # Ascending timestamp, then ascending id; stable so identical
+    # (ts, id) pairs keep their original input order.
+    valid_events.sort(key=lambda e: (e["ts"], e["id"]))
+
+    applied = []
+    rejected = []
+    seen_ids = set()
+    duplicate_count = 0
+    for event in valid_events:
+        event_id = event["id"]
+        if event_id in seen_ids:
+            duplicate_count += 1
+            continue
+        seen_ids.add(event_id)
+
+        sku = event["sku"]
+        new_quantity = stock.get(sku, 0) + event["delta"]
+        if new_quantity < 0:
+            # Rejected; do not add an unseen SKU on rejection.
+            rejected.append(event_id)
+        else:
+            stock[sku] = new_quantity
+            applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

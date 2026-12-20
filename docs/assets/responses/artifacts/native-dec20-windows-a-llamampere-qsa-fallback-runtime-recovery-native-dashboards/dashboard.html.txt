@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Network Operations Dashboard — Synthetic /22</title>
+<style>
+  :root{
+    --bg:#eef1f6;
+    --panel:#ffffff;
+    --text:#1c2430;
+    --muted:#5b6779;
+    --border:#d7dde6;
+    --accent:#2563eb;
+    --ok:#15803d;
+    --ok-bg:#dcfce7;
+    --bad:#b91c1c;
+    --bad-bg:#fee2e2;
+    --s1:#2563eb; /* 192.0.2.0/24 */
+    --s2:#0d9488; /* 198.51.100.0/24 */
+    --s3:#7c3aed; /* 203.0.113.0/24 */
+    --s4:#d97706; /* 198.18.0.0/24 */
+    --radius:12px;
+    font-size:16px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:1.25rem 1rem 3rem}
+  header.page{
+    background:linear-gradient(135deg,#111c2e 0%,#1e3a5f 100%);
+    color:#fff;border-radius:var(--radius);
+    padding:1.5rem 1.5rem 1.25rem;margin-bottom:1.25rem;
+  }
+  header.page h1{margin:0 0 .35rem;font-size:1.5rem;letter-spacing:.01em}
+  header.page p{margin:0;color:#c3d0e2;font-size:.95rem;max-width:70ch}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+  /* Global counts */
+  .counts{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem}
+  .stat{
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:10px;padding:.6rem 1rem;min-width:130px;
+  }
+  .stat .num{font-size:1.6rem;font-weight:700;display:block;line-height:1.2}
+  .stat .lbl{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:#b9c6d8}
+  .stat.online .num{color:#86efac}
+  .stat.offline .num{color:#fca5a5}
+
+  /* Controls */
+  .controls{
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    padding:.9rem 1rem;margin-bottom:1.25rem;
+    display:flex;flex-wrap:wrap;gap:.9rem 1.5rem;align-items:center;
+  }
+  .control{display:flex;align-items:center;gap:.5rem}
+  .control label{font-weight:600;font-size:.92rem;cursor:pointer}
+  select#subnet-filter{
+    padding:.45rem .6rem;border:1px solid var(--border);border-radius:8px;
+    background:#fff;color:var(--text);font:inherit;min-width:170px;
+  }
+  input#hide-offline{width:1.05rem;height:1.05rem;accent-color:var(--accent);cursor:pointer}
+  input.device-select{width:1.05rem;height:1.05rem;accent-color:var(--accent);cursor:pointer}
+  button{
+    font:inherit;font-weight:600;border-radius:8px;cursor:pointer;
+    border:1px solid transparent;
+  }
+  #scan-selected{
+    background:var(--accent);color:#fff;padding:.55rem 1.1rem;
+  }
+  #scan-selected:hover{background:#1d4ed8}
+  .details-button{
+    background:#fff;color:var(--accent);border-color:var(--border);
+    padding:.4rem .8rem;font-size:.88rem;
+  }
+  .details-button:hover{background:#eff4ff}
+  :focus-visible{outline:3px solid #93c5fd;outline-offset:2px;border-radius:6px}
+  .visible-note{margin-left:auto;color:var(--muted);font-size:.88rem}
+
+  /* Panels */
+  .panel{
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    padding:1rem 1.1rem;margin-bottom:1.25rem;
+  }
+  .panel h2{margin:0 0 .6rem;font-size:1.05rem}
+  .panel .hint{color:var(--muted);font-size:.9rem;margin:0}
+
+  /* Subnet sections */
+  .subnet{
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    margin-bottom:1.25rem;overflow:hidden;
+    border-left-width:6px;
+  }
+  .subnet[data-subnet="192.0.2.0/24"]{border-left-color:var(--s1)}
+  .subnet[data-subnet="198.51.100.0/24"]{border-left-color:var(--s2)}
+  .subnet[data-subnet="203.0.113.0/24"]{border-left-color:var(--s3)}
+  .subnet[data-subnet="198.18.0.0/24"]{border-left-color:var(--s4)}
+  .subnet-head{
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1rem;
+    padding:.8rem 1.1rem;border-bottom:1px solid var(--border);
+    background:#f8fafc;
+  }
+  .subnet-head h2{margin:0;font-size:1.02rem}
+  .subnet-head .cidr{font-weight:700}
+  .subnet[data-subnet="192.0.2.0/24"] .cidr{color:var(--s1)}
+  .subnet[data-subnet="198.51.100.0/24"] .cidr{color:var(--s2)}
+  .subnet[data-subnet="203.0.113.0/24"] .cidr{color:var(--s3)}
+  .subnet[data-subnet="198.18.0.0/24"] .cidr{color:var(--s4)}
+  .subnet-head .meta{color:var(--muted);font-size:.85rem}
+  .subnet-body{padding:.35rem 0}
+
+  .col-heads{
+    display:none;
+  }
+  @media (min-width:1000px){
+    .col-heads{
+      display:grid;
+      grid-template-columns:2rem 7.6rem minmax(9rem,1fr) 9.5rem 6.6rem 8.2rem 8.4rem 6.2rem;
+      gap:.4rem .75rem;align-items:center;
+      padding:.45rem 1.1rem .2rem;
+      color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;
+      border-bottom:1px dashed var(--border);
+    }
+  }
+
+  /* Device rows */
+  .device-row{
+    display:flex;flex-wrap:wrap;align-items:center;
+    gap:.5rem 1.1rem;
+    padding:.7rem 1.1rem;
+    border-bottom:1px solid var(--border);
+  }
+  .device-row:last-child{border-bottom:none}
+  .device-row.offline{background:#fff7f7}
+  .device-row.offline .cell-ip{color:var(--bad)}
+  .device-row.is-hidden{display:none}
+  @media (min-width:1000px){
+    .device-row{
+      display:grid;
+      grid-template-columns:2rem 7.6rem minmax(9rem,1fr) 9.5rem 6.6rem 8.2rem 8.4rem 6.2rem;
+      gap:.4rem .75rem;
+    }
+    .cell-label{display:none}
+  }
+  .cell{display:flex;align-items:center;gap:.4rem;min-width:0}
+  .cell-label{
+    color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+    min-width:5.2rem;
+  }
+  .cell-ip{font-weight:700}
+  .cell-name{font-weight:600}
+  .cell-vendor{color:var(--muted)}
+  .cell-ports .port-chip{
+    display:inline-block;background:#eef2ff;color:#3730a3;border-radius:6px;
+    padding:.1rem .45rem;font-size:.82rem;font-weight:600;margin-right:.25rem;
+  }
+  .cell-ports .none{color:var(--muted);font-size:.88rem}
+  .badge{
+    display:inline-flex;align-items:center;gap:.35rem;
+    border-radius:999px;padding:.18rem .6rem;font-size:.78rem;font-weight:700;
+    letter-spacing:.04em;
+  }
+  .badge.online{background:var(--ok-bg);color:var(--ok)}
+  .badge.offline{background:var(--bad-bg);color:var(--bad)}
+  .badge .dot{width:.5rem;height:.5rem;border-radius:50%;background:currentColor}
+  svg.spark{display:block;background:#f8fafc;border:1px solid var(--border);border-radius:6px}
+
+  /* Scan results */
+  .scan-summary{color:var(--muted);font-size:.9rem;margin:0 0 .6rem}
+  .scan-result{
+    display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:baseline;
+    padding:.55rem .7rem;border:1px solid var(--border);border-radius:8px;
+    margin-bottom:.45rem;background:#f8fafc;
+  }
+  .scan-result .scan-ip{font-weight:700}
+  .scan-result .scan-ports{color:var(--text)}
+  .scan-result .scan-ports .port-chip{
+    display:inline-block;background:#e0f2fe;color:#075985;border-radius:6px;
+    padding:.05rem .4rem;font-size:.82rem;font-weight:600;margin-right:.25rem;
+  }
+  .scan-result.no-ports{background:#fff7f7;border-color:#fecaca}
+
+  /* Device detail */
+  #device-detail h3{margin:.2rem 0 .6rem;font-size:1.1rem}
+  #device-detail dl{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:.5rem 1.25rem;margin:0 0 .9rem;
+  }
+  #device-detail dt{font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  #device-detail dd{margin:0;font-weight:600}
+  #device-detail .chart-box{background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:.6rem;overflow-x:auto}
+  #device-detail .history-values{color:var(--muted);font-size:.9rem;margin:.7rem 0 0}
+  .detail-grid-line{stroke:#e2e8f0;stroke-width:1}
+  .detail-axis-text{fill:var(--muted);font-size:10px}
+  .detail-point-label{fill:var(--text);font-size:10px;font-weight:600}
+
+  footer.note{color:var(--muted);font-size:.85rem;text-align:center;margin-top:.5rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>Lab Network Operations Dashboard</h1>
+    <p>Fictional /22 lab network (4 &times; /24 subnets). All six observations are synthetic fixture data
+       embedded in this page. Scans and details are simulated locally — no live network traffic is generated.</p>
+    <div class="counts" role="group" aria-label="Global device counts (all fixture devices, unaffected by filters)">
+      <div class="stat">
+        <span class="num" id="total-count">0</span>
+        <span class="lbl">Total devices</span>
+      </div>
+      <div class="stat online">
+        <span class="num" id="online-count">0</span>
+        <span class="lbl">Online</span>
+      </div>
+      <div class="stat offline">
+        <span class="num" id="offline-count">0</span>
+        <span class="lbl">Offline</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Dashboard controls">
+    <div class="control">
+      <label for="subnet-filter">Subnet</label>
+      <select id="subnet-filter">
+        <option value="all">All subnets</option>
+        <option value="192.0.2.0/24">192.0.2.0/24 — Core / management</option>
+        <option value="198.51.100.0/24">198.51.100.0/24 — Services</option>
+        <option value="203.0.113.0/24">203.0.113.0/24 — Lab floor</option>
+        <option value="198.18.0.0/24">198.18.0.0/24 — Test benches</option>
+      </select>
+    </div>
+    <div class="control">
+      <label for="hide-offline">
+        <input type="checkbox" id="hide-offline">
+        Hide offline devices
+      </label>
+    </div>
+    <button type="button" id="scan-selected" aria-describedby="scan-note">Scan selected devices (simulated)</button>
+    <span class="visible-note" id="visible-note" aria-live="polite"></span>
+  </section>
+
+  <section class="panel" aria-labelledby="scan-heading">
+    <h2 id="scan-heading">Simulated scan results</h2>
+    <p class="hint" id="scan-note">Select devices with the checkboxes, then run a scan. Ports come from the
+       fixture only; nothing is sent over the network.</p>
+    <div id="scan-results" aria-live="polite">
+      <p class="hint">No scan run yet.</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="detail-heading">
+    <h2 id="detail-heading">Device details</h2>
+    <div id="device-detail" aria-live="polite">
+      <p class="hint">Press a row&rsquo;s <strong>Details</strong> button to inspect a device and its latency history.</p>
+    </div>
+  </section>
+
+  <main id="subnet-container" aria-label="Devices grouped by subnet"></main>
+
+  <footer class="note">Synthetic dataset &mdash; deterministic fixture values. Offline devices are marked with a red
+     OFFLINE badge and dimmed rows.</footer>
+</div>
+
+<noscript><p style="text-align:center">This dashboard renders its embedded fixture data with inline JavaScript; please enable JavaScript.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---- Fixture data (embedded inline; no fetches) ---- */
+  var FIXTURE = {
+    "devices": [
+      {
+        "ip": "192.0.2.10",
+        "subnet": "192.0.2.0/24",
+        "name": "Gateway",
+        "online": true,
+        "vendor": "Acme Labs",
+        "latency_ms": [2, 3, 2, 5, 2, 3],
+        "loss_pct": 0,
+        "ports": [22, 443]
+      },
+      {
+        "ip": "192.0.2.11",
+        "subnet": "192.0.2.0/24",
+        "name": "Camera",
+        "online": false,
+        "vendor": "Nimbus Imaging",
+        "latency_ms": [8, 10, 14, null, null, null],
+        "loss_pct": 100,
+        "ports": []
+      },
+      {
+        "ip": "198.51.100.20",
+        "subnet": "198.51.100.0/24",
+        "name": "File service",
+        "online": true,
+        "vendor": "Acme Labs",
+        "latency_ms": [6, 9, 7, 6, 8, 6],
+        "loss_pct": 1.2,
+        "ports": [445, 443]
+      },
+      {
+        "ip": "198.51.100.22",
+        "subnet": "198.51.100.0/24",
+        "name": "Workstation",
+        "online": true,
+        "vendor": "Octant Compute",
+        "latency_ms": [12, 10, 8, 9, 10, 11],
+        "loss_pct": 0,
+        "ports": [3389]
+      },
+      {
+        "ip": "203.0.113.30",
+        "subnet": "203.0.113.0/24",
+        "name": "Laboratory node",
+        "online": true,
+        "vendor": "Octant Compute",
+        "latency_ms": [34, 29, 28, 31, 29, 30],
+        "loss_pct": 2.1,
+        "ports": [22, 8080]
+      },
+      {
+        "ip": "198.18.0.40",
+        "subnet": "198.18.0.0/24",
+        "name": "Bench sensor",
+        "online": false,
+        "vendor": "Nimbus Imaging",
+        "latency_ms": [9, 12, null, null, null, null],
+        "loss_pct": 100,
+        "ports": []
+      }
+    ]
+  };
+
+  var SUBNET_ORDER = ['192.0.2.0/24', '198.51.100.0/24', '203.0.113.0/24', '198.18.0.0/24'];
+  var SUBNET_NAMES = {
+    '192.0.2.0/24': 'Core / management',
+    '198.51.100.0/24': 'Services',
+    '203.0.113.0/24': 'Lab floor',
+    '198.18.0.0/24': 'Test benches'
+  };
+
+  var devices = FIXTURE.devices;
+  var rows = [];          /* { el, device, checkbox } */
+  var subnetSections = []; /* { el, subnet } */
+
+  var state = { subnet: 'all', hideOffline: false };
+
+  /* ---- Helpers ---- */
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (k === 'class') { node.className = attrs[k]; }
+        else if (k === 'text') { node.textContent = attrs[k]; }
+        else if (k === 'html') { node.innerHTML = attrs[k]; }
+        else { node.setAttribute(k, attrs[k]); }
+      });
+    }
+    (children || []).forEach(function (c) { node.appendChild(c); });
+    return node;
+  }
+
+  function latencyLabel(values) {
+    var parts = values.map(function (v) { return v === null ? 'no data' : v + ' ms'; });
+    return 'Latency history: ' + parts.join(', ');
+  }
+
+  /* Miniature sparkline; gaps where samples are null. Returns SVG markup. */
+  function sparkline(values, ariaText) {
+    var W = 120, H = 34, P = 5;
+    var nums = values.filter(function (v) { return typeof v === 'number'; });
+    var max = nums.length ? Math.max.apply(null, nums) : 1;
+    if (max <= 0) { max = 1; }
+    var n = values.length;
+    var segs = [], cur = [];
+    values.forEach(function (v, i) {
+      if (typeof v !== 'number') {
+        if (cur.length) { segs.push(cur); }
+        cur = [];
+      } else {
+        var x = P + i * (W - 2 * P) / Math.max(n - 1, 1);
+        var y = H - P - (v / max) * (H - 2 * P);
+        cur.push([x, y]);
+      }
+    });
+    if (cur.length) { segs.push(cur); }
+
+    var markup = '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H +
+      '" role="img" aria-label="' + ariaText.replace(/"/g, '&quot;') + '">';
+    segs.forEach(function (seg) {
+      markup += '<polyline points="' + seg.map(function (p) {
+        return p[0].toFixed(1) + ',' + p[1].toFixed(1);
+      }).join(' ') + '" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+      seg.forEach(function (p) {
+        markup += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="1.8" fill="#2563eb"/>';
+      });
+    });
+    markup += '</svg>';
+    return markup;
+  }
+
+  /* Larger detail chart with axis labels and per-sample values. Returns SVG markup. */
+  function detailChart(values) {
+    var W = 460, H = 170, L = 42, R = 12, T = 26, B = 26;
+    var nums = values.filter(function (v) { return typeof v === 'number'; });
+    var max = nums.length ? Math.max.apply(null, nums) : 1;
+    if (max <= 0) { max = 1; }
+    var plotW = W - L - R, plotH = H - T - B;
+    var n = values.length;
+    function xAt(i) { return L + i * plotW / Math.max(n - 1, 1); }
+    function yAt(v) { return T + plotH - (v / max) * plotH; }
+
+    var m = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H +
+      '" role="img" aria-label="Latency history chart: ' + latencyLabel(values).replace(/"/g, '&quot;') + '">';
+
+    /* gridlines + y labels: 0, half, max */
+    [0, max / 2, max].forEach(function (v) {
+      var y = yAt(v);
+      m += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W - R) + '" y2="' + y.toFixed(1) + '" class="detail-grid-line"/>';
+      m += '<text x="' + (L - 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" class="detail-axis-text">' +
+           (Math.round(v * 10) / 10) + '</text>';
+    });
+
+    /* x labels: sample indices */
+    for (var i = 0; i < n; i++) {
+      m += '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" class="detail-axis-text">t' + (i + 1) + '</text>';
+    }
+
+    /* polyline segments, breaking at null samples */
+    var segs = [], cur = [];
+    values.forEach(function (v, i) {
+      if (typeof v !== 'number') {
+        if (cur.length) { segs.push(cur); }
+        cur = [];
+      } else {
+        cur.push([xAt(i), yAt(v)]);
+      }
+    });
+    if (cur.length) { segs.push(cur); }
+    segs.forEach(function (seg) {
+      m += '<polyline points="' + seg.map(function (p) {
+        return p[0].toFixed(1) + ',' + p[1].toFixed(1);
+      }).join(' ') + '" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    });
+
+    /* points + value labels (numeric samples only) */
+    values.forEach(function (v, i) {
+      if (typeof v !== 'number') {
+        m += '<text x="' + xAt(i).toFixed(1) + '" y="' + (T + plotH / 2).toFixed(1) +
+             '" text-anchor="middle" class="detail-axis-text">–</text>';
+        return;
+      }
+      m += '<circle cx="' + xAt(i).toFixed(1) + '" cy="' + yAt(v).toFixed(1) + '" r="3.5" fill="#2563eb"/>';
+      m += '<text x="' + xAt(i).toFixed(1) + '" y="' + (yAt(v) - 7).toFixed(1) +
+           '" text-anchor="middle" class="detail-point-label">' + v + '</text>';
+    });
+
+    m += '</svg>';
+    return m;
+  }
+
+  function portChips(ports) {
+    var frag = document.createDocumentFragment();
+    if (!ports.length) {
+      frag.appendChild(el('span', { 'class': 'none', text: '— none reported' }));
+      return frag;
+    }
+    ports.forEach(function (p) {
+      frag.appendChild(el('span', { 'class': 'port-chip mono', text: String(p) }));
+    });
+    return frag;
+  }
+
+  /* ---- Build subnet sections and rows ---- */
+  function build() {
+    var container = document.getElementById('subnet-container');
+
+    SUBNET_ORDER.forEach(function (subnet) {
+      var subnetDevices = devices.filter(function (d) { return d.subnet === subnet; });
+      if (!subnetDevices.length) { return; }
+
+      var section = el('section', { 'class': 'subnet', 'data-subnet': subnet, 'aria-label': 'Subnet ' + subnet });
+      var onlineCount = subnetDevices.filter(function (d) { return d.online; }).length;
+
+      var head = el('div', { 'class': 'subnet-head' });
+      head.appendChild(el('h2', {
+        'class': 'cidr',
+        html: '<span class="cidr mono">' + subnet + '</span> <span style="font-weight:400;color:var(--muted)">· ' +
+              (SUBNET_NAMES[subnet] || '') + '</span>'
+      }));
+      head.appendChild(el('span', {
+        'class': 'meta',
+        text: subnetDevices.length + ' device' + (subnetDevices.length === 1 ? '' : 's') +
+              ' · ' + onlineCount + ' online, ' + (subnetDevices.length - onlineCount) + ' offline'
+      }));
+      section.appendChild(head);
+
+      var colHeads = el('div', { 'class': 'col-heads', 'aria-hidden': 'true' });
+      ['Select', 'IP address', 'Device', 'Manufacturer', 'Status', 'Open ports', 'Latency (6 samples)', '']
+        .forEach(function (t) { colHeads.appendChild(el('span', { text: t })); });
+      section.appendChild(colHeads);
+
+      var body = el('div', { 'class': 'subnet-body' });
+
+      subnetDevices.forEach(function (d) {
+        var row = el('div', { 'class': 'device-row' + (d.online ? '' : ' offline'), 'data-ip': d.ip });
+
+        /* selection checkbox */
+        var selLabel = el('label', { 'class': 'cell cell-select' });
+        var checkbox = el('input', {
+          type: 'checkbox',
+          'class': 'device-select',
+          'aria-label': 'Select ' + d.ip + ' (' + d.name + ') for simulated scan'
+        });
+        selLabel.appendChild(checkbox);
+        row.appendChild(selLabel);
+
+        /* IP */
+        var ipCell = el('div', { 'class': 'cell cell-ip mono' });
+        ipCell.appendChild(el('span', { 'class': 'cell-label', text: 'IP' }));
+        ipCell.appendChild(el('span', { text: d.ip }));
+        row.appendChild(ipCell);
+
+        /* name */
+        var nameCell = el('div', { 'class': 'cell cell-name' });
+        nameCell.appendChild(el('span', { 'class': 'cell-label', text: 'Device' }));
+        nameCell.appendChild(el('span', { text: d.name }));
+        row.appendChild(nameCell);
+
+        /* vendor */
+        var vendorCell = el('div', { 'class': 'cell cell-vendor' });
+        vendorCell.appendChild(el('span', { 'class': 'cell-label', text: 'Manufacturer' }));
+        vendorCell.appendChild(el('span', { text: d.vendor }));
+        row.appendChild(vendorCell);
+
+        /* status badge (visible offline indicator) */
+        var statusCell = el('div', { 'class': 'cell cell-status' });
+        statusCell.appendChild(el('span', { 'class': 'cell-label', text: 'Status' }));
+        statusCell.appendChild(el('span', {
+          'class': 'badge ' + (d.online ? 'online' : 'offline'),
+          html: '<span class="dot" aria-hidden="true"></span>' + (d.online ? 'ONLINE' : 'OFFLINE')
+        }));
+        row.appendChild(statusCell);
+
+        /* ports */
+        var portsCell = el('div', { 'class': 'cell cell-ports' });
+        portsCell.appendChild(el('span', { 'class': 'cell-label', text: 'Ports' }));
+        portsCell.appendChild(portChips(d.ports));
+        row.appendChild(portsCell);
+
+        /* sparkline */
+        var sparkCell = el('div', { 'class': 'cell cell-spark' });
+        sparkCell.appendChild(el('span', { 'class': 'cell-label', text: 'Latency' }));
+        sparkCell.insertAdjacentHTML('beforeend', sparkline(d.latency_ms,
+          'Latency history for ' + d.ip + ': ' + latencyLabel(d.latency_ms)));
+        row.appendChild(sparkCell);
+
+        /* details button */
+        var actionCell = el('div', { 'class': 'cell cell-action' });
+        var btn = el('button', {
+          type: 'button',
+          'class': 'details-button',
+          text: 'Details',
+          'aria-label': 'View details for ' + d.ip + ' (' + d.name + ')'
+        });
+        btn.addEventListener('click', function () { showDetail(d); });
+        actionCell.appendChild(btn);
+        row.appendChild(actionCell);
+
+        body.appendChild(row);
+        rows.push({ el: row, device: d, checkbox: checkbox });
+      });
+
+      section.appendChild(body);
+      container.appendChild(section);
+      subnetSections.push({ el: section, subnet: subnet });
+    });
+  }
+
+  /* ---- Filtering ---- */
+  function isVisible(d) {
+    var subnetOk = state.subnet === 'all' || d.subnet === state.subnet;
+    var offlineOk = !(state.hideOffline && !d.online);
+    return subnetOk && offlineOk;
+  }
+
+  function applyFilters() {
+    var showing = 0;
+    rows.forEach(function (r) {
+      var vis = isVisible(r.device);
+      r.el.classList.toggle('is-hidden', !vis);
+      if (vis) { showing++; }
+    });
+    subnetSections.forEach(function (s) {
+      var anyVisible = rows.some(function (r) {
+        return r.device.subnet === s.subnet && isVisible(r.device);
+      });
+      s.el.classList.toggle('is-hidden', !anyVisible);
+    });
+    document.getElementById('visible-note').textContent =
+      'Showing ' + showing + ' of ' + devices.length + ' fixture devices';
+  }
+
+  /* ---- Simulated scan ---- */
+  function runScan() {
+    var out = document.getElementById('scan-results');
+    out.textContent = '';
+
+    var selected = rows.filter(function (r) {
+      return r.checkbox.checked && isVisible(r.device);
+    });
+
+    if (!selected.length) {
+      out.appendChild(el('p', {
+        'class': 'hint',
+        text: 'No visible devices are selected. Tick at least one device checkbox, then scan again.'
+      }));
+      return;
+    }
+
+    out.appendChild(el('p', {
+      'class': 'scan-summary',
+      text: 'Simulated scan of ' + selected.length + ' selected device' +
+            (selected.length === 1 ? '' : 's') + ' — results derived from fixture port data only; no live traffic.'
+    }));
+
+    selected.forEach(function (r) {
+      var d = r.device;
+      var res = el('div', { 'class': 'scan-result' + (d.ports.length ? '' : ' no-ports'), 'data-ip': d.ip });
+      res.appendChild(el('span', { 'class': 'scan-ip mono', text: d.ip }));
+
+      var portsLine = el('span', { 'class': 'scan-ports' });
+      if (d.ports.length) {
+        portsLine.appendChild(el('span', { text: 'Open ports: ' }));
+        d.ports.forEach(function (p) {
+          portsLine.appendChild(el('span', { 'class': 'port-chip mono', text: String(p) }));
+        });
+      } else {
+        portsLine.appendChild(el('span', {
+          text: d.online ? 'No open ports reported in fixture.'
+                         : 'Offline — no open ports reported in fixture.'
+        }));
+      }
+      res.appendChild(portsLine);
+      out.appendChild(res);
+    });
+  }
+
+  /* ---- Device detail ---- */
+  function showDetail(d) {
+    var out = document.getElementById('device-detail');
+    out.textContent = '';
+
+    out.appendChild(el('h3', { text: d.name + ' — ' + d.ip }));
+
+    var dl = el('dl');
+    function field(label, valueNode) {
+      dl.appendChild(el('dt', { text: label }));
+      var dd = el('dd');
+      if (typeof valueNode === 'string') { dd.textContent = valueNode; }
+      else { dd.appendChild(valueNode); }
+      dl.appendChild(dd);
+    }
+    field('Subnet', d.subnet);
+    field('Manufacturer', d.vendor);
+
+    var statusNode = el('span', {
+      'class': 'badge ' + (d.online ? 'online' : 'offline'),
+      html: '<span class="dot" aria-hidden="true"></span>' + (d.online ? 'ONLINE' : 'OFFLINE')
+    });
+    field('Status', statusNode);
+    field('Packet loss', d.loss_pct + ' %');
+
+    var portsNode = el('span');
+    portsNode.appendChild(portChips(d.ports));
+    field('Open ports (fixture)', portsNode);
+    out.appendChild(dl);
+
+    var box = el('div', { 'class': 'chart-box' });
+    box.innerHTML = detailChart(d.latency_ms);
+    out.appendChild(box);
+
+    var readable = d.latency_ms.map(function (v) { return v === null ? 'no data' : v + ' ms'; }).join(', ');
+    out.appendChild(el('p', {
+      'class': 'history-values mono',
+      text: 'Last 6 samples: ' + readable
+    }));
+  }
+
+  /* ---- Global counts (all fixture devices, regardless of filters) ---- */
+  function renderCounts() {
+    var total = devices.length;
+    var online = devices.filter(function (d) { return d.online; }).length;
+    document.getElementById('total-count').textContent = String(total);
+    document.getElementById('online-count').textContent = String(online);
+    document.getElementById('offline-count').textContent = String(total - online);
+  }
+
+  /* ---- Wire up controls ---- */
+  function init() {
+    build();
+    renderCounts();
+
+    var subnetFilter = document.getElementById('subnet-filter');
+    var hideOffline = document.getElementById('hide-offline');
+
+    subnetFilter.value = 'all';
+    hideOffline.checked = false;
+
+    subnetFilter.addEventListener('change', function () {
+      state.subnet = subnetFilter.value;
+      applyFilters();
+    });
+    hideOffline.addEventListener('change', function () {
+      state.hideOffline = hideOffline.checked;
+      applyFilters();
+    });
+    document.getElementById('scan-selected').addEventListener('click', runScan);
+
+    applyFilters();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

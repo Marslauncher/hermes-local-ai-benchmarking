@@ -1,0 +1,152 @@
+"""Core reconciliation component for a warehouse edge service.
+
+Reconciles an initial stock snapshot against a stream of out-of-order,
+potentially duplicated inventory events.  Pure Python 3, no third-party
+dependencies.  The result of :func:`reconcile` is a plain, JSON-serializable
+dict with exactly the keys ``stock``, ``applied``, ``rejected``,
+``duplicate_count`` and ``invalid_count``.  Input mappings/lists are never
+mutated.
+"""
+
+from collections.abc import Mapping
+
+__all__ = ["reconcile"]
+
+_REQUIRED_FIELDS = ("id", "ts", "sku", "delta")
+
+
+def _is_nonempty_str(value):
+    """True only for nonempty strings (bools/ints/None/etc. are not)."""
+    return isinstance(value, str) and value != ""
+
+
+def _is_int(value):
+    """True only for genuine integers; booleans are explicitly excluded."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_wellformed(event):
+    """True when *event* is a mapping carrying valid id/ts/sku/delta.
+
+    A row is invalid when it is not a mapping, any required field is
+    missing, ``id``/``sku`` is not a nonempty string, ``ts`` is not a
+    nonnegative integer, or ``delta`` is not a nonzero integer.  Booleans
+    are not accepted as integers, and floats (e.g. ``3.0``) are not
+    integers either.  Unrecognized extra fields are ignored.
+    """
+    if not isinstance(event, Mapping):
+        return False
+    for field in _REQUIRED_FIELDS:
+        if field not in event:
+            return False
+    if not _is_nonempty_str(event["id"]):
+        return False
+    if not _is_nonempty_str(event["sku"]):
+        return False
+    ts = event["ts"]
+    if not _is_int(ts) or ts < 0:
+        return False
+    delta = event["delta"]
+    if not _is_int(delta) or delta == 0:
+        return False
+    return True
+
+
+def reconcile(initial, events):
+    """Reconcile *initial* stock against a stream of inventory events.
+
+    Parameters
+    ----------
+    initial:
+        Mapping of SKU string -> nonnegative integer stock.  Copied, never
+        mutated.  SKUs present here but untouched by events keep their
+        quantities in the result.
+    events:
+        Iterable of event mappings with ``id``, ``ts``, ``sku`` and
+        ``delta`` (extra fields are ignored).  Malformed rows are invalid
+        and are never applied.
+
+    Returns
+    -------
+    dict
+        Exactly five keys:
+
+        ``stock``          mapping SKU -> reconciled quantity (unseen SKUs
+                           start at zero; zero quantities are preserved;
+                           rejected events never introduce a SKU key),
+        ``applied``        ids of events that were applied, in processing
+                           order,
+        ``rejected``       ids of events rejected for negative stock, in
+                           processing order,
+        ``duplicate_count`` number of redundant well-formed rows dropped by
+                           id-level deduplication,
+        ``invalid_count``  number of malformed rows (counted before
+                           deduplication).
+
+    Notes
+    -----
+    * Valid rows are processed in ascending ``ts``, then ascending ``id``
+      (lexicographic).
+    * Deduplication happens among well-formed rows only, by ``id``: the
+      earliest ``(ts, id)`` entry is the one processed; identical
+      ``(ts, id)`` ties are broken by original input order.  A repeated
+      well-formed id is a duplicate even when the chosen entry is rejected
+      for negative stock.
+    * An event that would drive a SKU below zero is rejected; the SKU's
+      quantity is left untouched and an unseen SKU is not added to the
+      stock result.
+    """
+    # Copy so the caller's mapping is never mutated.
+    stock = dict(initial)
+
+    invalid_count = 0
+    wellformed = []  # (ts, id, input_index, event)
+    for index, event in enumerate(events):
+        if _is_wellformed(event):
+            wellformed.append((event["ts"], event["id"], index, event))
+        else:
+            # Invalid rows are counted before deduplication.
+            invalid_count += 1
+
+    # Deduplicate by id among well-formed rows only.  The earliest
+    # (ts, id) entry wins; identical (ts, id) ties fall back to the
+    # original input order (lower index wins).
+    chosen = {}  # id -> (ts, input_index, event)
+    duplicate_count = 0
+    for ts, event_id, index, event in wellformed:
+        if event_id in chosen:
+            duplicate_count += 1
+            prev_ts, prev_index, _ = chosen[event_id]
+            if (ts, index) < (prev_ts, prev_index):
+                chosen[event_id] = (ts, index, event)
+        else:
+            chosen[event_id] = (ts, index, event)
+
+    # Process survivors in ascending timestamp, then ascending id
+    # (lexicographic).  Ids are unique after deduplication, so this
+    # ordering is total and deterministic.
+    ordered = sorted(
+        chosen.values(), key=lambda item: (item[0], item[2]["id"])
+    )
+
+    applied = []
+    rejected = []
+    for ts, _index, event in ordered:
+        event_id = event["id"]
+        sku = event["sku"]
+        # Unseen SKUs start at zero.
+        new_stock = stock.get(sku, 0) + event["delta"]
+        if new_stock < 0:
+            # Reject: leave stock untouched; never introduce the SKU.
+            rejected.append(event_id)
+        else:
+            stock[sku] = new_stock  # assignment keeps zero quantities
+            applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

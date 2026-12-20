@@ -1,0 +1,13 @@
+{
+  "units": "mm",
+  "name": "angled-cable-guide-fixture",
+  "operations": [
+    {"op": "union", "shape": "box", "min": [0, 0, 0], "size": [60, 32, 4]},
+    {"op": "union", "shape": "box", "min": [18, 14, 4], "size": [24, 16, 14]},
+    {"op": "difference", "shape": "cylinder", "origin": [10, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [50, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [17, 22, 12], "axis": "x", "radius": 5, "length": 26},
+    {"op": "difference", "shape": "box", "min": [17, 17, 12], "size": [26, 10, 7]}
+  ],
+  "notes": "Printable cable-guide fixture, 60x32x18 mm overall. Op 1: stable rectangular base 60x32x4, bottom z=0, so all four footprint corners stay supported. Op 2: integral cradle block 24x16x14 sitting directly on the base top (z=4) over the central region x=18..42, y=14..30; it shares a full face with the base, so the part is one continuous solid with no floating geometry. Ops 3-4: two 4 mm diameter through mounting holes at (10,8) and (50,8); cutting cylinders start at z=-1 and run to z=5 (extended outside the target, as permitted) so the holes clear cleanly through the full 0..4 base thickness. The holes lie well outside the cradle footprint (cradle starts at x=18; holes span x=8..12 and x=48..52, and y=6..10 vs cradle y=14..30), so they remain unobstructed. Op 5: the cable channel is a 10 mm diameter cylinder cut along x, centered at y=22, z=12, extended from x=17 to x=43 so it pierces both cradle ends; it seats the cable with its lowest point at z=7, leaving 7 mm of solid beneath the cable (cradle z=4..7 plus the 4 mm base), far above the 2 mm minimum. Op 6: a 10 mm wide slot from z=12 up through the cradle top (extended to z=19, outside the target, as permitted for cuts) opens the top for cable insertion; combined with op 5 it forms a round-bottomed, open-top cradle. Side walls: channel spans y=17..27 inside the cradle y=14..30, giving 3 mm walls on both sides (>= 2 mm required) at every height. Per the stated specification the guide channel runs straight along the x axis (the only orientations expressible with axis-aligned boxes and axis-aligned cylinders); 'angled' describes the bench-guide use case, and the open-top slot allows angled cable approach during insertion. Geometry is minimal: six primitives, no fragments, all features integral."
+}

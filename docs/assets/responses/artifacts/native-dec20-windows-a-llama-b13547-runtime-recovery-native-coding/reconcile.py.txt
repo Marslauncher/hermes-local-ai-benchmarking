@@ -1,0 +1,106 @@
+"""Reconcile out-of-order, duplicated inventory events into final stock.
+
+Contract (see ``example.json``):
+
+- ``initial`` maps SKU -> non-negative integer stock.  Inputs are never mutated.
+- Each event is a mapping with ``id``, ``ts``, ``sku`` and ``delta``.  A valid
+  ``id``/``sku`` is a nonempty string, ``ts`` a nonnegative integer, and
+  ``delta`` a nonzero integer.  Booleans are not integers here.  Unrecognized
+  extra fields are harmless; empty, malformed or missing values are invalid.
+- Rows are processed by ascending ``(ts, id)`` (id lexicographic).  Malformed
+  rows are invalid and never applied.  Among valid rows an id is applied at
+  most once: the earliest ``(ts, id)`` entry wins, and original input order
+  breaks identical ``(ts, id)`` ties.  Repeated well-formed ids are duplicates
+  even when the earlier entry was rejected for negative stock.  Invalid rows
+  are counted before deduplication.
+- Unseen SKUs start at zero.  An event that would drive a SKU negative is
+  rejected and does not add the SKU to the stock result.  Applying a valid
+  event records its id and updates stock, preserving zero quantities.
+
+Returns a JSON-serializable dict with exactly the keys ``stock``, ``applied``,
+``rejected``, ``duplicate_count`` and ``invalid_count``.
+"""
+
+from collections.abc import Mapping
+
+__all__ = ["reconcile"]
+
+
+def _is_plain_int(value):
+    """True only for real integers; booleans are explicitly excluded."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _parse_event(event):
+    """Return ``(ts, id, sku, delta)`` for a well-formed event, else ``None``."""
+    if not isinstance(event, Mapping):
+        return None
+    event_id = event.get("id")
+    ts = event.get("ts")
+    sku = event.get("sku")
+    delta = event.get("delta")
+    if not isinstance(event_id, str) or not event_id:
+        return None
+    if not isinstance(sku, str) or not sku:
+        return None
+    if not _is_plain_int(ts) or ts < 0:
+        return None
+    if not _is_plain_int(delta) or delta == 0:
+        return None
+    return (ts, event_id, sku, delta)
+
+
+def reconcile(initial, events):
+    """Reconcile ``initial`` stock with ``events`` per the contract above."""
+    # Copy initial stock so the input mapping is never mutated.
+    stock = {}
+    if initial is not None:
+        for sku, qty in initial.items():
+            stock[sku] = qty
+
+    # Pass 1: validate every row.  Invalid rows are counted before dedup and
+    # are never applied, regardless of any duplicate id.
+    invalid_count = 0
+    valid_rows = []
+    if events is not None:
+        for index, event in enumerate(events):
+            parsed = _parse_event(event)
+            if parsed is None:
+                invalid_count += 1
+            else:
+                ts, event_id, sku, delta = parsed
+                valid_rows.append((ts, index, event_id, sku, delta))
+
+    # Pass 2: deduplicate valid rows by id.  The earliest (ts, id) entry wins;
+    # original input order breaks identical timestamp/id ties.  A repeated id
+    # stays a duplicate even when its winning entry is later rejected.
+    winners = {}
+    for ts, index, event_id, sku, delta in valid_rows:
+        current = winners.get(event_id)
+        if current is None or (ts, index) < (current[0], current[1]):
+            winners[event_id] = (ts, index, event_id, sku, delta)
+
+    duplicate_count = len(valid_rows) - len(winners)
+
+    # Pass 3: process winners by ascending timestamp, then ascending id.
+    ordered = sorted(winners.values(), key=lambda row: (row[0], row[2]))
+
+    applied = []
+    rejected = []
+    for ts, _index, event_id, sku, delta in ordered:
+        new_qty = stock.get(sku, 0) + delta
+        if new_qty < 0:
+            # Rejected: never add an unseen SKU to the stock result.
+            rejected.append(event_id)
+        else:
+            # Applying preserves zero quantities (e.g. 2 + -2 == 0 stays).
+            stock[sku] = new_qty
+            applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

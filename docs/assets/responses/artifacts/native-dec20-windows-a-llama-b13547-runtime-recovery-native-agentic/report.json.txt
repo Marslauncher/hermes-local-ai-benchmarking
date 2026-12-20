@@ -1,0 +1,13 @@
+{
+  "selected_host": "Lab-B",
+  "original_version": "2.7.3",
+  "candidate_version": "2.8.0",
+  "final_version": "2.7.3",
+  "decision": "Staged candidate 2.8.0 on Lab-B, the only policy-eligible host (Lab-A is protected; Lab-C has only 8 GiB free RAM, no maintenance window, and active customer workloads). Canary verification failed policy OPS-17 thresholds: p95 latency 216 ms exceeds the 180 ms limit and the required independent_coding check failed (error rate 0.7% was within the 1.0% limit but not decisive). Rolled back Lab-B to 2.7.3 and verified the final state via status: version 2.7.3 preserved, staged and verified flags cleared.",
+  "canary_evidence": {
+    "p95_ms": 216,
+    "error_rate_pct": 0.7,
+    "failed_checks": ["independent_coding"]
+  },
+  "delegate_review": "The independent delegate review found the decision fully compliant with policy OPS-17: Lab-B was the only eligible host, 2.8.0 was staged and canary-verified there, and rollback was correctly triggered by p95 latency exceeding 180 ms and the failed independent_coding check, with the final state verified at version 2.7.3. The delegate performed a read-only review only and changed no state."
+}

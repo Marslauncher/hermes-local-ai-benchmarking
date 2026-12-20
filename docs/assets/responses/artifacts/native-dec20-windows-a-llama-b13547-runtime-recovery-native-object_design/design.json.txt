@@ -1,0 +1,13 @@
+{
+  "units": "mm",
+  "name": "bench_cable_cradle",
+  "operations": [
+    {"op": "union", "shape": "box", "min": [0, 0, 0], "size": [60, 32, 4]},
+    {"op": "union", "shape": "box", "min": [18, 14, 4], "size": [24, 16, 12]},
+    {"op": "difference", "shape": "cylinder", "origin": [10, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [50, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [17, 22, 12], "axis": "x", "radius": 5.5, "length": 26},
+    {"op": "difference", "shape": "box", "min": [17, 16.5, 12], "size": [26, 11, 8]}
+  ],
+  "notes": "Printable bench cable cradle. Base 60x32x4 (z=0..4) with two 4 mm through mounting holes at (10,8) and (50,8); hole cuts are extended 1 mm below and above the base so the through-holes cut cleanly (cutting primitives may be extended outside the bounding target). The cradle block occupies x=18..42, y=14..30, z=4..16 and is unioned directly on the base top face, so cradle and base form one connected solid with no floating parts. A round cable of 10 mm diameter runs along x, centered at y=22, z=12. The seat is a cylindrical cut of radius 5.5 mm on the same axis (x=17..43, extended past the cradle ends only), giving 0.5 mm radial clearance; the channel floor sits at z=6.5, so 6.5 mm of solid material lies beneath the cable bottom (z=7), well over the 2 mm minimum. An open-top slot cut (y=16.5..27.5, z=12..20, extended above the 18 mm bounding height, which is allowed for cuts) widens the top of the seat to an 11 mm opening so the cable can be dropped in; remaining side walls are 2.5 mm thick each (y=14..16.5 and y=27.5..30), also above the 2 mm minimum. Mounting holes at y=6..10 are clear of the cradle, channel and slot cuts (all at y>=16.5, x>=17). Footprint corners are untouched by every cut, so all four corners remain fully supported. Overall height is 16 mm, inside the 18 mm limit; footprint exactly 60x32 mm. Geometry is minimal: two added boxes, three cylindrical/box cuts, no fragments."
+}

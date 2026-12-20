@@ -1,0 +1,55 @@
+{
+  "primary_cause": "The new packed checkpoint requires 22418 MiB of GPU memory but only 6950 MiB is free (plus a 768 MiB minimum reserve), so admission control denies the rollout before the decoder starts; the rollout fails at preflight admission, not at generation, network, driver, or tools.",
+  "cause_code": "admission_memory",
+  "stage": "preflight",
+  "evidence": [
+    {
+      "reference": "incident.log line 5, [ADM-17] 2026-10-09T08:01:02Z",
+      "explanation": "Admission check shows required=22418MiB vs available=6950MiB with reserve=768MiB: a shortfall of ~15468 MiB, the decisive failure condition."
+    },
+    {
+      "reference": "incident.log line 6, [ADM-18] 2026-10-09T08:01:03Z",
+      "explanation": "Admission denied before first token; no decoder request started, so the failure precedes generation entirely."
+    },
+    {
+      "reference": "environment.json",
+      "explanation": "candidate_weight_and_kv_required_mib=22418, minimum_reserve_mib=768, current_free_mib=6950, confirming the arithmetic gap; production_previous_route_need_mib=5120 fits within free memory."
+    },
+    {
+      "reference": "incident.log line 2, [SCHED-42] 2026-10-09T08:00:00Z",
+      "explanation": "Worker began with free VRAM=7050MiB, already far below the 22418MiB the new checkpoint needs; the shortfall existed before the rollout attempt."
+    },
+    {
+      "reference": "connections.csv rows 08:00:13/08:00:14",
+      "explanation": "DNS and TLS checks both succeeded, ruling out network-layer failure despite the misleading client error message."
+    },
+    {
+      "reference": "incident.log line 9, [THERM-5] 2026-10-09T08:01:54Z",
+      "explanation": "GPU temp 34C, utilization 1%, driver health OK with no hardware faults, ruling out gpu_driver causes."
+    },
+    {
+      "reference": "incident.log line 11, [TOOL-7] 2026-10-09T08:02:50Z and connections.csv row 08:02:50",
+      "explanation": "Zero tool calls because no decoder request ever started; this is a consequence of admission denial, not a tool loop."
+    },
+    {
+      "reference": "incident.log line 13, [ALT-2] 2026-10-09T08:02:50Z",
+      "explanation": "A known previous route is validated (5120MiB free required, 16K context, 3/3 recall and tools gate), providing the safe alternative that fits available memory."
+    }
+  ],
+  "red_herring": "The gateway's 'network timeout' message at 08:01:08 [CLIENT-9] is a red herring: it is a generic error mapping of an admission denial, while DNS (08:00:13) and TLS (08:00:14) checks both succeeded and there is no actual network fault.",
+  "mitigation": [
+    "Do not alter firewall, driver, or DNS settings (policy in environment.json); no network changes are needed since DNS and TLS are healthy.",
+    "Acknowledge the maintenance window and save the VM state only via the graceful approved control (per [SCHED-44] and environment.json policy), freeing an estimated 16500MiB of GPU memory.",
+    "Route production traffic to the validated previous route [ALT-2] (5120MiB required, 16K context, 3/3 recall and tools gate) as the safe alternative that keeps the service available without touching network/firewall settings.",
+    "Keep the new rollout disabled until its checkpoint fits: either recover GPU memory to at least required+reserve = 22418+768 = 23186 MiB, or select a smaller/quantized checkpoint whose weight+KV requirement is <= current_free_mib minus minimum_reserve (e.g. <= 6182 MiB today)."
+  ],
+  "verification": [
+    "Confirm via scheduler telemetry that free VRAM >= checkpoint required + minimum_reserve before re-enabling admission for the new route (e.g. >= 23186 MiB for the current candidate).",
+    "Confirm decoder_request transitions to started (connections.csv-style check) and a first token is emitted within the SLA, proving admission passed.",
+    "Re-run the recall and tools gates on the alternative route and require 3/3 pass, matching the [ALT-2] validated baseline.",
+    "Monitor the gateway for genuine network errors and confirm DNS/TLS health checks remain successful, verifying the 'network timeout' text no longer appears for rollout traffic.",
+    "After the isolated test, gracefully restore the saved VM state via the approved control and verify the original workload metrics (throughput, latency, memory) return to pre-incident levels."
+  ],
+  "rollback": "Roll back to the production previous route [ALT-2], which was already validated at 5120MiB/16K context with 3/3 gates and keeps service available; if the VM was gracefully saved to free memory, restore it via the approved control only after the isolated test passes, leaving the new checkpoint disabled until it fits memory.",
+  "avoidance": "Add a hard preflight admission gate that compares checkpoint weight+KV requirement plus minimum reserve against current free VRAM before any rollout traffic is routed, and map admission denials to specific error messages instead of the generic 'network timeout' mapping, so capacity shortfalls are never misclassified as network failures."
+}

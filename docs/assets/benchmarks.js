@@ -116,6 +116,18 @@ function createTable(table, rows, key) {
   }));
   const types = numericColumns(table);
   const controls = [];
+  const bestVisible = new Map();
+  for (const index of table.bestColumns ?? []) {
+    const candidates = sections.flatMap(section => section.rows)
+      .map(row => row[index]?.sort)
+      .filter(value => typeof value === "number" && Number.isFinite(value))
+      .map(value => Number(value.toFixed(2)));
+    if (candidates.length > 1) {
+      const best = Math.max(...candidates);
+      const count = candidates.filter(value => value === best).length;
+      bestVisible.set(index, { best, marker: count > 1 ? "Best visible (tie)" : "Best visible" });
+    }
+  }
 
   function renderRows() {
     const sort = sorts.get(key);
@@ -154,9 +166,11 @@ function createTable(table, rows, key) {
             td.textContent = cell?.text ?? "";
           }
           if (cell?.recommended) td.append(element("span", "current-best-marker", "Current best"));
-          if (cell?.rateMarker) {
+          const highlight = bestVisible.get(index);
+          const marker = cell?.rateMarker ?? (highlight && typeof cell?.sort === "number" && Number(cell.sort.toFixed(2)) === highlight.best ? highlight.marker : null);
+          if (marker) {
             td.classList.add("best-metric");
-            td.append(element("span", "metric-best-marker", cell.rateMarker));
+            td.append(element("span", "metric-best-marker", marker));
           }
           if (cell?.detail) td.append(element("span", "cell-detail", cell.detail));
           if (cell?.note) td.append(element("span", "cell-detail cell-note", cell.note));

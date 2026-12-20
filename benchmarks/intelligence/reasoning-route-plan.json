@@ -60,7 +60,10 @@
       "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
       "runtime": "Splash 1.9.0 + DFlash2 + 12GiB experts",
       "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
-      "context_tokens": 65536
+      "context_tokens": 65536,
+      "evidence": [
+        "results/architecture-sweep/dec20-reasoning-mac-a-stock-pi-lifecycle.json"
+      ]
     },
     {
       "id": "mac-a-qwen4-pi-splash12",
@@ -96,7 +99,10 @@
       "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad + PI a611deb0aa902252cea5898bdbef556713887fed",
       "runtime": "Splash 1.9.0 + DFlash2 + 12GiB experts + PI PEFT",
       "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
-      "context_tokens": 65536
+      "context_tokens": 65536,
+      "evidence": [
+        "results/architecture-sweep/dec20-reasoning-mac-a-stock-pi-lifecycle.json"
+      ]
     },
     {
       "id": "mac-a-muse-standard-splash",
@@ -360,8 +366,9 @@
           "reason": "Awaiting same-pin effective-effort pilot."
         },
         "medium": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "unsupported",
+          "reason": "Actual b13526 stock route Medium renderer rejected top/combined HTTP400 and kwargs HTTP500; no distinct mapping.",
+          "evidence": "results/architecture-sweep/dec20-reasoning-win-a-stock-graphs-low-medium-route.json"
         },
         "high": {
           "status": "pending",
@@ -374,7 +381,11 @@
       "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
       "runtime": "llama.cpp b13526 CUDA12.4",
       "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
-      "context_tokens": 64000
+      "context_tokens": 64000,
+      "evidence": [
+        "results/architecture-sweep/dec20-reasoning-win-a-stock-graphs-off-route.json",
+        "results/architecture-sweep/dec20-reasoning-win-a-stock-graphs-low-medium-route.json"
+      ]
     },
     {
       "id": "win-a-xylolabs-pi-graphs",
@@ -520,8 +531,9 @@
           "reason": "Awaiting same-pin effective-effort pilot."
         },
         "medium": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "unsupported",
+          "reason": "Actual b13526 PI route renderer rejected Medium: top/combined HTTP400, kwargs HTTP500. No independent Medium mapping.",
+          "evidence": "results/architecture-sweep/dec20-reasoning-win-b-pi-graphs-final-route.json"
         },
         "high": {
           "status": "pending",
@@ -534,7 +546,11 @@
       "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58 + PI 116267717257bdf6e771d005fe033cba0e4fcf7b",
       "runtime": "llama.cpp b13526 CUDA12.4",
       "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
-      "context_tokens": 64000
+      "context_tokens": 64000,
+      "evidence": [
+        "results/architecture-sweep/dec20-reasoning-win-b-pi-graphs-final-route.json",
+        "results/architecture-sweep/dec20-reasoning-win-b-pi-graphs-low-medium-route.json"
+      ]
     },
     {
       "id": "win-a-ggml-pi-no-graphs",
@@ -646,7 +662,7 @@
     },
     {
       "id": "mac-c-qwen4-iq3-splash6",
-      "model_id": "qwen4-unsloth-gguf",
+      "model_id": "qwen4-unsloth-iq3-gguf",
       "state": "admission",
       "configuration": "UD-IQ3_XXS \u00b7 INT8 KV \u00b7 DFlash2 \u00b7 planned 6 GiB experts / 16 GiB Metal cap \u00b7 prefix disk cache disabled",
       "support": {
@@ -681,7 +697,7 @@
     },
     {
       "id": "mac-c-qwen4-iq3-llamacpp",
-      "model_id": "qwen4-unsloth-gguf",
+      "model_id": "qwen4-unsloth-iq3-gguf",
       "state": "admission",
       "configuration": "UD-IQ3_XXS \u00b7 Q8_0 KV \u00b7 mixed Metal/29 CPU MoE layers \u00b7 lazy/mmap",
       "support": {
@@ -717,7 +733,7 @@
     {
       "id": "mac-b-qwen4-stock-splash",
       "model_id": "qwen4-unsloth-gguf",
-      "state": "admission",
+      "state": "current",
       "configuration": "INT8 KV \u00b7 DFlash2 \u00b7 12 GiB experts \u00b7 22 GiB Metal cap \u00b7 prefix disk cache disabled",
       "support": {
         "off": {
@@ -741,10 +757,141 @@
       "host": "Mac B",
       "model": "Qwen4-35B-A3B \u00b7 stock Unsloth GGUF",
       "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
-      "runtime": "Splash 1.9.0 + DFlash2 + 12GiB experts",
+      "runtime": "Splash 1.9.0 + DFlash2 + 12GiB experts + INT8 KV",
       "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
       "context_tokens": 65536,
-      "admission": "Exact pinned target checksum verification and guarded admission underway."
+      "admission": "Exact Splash1.9.0 route admitted; fixed memory18.274GB, resident target15.589GB and draft406.209MB, deficit0. Off renderer exact, 54-case pilot in progress.",
+      "evidence": [
+        "results/architecture-sweep/dec20-reasoning-mac-b-stock-lifecycle.json"
+      ]
+    },
+    {
+      "id": "win-a-qwen4-fast-v041",
+      "model_id": "qwen4-fast-ud-iq4xs",
+      "state": "admission",
+      "configuration": "UD-IQ4_XS packed target \u00b7 hybrid CUDA experts/host PLE \u00b7 INT8 KV \u00b7 4 prefix-cache slots \u00b7 DFlash2 \u00b7 768MiB reserve",
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B \u00b7 qwen4_fast packed UD-IQ4_XS",
+      "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+      "runtime": "qwen4_fast v0.4.1 CUDA",
+      "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+      "context_tokens": 64000,
+      "baseline_receipts": {},
+      "support": {
+        "off": {
+          "status": "pending",
+          "reason": "Same pinned runtime and current safe admission; exact effective-effort pilot and grades outstanding."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Same pinned runtime and current safe admission; exact effective-effort pilot and grades outstanding."
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Exact deployed v0.4.1 bridge source normalizes Medium to High; actual no-model Windows B renderer with verified same bridge/tokenizer produced identical High/Medium token-ID digest. No distinct Medium. Quality panel pending.",
+          "source_url": "https://github.com/chenwainuo/qwen4_fast/blob/d0e0fcf5b2a9223b30fd09f659c98610007fe9f5/tools/serve.py#L1755-L1795",
+          "evidence": "results/architecture-sweep/dec20-reasoning-qwen4-fast-v041-template-proof.json"
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Same pinned runtime and current safe admission; exact effective-effort pilot and grades outstanding."
+        }
+      },
+      "admission": "Exact pinned artifact and previous replay route identified; current safe pilot admission pending.",
+      "artifacts": {
+        "runtime_exe_sha256": "f36181f77a782c1fddacaa177723b43a243e850269f8c0105814cf14f3b63d98",
+        "bridge_sha256": "de92cf9c2ef988b1737b78c0f0f2849824665932bf694d901c73e2ab0ae7a3fc",
+        "packed_target_bytes": 20583333184,
+        "packed_target_sha256": "a2d33a36cbafb7a7fc976e791622df6212c0ec713a7e38b07f48347726998633",
+        "host_ple_bytes": 11520258240,
+        "host_ple_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+        "draft_bytes": 421546496,
+        "draft_sha256": "315ed661c82d1be9ca05885bb631689ac075f2e732137939a26d355168d4d208",
+        "tokenizer_sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e"
+      }
+    },
+    {
+      "id": "win-b-qwen4-fast-v041",
+      "model_id": "qwen4-fast-ud-iq4xs",
+      "state": "admission",
+      "configuration": "UD-IQ4_XS packed target \u00b7 hybrid CUDA experts/host PLE \u00b7 INT8 KV \u00b7 4 prefix-cache slots \u00b7 DFlash2 \u00b7 768MiB reserve",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B \u00b7 qwen4_fast packed UD-IQ4_XS",
+      "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+      "runtime": "qwen4_fast v0.4.1 CUDA",
+      "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+      "context_tokens": 64000,
+      "baseline_receipts": {},
+      "support": {
+        "off": {
+          "status": "pending",
+          "reason": "Same pinned runtime and current safe admission; exact effective-effort pilot and grades outstanding."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Same pinned runtime and current safe admission; exact effective-effort pilot and grades outstanding."
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Exact deployed v0.4.1 bridge source normalizes Medium to High; actual no-model Windows B renderer with verified same bridge/tokenizer produced identical High/Medium token-ID digest. No distinct Medium. Quality panel pending.",
+          "source_url": "https://github.com/chenwainuo/qwen4_fast/blob/d0e0fcf5b2a9223b30fd09f659c98610007fe9f5/tools/serve.py#L1755-L1795",
+          "evidence": "results/architecture-sweep/dec20-reasoning-qwen4-fast-v041-template-proof.json"
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Same pinned runtime and current safe admission; exact effective-effort pilot and grades outstanding."
+        }
+      },
+      "admission": "Exact pinned artifact and previous replay route identified; current safe pilot admission pending.",
+      "artifacts": {
+        "runtime_exe_sha256": "f36181f77a782c1fddacaa177723b43a243e850269f8c0105814cf14f3b63d98",
+        "bridge_sha256": "de92cf9c2ef988b1737b78c0f0f2849824665932bf694d901c73e2ab0ae7a3fc",
+        "packed_target_bytes": 20583333184,
+        "packed_target_sha256": "a2d33a36cbafb7a7fc976e791622df6212c0ec713a7e38b07f48347726998633",
+        "host_ple_bytes": 11520258240,
+        "host_ple_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+        "draft_bytes": 421546496,
+        "draft_sha256": "315ed661c82d1be9ca05885bb631689ac075f2e732137939a26d355168d4d208",
+        "tokenizer_sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e"
+      }
+    },
+    {
+      "id": "mac-b-swift-splash12",
+      "model_id": "qwen4-swift-gguf",
+      "state": "admission",
+      "configuration": "Q4_K_M \u00b7 planned Splash 1.9.0 DFlash2 \u00b7 64K INT8 \u00b7 12G experts/22G cap",
+      "support": {
+        "off": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "low": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "medium": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Awaiting same-pin effective-effort pilot."
+        }
+      },
+      "baseline_receipts": {},
+      "host": "Mac B",
+      "model": "Swift Qwen4-35B-A3B \u00b7 Q4_K_M",
+      "model_revision": "13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "runtime": "Splash 1.9.0 + DFlash2 + 12GiB experts + INT8 KV",
+      "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
+      "context_tokens": 65536,
+      "admission": "Exact target files retained; guarded independent admission planned. Current revision metadata-only and target byte-identical to prior.",
+      "artifacts": {
+        "first_shard_bytes": 23664328672,
+        "first_shard_sha256": "0ff258f1acaa79f95d713c1e2b9fdb20bbe8d149ec5928cb4d30a5882916961a",
+        "second_shard_bytes": 11520258240,
+        "second_shard_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
     }
   ]
 }

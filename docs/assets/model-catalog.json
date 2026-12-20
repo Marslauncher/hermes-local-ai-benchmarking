@@ -2,12 +2,12 @@
   "models": [
     {
       "id": "qwen4-unsloth-gguf",
-      "name": "Qwen4-35B-A3B \u00b7 Unsloth GGUF",
+      "name": "Qwen4-35B-A3B · Unsloth GGUF",
       "role": "Inference target",
       "type": "Multimodal MoE",
       "format": "GGUF",
       "quantization": "UD-Q4_K_XL",
-      "description": "Default standalone Hermes target with Splash and DFlash 2. The ggml-based tests also used the checkpoint\u2019s embedded MTP head at depths 2\u20134. The second shard holds the IQ4_NL n-gram table.",
+      "description": "Default standalone Hermes target with Splash and DFlash 2. The ggml-based tests also used the checkpoint’s embedded MTP head at depths 2–4. The second shard holds the IQ4_NL n-gram table.",
       "sizeBasis": "Two GGUF shards, including the embedded MTP weights and n-gram table. The separately sourced DFlash drafts and optional vision projector are excluded.",
       "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
       "diskBytes": 36239364384,
@@ -63,8 +63,64 @@
       ]
     },
     {
+      "id": "qwen4-unsloth-iq3-gguf",
+      "name": "Qwen4-35B-A3B · Unsloth UD-IQ3_XXS",
+      "role": "Inference target",
+      "type": "Multimodal MoE",
+      "format": "GGUF",
+      "quantization": "UD-IQ3_XXS",
+      "description": "Lower-bit GGUF inference target previously qualified on the Apple M2 Pro with community Splash 1.8.0-m1 and DFlash2, and llama.cpp b13304 mixed Metal/CPU MoE. Current four-level intelligence pilot awaits guarded admission.",
+      "sizeBasis": "Two verified GGUF shards, excluding separate DFlash2 BF16 draft.",
+      "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "diskBytes": 28735222048,
+      "files": [
+        {
+          "label": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+          "bytes": 17214963808,
+          "sha256": "baf836c679dd4613b4a91948a70e9aa7ca7ce4f5195083f9e46b60b6c0cd9f30"
+        },
+        {
+          "label": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
+          "bytes": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+        }
+      ],
+      "parameters": "35B backbone, 3B active; 20B n-gram embeddings and 2B native MTP",
+      "context": "65,536 tokens previously qualified on Mac C; current standalone reasoning pilot admission pending",
+      "sources": [
+        {
+          "label": "Pinned checkpoint on Hugging Face",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad"
+        },
+        {
+          "label": "Qwen4 model card",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B#model-overview"
+        },
+        {
+          "label": "Unsloth quantization and MTP guide",
+          "url": "https://unsloth.ai/docs/models/qwen4"
+        },
+        {
+          "label": "Previous exact Mac C runtime and model pin",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/fleet/evidence/mac-c-splash-180m1-dflash2-runtime.json"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Splash 1.8.0-m1 Apple8 runtime qualification",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/fleet/evidence/mac-c-splash-180m1-dflash2-runtime.json"
+        },
+        {
+          "label": "llama.cpp b13304 mixed Metal/CPU MoE qualification",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/fleet/evidence/mac-c-b13304-mixed-64k-reasoning-runtime.json"
+        }
+      ]
+    },
+    {
       "id": "qwen4-swift-gguf",
-      "name": "Swift Qwen4-35B-A3B \u00b7 GGUF",
+      "name": "Swift Qwen4-35B-A3B · GGUF",
       "role": "Inference target",
       "type": "Multimodal MoE",
       "format": "GGUF",
@@ -110,12 +166,12 @@
     },
     {
       "id": "qwen4-ora-gguf",
-      "name": "Qwen4-35B-A3B \u00b7 Ora GGUF",
+      "name": "Qwen4-35B-A3B · Ora GGUF",
       "role": "Inference target",
       "type": "Multimodal MoE",
       "format": "GGUF",
       "quantization": "3.5 bpw mixed precision",
-      "description": "Ora Computing\u2019s Qwen4 checkpoint ran on Mac B with Splash, Inco DFlash 2, and INT8 KV. Its second shard is byte-identical to the stock Unsloth IQ4_NL n-gram table. Matched 1.8.0 and 1.8.2 512K-cap tests successfully processed 471,840 actual input and all identifier/signature checks.",
+      "description": "Ora Computing’s Qwen4 checkpoint ran on Mac B with Splash, Inco DFlash 2, and INT8 KV. Its second shard is byte-identical to the stock Unsloth IQ4_NL n-gram table. Matched 1.8.0 and 1.8.2 512K-cap tests successfully processed 471,840 actual input and all identifier/signature checks.",
       "sizeBasis": "Two GGUF shards totaling 27,007,431,136 bytes. Reusing the existing stock n-gram shard reduces the additional download to 15,487,172,896 bytes. The separate draft and optional vision projector are excluded.",
       "revision": "9ec7eff2ded6ad0ed4b62ed43c0de63f1065e07b",
       "diskBytes": 27007431136,
@@ -168,7 +224,7 @@
     },
     {
       "id": "qwen4-oq4e-mlx",
-      "name": "Qwen4-35B-A3B \u00b7 oQ4e MLX",
+      "name": "Qwen4-35B-A3B · oQ4e MLX",
       "role": "Inference target",
       "type": "Multimodal MoE",
       "format": "MLX / Safetensors",
@@ -274,17 +330,17 @@
           "bytes": 471
         },
         {
-          "label": "Tokenizer compatibility \u00b7 chat_template.jinja",
+          "label": "Tokenizer compatibility · chat_template.jinja",
           "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/tokenizer-compat/chat_template.jinja",
           "bytes": 11897
         },
         {
-          "label": "Tokenizer compatibility \u00b7 tokenizer.json",
+          "label": "Tokenizer compatibility · tokenizer.json",
           "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/tokenizer-compat/tokenizer.json",
           "bytes": 13305274
         },
         {
-          "label": "Tokenizer compatibility \u00b7 tokenizer_config.json",
+          "label": "Tokenizer compatibility · tokenizer_config.json",
           "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/tokenizer-compat/tokenizer_config.json",
           "bytes": 8645
         }
@@ -318,7 +374,7 @@
     },
     {
       "id": "qwen4-mometal-mlx",
-      "name": "Qwen4-35B-A3B \u00b7 4-bit MLX",
+      "name": "Qwen4-35B-A3B · 4-bit MLX",
       "role": "Inference target",
       "type": "Multimodal MoE",
       "format": "MLX / Safetensors",
@@ -451,7 +507,7 @@
     },
     {
       "id": "qwen4-exl3",
-      "name": "Qwen4-35B-A3B \u00b7 EXL3",
+      "name": "Qwen4-35B-A3B · EXL3",
       "role": "Inference target",
       "type": "Multimodal MoE",
       "format": "EXL3 / Safetensors",
@@ -527,7 +583,7 @@
           "bytes": 471
         },
         {
-          "label": "Shared IQ4_NL n-gram shard \u00b7 UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+          "label": "Shared IQ4_NL n-gram shard · UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
           "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
           "bytes": 11520258240
         }
@@ -557,7 +613,7 @@
     },
     {
       "id": "ornith-35b-mlx",
-      "name": "Ornith 1.5 35B-A3B \u00b7 MLX",
+      "name": "Ornith 1.5 35B-A3B · MLX",
       "role": "Inference target",
       "type": "Text MoE",
       "format": "MLX / Safetensors",
@@ -643,7 +699,7 @@
     },
     {
       "id": "ornith-122b-mlx",
-      "name": "Ornith 1.5 122B \u00b7 MLX",
+      "name": "Ornith 1.5 122B · MLX",
       "role": "Inference target",
       "type": "Multimodal MoE",
       "format": "MLX / Safetensors",
@@ -813,7 +869,7 @@
     },
     {
       "id": "nanbeige-33b-mlx",
-      "name": "Nanbeige4.3-33B \u00b7 MLX",
+      "name": "Nanbeige4.3-33B · MLX",
       "role": "Inference target",
       "type": "Dense text LM",
       "format": "MLX / Safetensors",
@@ -995,7 +1051,7 @@
     },
     {
       "id": "flint-v11-gguf",
-      "name": "Flint v1.1 \u00b7 Unsloth GGUF",
+      "name": "Flint v1.1 · Unsloth GGUF",
       "role": "Inference target",
       "type": "Text MoE",
       "format": "GGUF",
@@ -1036,12 +1092,12 @@
     },
     {
       "id": "llama-3-2-1b-exl3",
-      "name": "Llama 3.2 1B Instruct \u00b7 EXL3",
+      "name": "Llama 3.2 1B Instruct · EXL3",
       "role": "Runtime smoke test",
       "type": "Dense text LM",
       "format": "EXL3 / Safetensors",
       "quantization": "4.0 bpw EXL3",
-      "description": "Used for mlx-exl3 CLI and API smoke tests. The three streaming samples used 47\u201355 input tokens.",
+      "description": "Used for mlx-exl3 CLI and API smoke tests. The three streaming samples used 47–55 input tokens.",
       "sizeBasis": "One weight file and runtime support files.",
       "revision": "0d6cbb561e8a7b4786eeb56cd51a530389d77678",
       "diskBytes": 1219864112,
@@ -1101,7 +1157,7 @@
     },
     {
       "id": "laya-mlx",
-      "name": "Laya multilingual \u00b7 MLX",
+      "name": "Laya multilingual · MLX",
       "role": "Routing model",
       "type": "Multilingual classifier",
       "format": "MLX / Safetensors",
@@ -1176,7 +1232,7 @@
     },
     {
       "id": "qwen4-inco-dflash",
-      "name": "Qwen4 \u00b7 Inco DFlash 2",
+      "name": "Qwen4 · Inco DFlash 2",
       "role": "Speculative draft",
       "type": "DFlash 2 draft",
       "format": "Safetensors",
@@ -1221,7 +1277,7 @@
     },
     {
       "id": "qwen4-unsloth-dflash",
-      "name": "Qwen4 \u00b7 Unsloth DFlash 2",
+      "name": "Qwen4 · Unsloth DFlash 2",
       "role": "Speculative draft",
       "type": "DFlash 2 draft",
       "format": "GGUF",
@@ -1256,7 +1312,7 @@
     },
     {
       "id": "radixark-qwen4-dflash2",
-      "name": "Qwen4 \u00b7 RadixArk DFlash 2",
+      "name": "Qwen4 · RadixArk DFlash 2",
       "role": "Speculative draft",
       "type": "DFlash 2 draft",
       "format": "Safetensors",
@@ -1297,7 +1353,7 @@
     },
     {
       "id": "inkling-dspark",
-      "name": "Inkling 2 Mini \u00b7 bundled DSpark",
+      "name": "Inkling 2 Mini · bundled DSpark",
       "role": "Speculative draft",
       "type": "DSpark draft",
       "format": "Safetensors",
@@ -1337,7 +1393,7 @@
     },
     {
       "id": "inkling-inco-dflash",
-      "name": "Inkling 2 Mini \u00b7 Inco DFlash 2",
+      "name": "Inkling 2 Mini · Inco DFlash 2",
       "role": "Speculative draft",
       "type": "DFlash 2 draft",
       "format": "Safetensors",
@@ -1378,7 +1434,7 @@
     },
     {
       "id": "inco-flint-dflash2",
-      "name": "Flint \u00b7 Inco DFlash 2",
+      "name": "Flint · Inco DFlash 2",
       "role": "Speculative draft",
       "type": "DFlash 2 draft",
       "format": "Safetensors",
@@ -1446,7 +1502,7 @@
     },
     {
       "id": "claude-opus-5",
-      "name": "Claude Opus 5 \u00b7 1M",
+      "name": "Claude Opus 5 · 1M",
       "role": "MoA judge",
       "type": "Hosted language model",
       "format": "Claude Code subscription",
@@ -1476,9 +1532,9 @@
       "id": "nemotron-3-ultra",
       "name": "NVIDIA Nemotron 3 Ultra",
       "role": "MoA judge",
-      "type": "Hybrid Mamba\u2013Transformer MoE",
+      "type": "Hybrid Mamba–Transformer MoE",
       "format": "NVIDIA NIM API",
-      "quantization": "NVFP4 according to NVIDIA\u2019s NIM model card",
+      "quantization": "NVFP4 according to NVIDIA’s NIM model card",
       "description": "Hermes recorded nvidia/nemotron-3-ultra-550b-a55b through NVIDIA NIM as a reference model for blinded grading.",
       "sizeBasis": "Hosted inference through NVIDIA NIM.",
       "diskLabel": "Provider-hosted",
@@ -1503,7 +1559,7 @@
     },
     {
       "id": "qwen4-qwegn-qwp4",
-      "name": "Qwen4-35B-A3B QAT \u00b7 QWP_4",
+      "name": "Qwen4-35B-A3B QAT · QWP_4",
       "role": "Inference target",
       "type": "Multimodal MoE",
       "format": "QWP",
@@ -1541,7 +1597,7 @@
     },
     {
       "id": "qwen4-qwegn-dflash-qwp4",
-      "name": "Qwegn Qwen4 DFlash 2 \u00b7 QWP_4",
+      "name": "Qwegn Qwen4 DFlash 2 · QWP_4",
       "role": "Speculative draft",
       "type": "Block-diffusion draft",
       "format": "QWP",
@@ -1574,7 +1630,7 @@
     },
     {
       "id": "luceloop-fast-gguf",
-      "name": "LuceLoop 26B Fast \u00b7 GGUF",
+      "name": "LuceLoop 26B Fast · GGUF",
       "role": "Inference target",
       "type": "MoE language model",
       "format": "GGUF",
@@ -1607,7 +1663,7 @@
     },
     {
       "id": "qwen4-exl3-v2-rtx3090",
-      "name": "Qwen4-35B-A3B \u00b7 EXL3 v2",
+      "name": "Qwen4-35B-A3B · EXL3 v2",
       "role": "Inference target",
       "type": "Multimodal MoE",
       "format": "EXL3 v2 / Safetensors",
@@ -1689,7 +1745,7 @@
     },
     {
       "id": "qwen4-ggml-gguf",
-      "name": "Qwen4-35B-A3B \u00b7 GGML GGUF",
+      "name": "Qwen4-35B-A3B · GGML GGUF",
       "role": "Inference target",
       "type": "MoE",
       "format": "GGUF",
@@ -1732,11 +1788,11 @@
     },
     {
       "id": "qwen4-xylolabs-24gb-vram",
-      "name": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-VRAM-FULL",
+      "name": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
       "role": "Inference target",
       "type": "MoE",
       "format": "GGUF",
-      "quantization": "Mixed sub-4.5 bpw preset \u00b7 Q2_0 Engram",
+      "quantization": "Mixed sub-4.5 bpw preset · Q2_0 Engram",
       "description": "Single-file RTX 3090 preset designed to fit the model and its per-layer embedding table in one GPU. Placement and context are qualified separately. llamAmpere 0.9.1 Q4 admission is blocked by a QSA assertion; 64K Q8 plain native passes, and 32K direct MTP3 fits while native Hermes custom provider requires at least 64,000 tokens.",
       "sizeBasis": "Exact bytes of the verified inference target.",
       "revision": "4b9f97b8dfdef0a8ab95b4bc22293dac5bfc462e",
@@ -1781,7 +1837,7 @@
     },
     {
       "id": "qwen4-xylolabs-mtp-q4-k-m",
-      "name": "Qwen4-35B-A3B \u00b7 Xylolabs Q4_K_M MTP",
+      "name": "Qwen4-35B-A3B · Xylolabs Q4_K_M MTP",
       "role": "Speculative draft",
       "type": "MTP head",
       "format": "GGUF",
@@ -1817,7 +1873,7 @@
     },
     {
       "id": "selfforge-35b-gen32-gguf",
-      "name": "SelfForge 35B Gen 3.2 \u00b7 GGUF",
+      "name": "SelfForge 35B Gen 3.2 · GGUF",
       "role": "Inference target",
       "type": "MoE",
       "format": "GGUF",
@@ -1850,7 +1906,7 @@
     },
     {
       "id": "qwen4-liqdmetal-strata",
-      "name": "Qwen4-35B-A3B \u00b7 Liqdmetal Strata",
+      "name": "Qwen4-35B-A3B · Liqdmetal Strata",
       "role": "Inference target",
       "type": "MoE",
       "format": "Strata pack / GGUF",
@@ -1931,7 +1987,7 @@
           "bytes": 24125226112
         },
         {
-          "label": "Pinned Unsloth PLE shard \u00b7 UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+          "label": "Pinned Unsloth PLE shard · UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
           "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
           "bytes": 11520258240
         }
@@ -1953,7 +2009,7 @@
     },
     {
       "id": "qwen4-strata-compact-v3",
-      "name": "Qwen4-35B-A3B \u00b7 Strata Compact v3",
+      "name": "Qwen4-35B-A3B · Strata Compact v3",
       "role": "Inference target",
       "type": "MoE",
       "format": "Strata / GGUF",
@@ -2011,7 +2067,7 @@
     },
     {
       "id": "lfm25-24b-mlx",
-      "name": "LFM2.5-24B-A2B \u00b7 4-bit MLX",
+      "name": "LFM2.5-24B-A2B · 4-bit MLX",
       "role": "Inference target",
       "type": "Hybrid MoE",
       "format": "MLX / Safetensors",
@@ -2058,7 +2114,7 @@
     },
     {
       "id": "lfm25-24b-gguf",
-      "name": "LFM2.5-24B-A2B \u00b7 Q4_K_M GGUF",
+      "name": "LFM2.5-24B-A2B · Q4_K_M GGUF",
       "role": "Inference target",
       "type": "Hybrid MoE",
       "format": "GGUF",
@@ -2091,7 +2147,7 @@
     },
     {
       "id": "lfm25-qad-q4-gguf",
-      "name": "LFM2.5-24B-A2B \u00b7 QAD Q4_0 GGUF",
+      "name": "LFM2.5-24B-A2B · QAD Q4_0 GGUF",
       "role": "Inference target",
       "type": "Hybrid MoE",
       "format": "GGUF",
@@ -2128,7 +2184,7 @@
     },
     {
       "id": "minicpm5-15b-q8-gguf",
-      "name": "MiniCPM5-15B-A2.5B \u00b7 Q8_0 GGUF",
+      "name": "MiniCPM5-15B-A2.5B · Q8_0 GGUF",
       "role": "Inference target",
       "type": "Sparse MoE",
       "format": "GGUF",
@@ -2165,7 +2221,7 @@
     },
     {
       "id": "minicpm5-15b-mlx",
-      "name": "MiniCPM5-15B-A2.5B \u00b7 official MLX 4-bit",
+      "name": "MiniCPM5-15B-A2.5B · official MLX 4-bit",
       "role": "Inference target",
       "type": "Sparse MoE",
       "format": "MLX / Safetensors",
@@ -2202,7 +2258,7 @@
     },
     {
       "id": "qwen4-fast-ud-iq4xs",
-      "name": "Qwen4-35B-A3B \u00b7 qwen4_fast packed UD-IQ4_XS",
+      "name": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
       "role": "Inference target",
       "type": "Sparse MoE with n-gram embedding table",
       "format": "q4iq packed target + GGUF PLE",
@@ -2244,7 +2300,7 @@
     },
     {
       "id": "qwen4-fast-dflash2-q4iq",
-      "name": "Qwen4 \u00b7 qwen4_fast packed DFlash2 draft",
+      "name": "Qwen4 · qwen4_fast packed DFlash2 draft",
       "role": "Speculative draft",
       "type": "DFlash2 draft model",
       "format": "q4iq",
@@ -2277,7 +2333,7 @@
     },
     {
       "id": "muse-atomic-uncensored-q4-k-m",
-      "name": "Muse Glimmer 1.5 30B \u00b7 Atomic uncensored",
+      "name": "Muse Glimmer 1.5 30B · Atomic uncensored",
       "role": "Inference target",
       "type": "Dense text transformer; hybrid local/full attention",
       "format": "GGUF",
@@ -2314,7 +2370,7 @@
     },
     {
       "id": "muse-official-executorch-int4",
-      "name": "Muse Glimmer 1.5 30B \u00b7 Official ExecuTorch INT4",
+      "name": "Muse Glimmer 1.5 30B · Official ExecuTorch INT4",
       "role": "Inference target",
       "type": "Dense text transformer; hybrid local/full attention",
       "format": "ExecuTorch PTE",
@@ -2351,7 +2407,7 @@
     },
     {
       "id": "muse-official-assistant-bf16",
-      "name": "Muse Glimmer 1.5 \u00b7 Official assistant BF16",
+      "name": "Muse Glimmer 1.5 · Official assistant BF16",
       "role": "Speculative draft",
       "type": "DFlash2 assistant",
       "format": "safetensors",
@@ -2393,7 +2449,7 @@
     },
     {
       "id": "muse-atomic-standard-q4-k-m",
-      "name": "Muse Glimmer 1.5 30B \u00b7 Atomic standard",
+      "name": "Muse Glimmer 1.5 30B · Atomic standard",
       "role": "Inference target",
       "type": "Dense text transformer; hybrid local/full attention",
       "format": "GGUF",
@@ -2434,7 +2490,7 @@
     },
     {
       "id": "nemo-chonk-nano-magnitude-iq2xxs",
-      "name": "NemoChonk Nano 95B-A7B Preview \u00b7 Magnitude IQ2_XXS",
+      "name": "NemoChonk Nano 95B-A7B Preview · Magnitude IQ2_XXS",
       "role": "Inference target",
       "type": "Sparse MoE",
       "format": "GGUF",
@@ -2479,7 +2535,7 @@
     },
     {
       "id": "selfforge-35b-gen6-gguf",
-      "name": "SelfForge-35B Gen6 \u00b7 Q4_K_M",
+      "name": "SelfForge-35B Gen6 · Q4_K_M",
       "role": "Inference target",
       "type": "Sparse MoE, Qwen4exp-derived",
       "format": "GGUF",

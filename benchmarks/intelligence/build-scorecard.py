@@ -429,7 +429,7 @@ def reasoning_tables():
     current, history = [], []
     for route in data["routes"]:
         row = [text(route["model"], detail=route["model_revision"][:12]), text(route["host"]),
-               text(route["runtime"], detail=route["configuration"]),
+               text(route["runtime"], detail=route["configuration"], **({"tooltip": route["admission"]} if route.get("admission") else {})),
                text(f'{route["context_tokens"]:,}', sort=route["context_tokens"])]
         for level in data["protocol"]["levels"]:
             cell = route["levels"][level]
@@ -452,7 +452,7 @@ def reasoning_tables():
                 second["tooltip"] = proof
                 row.extend([first,second])
             else:
-                row.extend([text(state.replace("_"," ").capitalize(),detail=cell["reason"],sort=None),
+                row.extend([text(state.replace("_"," ").capitalize(),detail=cell["reason"],sort=None,**({"href":url(cell["evidence"])} if cell.get("evidence") else {"href":cell["source_url"]} if cell.get("source_url") else {})),
                             text("—",sort=None,tooltip=cell["reason"])])
         if route["state"] == "historical_requested_only":
             history.append(row)
@@ -467,9 +467,10 @@ def reasoning_tables():
                  "Accuracy is normalized pilot pass rate. Each effort uses the same prompts, grader, greedy settings and 1,024 total generated-token cap. "
                  "Generation speed includes thinking tokens, and length finishes can indicate exhaustion before a visible answer. "
                  "Context capacity, runtime, quant and placement stay explicit. Unsupported learned strengths are not substituted or ranked. "
-                 "Click a measured cell for its receipt; full native workflows and expanded academic datasets are separate.")
+                 "Best visible values highlight the highest observed accuracy or generated decode within each requested-level column. Model-specific effort semantics and timing sources remain explicit. Click a measured cell for its receipt; full native workflows and expanded academic datasets are separate.")
     primary = table("matched-reasoning-pilot","Matched reasoning pilot · Off / Low / Medium / High",headers,current,rationale,source=method)
     primary["coverage"] = summary
+    primary["bestColumns"] = list(range(4, len(headers)))
     archive = table("historical-reasoning-configurations","Historical CUDA graph-disabled pilot configurations",headers,history,
                     "All three historical Off-requested pilots showed no visible reasoning, but effective rendering was not independently verified. They remain distinct from the current graph-default arms. A mixed CPU/host-RAM route on Windows 3090 A and full CUDA routes on B used different tensor placement. Earlier shared-code controls showed 28–30 tok/s with CUDA graphs disabled versus 97–100 tok/s with defaults under the same full-CUDA route. Shared-code throughput is a separate workload. The current same-panel PI Off comparison independently measured 98.87 tok/s graph defaults versus 26.66 tok/s graphs disabled on Windows 3090 B.",source="results/architecture-sweep/dec20-windows-b-xylolabs-bare-graph-default-shared.json")
     states=[]
@@ -493,24 +494,50 @@ def reasoning_tables():
     return primary, progress, archive, candidates
 
 
+def cuda_pilot_telemetry_table():
+    rows = []
+    for name, model in (("dec20-reasoning-win-a-stock-graphs-off-route.json","Xylolabs stock"),
+                        ("dec20-reasoning-win-b-pi-graphs-final-route.json","Xylolabs + PI")):
+        relative = "results/architecture-sweep/" + name
+        data = read_json(ROOT / relative)
+        for level, record in data["levels"].items():
+            telemetry = record.get("gpu_telemetry")
+            if not telemetry:
+                continue
+            values = telemetry["ranges"]
+            def metric(key):
+                return numeric(values[key]["median"]) if key in values else numeric(None)
+            link = f'Gen{values["pcie.link.gen.current"]["median"]:g} ×{values["pcie.link.width.current"]["median"]:g}'
+            width = f'×{values["pcie.link.width.max"]["median"]:g}'
+            rows.append([text(data["host"],href=url(relative)),text(model),text(level.capitalize()),
+                         text(telemetry["samples"],sort=telemetry["samples"]),text(link,detail=f"Max supported {width}"),
+                         metric("utilization.gpu"),metric("utilization.memory"),metric("memory.free"),metric("clocks.sm"),
+                         metric("clocks.mem"),metric("power.draw"),metric("temperature.gpu")])
+    return table("cuda-reasoning-telemetry","Measured RTX 3090 load telemetry · matched pilots",
+                 ["Host","Configuration","Effort","Telemetry samples","PCIe current link","GPU utilization (%)","Memory controller utilization (%)","Free VRAM (MiB)","Core clock (MHz)","Memory clock (MHz)","Power (W)","Temperature (°C)"],rows,
+                 "Actual sampled inference telemetry from pinned graph-default full-CUDA routes. Both hosts negotiated PCIe Gen4 ×8 of a reported ×16 maximum during these loaded runs. Gen4 ×8 has a theoretical approximately 15.75 GB/s per direction before protocol overhead; PCIe bandwidth itself was not measured by these counters. Median GPU utilization and graph-control throughput measurements reflect the respective active workload. Click a host for exact placement, renderer and sampled ranges.",source="results/architecture-sweep/dec20-reasoning-win-b-pi-graphs-final-route.json")
+
+
 def runtime_refresh_table():
     relative = "results/architecture-sweep/dec20-reasoning-runtime-refresh.json"
     data = read_json(ROOT / relative)
+    extra = read_json(ROOT / "results/architecture-sweep/dec20-reasoning-runtime-refresh-extra.json")
+    checked = [(item,data["checked_utc"]) for item in data["runtime_repositories"]] + [(item,extra["checked_utc"]) for item in extra["repositories"]]
     rows = []
-    for item in data["runtime_repositories"]:
+    for item, checked_utc in checked:
         changed = item["release_changed"] or item["head_changed"]
         status = text("Updated" if changed else "Current", detail=("Release and branch" if item["release_changed"] and item["head_changed"] else "Release" if item["release_changed"] else "Branch" if item["head_changed"] else "No change"))
         if changed:
             status["rateMarker"] = "Updated"
         rows.append([text(item["repo"],href=item["url"]),text(data["previous_source_checked_utc"]),
                      text(item["previous_release"],detail=(item.get("previous_head") or "")[:12]),
-                     text(data["checked_utc"]),text(item["current_release"],detail=("Prerelease" if item.get("current_release_prerelease") else "Stable"),href=item.get("current_release_url") or item["url"]),
+                     text(checked_utc),text(item["current_release"],detail=("Prerelease" if item.get("current_release_prerelease") else "Stable"),href=item.get("current_release_url") or item["url"]),
                      text((item.get("current_head") or "Not recorded")[:12],detail=item.get("head_committed")),status])
-    release_count = sum(item["release_changed"] for item in data["runtime_repositories"])
-    head_count = sum(item["head_changed"] for item in data["runtime_repositories"])
+    release_count = sum(item["release_changed"] for item,_ in checked)
+    head_count = sum(item["head_changed"] for item,_ in checked)
     return table("runtime-refresh","Latest runtime and infrastructure source check",
                  ["Repository","Previous check UTC","Previous release / head","Current check UTC","Latest release","Current branch commit","Update"],rows,
-                 f'Authenticated check of {len(rows)} runtime repositories found {release_count} changed releases and {head_count} branch updates. The linked audit includes six current speculative draft references. Release discovery is separate from actual installed and benchmark-qualified versions; active matched pilots finish on their existing immutable runtime, then newer releases receive distinct cohorts.',source=relative)
+                 f'Authenticated check of {len(rows)} referenced GitHub repositories (runtime and supporting projects) found {release_count} changed releases and {head_count} branch updates. The linked audit includes six current speculative draft references. Release discovery is separate from actual installed and benchmark-qualified versions; active matched pilots finish on their existing immutable runtime, then newer releases receive distinct cohorts.',source=relative)
 
 
 def main():
@@ -525,11 +552,11 @@ def main():
              "scripts": [{"label": "Matched reasoning route plan and generator", "url": url("benchmarks/intelligence/reasoning-route-plan.json")}, {"label": "Scorecard generator and receipt schema", "url": url("benchmarks/intelligence")},
                          {"label": "48-hour benchmark queue generator", "url": url("benchmarks/architecture-sweep/build-dec20-update-queue.py")},
                          {"label": "Native Hermes capability suite", "url": url("benchmarks/capability-showdown")}],
-             "results": [{"label": "Matched reasoning ledger", "url": url("benchmarks/intelligence/reasoning-matrix.json")}, {"label": "Intelligence measurements", "url": url("results/intelligence")},
+             "results": [{"label": "Matched reasoning ledger", "url": url("benchmarks/intelligence/reasoning-matrix.json")}, {"label": "Current runtime source audit", "url": url("results/architecture-sweep/dec20-reasoning-runtime-refresh.json")}, {"label": "Remaining referenced GitHub projects", "url": url("results/architecture-sweep/dec20-reasoning-runtime-refresh-extra.json")}, {"label": "Intelligence measurements", "url": url("results/intelligence")},
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, reasoning_progress, overview, native_hermes_table(), detail, archived, catalog_admission, runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, reasoning_progress, overview, native_hermes_table(), detail, archived, catalog_admission, cuda_pilot_telemetry_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

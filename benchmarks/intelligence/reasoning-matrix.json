@@ -377,14 +377,36 @@
       "runtime": "Muse Inference 0.1.0rc7 · Apple Metal ExecuTorch/Helion · DFlash2",
       "runtime_revision": "0cad95b10701044ebd21a02d49736fc519d7fbbc",
       "context_tokens": 65536,
+      "admission": "Exact route admitted; measured pilot evidence is linked.",
+      "evidence": [
+        "results/architecture-sweep/dec20-morning-mac-b-rc7-lifecycle.json",
+        "results/architecture-sweep/dec20-morning-mac-b-rc7-native-acceptance.json"
+      ],
       "levels": {
         "off": {
           "status": "unsupported",
-          "reason": "Official RC7 rejected none/Off."
+          "reason": "Official RC7 rejected none/Off; no independent Off mode.",
+          "evidence": "results/architecture-sweep/dec20-morning-mac-b-rc7-lifecycle.json"
         },
         "low": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "measured",
+          "reason": "low learned strength8; pinned package template and accepted provider request",
+          "requested": "low",
+          "effective": "low",
+          "passed": 45,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 41,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 55.45889536978348,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "generated_tokens_over_observed_decode"
+          ],
+          "length_terminated_cases": 3,
+          "at_output_cap_cases": 3,
+          "receipt": "results/intelligence/reasoning-mac-b-muse-rc7-low.json",
+          "completed_utc": "2026-12-20T11:17:07.325153+00:00"
         },
         "medium": {
           "status": "measured",
@@ -407,8 +429,24 @@
           "completed_utc": "2026-12-20T06:04:30.934447+00:00"
         },
         "high": {
-          "status": "pending",
-          "reason": "Awaiting same-pin effective-effort pilot."
+          "status": "measured",
+          "reason": "high learned strength256; pinned package template and accepted provider request",
+          "requested": "high",
+          "effective": "high",
+          "passed": 25,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 24,
+          "strict_graded": 52,
+          "median_generated_decode_tok_s": 51.10294352379085,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "generated_tokens_over_observed_decode"
+          ],
+          "length_terminated_cases": 28,
+          "at_output_cap_cases": 28,
+          "receipt": "results/intelligence/reasoning-mac-b-muse-rc7-high.json",
+          "completed_utc": "2026-12-20T11:32:45.214262+00:00"
         }
       }
     },
@@ -1066,29 +1104,34 @@
       "host": "Mac C",
       "model": "Qwen4-35B-A3B · Unsloth UD-IQ3_XXS",
       "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
-      "runtime": "Splash 1.8.0-m1 + DFlash2 (Apple8)",
-      "runtime_revision": "353e4daf44f681482a5d77e111e95aaf53284230",
+      "runtime": "Splash 1.8.2-m1.1 · DFlash 2 · 6G experts · 16G cap",
+      "runtime_revision": "4e1b206cf26bef6f6b897a04bb91c05f39651b55",
       "context_tokens": 65536,
       "evidence": [
-        "results/fleet/evidence/mac-c-splash-180m1-dflash2-runtime.json"
+        "results/fleet/evidence/mac-c-splash-180m1-dflash2-runtime.json",
+        "results/architecture-sweep/dec20-morning-mac-c-merlin-final-admission.json"
       ],
-      "admission": "Current guarded 6/16 GiB admission blocked by live production lease/recent session, before loading. Prior 8/24 GiB runtime and pin evidence retained; current safe retry pending. One-time requested test only; excluded from future scheduled fleet sweeps.",
+      "admission": "Exact target and draft verified, weights loaded in 3.39s; guard stopped warmup before listener ready. No model generation, no score. One-time request complete with block retained; no future scheduling.",
       "levels": {
         "off": {
           "status": "blocked",
-          "reason": "Fresh live Hermes lease prevented isolated admission; no model was loaded. Guarded retry pending."
+          "reason": "Actual exact 6GiB expert /16GiB memory-cap route loaded weights; memory guard stopped warmup before endpoint ready. No generated answer. One-time requested attempt finished.",
+          "evidence": "results/architecture-sweep/dec20-morning-mac-c-merlin-final-admission.json"
         },
         "low": {
           "status": "blocked",
-          "reason": "Fresh live Hermes lease prevented isolated admission; no model was loaded. Guarded retry pending."
+          "reason": "Actual exact 6GiB expert /16GiB memory-cap route loaded weights; memory guard stopped warmup before endpoint ready. No generated answer. One-time requested attempt finished.",
+          "evidence": "results/architecture-sweep/dec20-morning-mac-c-merlin-final-admission.json"
         },
         "medium": {
           "status": "blocked",
-          "reason": "Fresh live Hermes lease prevented isolated admission; no model was loaded. Guarded retry pending."
+          "reason": "Actual exact 6GiB expert /16GiB memory-cap route loaded weights; memory guard stopped warmup before endpoint ready. No generated answer. One-time requested attempt finished.",
+          "evidence": "results/architecture-sweep/dec20-morning-mac-c-merlin-final-admission.json"
         },
         "high": {
           "status": "blocked",
-          "reason": "Fresh live Hermes lease prevented isolated admission; no model was loaded. Guarded retry pending."
+          "reason": "Actual exact 6GiB expert /16GiB memory-cap route loaded weights; memory guard stopped warmup before endpoint ready. No generated answer. One-time requested attempt finished.",
+          "evidence": "results/architecture-sweep/dec20-morning-mac-c-merlin-final-admission.json"
         }
       }
     },
@@ -1137,9 +1180,10 @@
       "runtime": "Splash 1.9.0 + DFlash2 + 12GiB experts + INT8 KV",
       "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
       "context_tokens": 65536,
-      "admission": "Exact Splash1.9.0 route admitted; fixed memory18.274GB, resident target15.589GB and draft406.209MB, deficit0. Off renderer exact, 54-case pilot in progress.",
+      "admission": "All four requested panels completed; independent Medium is High alias (identical renderer). Production restored.",
       "evidence": [
-        "results/architecture-sweep/dec20-reasoning-mac-b-stock-lifecycle.json"
+        "results/architecture-sweep/dec20-reasoning-mac-b-stock-lifecycle.json",
+        "results/architecture-sweep/dec20-morning-mac-b-stock-lifecycle.json"
       ],
       "levels": {
         "off": {
@@ -1227,88 +1271,188 @@
     {
       "id": "win-a-qwen4-fast-v041",
       "model_id": "qwen4-fast-ud-iq4xs",
-      "state": "admission",
-      "configuration": "UD-IQ4_XS packed target · hybrid CUDA experts/host PLE · INT8 KV · 4 prefix-cache slots · DFlash2 · 768MiB reserve",
+      "state": "current",
+      "configuration": "Hybrid CUDA experts + host PLE/embedding/codebooks · INT8 KV · DFlash2",
       "host": "Windows 3090 A",
       "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
       "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
-      "runtime": "qwen4_fast v0.4.1 CUDA",
+      "runtime": "qwen4_fast v0.4.1 hybrid DFlash2",
       "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
       "context_tokens": 64000,
-      "admission": "Exact pinned artifact and previous replay route identified; current safe pilot admission pending.",
+      "admission": "Exact route admitted; measured pilot evidence is linked.",
       "artifacts": {
-        "runtime_exe_sha256": "f36181f77a782c1fddacaa177723b43a243e850269f8c0105814cf14f3b63d98",
-        "bridge_sha256": "de92cf9c2ef988b1737b78c0f0f2849824665932bf694d901c73e2ab0ae7a3fc",
-        "packed_target_bytes": 20583333184,
-        "packed_target_sha256": "a2d33a36cbafb7a7fc976e791622df6212c0ec713a7e38b07f48347726998633",
-        "host_ple_bytes": 11520258240,
-        "host_ple_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
-        "draft_bytes": 421546496,
+        "target_sha256": "a2d33a36cbafb7a7fc976e791622df6212c0ec713a7e38b07f48347726998633",
+        "target_bytes": 20583333184,
+        "ple_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+        "ple_bytes": 11520258240,
         "draft_sha256": "315ed661c82d1be9ca05885bb631689ac075f2e732137939a26d355168d4d208",
+        "draft_bytes": 421546496,
+        "runtime_executable_sha256": "f36181f77a782c1fddacaa177723b43a243e850269f8c0105814cf14f3b63d98",
+        "bridge_sha256": "de92cf9c2ef988b1737b78c0f0f2849824665932bf694d901c73e2ab0ae7a3fc",
         "tokenizer_sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e"
       },
+      "evidence": [
+        "results/architecture-sweep/dec20-morning-windows-a-qwenfast-runtime-qualified-route.json"
+      ],
       "levels": {
         "off": {
-          "status": "pending",
-          "reason": "Same pinned runtime and current safe admission; exact effective-effort pilot and grades outstanding."
+          "status": "measured",
+          "reason": "Exact Off renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 44,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 30,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 490.6988779520034,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "generated_tokens_over_observed_decode"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-win-a-qwen4-fast-v041-off.json",
+          "completed_utc": "2026-12-20T11:02:10.984291+00:00"
         },
         "low": {
-          "status": "pending",
-          "reason": "Same pinned runtime and current safe admission; exact effective-effort pilot and grades outstanding."
+          "status": "measured",
+          "reason": "Exact Low renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 44,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 38,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 492.0721740049786,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "generated_tokens_over_observed_decode"
+          ],
+          "length_terminated_cases": 5,
+          "at_output_cap_cases": 5,
+          "receipt": "results/intelligence/reasoning-win-a-qwen4-fast-v041-low.json",
+          "completed_utc": "2026-12-20T11:02:49.190389+00:00"
         },
         "medium": {
           "status": "unsupported",
-          "reason": "Exact deployed v0.4.1 bridge source normalizes Medium to High; actual no-model Windows B renderer with verified same bridge/tokenizer produced identical High/Medium token-ID digest. No distinct Medium. Quality panel pending.",
-          "source_url": "https://github.com/chenwainuo/qwen4_fast/blob/d0e0fcf5b2a9223b30fd09f659c98610007fe9f5/tools/serve.py#L1755-L1795",
-          "evidence": "results/architecture-sweep/dec20-reasoning-qwen4-fast-v041-template-proof.json"
+          "reason": "Exact deployed bridge maps Medium to High; actual rendered token/prefix proof is identical. No independent Medium score.",
+          "evidence": "results/architecture-sweep/dec20-morning-windows-a-qwenfast-runtime-qualified-route.json"
         },
         "high": {
-          "status": "pending",
-          "reason": "Same pinned runtime and current safe admission; exact effective-effort pilot and grades outstanding."
+          "status": "measured",
+          "reason": "Exact High renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 42,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 31,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 487.4715979508735,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "generated_tokens_over_observed_decode"
+          ],
+          "length_terminated_cases": 7,
+          "at_output_cap_cases": 7,
+          "receipt": "results/intelligence/reasoning-win-a-qwen4-fast-v041-high.json",
+          "completed_utc": "2026-12-20T11:03:35.621808+00:00"
         }
       }
     },
     {
       "id": "win-b-qwen4-fast-v041",
       "model_id": "qwen4-fast-ud-iq4xs",
-      "state": "admission",
-      "configuration": "UD-IQ4_XS packed target · hybrid CUDA experts/host PLE · INT8 KV · 4 prefix-cache slots · DFlash2 · 768MiB reserve",
+      "state": "current",
+      "configuration": "Hybrid CUDA experts + host PLE/embedding/codebooks · INT8 KV · DFlash2",
       "host": "Windows 3090 B",
       "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
       "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
-      "runtime": "qwen4_fast v0.4.1 CUDA",
+      "runtime": "qwen4_fast v0.4.1 hybrid DFlash2",
       "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
       "context_tokens": 64000,
-      "admission": "Exact pinned artifact and previous replay route identified; current safe pilot admission pending.",
+      "admission": "Exact route admitted; measured pilot evidence is linked.",
       "artifacts": {
-        "runtime_exe_sha256": "f36181f77a782c1fddacaa177723b43a243e850269f8c0105814cf14f3b63d98",
-        "bridge_sha256": "de92cf9c2ef988b1737b78c0f0f2849824665932bf694d901c73e2ab0ae7a3fc",
-        "packed_target_bytes": 20583333184,
-        "packed_target_sha256": "a2d33a36cbafb7a7fc976e791622df6212c0ec713a7e38b07f48347726998633",
-        "host_ple_bytes": 11520258240,
-        "host_ple_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
-        "draft_bytes": 421546496,
+        "target_sha256": "a2d33a36cbafb7a7fc976e791622df6212c0ec713a7e38b07f48347726998633",
+        "target_bytes": 20583333184,
+        "ple_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+        "ple_bytes": 11520258240,
         "draft_sha256": "315ed661c82d1be9ca05885bb631689ac075f2e732137939a26d355168d4d208",
+        "draft_bytes": 421546496,
+        "runtime_executable_sha256": "f36181f77a782c1fddacaa177723b43a243e850269f8c0105814cf14f3b63d98",
+        "bridge_sha256": "de92cf9c2ef988b1737b78c0f0f2849824665932bf694d901c73e2ab0ae7a3fc",
         "tokenizer_sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e"
       },
+      "evidence": [
+        "results/architecture-sweep/dec20-morning-windows-b-qwenfast-runtime-qualified-route.json"
+      ],
       "levels": {
         "off": {
-          "status": "pending",
-          "reason": "Same pinned runtime and current safe admission; exact effective-effort pilot and grades outstanding."
+          "status": "measured",
+          "reason": "Exact Off renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 44,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 30,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 482.1425703079908,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "generated_tokens_over_observed_decode"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-win-b-qwen4-fast-v041-off.json",
+          "completed_utc": "2026-12-20T11:00:22.896477+00:00"
         },
         "low": {
-          "status": "pending",
-          "reason": "Same pinned runtime and current safe admission; exact effective-effort pilot and grades outstanding."
+          "status": "measured",
+          "reason": "Exact Low renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 44,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 38,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 483.02774292909385,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "generated_tokens_over_observed_decode"
+          ],
+          "length_terminated_cases": 5,
+          "at_output_cap_cases": 5,
+          "receipt": "results/intelligence/reasoning-win-b-qwen4-fast-v041-low.json",
+          "completed_utc": "2026-12-20T11:00:59.751657+00:00"
         },
         "medium": {
           "status": "unsupported",
-          "reason": "Exact deployed v0.4.1 bridge source normalizes Medium to High; actual no-model Windows B renderer with verified same bridge/tokenizer produced identical High/Medium token-ID digest. No distinct Medium. Quality panel pending.",
-          "source_url": "https://github.com/chenwainuo/qwen4_fast/blob/d0e0fcf5b2a9223b30fd09f659c98610007fe9f5/tools/serve.py#L1755-L1795",
-          "evidence": "results/architecture-sweep/dec20-reasoning-qwen4-fast-v041-template-proof.json"
+          "reason": "Exact deployed bridge maps Medium to High; actual rendered token/prefix proof is identical. No independent Medium score.",
+          "evidence": "results/architecture-sweep/dec20-morning-windows-b-qwenfast-runtime-qualified-route.json"
         },
         "high": {
-          "status": "pending",
-          "reason": "Same pinned runtime and current safe admission; exact effective-effort pilot and grades outstanding."
+          "status": "measured",
+          "reason": "Exact High renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 42,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 31,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 480.35606808406897,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "generated_tokens_over_observed_decode"
+          ],
+          "length_terminated_cases": 7,
+          "at_output_cap_cases": 7,
+          "receipt": "results/intelligence/reasoning-win-b-qwen4-fast-v041-high.json",
+          "completed_utc": "2026-12-20T11:01:49.605422+00:00"
         }
       }
     },
@@ -1348,16 +1492,534 @@
           "reason": "Awaiting same-pin effective-effort pilot."
         }
       }
+    },
+    {
+      "id": "win-a-xylolabs-stock-b13535-graphs",
+      "model_id": "qwen4-xylolabs-24gb-vram",
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-FULL",
+      "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "runtime": "llama.cpp b13535 CUDA12.4",
+      "runtime_revision": "7e99755453eb8bde3054c969bc737ae8c5433268",
+      "context_tokens": 64000,
+      "state": "current",
+      "configuration": "Graph defaults · Q4_0 KV · verified full CUDA target and token/PLE tensors · no draft",
+      "admission": "Exact route admitted; measured pilot evidence is linked.",
+      "evidence": [
+        "results/architecture-sweep/dec20-morning-windows-a-stock-b13535-route.json"
+      ],
+      "artifacts": {
+        "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+        "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+        "weights_bytes": 21424199264
+      },
+      "levels": {
+        "off": {
+          "status": "measured",
+          "reason": "Exact Off renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 38,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 24,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 105.6047018002466,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-win-a-xylolabs-stock-b13535-graphs-off.json",
+          "completed_utc": "2026-12-20T10:11:17.959728+00:00"
+        },
+        "low": {
+          "status": "measured",
+          "reason": "Exact Low renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 44,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 37,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 105.65928994427814,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 5,
+          "at_output_cap_cases": 5,
+          "receipt": "results/intelligence/reasoning-win-a-xylolabs-stock-b13535-graphs-low.json",
+          "completed_utc": "2026-12-20T10:13:54.505032+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Independent Medium renderer rejected HTTP400 top-level/both and HTTP500 kwargs.",
+          "evidence": "results/architecture-sweep/dec20-morning-windows-a-stock-b13535-route.json"
+        },
+        "high": {
+          "status": "measured",
+          "reason": "Exact High renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 42,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 27,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 105.72324922936753,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 9,
+          "at_output_cap_cases": 9,
+          "receipt": "results/intelligence/reasoning-win-a-xylolabs-stock-b13535-graphs-high.json",
+          "completed_utc": "2026-12-20T10:17:39.012632+00:00"
+        }
+      }
+    },
+    {
+      "id": "win-a-seppia-v081",
+      "model_id": "qwen4-unsloth-gguf",
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B · Unsloth UD-IQ4_XS (Seppia)",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "runtime": "Seppia v0.8.1 CUDA12.8 DFlash2",
+      "runtime_revision": "ea46446f1e239e5931cb046fa5f3a0f3d2488dd6",
+      "context_tokens": 64000,
+      "state": "current",
+      "configuration": "CUDA + RAM PLE (UVA pinned) and embedding · INT8 KV · DFlash2 and suffix drafter",
+      "admission": "Exact route admitted; measured pilot evidence is linked.",
+      "evidence": [
+        "results/architecture-sweep/dec20-morning-windows-a-seppia-runtime-qualified-route.json"
+      ],
+      "artifacts": {
+        "runtime_archive_sha256": "2b9ff10954fd31d3de74a399fa166f511cd0ef6f693129a21553a7bcc617992b",
+        "model_files": [
+          {
+            "name": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+            "size": 20516282464,
+            "sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832",
+            "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf?download=true"
+          },
+          {
+            "name": "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+            "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf?download=true"
+          },
+          {
+            "name": "DFlash2/config.json",
+            "size": 2072,
+            "sha256": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
+            "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/config.json"
+          },
+          {
+            "name": "DFlash2/model.safetensors",
+            "size": 790326352,
+            "sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+            "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/model.safetensors?download=true"
+          }
+        ],
+        "draft_revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8"
+      },
+      "levels": {
+        "off": {
+          "status": "measured",
+          "reason": "Exact Off renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 43,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 32,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 520.8566482730259,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 6,
+          "at_output_cap_cases": 6,
+          "receipt": "results/intelligence/reasoning-win-a-seppia-v081-off.json",
+          "completed_utc": "2026-12-20T11:43:07.234157+00:00"
+        },
+        "low": {
+          "status": "measured",
+          "reason": "Exact Low renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 44,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 38,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 514.8036905715803,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 3,
+          "at_output_cap_cases": 3,
+          "receipt": "results/intelligence/reasoning-win-a-seppia-v081-low.json",
+          "completed_utc": "2026-12-20T11:43:42.298096+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Exact deployed bridge maps Medium to High; actual rendered token/prefix proof is identical. No independent Medium score.",
+          "evidence": "results/architecture-sweep/dec20-morning-windows-a-seppia-runtime-qualified-route.json"
+        },
+        "high": {
+          "status": "measured",
+          "reason": "Exact High renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 42,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 32,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 482.64544096787233,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 5,
+          "at_output_cap_cases": 5,
+          "receipt": "results/intelligence/reasoning-win-a-seppia-v081-high.json",
+          "completed_utc": "2026-12-20T11:44:28.496532+00:00"
+        }
+      }
+    },
+    {
+      "id": "win-b-xylolabs-stock-b13535-graphs",
+      "model_id": "qwen4-xylolabs-24gb-vram",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-FULL",
+      "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "runtime": "llama.cpp b13535 CUDA12.4",
+      "runtime_revision": "7e99755453eb8bde3054c969bc737ae8c5433268",
+      "context_tokens": 64000,
+      "state": "current",
+      "configuration": "Graph defaults · Q4_0 KV · verified full CUDA target and token/PLE tensors · no draft",
+      "admission": "Exact route admitted; measured pilot evidence is linked.",
+      "evidence": [
+        "results/architecture-sweep/dec20-morning-windows-b-stock-b13535-route.json"
+      ],
+      "artifacts": {
+        "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+        "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+        "weights_bytes": 21424199264
+      },
+      "levels": {
+        "off": {
+          "status": "measured",
+          "reason": "Exact Off renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 38,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 24,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 104.24114266491796,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-b13535-graphs-off.json",
+          "completed_utc": "2026-12-20T10:18:51.728977+00:00"
+        },
+        "low": {
+          "status": "measured",
+          "reason": "Exact Low renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 44,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 37,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 104.00022576253238,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 5,
+          "at_output_cap_cases": 5,
+          "receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-b13535-graphs-low.json",
+          "completed_utc": "2026-12-20T10:21:33.560623+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Independent Medium renderer rejected HTTP400 top-level/both and HTTP500 kwargs.",
+          "evidence": "results/architecture-sweep/dec20-morning-windows-b-stock-b13535-route.json"
+        },
+        "high": {
+          "status": "measured",
+          "reason": "Exact High renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 42,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 27,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 104.12923447602411,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 9,
+          "at_output_cap_cases": 9,
+          "receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-b13535-graphs-high.json",
+          "completed_utc": "2026-12-20T10:25:24.177148+00:00"
+        }
+      }
+    },
+    {
+      "id": "win-b-seppia-v081",
+      "model_id": "qwen4-unsloth-gguf",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B · Unsloth UD-IQ4_XS (Seppia)",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "runtime": "Seppia v0.8.1 CUDA12.8 DFlash2",
+      "runtime_revision": "ea46446f1e239e5931cb046fa5f3a0f3d2488dd6",
+      "context_tokens": 64000,
+      "state": "current",
+      "configuration": "CUDA + RAM PLE (UVA pinned) and embedding · INT8 KV · DFlash2 and suffix drafter",
+      "admission": "Exact route admitted; measured pilot evidence is linked.",
+      "evidence": [
+        "results/architecture-sweep/dec20-morning-windows-b-seppia-runtime-qualified-route.json"
+      ],
+      "artifacts": {
+        "runtime_archive_sha256": "2b9ff10954fd31d3de74a399fa166f511cd0ef6f693129a21553a7bcc617992b",
+        "model_files": [
+          {
+            "name": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+            "size": 20516282464,
+            "sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832",
+            "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf?download=true"
+          },
+          {
+            "name": "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+            "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf?download=true"
+          },
+          {
+            "name": "DFlash2/config.json",
+            "size": 2072,
+            "sha256": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
+            "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/config.json"
+          },
+          {
+            "name": "DFlash2/model.safetensors",
+            "size": 790326352,
+            "sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+            "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/model.safetensors?download=true"
+          }
+        ],
+        "draft_revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8"
+      },
+      "levels": {
+        "off": {
+          "status": "measured",
+          "reason": "Exact Off renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 42,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 31,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 530.9919187461742,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 6,
+          "at_output_cap_cases": 6,
+          "receipt": "results/intelligence/reasoning-win-b-seppia-v081-off.json",
+          "completed_utc": "2026-12-20T11:28:13.198710+00:00"
+        },
+        "low": {
+          "status": "measured",
+          "reason": "Exact Low renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 45,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 39,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 515.9619489095282,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 3,
+          "at_output_cap_cases": 3,
+          "receipt": "results/intelligence/reasoning-win-b-seppia-v081-low.json",
+          "completed_utc": "2026-12-20T11:28:49.080856+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Exact deployed bridge maps Medium to High; actual rendered token/prefix proof is identical. No independent Medium score.",
+          "evidence": "results/architecture-sweep/dec20-morning-windows-b-seppia-runtime-qualified-route.json"
+        },
+        "high": {
+          "status": "measured",
+          "reason": "Exact High renderer verified at admission; complete 54-case response receipt. See actual route evidence.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 44,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 34,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 490.4659189503815,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-win-b-seppia-v081-high.json",
+          "completed_utc": "2026-12-20T11:29:34.319175+00:00"
+        }
+      }
+    },
+    {
+      "id": "mac-b-nano-magnitude0344",
+      "model_id": "nemo-chonk-nano-magnitude-iq2xxs",
+      "host": "Mac B",
+      "model": "NemoChonk Nano 95B-A7B Preview · Magnitude IQ2_XXS",
+      "model_revision": "b99721efdfe499cb2bd82ef70085ea26277194a2",
+      "runtime": "Magnitude 0.3.44 ICN · Metal · SSD expert streaming",
+      "runtime_revision": "00fe9bead73ec1649b7473d3dd7aeecd298c4a85",
+      "context_tokens": 65536,
+      "state": "current",
+      "configuration": "Magnitude 0.3.44 ICN · 18GiB cap · SSD routed expert streaming",
+      "admission": "Exact route admitted; measured pilot evidence is linked.",
+      "evidence": [
+        "results/architecture-sweep/dec20-morning-mac-b-nano0344-lifecycle.json",
+        "results/architecture-sweep/dec20-morning-mac-b-nano0344-runtime-verified.json",
+        "results/architecture-sweep/dec20-morning-mac-b-nano0344-placement-load.json",
+        "results/architecture-sweep/dec20-morning-mac-b-nano0344-placement-after-low.json",
+        "results/architecture-sweep/dec20-morning-mac-b-nano0344-placement-after-high.json",
+        "results/architecture-sweep/dec20-morning-mac-b-nano0344-load-plan.json",
+        "results/architecture-sweep/dec20-morning-mac-b-nano0344-synthetic-template-proofs.json",
+        "results/architecture-sweep/dec20-morning-mac-b-nano0344-native.json"
+      ],
+      "levels": {
+        "off": {
+          "status": "unsupported",
+          "reason": "Actual pinned template rejects Off.",
+          "evidence": "results/architecture-sweep/dec20-morning-mac-b-nano0344-lifecycle.json"
+        },
+        "low": {
+          "status": "measured",
+          "reason": "low (documented accepted control or verified template alias)",
+          "requested": "low",
+          "effective": "low",
+          "passed": 46,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 42,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 43.65616874299914,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-mac-b-nano-magnitude0344-low.json",
+          "completed_utc": "2026-12-20T11:44:14.816060+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Actual pinned template rejects Medium; Low/High/Max documented.",
+          "evidence": "results/architecture-sweep/dec20-morning-mac-b-nano0344-lifecycle.json"
+        },
+        "high": {
+          "status": "measured",
+          "reason": "high (documented accepted control or verified template alias)",
+          "requested": "high",
+          "effective": "high",
+          "passed": 39,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 37,
+          "strict_graded": 52,
+          "median_generated_decode_tok_s": 43.5781868354923,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 11,
+          "at_output_cap_cases": 11,
+          "receipt": "results/intelligence/reasoning-mac-b-nano-magnitude0344-high.json",
+          "completed_utc": "2026-12-20T11:53:55.593755+00:00"
+        }
+      }
+    },
+    {
+      "id": "mac-a-lfm25-mlx-default",
+      "model_id": "lfm25-24b-mlx",
+      "host": "Mac A",
+      "model": "LFM2.5-24B-A2B · official MLX 4-bit",
+      "model_revision": "667408d494bde191c2cb9dd4f4549827816b9275",
+      "runtime": "MLX-LM 0.32.2 + MLX 0.33.0 · LFM2.5-24B-A2B 4-bit · default always-thinking · dynamic KV8/group64 · no speculation",
+      "runtime_revision": "mlx-lm 93e6d4a6447b3080861985947f0820e76fcb957d + mlx e3bfb83227c593f289824ee011d1e13e1f44ceb7",
+      "context_tokens": 65536,
+      "state": "current",
+      "configuration": "MLX-LM 0.32.2 + MLX 0.33.0 · dynamic KV8/group64 · no speculation · model default always-thinking",
+      "admission": "Exact route admitted; measured pilot evidence is linked.",
+      "evidence": [
+        "results/architecture-sweep/dec20-morning-mac-a-lfm25-mlx-lifecycle.json",
+        "results/intelligence/dec20-mac-a-lfm25-mlx-default-pilot.json",
+        "results/architecture-sweep/dec20-morning-mac-a-lfm25-mlx-shared-code.json",
+        "results/architecture-sweep/dec20-morning-mac-a-lfm25-mlx-native.json"
+      ],
+      "levels": {
+        "off": {
+          "status": "unsupported",
+          "reason": "Pinned LFM tokenizer renders Off/Low/Medium/High and default identically (always thinking). No independent modes; actual default pilot separately measured.",
+          "evidence": "results/architecture-sweep/dec20-morning-mac-a-lfm25-mlx-lifecycle.json"
+        },
+        "low": {
+          "status": "unsupported",
+          "reason": "Pinned LFM tokenizer renders Off/Low/Medium/High and default identically (always thinking). No independent modes; actual default pilot separately measured.",
+          "evidence": "results/architecture-sweep/dec20-morning-mac-a-lfm25-mlx-lifecycle.json"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Pinned LFM tokenizer renders Off/Low/Medium/High and default identically (always thinking). No independent modes; actual default pilot separately measured.",
+          "evidence": "results/architecture-sweep/dec20-morning-mac-a-lfm25-mlx-lifecycle.json"
+        },
+        "high": {
+          "status": "unsupported",
+          "reason": "Pinned LFM tokenizer renders Off/Low/Medium/High and default identically (always thinking). No independent modes; actual default pilot separately measured.",
+          "evidence": "results/architecture-sweep/dec20-morning-mac-a-lfm25-mlx-lifecycle.json"
+        }
+      }
     }
   ],
   "summary": {
-    "current_routes": 20,
-    "current_cells": 80,
+    "current_routes": 26,
+    "current_cells": 104,
     "current_statuses": {
-      "measured": 27,
+      "measured": 49,
       "aliased": 3,
-      "unsupported": 15,
-      "pending": 31,
+      "unsupported": 25,
+      "pending": 23,
       "blocked": 4
     },
     "historical_statuses": {
@@ -1366,17 +2028,17 @@
     },
     "hosts": {
       "Mac A": {
-        "routes": 5,
+        "routes": 6,
         "measured": 9,
         "aliased": 2,
-        "unsupported": 3,
+        "unsupported": 7,
         "pending": 6
       },
       "Mac B": {
-        "routes": 4,
-        "unsupported": 3,
-        "pending": 7,
-        "measured": 5,
+        "routes": 5,
+        "unsupported": 5,
+        "measured": 9,
+        "pending": 5,
         "aliased": 1
       },
       "Mac C": {
@@ -1384,25 +2046,25 @@
         "blocked": 4
       },
       "Windows 3090 A": {
-        "routes": 5,
-        "unsupported": 4,
-        "pending": 11,
-        "measured": 5
+        "routes": 7,
+        "unsupported": 6,
+        "pending": 8,
+        "measured": 14
       },
       "Windows 3090 B": {
-        "routes": 5,
-        "unsupported": 5,
-        "pending": 7,
-        "measured": 8
+        "routes": 7,
+        "unsupported": 7,
+        "pending": 4,
+        "measured": 17
       }
     },
     "catalog_models": 33,
     "catalog_host_candidates": 165,
     "future_catalog_host_candidates": 132,
     "catalog_states": {
-      "exact_route": 16,
+      "exact_route": 19,
       "historical_only": 32,
-      "route_selection_pending": 96,
+      "route_selection_pending": 93,
       "one_time_route": 1,
       "alternate_route_required": 18,
       "standalone_admission_pending": 2
@@ -1741,9 +2403,11 @@
           }
         },
         "Windows 3090 A": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
-          "route_ids": [],
+          "status": "exact_route",
+          "reason": "See linked exact current route(s), including unsupported efforts and outstanding cells.",
+          "route_ids": [
+            "win-a-seppia-v081"
+          ],
           "historical_configurations": [
             {
               "configuration": "Seppia v0.7.0 · FP8 KV · Pinned RAM PLE",
@@ -1756,44 +2420,62 @@
           ],
           "levels": {
             "off": {
-              "status": "pending",
-              "route_ids": []
+              "status": "see_route",
+              "route_ids": [
+                "win-a-seppia-v081"
+              ]
             },
             "low": {
-              "status": "pending",
-              "route_ids": []
+              "status": "see_route",
+              "route_ids": [
+                "win-a-seppia-v081"
+              ]
             },
             "medium": {
-              "status": "pending",
-              "route_ids": []
+              "status": "see_route",
+              "route_ids": [
+                "win-a-seppia-v081"
+              ]
             },
             "high": {
-              "status": "pending",
-              "route_ids": []
+              "status": "see_route",
+              "route_ids": [
+                "win-a-seppia-v081"
+              ]
             }
           }
         },
         "Windows 3090 B": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
-          "route_ids": [],
+          "status": "exact_route",
+          "reason": "See linked exact current route(s), including unsupported efforts and outstanding cells.",
+          "route_ids": [
+            "win-b-seppia-v081"
+          ],
           "historical_configurations": [],
           "levels": {
             "off": {
-              "status": "pending",
-              "route_ids": []
+              "status": "see_route",
+              "route_ids": [
+                "win-b-seppia-v081"
+              ]
             },
             "low": {
-              "status": "pending",
-              "route_ids": []
+              "status": "see_route",
+              "route_ids": [
+                "win-b-seppia-v081"
+              ]
             },
             "medium": {
-              "status": "pending",
-              "route_ids": []
+              "status": "see_route",
+              "route_ids": [
+                "win-b-seppia-v081"
+              ]
             },
             "high": {
-              "status": "pending",
-              "route_ids": []
+              "status": "see_route",
+              "route_ids": [
+                "win-b-seppia-v081"
+              ]
             }
           }
         }
@@ -1863,8 +2545,8 @@
           ],
           "historical_configurations": [
             {
-              "configuration": "Splash 1.8.0-m1 + DFlash2 (Apple8)",
-              "result": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/fleet/evidence/mac-c-splash-180m1-dflash2-runtime.json"
+              "configuration": "Splash 1.8.2-m1.1 · DFlash 2 · 6G experts · 16G cap",
+              "result": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-morning-mac-c-merlin-final-admission.json"
             },
             {
               "configuration": "llama.cpp b13304 Metal",
@@ -4459,7 +5141,8 @@
           "reason": "See linked exact current route(s), including unsupported efforts and outstanding cells.",
           "route_ids": [
             "win-a-xylolabs-stock-graphs",
-            "win-a-xylolabs-pi-graphs"
+            "win-a-xylolabs-pi-graphs",
+            "win-a-xylolabs-stock-b13535-graphs"
           ],
           "historical_configurations": [
             {
@@ -4504,28 +5187,32 @@
               "status": "see_route",
               "route_ids": [
                 "win-a-xylolabs-stock-graphs",
-                "win-a-xylolabs-pi-graphs"
+                "win-a-xylolabs-pi-graphs",
+                "win-a-xylolabs-stock-b13535-graphs"
               ]
             },
             "low": {
               "status": "see_route",
               "route_ids": [
                 "win-a-xylolabs-stock-graphs",
-                "win-a-xylolabs-pi-graphs"
+                "win-a-xylolabs-pi-graphs",
+                "win-a-xylolabs-stock-b13535-graphs"
               ]
             },
             "medium": {
               "status": "see_route",
               "route_ids": [
                 "win-a-xylolabs-stock-graphs",
-                "win-a-xylolabs-pi-graphs"
+                "win-a-xylolabs-pi-graphs",
+                "win-a-xylolabs-stock-b13535-graphs"
               ]
             },
             "high": {
               "status": "see_route",
               "route_ids": [
                 "win-a-xylolabs-stock-graphs",
-                "win-a-xylolabs-pi-graphs"
+                "win-a-xylolabs-pi-graphs",
+                "win-a-xylolabs-stock-b13535-graphs"
               ]
             }
           }
@@ -4535,7 +5222,8 @@
           "reason": "See linked exact current route(s), including unsupported efforts and outstanding cells.",
           "route_ids": [
             "win-b-xylolabs-stock-graphs",
-            "win-b-xylolabs-pi-graphs"
+            "win-b-xylolabs-pi-graphs",
+            "win-b-xylolabs-stock-b13535-graphs"
           ],
           "historical_configurations": [
             {
@@ -4588,28 +5276,32 @@
               "status": "see_route",
               "route_ids": [
                 "win-b-xylolabs-stock-graphs",
-                "win-b-xylolabs-pi-graphs"
+                "win-b-xylolabs-pi-graphs",
+                "win-b-xylolabs-stock-b13535-graphs"
               ]
             },
             "low": {
               "status": "see_route",
               "route_ids": [
                 "win-b-xylolabs-stock-graphs",
-                "win-b-xylolabs-pi-graphs"
+                "win-b-xylolabs-pi-graphs",
+                "win-b-xylolabs-stock-b13535-graphs"
               ]
             },
             "medium": {
               "status": "see_route",
               "route_ids": [
                 "win-b-xylolabs-stock-graphs",
-                "win-b-xylolabs-pi-graphs"
+                "win-b-xylolabs-pi-graphs",
+                "win-b-xylolabs-stock-b13535-graphs"
               ]
             },
             "high": {
               "status": "see_route",
               "route_ids": [
                 "win-b-xylolabs-stock-graphs",
-                "win-b-xylolabs-pi-graphs"
+                "win-b-xylolabs-pi-graphs",
+                "win-b-xylolabs-stock-b13535-graphs"
               ]
             }
           }
@@ -5039,9 +5731,11 @@
       "diskBytes": 13567294335,
       "hosts": {
         "Mac A": {
-          "status": "route_selection_pending",
-          "reason": "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed.",
-          "route_ids": [],
+          "status": "exact_route",
+          "reason": "See linked exact current route(s), including unsupported efforts and outstanding cells.",
+          "route_ids": [
+            "mac-a-lfm25-mlx-default"
+          ],
           "historical_configurations": [
             {
               "configuration": "Molten 0.1.0 native Metal · always-on reasoning",
@@ -5062,20 +5756,28 @@
           ],
           "levels": {
             "off": {
-              "status": "pending",
-              "route_ids": []
+              "status": "see_route",
+              "route_ids": [
+                "mac-a-lfm25-mlx-default"
+              ]
             },
             "low": {
-              "status": "pending",
-              "route_ids": []
+              "status": "see_route",
+              "route_ids": [
+                "mac-a-lfm25-mlx-default"
+              ]
             },
             "medium": {
-              "status": "pending",
-              "route_ids": []
+              "status": "see_route",
+              "route_ids": [
+                "mac-a-lfm25-mlx-default"
+              ]
             },
             "high": {
-              "status": "pending",
-              "route_ids": []
+              "status": "see_route",
+              "route_ids": [
+                "mac-a-lfm25-mlx-default"
+              ]
             }
           }
         },
@@ -6493,7 +7195,8 @@
           "status": "exact_route",
           "reason": "See linked exact current route(s), including unsupported efforts and outstanding cells.",
           "route_ids": [
-            "mac-b-nano-magnitude"
+            "mac-b-nano-magnitude",
+            "mac-b-nano-magnitude0344"
           ],
           "historical_configurations": [
             {
@@ -6505,25 +7208,29 @@
             "off": {
               "status": "see_route",
               "route_ids": [
-                "mac-b-nano-magnitude"
+                "mac-b-nano-magnitude",
+                "mac-b-nano-magnitude0344"
               ]
             },
             "low": {
               "status": "see_route",
               "route_ids": [
-                "mac-b-nano-magnitude"
+                "mac-b-nano-magnitude",
+                "mac-b-nano-magnitude0344"
               ]
             },
             "medium": {
               "status": "see_route",
               "route_ids": [
-                "mac-b-nano-magnitude"
+                "mac-b-nano-magnitude",
+                "mac-b-nano-magnitude0344"
               ]
             },
             "high": {
               "status": "see_route",
               "route_ids": [
-                "mac-b-nano-magnitude"
+                "mac-b-nano-magnitude",
+                "mac-b-nano-magnitude0344"
               ]
             }
           }

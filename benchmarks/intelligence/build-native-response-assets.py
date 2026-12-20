@@ -45,10 +45,12 @@ def references(case, own_path, prompt_hash):
     return result
 
 
-def private_dir(private, filename):
+def private_dir(private, filename, windows_reasoning=None):
+    prefix = filename.removeprefix("dec20-").removesuffix(".json")
+    if windows_reasoning and re.fullmatch(r"windows-[ab]-(?:stock-b13535|(?:qwenfast|seppia)-runtime-qualified)-native-.+", prefix):
+        return windows_reasoning / prefix
     if not private:
         return None
-    prefix = filename.removeprefix("dec20-").removesuffix(".json")
     if prefix.startswith("mac-b-muse-rc7-native-"):
         return private / "apple-remote/rc7/native" / prefix.split("-native-",1)[1]
     if prefix.startswith("mac-b-nano-magnitude-native-"):
@@ -107,7 +109,7 @@ def private_artifacts(folder, grade, asset_id):
     return output
 
 
-def build_asset(path, private):
+def build_asset(path, private, windows_reasoning=None):
     public=read(path)
     is_modern=public.get("mode")=="Hermes native"
     receipt=public.get("native_receipt",public)
@@ -124,7 +126,7 @@ def build_asset(path, private):
     final=path.parent/"final-answer.txt" if not is_modern else None
     folder=None
     if is_modern:
-        folder=private_dir(private,path.name)
+        folder=private_dir(private,path.name,windows_reasoning)
         if folder and (folder/"receipt.json").is_file() and (folder/"grade.json").is_file():
             raw=read(folder/"receipt.json"); raw_grade=read(folder/"grade.json")
             # A similarly named retry must not stand in for the scored attempt.
@@ -178,6 +180,7 @@ def build_asset(path, private):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--private-root",type=Path,help="Optional local synthetic benchmark workspace for newer native receipts; never included in outputs.")
+    parser.add_argument("--windows-reasoning-root",type=Path,help="Optional local directory of exact Windows qualification receipts.")
     args=parser.parse_args()
     OUT.mkdir(parents=True,exist_ok=True)
     public_paths=list((ROOT/"results/capability-showdown").glob("*/*/receipt.json"))
@@ -185,7 +188,7 @@ def main():
     entries={}
     available=0
     for path in sorted(public_paths):
-        pair=build_asset(path,args.private_root.resolve() if args.private_root else None)
+        pair=build_asset(path,args.private_root.resolve() if args.private_root else None,args.windows_reasoning_root.resolve() if args.windows_reasoning_root else None)
         if pair is None:
             continue
         asset_id,asset=pair

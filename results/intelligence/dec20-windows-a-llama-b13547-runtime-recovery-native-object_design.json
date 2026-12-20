@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL",
+  "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "runtime": "llama.cpp b13547 CUDA12.4",
+  "runtime_revision": "f8de65784b4bce0bf7e1782e15daa7f7e19c11aa",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low (actual rendered)",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-object_design",
+      "title": "Native Hermes object design",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+      "status": "measured",
+      "score": 87.5,
+      "wall_s": 178.824,
+      "decode_tok_s": 100.858,
+      "evidence": "results/intelligence/dec20-windows-a-llama-b13547-runtime-recovery-native-object_design.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 6,
+    "attempted": 7,
+    "planned": 7,
+    "status": "incomplete_native_acceptance"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-continuation-windows-a-llama-b13547-runtime-recovery-route.json",
+  "kv": "Q4_0",
+  "native_suite_reasoning_label": "Low requested; distinct actual renderer proof and per-case telemetry in receipt",
+  "configuration": "Graph defaults \u00b7 Q4_0 KV \u00b7 verified full CUDA target and token/PLE tensors \u00b7 no draft",
+  "native_receipt": {
+    "model_id": "stock-control",
+    "category": "object_design",
+    "host": "Windows 3090 A",
+    "runtime": "llama.cpp b13547 CUDA12.4",
+    "runtime_revision": "f8de65784b4bce0bf7e1782e15daa7f7e19c11aa",
+    "runtime_exe_sha256": "0703aef19fa19142f0bec6f10182623d4340396029e18e5fec70ebeb4597b5e5",
+    "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low (actual rendered)",
+    "artifacts": {
+      "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "weights_bytes": 21424199264
+    },
+    "runtime_flags": [
+      "-ngl",
+      "99",
+      "-ot",
+      "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16",
+      "-lv",
+      "5",
+      "--reasoning-effort",
+      "low"
+    ],
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+    "hermes_launch": "verified isolated foreground gateway",
+    "route_fingerprint": "a423210bd0ea0ec4e2ae7e936d4259769cdc8cfb303efd3b8fc4781234cc5ca5",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T15:31:44.162272+00:00",
+    "status": "complete",
+    "score": 87.5,
+    "wall_s": 178.824,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "terminal": 4,
+      "read_file": 1,
+      "write_file": 2,
+      "patch": 1
+    },
+    "tool_errors": 2,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "design.json"
+    ],
+    "input_tokens": 10665,
+    "output_tokens": 14016,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 137976,
+    "api_call_count": 9,
+    "provider_decode_requests": 9,
+    "decode_tok_s": 100.858,
+    "gateway_startup_s": 14.544,
+    "actual_rendered_effort_counts": {
+      "low": 9
+    },
+    "e2e_tok_s": 78.379,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "object_design",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+    "score": 87.5,
+    "status": "complete",
+    "metrics": {
+      "bounding_dimensions_mm": [
+        60,
+        32,
+        16
+      ],
+      "connected_components": 1,
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "largest_component_fraction": 1.0,
+      "solid_voxels": 9984,
+      "stl_triangles": 11728,
+      "voxel_resolution_mm": 1
+    },
+    "checks": [
+      {
+        "max_points": 15,
+        "name": "Valid millimeter CSG geometry",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Required bounding footprint and positive height",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Continuous base with supported corners",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Two 4 mm through mounting holes and surrounding material",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 20,
+        "name": "10 mm cable cavity and open top clearance",
+        "points": 20,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Cradle retains side walls and under-cable support",
+        "points": 12.5,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Single contiguous printable component",
+        "points": 10,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 2070,
+        "file": "design.json",
+        "sha256": "36d0f58609d5bcce0ad46d1fec1d90a756f24ad8884c4fed3a8d29aecda15ee4"
+      },
+      {
+        "bytes": 586484,
+        "file": "design-preview.stl",
+        "sha256": "1e799bd2da0dc2282a55670c77906156cacc80126ef43d30dbc9d70f1f9b9208"
+      },
+      {
+        "bytes": 25394,
+        "file": "design-preview.png",
+        "sha256": "8b4d60dfc266d33135450f4fbd3d1eb19ae4bbbf17d9b10312206a83fc56b040"
+      }
+    ]
+  }
+}

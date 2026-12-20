@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL",
+  "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "runtime": "Unsloth b13171 mix CUDA12 portable + verified CUDA12.4 dependencies",
+  "runtime_revision": "247713b8dbb01733fbb512447fa05490b6b56aa3",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low requested; mixed rendered markers at sliced request boundary, see counts",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-coding",
+      "title": "Native Hermes coding",
+      "category": "software",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 160.827,
+      "decode_tok_s": 115.675,
+      "evidence": "results/intelligence/dec20-windows-a-unsloth-cuda-deps-runtime-recovery-native-coding.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 7,
+    "attempted": 7,
+    "planned": 7,
+    "status": "complete"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-continuation-windows-a-unsloth-cuda-deps-runtime-recovery-route.json",
+  "kv": "Q4_0",
+  "native_suite_reasoning_label": "Low requested; distinct actual renderer proof and per-case telemetry in receipt",
+  "configuration": "Graph defaults \u00b7 Q4_0 KV \u00b7 verified full CUDA target and token/PLE tensors \u00b7 no draft \u00b7 isolated verified CUDA12.4 dependencies",
+  "native_receipt": {
+    "model_id": "stock-control",
+    "category": "coding",
+    "host": "Windows 3090 A",
+    "runtime": "Unsloth b13171 mix CUDA12 portable + verified CUDA12.4 dependencies",
+    "runtime_revision": "247713b8dbb01733fbb512447fa05490b6b56aa3",
+    "runtime_exe_sha256": "05b8639251749cf9e7fdee72887a6aafef6e1e3ddd72585c8cb1fb5de9b727e6",
+    "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low requested; mixed rendered markers at sliced request boundary, see counts",
+    "artifacts": {
+      "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "weights_bytes": 21424199264,
+      "cuda_dependencies": {
+        "archive_sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+        "files": [
+          {
+            "name": "cublas64_12.dll",
+            "bytes": 100033536,
+            "sha256": "e40202fe4223c1cd2d2dce7beec59e1ed61c7801bd827309183be9b50e358f4c"
+          },
+          {
+            "name": "cublasLt64_12.dll",
+            "bytes": 473551360,
+            "sha256": "2a896460bef60ed57ef32b0875812f355a6984e671d638bb632f5e8c1d7a831f"
+          },
+          {
+            "name": "cudart64_12.dll",
+            "bytes": 553984,
+            "sha256": "d28e42265da7462162a54da6b7a99ea4fa2caf8139d862bb500db875d0b32dfc"
+          }
+        ]
+      }
+    },
+    "runtime_flags": [
+      "-ngl",
+      "99",
+      "-ot",
+      "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16",
+      "-lv",
+      "5",
+      "--reasoning-effort",
+      "low"
+    ],
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+    "hermes_launch": "verified isolated foreground gateway",
+    "route_fingerprint": "d7267128ca4b8ba3c2a9b132d037152f0f79641a0aacaf245970095d22840535",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T13:49:58.319666+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 160.827,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "terminal": 3,
+      "read_file": 2,
+      "write_file": 3,
+      "patch": 2
+    },
+    "tool_errors": 1,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "reconcile.py",
+      "test_reconcile.py"
+    ],
+    "input_tokens": 159586,
+    "output_tokens": 13028,
+    "reasoning_tokens": null,
+    "cache_read_tokens": 147571,
+    "usage_collection_error": "OperationalError",
+    "usage_source": "native final event; SQLite read unavailable",
+    "provider_decode_requests": 10,
+    "decode_tok_s": 115.675,
+    "gateway_startup_s": 19.539,
+    "actual_rendered_effort_counts": {
+      "high": 1,
+      "low": 9
+    },
+    "e2e_tok_s": 81.006,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "coding",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "coding_isolation": "restricted AST and builtins; outer tool process sandbox",
+      "fixture_files": {
+        "example.json": {
+          "sha256": "ff33149c17ff225f9afad70216ab5455217f1f64120f4f001e9247146e856796",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "hidden_tests": [
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "empty"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "new SKU"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "ordered and sorted"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "duplicates and rejected events"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "identical timestamp ID stable"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "same timestamp ID input tie"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "invalid fields and types"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "malformed duplicate"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "unseen rejection no key"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "preserve zero and independent keys"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "large integers"
+        },
+        {
+          "correct": true,
+          "immutable": true,
+          "name": "many out-of-order events"
+        }
+      ]
+    },
+    "checks": [
+      {
+        "max_points": 10,
+        "name": "Parseable reconciliation function",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 75,
+        "name": "Hidden contract cases",
+        "points": 75,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Input immutability",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 5,
+        "name": "Independent authored unit tests",
+        "points": 5,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 4321,
+        "file": "reconcile.py",
+        "sha256": "ffafd54b0d0f62ba9e32fc79793f447dd7c7f6de05841974a38dc071fc2c1f0f"
+      },
+      {
+        "bytes": 8376,
+        "file": "test_reconcile.py",
+        "sha256": "62a144f64e7dd21ccd84c937f7563fe28f48b7ca725a703ffbdbeb6bd9d80447"
+      }
+    ]
+  }
+}

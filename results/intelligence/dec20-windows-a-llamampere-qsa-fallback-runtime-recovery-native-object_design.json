@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL",
+  "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "runtime": "llamAmpere v0.9.1.2 CUDA12 QSA SET_ROWS fallback",
+  "runtime_revision": "b28b4a0899f229143f2957a57367c45b089c4b55",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low (actual rendered)",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-object_design",
+      "title": "Native Hermes object design",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 336.305,
+      "decode_tok_s": 106.109,
+      "evidence": "results/intelligence/dec20-windows-a-llamampere-qsa-fallback-runtime-recovery-native-object_design.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 5,
+    "attempted": 7,
+    "planned": 7,
+    "status": "incomplete_native_acceptance"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-continuation-windows-a-llamampere-qsa-fallback-runtime-recovery-route.json",
+  "kv": "Q4_0",
+  "native_suite_reasoning_label": "Low requested; distinct actual renderer proof and per-case telemetry in receipt",
+  "configuration": "Graph defaults \u00b7 Q4_0 KV \u00b7 QSA pool-update fallback LLAMA_QSA_POOL_UPDATE=0 \u00b7 CPU-mapped expert source + CUDA0 8701.21MiB \u00b7 no draft",
+  "native_receipt": {
+    "model_id": "stock-control",
+    "category": "object_design",
+    "host": "Windows 3090 A",
+    "runtime": "llamAmpere v0.9.1.2 CUDA12 QSA SET_ROWS fallback",
+    "runtime_revision": "b28b4a0899f229143f2957a57367c45b089c4b55",
+    "runtime_exe_sha256": "fcfa3ed5dd49a4d2cfe592db1a865049d549426445d34267519bcf918a3ea73a",
+    "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low (actual rendered)",
+    "artifacts": {
+      "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "weights_bytes": 21424199264,
+      "runtime_environment": {
+        "LLAMA_QSA_POOL_UPDATE": "0",
+        "source": "https://github.com/JakeATX/llamAmpere/blob/b28b4a0899f229143f2957a57367c45b089c4b55/src/models/qwen4exp.cpp#L3063"
+      }
+    },
+    "runtime_flags": [
+      "-ngl",
+      "99",
+      "-ot",
+      "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16",
+      "-lv",
+      "5",
+      "--reasoning-effort",
+      "low"
+    ],
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set; targeted QSA pool-update fallback only",
+    "hermes_launch": "verified isolated foreground gateway",
+    "route_fingerprint": "4934ffc2cc3dd25786025d7caa9f39ebf0a1345a83d92dd5c44cf94cedf8c6ee",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T14:50:55.578353+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 336.305,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "terminal": 3,
+      "read_file": 1,
+      "write_file": 2,
+      "patch": 1
+    },
+    "tool_errors": 2,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "design.json"
+    ],
+    "input_tokens": 20019,
+    "output_tokens": 23896,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 104861,
+    "api_call_count": 7,
+    "provider_decode_requests": 7,
+    "decode_tok_s": 106.109,
+    "gateway_startup_s": 14.598,
+    "actual_rendered_effort_counts": {
+      "low": 7
+    },
+    "e2e_tok_s": 71.055,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "object_design",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "bounding_dimensions_mm": [
+        60,
+        32,
+        18
+      ],
+      "connected_components": 1,
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "largest_component_fraction": 1.0,
+      "solid_voxels": 10560,
+      "stl_triangles": 12208,
+      "voxel_resolution_mm": 1
+    },
+    "checks": [
+      {
+        "max_points": 15,
+        "name": "Valid millimeter CSG geometry",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Required bounding footprint and positive height",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Continuous base with supported corners",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Two 4 mm through mounting holes and surrounding material",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 20,
+        "name": "10 mm cable cavity and open top clearance",
+        "points": 20,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Cradle retains side walls and under-cable support",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Single contiguous printable component",
+        "points": 10,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 2434,
+        "file": "design.json",
+        "sha256": "3d20fa5f8988b47819462d0992c8f6cb01fb3dc1e0fdb593e01789509c7c88e4"
+      },
+      {
+        "bytes": 610484,
+        "file": "design-preview.stl",
+        "sha256": "379ba0e9b2aeee6a911898791e85074975d6a1aa6a61f15bdad831fb3b0c0a2d"
+      },
+      {
+        "bytes": 24826,
+        "file": "design-preview.png",
+        "sha256": "26aaf64e06ce43faf24750d708da1ed95f30bd52048bf18438b519efb7deca1b"
+      }
+    ]
+  }
+}

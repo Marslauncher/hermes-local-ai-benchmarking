@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "checked_utc": "2026-12-20T16:29:36Z",
+  "scope": "Recent X-targeted queries for Qwen4 RTX3090/Apple Silicon silicon decode, MTP and DFlash2. No verified direct X posts surfaced in available index. Public upstream repository and release documentation were corroborated. Claims are external and not fleet measurements.",
+  "leads": [
+    {
+      "name": "Ignis Trellis 3bpw + native MTP on Ampere",
+      "repo": "https://github.com/gpillon/ignis",
+      "release": "https://github.com/gpillon/ignis/releases/tag/v0.12.1",
+      "release_note": "https://gpillon.github.io/ignis/changelog/v0-12-1/",
+      "release_revision": "4d3d42f1278fa7af6c3ae98cecc51cc765583ebc",
+      "release_archive": [
+        {
+          "name": "ignis-v0.12.1-x86_64-pc-windows-msvc.zip",
+          "size": 191813556,
+          "digest": "sha256:4ff6b92c9f7f5cfc38b37ea8c73a5ab0e321aeaf1715f878f3dc006b59b99565",
+          "url": "https://github.com/gpillon/ignis/releases/download/v0.12.1/ignis-v0.12.1-x86_64-pc-windows-msvc.zip"
+        }
+      ],
+      "model_manifest": {
+        "repository": "gpillon/Qwen4-35B-A3B-trellis-3bpw-ignis",
+        "revision": "db0157b1a88a36a4bc84d2d5c32aa1e3060798b7",
+        "files": {
+          ".gitattributes": {
+            "sha": "e9f9a66fc1b52f75f1fec994267d2fb6990e61b2",
+            "size": 1575,
+            "lfs": false
+          },
+          "LICENSE": {
+            "sha": "f938136e3adacfd92be087f6e113b5d6d97f678f",
+            "size": 11544,
+            "lfs": false
+          },
+          "README.md": {
+            "sha": "19bacd407951551832470112b7986c34813c5f2b",
+            "size": 6311,
+            "lfs": false
+          },
+          "qwen4_35b_a3b.ignis": {
+            "sha": "b303d16bea7a5229afbd9ab37683a3647882c2961644cc5f5f78eedf6213096e",
+            "size": 27645635093,
+            "lfs": true
+          },
+          "qwen4_35b_a3b.ignis.sha256": {
+            "sha": "37e435fdda46ccaf41061e78c62bef4c8f06f8c7",
+            "size": 86,
+            "lfs": false
+          }
+        },
+        "checked_utc": "2026-12-20T16:30:29.660582Z",
+        "source": "https://huggingface.co/gpillon/Qwen4-35B-A3B-trellis-3bpw-ignis/tree/db0157b1a88a36a4bc84d2d5c32aa1e3060798b7"
+      },
+      "prior_release_external_comparison": {
+        "rtx3090_single_code_tok_s_before": 144,
+        "rtx3090_single_code_tok_s_after": 167,
+        "sampled_text_before": 112,
+        "sampled_text_after": 125,
+        "eight_concurrent_aggregate_after": 604
+      },
+      "fit_note": "25.7GiB artifact includes MTP, visual tower and draft; full GPU residency cannot be inferred on 24GiB card. Actual startup placement required.",
+      "native_gate_note": "Qwen4 strict tool and structured output still work in progress; upstream 8.x release gate not executed. Pareto qualification needs matched fixed54, context recall and native tests on both cards.",
+      "status": "source_verified_qualification_pending"
+    },
+    {
+      "name": "Direct Splash MLX with RadixArk safetensors draft or oMLX proxy on M5 Pro48GB",
+      "repo": "https://github.com/vanmeegen/mac-local-coding-agent",
+      "source_pin": "f5f36793b7456d53bbc198566ff4cf4935a67181",
+      "setup_source": "https://github.com/vanmeegen/mac-local-coding-agent/blob/f5f36793b7456d53bbc198566ff4cf4935a67181/setup.sh#L62-L82",
+      "target": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "draft": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/tree/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8",
+      "draft_manifest": {
+        "repo": "RadixArk/Qwen4-35B-A3B-Dflash2",
+        "revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8",
+        "source": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/tree/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8",
+        "files": [
+          {
+            "path": "config.json",
+            "size": 2072,
+            "blob": "b2daeb1fd1a7ba4cd3949be7a999338747fe97ee"
+          },
+          {
+            "path": "model.safetensors",
+            "size": 790326352,
+            "sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d"
+          }
+        ],
+        "bytes": 790328424
+      },
+      "runtime": "Splash 1.9.0; current oMLX stable v0.8.7 verified",
+      "external_code_decode_tok_s": {
+        "input_size": [
+          "512",
+          "4K",
+          "16K",
+          "76K"
+        ],
+        "Splash_via_oMLX": [
+          129,
+          137,
+          123,
+          112
+        ],
+        "direct_Splash_same_MLX": [
+          140,
+          127,
+          122,
+          123
+        ],
+        "Splash_GGUF": [
+          118,
+          114,
+          111,
+          103
+        ]
+      },
+      "source_config": "external_engine=splash; local pinned DFlash draft; proxy MTP and proxy DFlash disabled; trust_remote_code=false; native Splash handles PLE streaming. Direct standalone path verified in Splash serve help by Apple runner.",
+      "status": "source_verified_qualification_pending"
+    }
+  ]
+}

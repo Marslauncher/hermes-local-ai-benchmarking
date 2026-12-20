@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL",
+  "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "runtime": "Unsloth b13171 mix CUDA12 portable + verified CUDA12.4 dependencies",
+  "runtime_revision": "247713b8dbb01733fbb512447fa05490b6b56aa3",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low (actual rendered)",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-object_design",
+      "title": "Native Hermes object design",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+      "status": "measured",
+      "score": 85.0,
+      "wall_s": 170.841,
+      "decode_tok_s": 116.054,
+      "evidence": "results/intelligence/dec20-windows-a-unsloth-cuda-deps-runtime-recovery-native-object_design.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 7,
+    "attempted": 7,
+    "planned": 7,
+    "status": "complete"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-continuation-windows-a-unsloth-cuda-deps-runtime-recovery-route.json",
+  "kv": "Q4_0",
+  "native_suite_reasoning_label": "Low requested; distinct actual renderer proof and per-case telemetry in receipt",
+  "configuration": "Graph defaults \u00b7 Q4_0 KV \u00b7 verified full CUDA target and token/PLE tensors \u00b7 no draft \u00b7 isolated verified CUDA12.4 dependencies",
+  "native_receipt": {
+    "model_id": "stock-control",
+    "category": "object_design",
+    "host": "Windows 3090 A",
+    "runtime": "Unsloth b13171 mix CUDA12 portable + verified CUDA12.4 dependencies",
+    "runtime_revision": "247713b8dbb01733fbb512447fa05490b6b56aa3",
+    "runtime_exe_sha256": "05b8639251749cf9e7fdee72887a6aafef6e1e3ddd72585c8cb1fb5de9b727e6",
+    "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low (actual rendered)",
+    "artifacts": {
+      "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "weights_bytes": 21424199264,
+      "cuda_dependencies": {
+        "archive_sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+        "files": [
+          {
+            "name": "cublas64_12.dll",
+            "bytes": 100033536,
+            "sha256": "e40202fe4223c1cd2d2dce7beec59e1ed61c7801bd827309183be9b50e358f4c"
+          },
+          {
+            "name": "cublasLt64_12.dll",
+            "bytes": 473551360,
+            "sha256": "2a896460bef60ed57ef32b0875812f355a6984e671d638bb632f5e8c1d7a831f"
+          },
+          {
+            "name": "cudart64_12.dll",
+            "bytes": 553984,
+            "sha256": "d28e42265da7462162a54da6b7a99ea4fa2caf8139d862bb500db875d0b32dfc"
+          }
+        ]
+      }
+    },
+    "runtime_flags": [
+      "-ngl",
+      "99",
+      "-ot",
+      "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16",
+      "-lv",
+      "5",
+      "--reasoning-effort",
+      "low"
+    ],
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+    "hermes_launch": "verified isolated foreground gateway",
+    "route_fingerprint": "d7267128ca4b8ba3c2a9b132d037152f0f79641a0aacaf245970095d22840535",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T14:06:34.997724+00:00",
+    "status": "complete",
+    "score": 85.0,
+    "wall_s": 170.841,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "write_file": 2,
+      "terminal": 2,
+      "patch": 2
+    },
+    "tool_errors": 1,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "design.json"
+    ],
+    "input_tokens": 109605,
+    "output_tokens": 15173,
+    "reasoning_tokens": null,
+    "cache_read_tokens": 100853,
+    "usage_collection_error": "OperationalError",
+    "usage_source": "native final event; SQLite read unavailable",
+    "provider_decode_requests": 7,
+    "decode_tok_s": 116.054,
+    "gateway_startup_s": 14.464,
+    "actual_rendered_effort_counts": {
+      "low": 7
+    },
+    "e2e_tok_s": 88.814,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "object_design",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+    "score": 85.0,
+    "status": "complete",
+    "metrics": {
+      "bounding_dimensions_mm": [
+        60,
+        32,
+        12
+      ],
+      "connected_components": 1,
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "largest_component_fraction": 1.0,
+      "solid_voxels": 9600,
+      "stl_triangles": 10896,
+      "voxel_resolution_mm": 1
+    },
+    "checks": [
+      {
+        "max_points": 15,
+        "name": "Valid millimeter CSG geometry",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Required bounding footprint and positive height",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Continuous base with supported corners",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Two 4 mm through mounting holes and surrounding material",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 20,
+        "name": "10 mm cable cavity and open top clearance",
+        "points": 20,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Cradle retains side walls and under-cable support",
+        "points": 10.0,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Single contiguous printable component",
+        "points": 10,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 1839,
+        "file": "design.json",
+        "sha256": "f45e2280637ba5144648830b82367f74e28a0def0d16634d239dbcbc33526880"
+      },
+      {
+        "bytes": 544884,
+        "file": "design-preview.stl",
+        "sha256": "5d8d7eb5cae39730ba4a260519bc706c161c0e1eb18c41e402789f59a38c605f"
+      },
+      {
+        "bytes": 24283,
+        "file": "design-preview.png",
+        "sha256": "5ee1997074beac5088ffa4494060c6cb7e53c67d14b4e35beaeb5b39cb154f0d"
+      }
+    ]
+  }
+}

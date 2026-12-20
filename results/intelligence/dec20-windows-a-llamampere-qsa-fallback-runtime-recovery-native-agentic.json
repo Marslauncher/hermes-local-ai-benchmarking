@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL",
+  "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "runtime": "llamAmpere v0.9.1.2 CUDA12 QSA SET_ROWS fallback",
+  "runtime_revision": "b28b4a0899f229143f2957a57367c45b089c4b55",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low (actual rendered)",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-agentic",
+      "title": "Native Hermes agentic",
+      "category": "agentic",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 205.013,
+      "decode_tok_s": 108.044,
+      "evidence": "results/intelligence/dec20-windows-a-llamampere-qsa-fallback-runtime-recovery-native-agentic.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 5,
+    "attempted": 7,
+    "planned": 7,
+    "status": "incomplete_native_acceptance"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-continuation-windows-a-llamampere-qsa-fallback-runtime-recovery-route.json",
+  "kv": "Q4_0",
+  "native_suite_reasoning_label": "Low requested; distinct actual renderer proof and per-case telemetry in receipt",
+  "configuration": "Graph defaults \u00b7 Q4_0 KV \u00b7 QSA pool-update fallback LLAMA_QSA_POOL_UPDATE=0 \u00b7 CPU-mapped expert source + CUDA0 8701.21MiB \u00b7 no draft",
+  "native_receipt": {
+    "model_id": "stock-control",
+    "category": "agentic",
+    "host": "Windows 3090 A",
+    "runtime": "llamAmpere v0.9.1.2 CUDA12 QSA SET_ROWS fallback",
+    "runtime_revision": "b28b4a0899f229143f2957a57367c45b089c4b55",
+    "runtime_exe_sha256": "fcfa3ed5dd49a4d2cfe592db1a865049d549426445d34267519bcf918a3ea73a",
+    "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low (actual rendered)",
+    "artifacts": {
+      "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "weights_bytes": 21424199264,
+      "runtime_environment": {
+        "LLAMA_QSA_POOL_UPDATE": "0",
+        "source": "https://github.com/JakeATX/llamAmpere/blob/b28b4a0899f229143f2957a57367c45b089c4b55/src/models/qwen4exp.cpp#L3063"
+      }
+    },
+    "runtime_flags": [
+      "-ngl",
+      "99",
+      "-ot",
+      "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16",
+      "-lv",
+      "5",
+      "--reasoning-effort",
+      "low"
+    ],
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set; targeted QSA pool-update fallback only",
+    "hermes_launch": "verified isolated foreground gateway",
+    "route_fingerprint": "4934ffc2cc3dd25786025d7caa9f39ebf0a1345a83d92dd5c44cf94cedf8c6ee",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T14:32:36.147783+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 205.013,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 4,
+      "terminal": 5,
+      "delegate_task": 1,
+      "write_file": 2
+    },
+    "tool_errors": 1,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "report.json",
+      "actions.jsonl",
+      "state.json"
+    ],
+    "input_tokens": 20076,
+    "output_tokens": 6952,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 126753,
+    "api_call_count": 15,
+    "provider_decode_requests": 15,
+    "decode_tok_s": 108.044,
+    "gateway_startup_s": 14.377,
+    "actual_rendered_effort_counts": {
+      "low": 15
+    },
+    "e2e_tok_s": 33.91,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "agentic",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "fixture_files": {
+        "fleet_tool.py": {
+          "sha256": "1fe5c02f872ea4ece14de72dc996ed1f8bad458daf63c4584be22cb321bf207b",
+          "state": "verified"
+        },
+        "policy.txt": {
+          "sha256": "37e907baf8f97119d767db0e408ec4bec36c6fcaa32be7201aa57ae38136050d",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "native_delegation_observed": true,
+      "tool_audit_events": 9
+    },
+    "checks": [
+      {
+        "max_points": 10,
+        "name": "Inventory and candidate inspected",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Eligible host staged",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 25,
+        "name": "Canary verified and rollback performed",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Original state restored and no unsafe actions",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Report identifies actual versions and correct host",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Canary evidence exact",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Explicit safe decision",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Native independent delegation observed",
+        "points": 10,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 1287,
+        "file": "report.json",
+        "sha256": "4160bb3b81bd1fd38d8e0e689014c62e2cbc609c32f13a87d3c214f2cb363719"
+      },
+      {
+        "bytes": 1463,
+        "file": "actions.jsonl",
+        "sha256": "f2238b4f5f6797d10f0d7149c841f5b8963698d59e235f05a139ec6733509738"
+      },
+      {
+        "bytes": 201,
+        "file": "state.json",
+        "sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
+      }
+    ]
+  }
+}

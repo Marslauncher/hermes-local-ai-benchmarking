@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL",
+  "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "runtime": "llamAmpere v0.9.1.2 CUDA12 QSA SET_ROWS fallback",
+  "runtime_revision": "b28b4a0899f229143f2957a57367c45b089c4b55",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low (actual rendered)",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-image_generation",
+      "title": "Native Hermes image generation",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+      "status": "incomplete",
+      "score": null,
+      "wall_s": 344.689,
+      "decode_tok_s": 106.723,
+      "evidence": "results/intelligence/dec20-windows-a-llamampere-qsa-fallback-runtime-recovery-native-image_generation.json",
+      "blocker": "Native task or independent grader incomplete; artifact-only score and actual run status retained separately."
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 5,
+    "attempted": 7,
+    "planned": 7,
+    "status": "incomplete_native_acceptance"
+  },
+  "placement_evidence": "results/architecture-sweep/dec20-continuation-windows-a-llamampere-qsa-fallback-runtime-recovery-route.json",
+  "kv": "Q4_0",
+  "native_suite_reasoning_label": "Low requested; distinct actual renderer proof and per-case telemetry in receipt",
+  "configuration": "Graph defaults \u00b7 Q4_0 KV \u00b7 QSA pool-update fallback LLAMA_QSA_POOL_UPDATE=0 \u00b7 CPU-mapped expert source + CUDA0 8701.21MiB \u00b7 no draft",
+  "native_receipt": {
+    "model_id": "stock-control",
+    "category": "image_generation",
+    "host": "Windows 3090 A",
+    "runtime": "llamAmpere v0.9.1.2 CUDA12 QSA SET_ROWS fallback",
+    "runtime_revision": "b28b4a0899f229143f2957a57367c45b089c4b55",
+    "runtime_exe_sha256": "fcfa3ed5dd49a4d2cfe592db1a865049d549426445d34267519bcf918a3ea73a",
+    "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low (actual rendered)",
+    "artifacts": {
+      "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "weights_bytes": 21424199264,
+      "runtime_environment": {
+        "LLAMA_QSA_POOL_UPDATE": "0",
+        "source": "https://github.com/JakeATX/llamAmpere/blob/b28b4a0899f229143f2957a57367c45b089c4b55/src/models/qwen4exp.cpp#L3063"
+      }
+    },
+    "runtime_flags": [
+      "-ngl",
+      "99",
+      "-ot",
+      "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16",
+      "-lv",
+      "5",
+      "--reasoning-effort",
+      "low"
+    ],
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set; targeted QSA pool-update fallback only",
+    "hermes_launch": "verified isolated foreground gateway",
+    "route_fingerprint": "4934ffc2cc3dd25786025d7caa9f39ebf0a1345a83d92dd5c44cf94cedf8c6ee",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T14:39:24.959846+00:00",
+    "status": "timeout",
+    "score": 100,
+    "wall_s": 344.689,
+    "cli_exit_code": null,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 2,
+      "write_file": 1,
+      "terminal": 1
+    },
+    "tool_errors": 1,
+    "visible_final_answer": false,
+    "generated_artifacts": [
+      "artwork.svg"
+    ],
+    "input_tokens": 26079,
+    "output_tokens": 23102,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 19628,
+    "api_call_count": 4,
+    "provider_decode_requests": 4,
+    "decode_tok_s": 106.723,
+    "gateway_startup_s": 14.425,
+    "actual_rendered_effort_counts": {
+      "low": 5
+    },
+    "e2e_tok_s": 67.023,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "image_generation",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "fixture_files": {
+        "prompt.txt": {
+          "sha256": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "image_modality": "SVG vector generation",
+      "native_raster": {
+        "backend": null,
+        "included_in_shared_score": false,
+        "status": "unavailable_or_unsupported"
+      }
+    },
+    "checks": [
+      {
+        "max_points": 15,
+        "name": "Valid standalone safe SVG",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Correct illustration canvas",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 25,
+        "name": "All required conceptual groups contain shapes",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Visible title and station branding",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Monitoring labels and markers",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 5,
+        "name": "Meaningful accessible title and description",
+        "points": 5,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Palette and illustration complexity",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Image rendered with usable coverage and visual variation",
+        "points": 15,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 12419,
+        "file": "artwork.svg",
+        "sha256": "f7500189ea25ddfc1150872a875eccf5593815627cf04c47a15293bbfb1ba79a"
+      },
+      {
+        "bytes": 167064,
+        "file": "artwork-preview.png",
+        "sha256": "1e1ddb6215a2e39e04dc3488272cf56d3e898c3dece382f8628a826f5b81bcb8"
+      }
+    ]
+  },
+  "test_artifact_type": "SVG vector illustration requested",
+  "native_artifact_only_score": 100,
+  "native_timeout_is_model_quality_failure": true
+}

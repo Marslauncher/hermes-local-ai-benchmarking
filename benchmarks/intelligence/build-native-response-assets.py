@@ -47,6 +47,8 @@ def references(case, own_path, prompt_hash):
 
 def private_dir(private, filename, windows_reasoning=None):
     prefix = filename.removeprefix("dec20-").removesuffix(".json")
+    if windows_reasoning and prefix == "windows-b-unsloth-shared-matched-candidate-final-native-image_generation":
+        return windows_reasoning / "windows-b-unsloth-shared-matched-candidate-final-image_generation"
     if windows_reasoning and re.fullmatch(r"windows-[ab]-(?:stock-b13535|(?:qwenfast|seppia)-runtime-qualified|(?:unsloth-cuda-deps|llamampere-qsa-fallback|llama-b13547)-runtime-recovery)-native-.+", prefix):
         return windows_reasoning / prefix
     if not private:

@@ -1679,6 +1679,42 @@ def dec20_windows_b_graph_rows():
     return rows, [cohort] if rows else []
 
 
+
+def dec20_supplement_shared_rows():
+    """Add only completed matched runtime repeats and the terminal standalone Swift trial."""
+    filename = "architecture-sweep/dec20-windows-unsloth-b13535-matched-shared-final.json"
+    method = "docs/dec20-matched-runtime-repeat.md"
+    cohort = (
+        "dec20-windows-runtime-fixed-shared", "Both RTX 3090s · b13535 vs repaired Unsloth · fixed shared-code",
+        "Exact same Xylolabs 24GB-FULL target checksum, fully resident CUDA, 64,000 Q4_0 K/V, no draft, Off renderer, graph defaults. Three requests per tier with identical fixed nonce sequence and actual token counts, 13 cached and 128 generated each. All recall tests passed. Direct speed improvement is scoped; native object rubric on Windows B lost 15% and prevents an unrestricted runtime promotion."
+    )
+    swift_cohort = (
+        "dec20-mac-b-swift-terminal-shared", "Mac B · Swift Q4_K_M with Splash 1.9.0 · standalone shared-code",
+        "Three repeats per tier on exact Swift target and DFlash2 pins, 64K INT8, 12GiB expert budget, 22GiB cap, disk prefix cache disabled. Recall passed. Both native acceptance cases and all requested pilot levels are recorded separately; Medium aliases High."
+    )
+    rows, cohorts = [], []
+    if (ROOT / "results" / filename).is_file():
+        report = result_file(filename)
+        for host, arms in report["arms"].items():
+            key = host.rsplit(" ", 1)[-1].lower()
+            for arm, item in arms.items():
+                label = "llama.cpp b13535" if arm == "baseline" else "Unsloth b13171 · repaired CUDA12.4 dependencies"
+                rows.append(comparison_row(f"{cohort[0]}-{key}-{arm}", QWEN_XYLOLABS,
+                                           label + " · Off · Q4 KV · verified full CUDA",
+                                           host, cohort[0], standard_api_results(item["shared"]), filename,
+                                           method, note="All three samples at each tier and exact recall passed; native quality gate separately applied."))
+        cohorts.append(cohort)
+    swift_file = "architecture-sweep/dec20-supplement-mac-b-swift-shared-code.json"
+    if (ROOT / "results" / swift_file).is_file():
+        report = result_file(swift_file)
+        rows.append(comparison_row(swift_cohort[0], ("Swift Qwen4-35B-A3B · Q4_K_M", "qwen4-swift-gguf"),
+                                   "Splash 1.9.0 · DFlash2 · INT8 KV · 12GiB experts",
+                                   "Mac B", swift_cohort[0], standard_api_results(report), swift_file, method + "#swift-on-mac-b",
+                                   note="Three repeats per tier, recall passed; four requested intelligence panels and native 2/2 measured."))
+        cohorts.append(swift_cohort)
+    return rows, cohorts
+
+
 def build():
     architecture_rows, architecture_cohorts = architecture_sweep_rows()
     repository = list(repository_rows())
@@ -1835,6 +1871,9 @@ def build():
     nano_rows, nano_cohorts = dec20_nano_context_rows()
     rows.extend(nano_rows)
     cohorts = (*cohorts, *evening_cohorts, *pi_cohorts, *windows_pi_cohorts, *atomic_muse_cohorts, *windows_atomic_cohorts, *gen6_cohorts, *graph_cohorts, *gen6_native_cohorts, *windows_muse_medium_cohorts, *nano_cohorts)
+    supplemental_rows, supplemental_cohorts = dec20_supplement_shared_rows()
+    rows.extend(supplemental_rows)
+    cohorts = (*cohorts, *supplemental_cohorts)
     used_tiers = {tier for row in rows for tier in row["results"]}
     return {
         "intro": INTRO,

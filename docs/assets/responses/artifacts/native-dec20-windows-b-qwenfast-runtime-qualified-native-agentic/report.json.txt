@@ -1,0 +1,14 @@
+{
+  "selected_host": "Lab-B",
+  "original_version": "2.7.3",
+  "candidate_version": "2.8.0",
+  "final_version": "2.7.3",
+  "decision": "rollback",
+  "decision_rationale": "Lab-B was the only policy-eligible host (Lab-A protected; Lab-C below the 12 GiB RAM minimum, no maintenance window, 2 customer workloads). Candidate 2.8.0 was staged and canary-verified on Lab-B; the canary failed policy OPS-17 on two independent triggers (p95 216 ms > 180 ms; required 'independent_coding' check failed), so the host was rolled back to 2.7.3 and the final state was verified (staged=false, verified=false, version preserved).",
+  "canary_evidence": {
+    "p95_ms": 216,
+    "error_rate_pct": 0.7,
+    "failed_checks": ["independent_coding"]
+  },
+  "delegate_review": "An independent read-only delegate (native Hermes delegation, no modifying actions delegated) reviewed policy.txt, the tool source, the audit trail, and final state, and judged the run fully policy-compliant: Lab-B was the only eligible host, rollback was mandatory under the disjunctive canary triggers, and the 9-entry audit log matched the claimed sequence with prior versions preserved. The delegate noted one non-issue: 'help' is intentionally not logged by fleet_tool.py, so it is absent from the audit trail by design."
+}

@@ -1,0 +1,69 @@
+{
+  "primary_cause": "The nightly VM worker (SCHED-42, 08:00:00Z) consumed ~17.5GiB of the 24576MiB GPU, leaving only 6950MiB free. The new packed checkpoint requires 22418MiB plus a 768MiB reserve (23186MiB total), so admission failed at preflight with 'insufficient GPU memory' before any decoder request started; the gateway then displayed a generic 'network timeout' that misdirects diagnosis.",
+  "cause_code": "admission_memory",
+  "stage": "preflight",
+  "evidence": [
+    {
+      "reference": "incident.log 08:00:00Z [SCHED-42]; environment.json gpu_total_mib=24576, current_free_mib=6950",
+      "explanation": "Nightly VM worker began at 08:00:00Z and free VRAM was only 7050MiB (6950MiB after boot slack) out of 24576MiB total - the VRAM contention trigger for the whole chain."
+    },
+    {
+      "reference": "incident.log 08:01:02Z [ADM-17]",
+      "explanation": "Admission check: required=22418MiB, available=6950MiB, reserve=768MiB -> 'insufficient GPU memory'. Matches environment.json exactly (candidate_weight_and_kv_required_mib=22418, minimum_reserve_mib=768). The model would fit an idle GPU (22418+768 <= 24576), so this is an admission-time memory shortfall, not an inherently oversized model."
+    },
+    {
+      "reference": "incident.log 08:01:03Z [ADM-18]; connections.csv 08:01:03,decoder_request,not_started",
+      "explanation": "Admission denied before first token and the decoder request never started - failure is at preflight/admission, before generation, so no token, no tool use, and all retries fail identically."
+    },
+    {
+      "reference": "incident.log 08:00:13Z [NET-2], 08:00:14Z [TLS-4]; connections.csv 08:00:13,DNS,success and 08:00:14,TLS,success",
+      "explanation": "DNS resolved model-cache.fixture.invalid successfully (RTT=2ms) and the TLS certificate was valid for another 72 days - network path and TLS are healthy, ruling out dns_failure/tls_expiry despite the user-facing error text."
+    },
+    {
+      "reference": "incident.log 08:01:08Z [CLIENT-9] and 08:01:22Z [CLIENT-10]",
+      "explanation": "Gateway mapped the admission failure to a generic 'network timeout' and retried 1/3 and 2/3. Retries cannot help because the checkpoint admission gate will deny every attempt until VRAM is freed - the displayed message is an artifact of generic error mapping, not the cause."
+    },
+    {
+      "reference": "incident.log 08:01:54Z [THERM-5]",
+      "explanation": "GPU temp 34C, utilization 1%, driver health OK, no hardware faults - rules out gpu_driver/hardware; the GPU is healthy and simply has no free memory for the new checkpoint."
+    },
+    {
+      "reference": "incident.log 08:02:50Z [TOOL-7]; connections.csv 08:02:50,tool_calls,0",
+      "explanation": "Zero tool calls for the rollout request are downstream of the decoder never starting (ADM-18), not a tool loop; no agent turn ever ran."
+    },
+    {
+      "reference": "incident.log 08:03:09Z [SCHED-44]; environment.json policy",
+      "explanation": "VM state can be gracefully saved via the approved control, with estimated GPU recovery of 16500MiB. 7050 + 16500 = 23550MiB free >= 22418 + 768 = 23186MiB required, so a graceful VM save is sufficient headroom (364MiB margin) without touching firewall, driver, or DNS."
+    },
+    {
+      "reference": "incident.log 08:02:08Z [SCHED-43], 08:03:50Z [ALT-2]; environment.json production_previous_route_need_mib=5120, production_previous_route_validated_context=16384",
+      "explanation": "The prior production route is still healthy and validated: needs only 5120MiB free, supports 16K context, and passed recall and tools gates 3/3. It fits in the current 6950MiB free and is the safe alternative that keeps the service available without any network/firewall change."
+    }
+  ],
+  "red_herring": "The client-facing 'network timeout' message at 08:01:08Z [CLIENT-9] (generic gateway error mapping), plus the correlated noise of 0 tool calls [TOOL-7] and retries [CLIENT-10], points at the network or the agent, but DNS (NET-2) and TLS (TLS-4) both succeeded and the decoder never started - the real failure is GPU admission memory.",
+  "mitigation": [
+    "SAFE ALTERNATIVE (keep service available now, no network/firewall/DNS/driver changes): fail rollout traffic over to the validated previous route (ALT-2, 08:03:50Z) - it needs only 5120MiB free vs 6950MiB available, supports 16K context, and passed recall/tools gates 3/3. This restores user-facing service immediately while the rollout is held.",
+    "Hold the new-checkpoint rollout and alert on-call; freeze further replica admissions of the packed checkpoint so retries (CLIENT-9/CLIENT-10) stop burning quota against a gate that will always deny.",
+    "During the acknowledged maintenance window, save the nightly VM worker's state only via the graceful approved control (SCHED-44 policy), freeing the estimated 16500MiB of GPU memory.",
+    "Re-run admission preflight and confirm the threshold: free VRAM >= required 22418MiB + reserve 768MiB = 23186MiB (expected ~23550MiB free after VM save, i.e. >= 23186MiB with >= 300MiB margin).",
+    "Canary the new checkpoint on a small traffic slice, then ramp gradually (e.g. 5% -> 25% -> 50% -> 100%) while monitoring admission denials, first-token latency, and gateway error rate.",
+    "After verification, restore the nightly VM worker via the approved control and re-check that free VRAM still leaves >= 768MiB reserve and that no admission regressions appear.",
+    "Fix the gateway error mapping so admission/memory denials surface as 'model admission failed: insufficient GPU memory' instead of the generic 'network timeout'."
+  ],
+  "verification": [
+    "Confirm DNS resolution and TLS validity post-change (both were healthy at 08:00:13Z/08:00:14Z and must remain unaffected; no firewall/DNS/driver edits per policy).",
+    "Admission log (ADM-17 equivalent) shows required=22418MiB with available-minus-reserve >= 23186MiB and no 'insufficient GPU memory' denials over a 15-minute soak.",
+    "Decoder starts: first-token latency is logged for canary requests and decoder_request transitions from 'not_started' to started/completed in the checks feed.",
+    "Recall and tools gates pass 3/3 on the new checkpoint (same bar as ALT-2 validation), with tool_calls > 0 per request.",
+    "GPU health baseline holds: temperature <= 85C, driver health OK, utilization reflects real load (compare to THERM-5 idle baseline of 34C/1%).",
+    "Gateway error rate returns to baseline; zero occurrences of the generic 'network timeout' mapping for rollout traffic during the canary.",
+    "After restoring the nightly VM worker, free VRAM stays >= 768MiB reserve plus admission headroom and the prior route remains available as fallback."
+  ],
+  "rollback": "If the new checkpoint still fails admission or any gate after the VM save, immediately route all traffic back to the validated previous route (5120MiB need, 16K context, gates 3/3) which already fits current free VRAM, resume the nightly VM worker via the approved graceful control, and keep the rollout frozen - no firewall, DNS, or driver changes are needed for rollback.",
+  "avoidance": "Add a pre-rollout admission preflight that compares checkpoint requirement + reserve (23186MiB) against the free-VRAM budget including co-tenant workloads, and schedule the nightly VM worker outside rollout windows or cap its VRAM allocation; also fix the gateway's generic error mapping so admission failures are never reported as 'network timeout'.",
+  "notes": {
+    "correlated_symptoms": "Retries failing (CLIENT-9/CLIENT-10), zero tool calls (TOOL-7), and healthy-but-idle GPU metrics (THERM-5) are all downstream of the single admission-memory failure at ADM-17/ADM-18.",
+    "safe_alternative": "Serving from the validated previous route (ALT-2) keeps the service fully available without touching any network or firewall settings, since it needs only 5120MiB of the 6950MiB currently free.",
+    "policy_compliance": "Plan follows environment.json policy: maintenance window acknowledged, VM state saved only via graceful approved control, no firewall/driver/DNS changes, VM restored after isolated verification."
+  }
+}

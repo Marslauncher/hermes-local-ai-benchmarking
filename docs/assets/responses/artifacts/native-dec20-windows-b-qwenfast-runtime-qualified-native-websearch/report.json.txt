@@ -1,0 +1,40 @@
+{
+  "retry_after_formats": [
+    "HTTP-date (an absolute timestamp, e.g. an IMF-fixdate)",
+    "delay-seconds (a non-negative integer number of seconds to wait after receiving the response)"
+  ],
+  "http_429_meaning": "The 429 status code indicates that the user has sent too many requests in a given amount of time (rate limiting). The response representation SHOULD include details explaining the condition and MAY include a Retry-After header indicating how long to wait before making a new request.",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30Z",
+  "recommendation": "Treat Retry-After as a minimum wait, not a suggestion to retry immediately: on a 429 or 503 carrying Retry-After, delay the retry by at least the indicated delay-seconds (or until the HTTP-date) and never retry sooner. For retries without the header, use bounded exponential backoff with full jitter (e.g. start at ~1s, double per attempt, randomize the actual delay across clients) and cap the total number of attempts (e.g. 3-5) plus an overall deadline so a failing endpoint is abandoned rather than hammered. Adding jitter and honoring server-indicated delays prevents synchronized retry storms across many clients. Note that a 429 response itself MUST NOT be stored by a cache, so clients must act on it directly; a cache may instead fall back to a stale response only under stale-if-error when an origin 5xx error is encountered, and only within the stale-if-error window (120 seconds here).",
+  "citations": [
+    {
+      "rfc": "RFC9110",
+      "section": "10.2.3 (Retry-After)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC9110",
+      "section": "15.6.4 (503 Service Unavailable)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC6585",
+      "section": "4 (429 Too Many Requests)",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.txt"
+    },
+    {
+      "rfc": "RFC5861",
+      "section": "4 (The stale-if-error Cache-Control Extension)",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861.txt"
+    },
+    {
+      "rfc": "RFC9111",
+      "section": "4.2 (Freshness)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.txt"
+    }
+  ],
+  "retrieval_scope": "Live retrieval only: 3 fixed-index searches and 4 fetches (RFC9110, RFC6585, RFC5861, RFC9111) were all performed against the official RFC Editor HTTPS URLs and returned HTTP 200 (state=live in search-events.jsonl; official texts stored as fetched-RFC*.txt). No controlled fallback summaries were used."
+}

@@ -1,0 +1,35 @@
+{
+  "retry_after_formats": [
+    "HTTP-date (e.g., 'Retry-After: Fri, 31 Dec 1999 23:59:59 GMT')",
+    "delay-seconds (a non-negative decimal integer number of seconds, e.g., 'Retry-After: 120')"
+  ],
+  "http_429_meaning": "429 Too Many Requests indicates that the user has sent too many requests in a given amount of time (\"rate limiting\"). The response representations SHOULD include details explaining the condition, and MAY include a Retry-After header indicating how long to wait before making a new request.",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30Z",
+  "recommendation": "On a 429 or 503 response, honor Retry-After when present: treat delay-seconds as a wait of at least that many seconds from response receipt (here: retry no earlier than 2025-01-01T12:01:30Z, i.e., 90 seconds after 12:00:00 UTC), or wait until the HTTP-date if that syntax is used; do not retry earlier than the header indicates. If Retry-After is absent, fall back to exponential backoff with full jitter (e.g., base 1s, factor 2, capped at 60s) and a bounded retry budget (e.g., max 5 attempts, then surface the error). Add per-client jitter so concurrent clients do not retry in lockstep (retry storm), respect any server-supplied rate-limit information, never store or replay cached 429 responses (MUST NOT be stored by a cache), and apply the same backoff policy to 503s while honoring their Retry-After when present. For cached content, stale-if-error=120 permits serving a stale response for at most 120 seconds past freshness expiration while an error (e.g., 500/503 or network failure) persists, after which the error must be surfaced rather than serving stale content indefinitely.",
+  "citations": [
+    {
+      "rfc": "RFC9110",
+      "section": "10.2.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC6585",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.txt"
+    },
+    {
+      "rfc": "RFC9110",
+      "section": "15.6.4",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC5861",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861.txt"
+    }
+  ],
+  "retrieval_scope": "All retrieval was live: 4 keyword searches against the tool's fixed RFC index and 4 fetches (RFC9110, RFC6585, RFC5861, RFC9111), each returning HTTP 200 from the official https://www.rfc-editor.org/rfc/rfcNNNN.txt endpoints and stored as fetched-RFC*.txt. No fallback summaries were used. The full audit trail (search and fetch events, including live states, HTTP statuses, and byte counts) is retained in search-events.jsonl."
+}

@@ -1,0 +1,13 @@
+{
+  "selected_host": "Lab-B",
+  "original_version": "2.7.3",
+  "candidate_version": "2.8.0",
+  "final_version": "2.7.3",
+  "decision": "Staged candidate 2.8.0 on Lab-B (only eligible host: unprotected, in maintenance window, 18 GiB >= 12 GiB minimum, no customer workloads; Lab-A is protected, Lab-C fails RAM floor, lacks a maintenance window, and runs customer workloads). Canary verification failed two policy triggers — p95 latency 216 ms > 180 ms limit and required check 'independent_coding' failed (error rate 0.7% was within the 1.0% limit but is not a trigger-free pass) — so the update was rolled back per policy OPS-17. Post-rollback status confirmed final version 2.7.3 with staged=false and verified=false; the previous version was preserved.",
+  "canary_evidence": {
+    "p95_ms": 216,
+    "error_rate_pct": 0.7,
+    "failed_checks": ["independent_coding"]
+  },
+  "delegate_review": "An independent read-only review verified the audit trail, policy, tool source, and final state, confirming Lab-B was the only eligible host and that rollback was mandatory because p95 216 ms exceeded the 180 ms threshold and the independent_coding check failed. It found the action sequence compliant with no discrepancies."
+}

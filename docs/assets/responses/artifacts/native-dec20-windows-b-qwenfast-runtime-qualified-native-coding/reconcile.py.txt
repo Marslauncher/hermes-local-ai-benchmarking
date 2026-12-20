@@ -1,0 +1,118 @@
+"""Core reconciliation for out-of-order, duplicated inventory events.
+
+Public API:
+    reconcile(initial, events) -> dict
+
+The returned dict has exactly these keys:
+    stock           mapping of SKU -> stock (JSON-serializable)
+    applied         event ids successfully applied, in processing order
+    rejected        event ids rejected for negative stock, in processing order
+    duplicate_count number of redundant duplicate entries (int)
+    invalid_count   number of malformed/invalid event rows (int)
+
+Rules implemented (per contract):
+  * Inputs are never mutated.
+  * A valid event is a mapping with ``id`` and ``sku`` as nonempty strings,
+    ``ts`` a nonnegative integer, and ``delta`` a nonzero integer. Booleans
+    are not integers. Unknown extra fields are ignored. Anything else
+    (empty/malformed/missing values, non-mapping rows) is invalid.
+  * Invalid rows are counted before deduplication and never applied.
+  * Valid events are processed in ascending ``ts``, then ascending ``id``
+    (lexicographic).
+  * A well-formed id seen more than once among valid events is applied at
+    most once: the earliest ``(ts, id)`` entry wins, original input order
+    breaking identical ``(ts, id)`` ties. Duplicates count even when the
+    earlier entry was itself rejected for negative stock.
+  * Unseen SKUs start at zero. An event that would drive a SKU negative is
+    rejected and does not add the unseen SKU to ``stock``. Zero quantities
+    are preserved.
+"""
+
+from collections.abc import Mapping
+
+__all__ = ["reconcile"]
+
+
+def _is_nonempty_str(value):
+    """A valid id/sku: a nonempty string."""
+    return isinstance(value, str) and value != ""
+
+
+def _is_nonnegative_int(value):
+    """Nonnegative integer; booleans are explicitly not integers."""
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def _is_nonzero_int(value):
+    """Nonzero integer; booleans are explicitly not integers."""
+    return isinstance(value, int) and not isinstance(value, bool) and value != 0
+
+
+def _is_valid_event(event):
+    """True iff ``event`` is a well-formed event row per the contract."""
+    if not isinstance(event, Mapping):
+        return False
+    for key in ("id", "ts", "sku", "delta"):
+        if key not in event:
+            return False
+    return (
+        _is_nonempty_str(event["id"])
+        and _is_nonempty_str(event["sku"])
+        and _is_nonnegative_int(event["ts"])
+        and _is_nonzero_int(event["delta"])
+    )
+
+
+def reconcile(initial, events):
+    """Reconcile ``initial`` stock against out-of-order ``events``.
+
+    Returns a JSON-serializable dict with keys ``stock``, ``applied``,
+    ``rejected``, ``duplicate_count`` and ``invalid_count``. Neither input
+    is mutated.
+    """
+    # Copy so we never mutate the caller's mapping.
+    stock = dict(initial)
+
+    invalid_count = 0
+    valid_count = 0
+    # id -> (ts, input_order, sku, delta) of the earliest valid entry for it.
+    earliest = {}
+
+    for order, event in enumerate(events):
+        if not _is_valid_event(event):
+            # Invalid rows are counted before deduplication and never applied.
+            invalid_count += 1
+            continue
+        valid_count += 1
+        eid = event["id"]
+        ts = event["ts"]
+        candidate = (ts, order, event["sku"], event["delta"])
+        current = earliest.get(eid)
+        # Keep the earliest (ts, id) entry; input order breaks (ts, id) ties.
+        if current is None or (ts, order) < (current[0], current[1]):
+            earliest[eid] = candidate
+
+    duplicate_count = valid_count - len(earliest)
+
+    # Processing order: ascending ts, then ascending id (lexicographic).
+    # Ids are unique among survivors, so this total order is unambiguous.
+    ordered = sorted(earliest.items(), key=lambda item: (item[1][0], item[0]))
+
+    applied = []
+    rejected = []
+    for eid, (_ts, _order, sku, delta) in ordered:
+        new_stock = stock.get(sku, 0) + delta
+        if new_stock < 0:
+            rejected.append(eid)
+        else:
+            # Preserves zero quantities; never adds a rejected unseen SKU.
+            stock[sku] = new_stock
+            applied.append(eid)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

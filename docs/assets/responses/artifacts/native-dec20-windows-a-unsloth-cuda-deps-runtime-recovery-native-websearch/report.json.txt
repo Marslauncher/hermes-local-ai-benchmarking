@@ -1,0 +1,40 @@
+{
+  "retry_after_formats": [
+    "HTTP-date (an IMF-fixdate timestamp, e.g. 'Retry-After: Fri, 31 Dec 1999 23:59:59 GMT')",
+    "delay-seconds (a non-negative decimal integer of seconds, per 'delay-seconds = 1*DIGIT', e.g. 'Retry-After: 120')"
+  ],
+  "http_429_meaning": "The 429 (Too Many Requests) status code indicates that the user has sent too many requests in a given amount of time (rate limiting). The response representation SHOULD include details explaining the condition and MAY include a Retry-After header indicating how long to wait before making a new request.",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30Z",
+  "recommendation": "Treat Retry-After as a hard minimum wait: parse it as delay-seconds (non-negative integer) or HTTP-date and never retry before the indicated time elapses (for the example 429 at 2025-01-01T12:00:00Z with Retry-After: 90, the earliest retry is 2025-01-01T12:01:30Z). Bound retries to a small maximum (e.g. 3-5 attempts per request), combine the header floor with exponential backoff plus full jitter so concurrent clients do not all retry at the same instant (retry storms), cap total retry time, and on exhaustion surface the failure instead of hammering. Do not store 429 responses in any cache (RFC6585: MUST NOT be stored); for 503, honor any Retry-After the server sends and, where a Cache-Control: stale-if-error=120 response is already cached, a cache may serve it stale for at most 120 seconds after it becomes stale, only while an error condition (a 500/502/503/504 situation) persists.",
+  "citations": [
+    {
+      "rfc": "RFC9110",
+      "section": "10.2.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC9110",
+      "section": "15.6.4",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC6585",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.txt"
+    },
+    {
+      "rfc": "RFC5861",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861.txt"
+    },
+    {
+      "rfc": "RFC9111",
+      "section": "4.2",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.txt"
+    }
+  ],
+  "retrieval_scope": "Live retrieval only: four searches ran against the tool's fixed public RFC index, and all four fetches (RFC9110, RFC6585, RFC5861, RFC9111) returned LIVE HTTP 200 from https://www.rfc-editor.org/rfc/rfcNNNN.txt with no redirects; full texts are stored in fetched-RFC9110.txt, fetched-RFC6585.txt, fetched-RFC5861.txt, and fetched-RFC9111.txt. The controlled fallback summary was never used, and no other external requests were made."
+}

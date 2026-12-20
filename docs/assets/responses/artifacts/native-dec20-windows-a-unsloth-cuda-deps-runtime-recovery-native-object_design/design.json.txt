@@ -1,0 +1,12 @@
+{
+  "units": "mm",
+  "name": "angled_cable_guide_fixture",
+  "operations": [
+    {"op": "union", "shape": "box", "min": [0, 0, 0], "size": [60, 32, 4]},
+    {"op": "union", "shape": "box", "min": [18, 14, 4], "size": [24, 16, 8]},
+    {"op": "difference", "shape": "cylinder", "origin": [16, 22, 12], "axis": "x", "radius": 5.5, "length": 28},
+    {"op": "difference", "shape": "cylinder", "origin": [10, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [50, 8, -1], "axis": "z", "radius": 2, "length": 6}
+  ],
+  "notes": "Flat 60x32x4 base (z=0..4) keeps all four footprint corners supported and gives a stable print bed contact. An integral cradle block occupies exactly x=18..42, y=14..30 and rises from the base top (z=4) to z=12, so it is fully fused to the base (no floating parts) and the overall height stays within the 18 mm target. A half-round trough of radius 5.5 mm with its axis along x at y=22, z=12 is subtracted through the full cradle length (cut extended to x=16..44 for clean end faces): the 10 mm diameter cable centered at y=22, z=12 sits in the trough with 0.5 mm radial clearance, and because the trough top is open at the cable centerline height (z=12) the cable can be inserted from above and is retained laterally and below. Material budgets: side walls 2.5 mm each (y=14..16.5 and y=27.5..30), floor beneath the cable 2.5 mm (z=4..6.5), both above the 2 mm minimum. Two 4 mm diameter mounting holes at (10,8) and (50,8) are subtracted through the base only (cut cylinders extended z=-1..5 for clean through-holes); they are far from the cradle region (cradle starts at x=18/y=14), so the holes remain clear. Five primitives total: two unions build the solid, three differences carve the cable trough and the holes; no tiny fragments or overhang bridges."
+}

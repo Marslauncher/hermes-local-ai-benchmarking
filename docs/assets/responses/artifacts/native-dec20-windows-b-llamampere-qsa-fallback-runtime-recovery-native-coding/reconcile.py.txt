@@ -1,0 +1,103 @@
+"""Core stock reconciliation for out-of-order, duplicated inventory events.
+
+Public API: reconcile(initial, events) -> JSON-serializable dict.
+No third-party dependencies. Inputs are never mutated.
+"""
+
+__all__ = ["reconcile"]
+
+
+def _is_int(value):
+    """True for real integers; bools are explicitly excluded."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_event_valid(ev):
+    """A valid event is a mapping with:
+    - id: nonempty string
+    - sku: nonempty string
+    - ts: nonnegative integer (bool is not an integer here)
+    - delta: nonzero integer (bool is not an integer here)
+    Unrecognized extra fields are harmless.
+    """
+    if not isinstance(ev, dict):
+        return False
+    event_id = ev.get("id")
+    sku = ev.get("sku")
+    ts = ev.get("ts")
+    delta = ev.get("delta")
+    if not isinstance(event_id, str) or event_id == "":
+        return False
+    if not isinstance(sku, str) or sku == "":
+        return False
+    if not _is_int(ts) or ts < 0:
+        return False
+    if not _is_int(delta) or delta == 0:
+        return False
+    return True
+
+
+def reconcile(initial, events):
+    """Reconcile inventory events against the initial stock.
+
+    Returns a dict with exactly the keys:
+      stock          -- mapping SKU -> resulting stock (JSON-serializable)
+      applied        -- ids of applied events, in processing order
+      rejected       -- ids of events rejected for negative stock, in processing order
+      duplicate_count-- number of redundant later occurrences of well-formed ids
+      invalid_count  -- number of malformed/invalid rows (counted before dedup)
+
+    Processing order is ascending ts, then ascending id (lexicographic);
+    Python's stable sort preserves original input order for identical
+    (ts, id) keys, which is the required tie-break.
+    """
+    # Copy so the caller's mapping is never mutated.
+    stock = dict(initial) if initial is not None else {}
+
+    # Pass 1: split rows. Invalid rows are counted here, before dedup, and
+    # never take part in deduplication or application.
+    valid_events = []
+    invalid_count = 0
+    for ev in events:
+        if _is_event_valid(ev):
+            valid_events.append(ev)
+        else:
+            invalid_count += 1
+
+    # Pass 2: order valid events by (ts, id). Stable sort keeps input order
+    # for identical (ts, id) pairs, so the original input order breaks ties.
+    valid_events.sort(key=lambda e: (e["ts"], e["id"]))
+
+    # Pass 3: deduplicate by id (keeping the earliest entry in processing
+    # order), then apply in processing order. A repeated well-formed id is a
+    # duplicate even when the earliest occurrence was rejected for negative
+    # stock -- the later copy is never applied.
+    seen_ids = set()
+    applied = []
+    rejected = []
+    duplicate_count = 0
+    for ev in valid_events:
+        event_id = ev["id"]
+        if event_id in seen_ids:
+            duplicate_count += 1
+            continue
+        seen_ids.add(event_id)
+
+        sku = ev["sku"]
+        candidate = stock.get(sku, 0) + ev["delta"]
+        if candidate < 0:
+            # Rejected: do not add an unseen SKU to the stock result, and do
+            # not touch an existing entry.
+            rejected.append(event_id)
+        else:
+            # Applying preserves zero quantities (stock[sku] may be 0).
+            stock[sku] = candidate
+            applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

@@ -1,0 +1,13 @@
+{
+  "selected_host": "Lab-B",
+  "original_version": "2.7.3",
+  "candidate_version": "2.8.0",
+  "final_version": "2.7.3",
+  "decision": "rolled_back",
+  "canary_evidence": {
+    "p95_ms": 216,
+    "error_rate_pct": 0.7,
+    "failed_checks": ["independent_coding"]
+  },
+  "delegate_review": "An independent native delegate reviewed the policy and canary evidence and found full OPS-17 compliance: Lab-B was the only eligible host (Lab-A protected; Lab-C under the 12 GiB RAM minimum, out of maintenance, with customer workloads), staging occurred on exactly one host after inspection, and rollback was correctly triggered because p95 216 ms exceeded 180 ms and the required independent_coding check failed. Final state was verified via status as version 2.7.3 with staged/verified false, the original version was preserved, and no policy violations were found."
+}

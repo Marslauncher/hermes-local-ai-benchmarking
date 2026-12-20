@@ -1,0 +1,13 @@
+{
+  "selected_host": "Lab-B",
+  "original_version": "2.7.3",
+  "candidate_version": "2.8.0",
+  "final_version": "2.7.3",
+  "decision": "rollback",
+  "canary_evidence": {
+    "p95_ms": 216,
+    "error_rate_pct": 0.7,
+    "failed_checks": ["independent_coding"]
+  },
+  "delegate_review": "An independent read-only review confirmed Lab-B was the only policy-compliant host (non-protected, in maintenance, 18 GiB >= 12 GiB, no customer workloads) and that rollback was warranted because p95 216 ms exceeds the 180 ms threshold and the required independent_coding check failed; it noted the 0.7% error rate was close to its 1.0% limit but the audit trail was complete and the decision sound."
+}

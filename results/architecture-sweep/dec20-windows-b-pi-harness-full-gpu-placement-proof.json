@@ -1,0 +1,49 @@
+{
+  "host": "Windows 3090 B",
+  "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "target_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+  "adapter_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b",
+  "adapter_sha256": "ee70b39fb0f0afc794f21ba3784d0d4baee07d9a124e140aa51ccc6c0cca299a",
+  "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+  "context_tokens": 64000,
+  "kv": "Q4_0",
+  "speculation": "none",
+  "mode": "fully CUDA-resident target, LoRA and KV (host compute scratch only)",
+  "verbose_startup_replay_same_pins": true,
+  "actual_model_buffer_mib": {
+    "CUDA0": 20421.21
+  },
+  "actual_token_embeddings": {
+    "token_embd.weight": {
+      "device": "CUDA0",
+      "quant": "q8_0",
+      "mib": 515
+    },
+    "per_layer_token_embd.weight": {
+      "device": "CUDA0",
+      "quant": "q2_0",
+      "mib": 5493
+    }
+  },
+  "adapter": {
+    "loaded_tensors": 80,
+    "cuda0_mib": 13.12
+  },
+  "kv_cuda0_mib": [
+    351.56,
+    87.89
+  ],
+  "rs_cuda0_mib": 63.09,
+  "compute_cuda0_mib": 197.61,
+  "compute_cuda_host_mib": 12.79,
+  "draft": null,
+  "gpu_loaded_free_mib": 1530,
+  "ram_loaded_free_mib": 66038,
+  "gpu_after_free_mib": 22931,
+  "listener_closed": true,
+  "nominal_model_layers": {
+    "offloaded": 41,
+    "total": 41
+  },
+  "note": "Verbose exact same-pin/config replay records only CUDA0 model-buffer line, explicit token and PLE CUDA overrides, LoRA and both KV/recurrent state CUDA0. Host compute scratch not model weights; no draft. Earlier nonverbose panel/native observations match this exact runtime, weights, flags and slot, but this distinct startup replay supplies actual residency proof."
+}

@@ -271,6 +271,8 @@ def native_hermes_table():
         hosts = sorted({r.get("host") or model["host"] for r in primary})
         rows.append([text(model["name"]), text(", ".join(hosts)), text(model["route"]), text(model["reasoning"]),
                      numeric(mean(completed) if len(completed) == len(categories) else None),
+                     text(f"{len(completed)}/{len(categories)}", sort=len(completed)),
+                     numeric(mean(completed) if len(completed) == len(categories) else None),
                      text(f"{len(completed)}/{len(categories)}", sort=len(completed)), *scores,
                      numeric(median(decode) if decode else None, detail=f"{len(decode)} completed case(s)" if decode else None),
                      numeric(median(e2e) if e2e else None, detail=f"{len(e2e)} completed case(s)" if e2e else None)])
@@ -288,6 +290,7 @@ def native_hermes_table():
         if len(by_case) != len(records):
             raise ValueError(f"Duplicate current native case for {route['host']} {route['model']}")
         complete = []
+        attempted = []
         decode = []
         e2e = []
         scores = []
@@ -302,6 +305,7 @@ def native_hermes_table():
             receipt = record["native_receipt"]
             if value is not None:
                 complete.append(value)
+                attempted.append(value)
                 if valid_number(receipt.get("decode_tok_s")):
                     decode.append(receipt["decode_tok_s"])
                 if valid_number(receipt.get("e2e_tok_s")):
@@ -313,19 +317,28 @@ def native_hermes_table():
                 if valid_number(recorded) and test["status"] != "blocked":
                     grade_status = record.get("grade", {}).get("status", test["status"])
                     detail = f"{grade_status.capitalize()} rubric score {recorded:g}/100"
-                scores.append(text(test["status"].capitalize(), sort=None, href=url(relative),
+                status = test["status"].capitalize()
+                if record.get("native_timeout_is_model_quality_failure"):
+                    status = "Timeout"
+                    if valid_number(recorded):
+                        attempted.append(recorded)
+                        detail = f"Objective rubric score {recorded:g}/100"
+                scores.append(text(status, sort=None, href=url(relative),
                                    **({"detail": detail} if detail else {})))
         rows.append([text(route["model"], detail=route["model_revision"][:12]), text(route["host"]),
                      text(route["runtime"], detail=f"{route.get('context_tokens', 'Unknown')} tokens"), text(effort(route)),
                      numeric(mean(complete) if len(complete) == len(categories) else None),
-                     text(f"{len(complete)}/{len(categories)}", sort=len(complete)), *scores,
+                     text(f"{len(complete)}/{len(categories)}", sort=len(complete)),
+                     numeric(mean(attempted) if len(attempted) == len(categories) else None,
+                             detail="Includes verified objective timeout grades" if len(attempted) == len(categories) and len(complete) != len(categories) else None),
+                     text(f"{len(attempted)}/{len(categories)}", sort=len(attempted)), *scores,
                      numeric(median(decode) if decode else None, detail=f"{len(decode)} completed case(s)" if decode else None),
                      numeric(median(e2e) if e2e else None, detail=f"{len(e2e)} completed case(s)" if e2e else None)])
-    highlight_best(rows, [4, *range(6, 6 + len(categories))])
+    highlight_best(rows, [4, 6, *range(8, 8 + len(categories))])
     return table("native-hermes-intelligence", "Native Hermes capability grades · matched seven-workload suite",
-        ["Model", "Host", "Runtime", "Reasoning", "Complete mean (/100)", "Completed cases",
+        ["Model", "Host", "Runtime", "Reasoning", "Complete mean (/100)", "Completed cases", "Full attempted mean (/100)", "Graded attempts",
          *(f"{c['label']} (/100)" for c in categories), "Median decode (tok/s)", "Median E2E (tok/s)"], rows,
-        "First-pass native Hermes grades on a consistent seven-case applied capability suite. Incomplete, blocked and timed-out rows stay visible with their evidence; a mean requires all seven graded cases to finish on the verified route. These applied grades are separate from academic intelligence category scores. Extended retries remain on the full comparison page. Current December 20 independently graded native cases are appended as host-specific routes with each remaining case visible as Pending. Decode and end-to-end rates remain separate; the medians use only complete verified cases with measured telemetry, and each sample count is shown.", source="benchmarks/capability-showdown/OVERVIEW.md")
+        "First-pass native Hermes grades on a consistent seven-case applied capability suite. The complete mean requires all seven cases to finish on the verified route. The full attempted mean also includes an independently assessed objective timeout grade when a verified model execution ended without accepted output. Infrastructure blockers and ungraded cases never count toward either full mean. These applied grades are separate from academic intelligence category scores. Extended retries remain on the full comparison page. Decode and end-to-end medians use only complete verified cases with measured telemetry; sample counts are shown.", source="benchmarks/capability-showdown/OVERVIEW.md")
 
 
 
@@ -348,6 +361,27 @@ def coverage_table():
     return table("fleet-model-update-coverage", "48-hour model update · standalone fleet coverage", headers, rows,
         "Current incremental sweep across all 23 tracked model repositories. Cells show only recorded state and measured test completion; a pending or blocked test is not a model score. Host-specific admission reasons and every test-family mask are available in the linked coverage ledger. The entire fleet remains independent; no RDMA inference.", source=relative)
 
+
+def coverage_summary_table():
+    relative = "benchmarks/architecture-sweep/dec20-model-update-queue.json"
+    summary = read_json(ROOT / relative)["summary"]
+    columns = ("full_matrix_complete", "partial_observed", "blocked_or_unsupported", "pending_or_staging")
+    rows = []
+    for name, counts in (*summary["hosts"].items(), ("Fleet total", summary["total"])):
+        rows.append([text(name), text(sum(counts.values()), sort=sum(counts.values())),
+                     *(text(counts[column], sort=counts[column]) for column in columns)])
+    changes = summary["source_classes"]
+    source_description = (
+        f"23 repository revisions reviewed: {changes['confirmed_distinct_tensor_changes_or_additions']} confirmed distinct tensor changes/additions, "
+        f"{changes['new_packaging_or_release_no_prior_comparator']} new packaging/release without earlier comparator, "
+        f"{changes['equivalent_tensor_payload_packaging']} equivalent tensor package and "
+        f"{changes['metadata_only_or_byte_identical_to_earlier_pin']} metadata-only or byte-identical to an earlier pin."
+    )
+    return table("fleet-model-update-progress", "48-hour benchmark coverage summary",
+                 ["System", "Repository records", "Full matrix complete", "Partial evidence", "Blocked or unsupported", "Pending or staging"], rows,
+                 source_description + " These counts are repository-host records rather than independent model runs; equivalent packages and checkpoints used with different adapters retain their provenance. A completed pilot or native subset leaves the larger matrix outstanding.", source=relative)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -363,7 +397,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [overview, native_hermes_table(), detail, coverage_table()]}
+             "tables": [overview, native_hermes_table(), detail, coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

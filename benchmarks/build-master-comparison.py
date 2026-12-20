@@ -1571,6 +1571,24 @@ def dec20_atomic_muse_rows():
     return rows, [cohort for cohort in (direct, native, cold, warm) if any(row["cohort"] == cohort[0] for row in rows)]
 
 
+def dec20_windows_atomic_muse_rows():
+    cohort = ("dec20-windows-atomic-muse-64000", "RTX 3090 Atomic Muse direct shared-code",
+              "Pinned Q4_K_M, llama.cpp b13526 CUDA12.4, Q4 KV, 64,000 context, no speculative draft. Shared-code requests Off and disable_thinking, but Muse emitted reasoning; independent apply-template proof maps Off to XHigh strength512. Decode counts generated tokens. Visible-code success is not established by these samples. Actual placement recorded per host.")
+    rows = []
+    for host in ("a", "b"):
+        for arm in ("standard", "uncensored"):
+            filename = f"architecture-sweep/dec20-windows-{host}-atomic-muse-{arm}-shared.json"
+            if not (ROOT / "results" / filename).is_file():
+                continue
+            report = result_file(filename)
+            model = (report["model_name"], f"muse-atomic-{arm}-q4-k-m")
+            run = f"llama.cpp b13526 CUDA12.4 · Q4 KV · no draft · {report['placement_class']}"
+            rows.append(comparison_row(f"{cohort[0]}-{host}-{arm}", model, run, report["host"], cohort[0],
+                                       standard_api_results(report), filename, "docs/model-48h-dec20.md#windows-a-atomic-standard-muse-direct",
+                                       note="Off requested; effective XHigh strength512 observed in same-route template and reasoning streams; separate recall result in receipt."))
+    return rows, [cohort] if rows else []
+
+
 def build():
     architecture_rows, architecture_cohorts = architecture_sweep_rows()
     repository = list(repository_rows())
@@ -1714,7 +1732,9 @@ def build():
     rows.extend(windows_pi_rows)
     atomic_muse_rows, atomic_muse_cohorts = dec20_atomic_muse_rows()
     rows.extend(atomic_muse_rows)
-    cohorts = (*cohorts, *evening_cohorts, *pi_cohorts, *windows_pi_cohorts, *atomic_muse_cohorts)
+    windows_atomic_rows, windows_atomic_cohorts = dec20_windows_atomic_muse_rows()
+    rows.extend(windows_atomic_rows)
+    cohorts = (*cohorts, *evening_cohorts, *pi_cohorts, *windows_pi_cohorts, *atomic_muse_cohorts, *windows_atomic_cohorts)
     used_tiers = {tier for row in rows for tier in row["results"]}
     return {
         "intro": INTRO,

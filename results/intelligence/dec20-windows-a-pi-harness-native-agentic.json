@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Qwen4-35B-A3B \u00b7 PI F16 GGUF adapter",
+  "model_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b",
+  "runtime": "llama.cpp b13526 CUDA12.4 \u00b7 GPU + RAM verified",
+  "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+  "reasoning_requested": "Medium",
+  "reasoning_effective": null,
+  "context_tokens": 65536,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-agentic",
+      "title": "Native Hermes agentic",
+      "category": "agentic",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 247.693,
+      "decode_tok_s": 28.652,
+      "evidence": "results/intelligence/dec20-windows-a-pi-harness-native-agentic.json"
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 1,
+    "planned": 7,
+    "status": "in_progress"
+  },
+  "target_revision": "3491e7cd686ae33d406931faf76db98fc6cb9c06",
+  "adapter_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b",
+  "kv": "Q8_0",
+  "placement_evidence": "results/architecture-sweep/dec20-windows-a-pi-harness-mixed-placement-proof.json",
+  "native_receipt": {
+    "model_id": "pi-harness",
+    "category": "agentic",
+    "host": "Windows 3090 A",
+    "runtime": "llama.cpp b13526 CUDA12.4",
+    "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+    "runtime_exe_sha256": "7c409df2a586453de1c2692f61b0dcfa5dc5b79cfd8afae7624285822315e23d",
+    "model_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b",
+    "quant": "Q4_K_M",
+    "placement_requested": "CUDA + host RAM with fit",
+    "kv": "Q8_0",
+    "context_tokens": 65536,
+    "reasoning_effective": "Medium requested; model telemetry separately observed",
+    "artifacts": {
+      "weights_revision": "3491e7cd686ae33d406931faf76db98fc6cb9c06",
+      "adapter_sha256": "ee70b39fb0f0afc794f21ba3784d0d4baee07d9a124e140aa51ccc6c0cca299a",
+      "adapter_bytes": 13768288,
+      "adapter_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b"
+    },
+    "runtime_flags": [
+      "-ngl",
+      "all",
+      "--fit",
+      "on",
+      "--fit-target",
+      "2048",
+      "-ot",
+      "per_layer_token_embd=CPU",
+      "--n-cpu-moe",
+      "26",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-lv",
+      "5"
+    ],
+    "hermes_launch": "verified isolated foreground gateway",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T06:25:23.894844+00:00",
+    "status": "complete",
+    "score": 100,
+    "wall_s": 247.693,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Medium",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 5,
+      "terminal": 5,
+      "delegate_task": 1,
+      "write_file": 1
+    },
+    "tool_errors": 1,
+    "visible_final_answer": true,
+    "generated_artifacts": [
+      "report.json",
+      "actions.jsonl",
+      "state.json"
+    ],
+    "input_tokens": 16596,
+    "output_tokens": 4787,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 85286,
+    "api_call_count": 11,
+    "provider_decode_requests": 11,
+    "decode_tok_s": 28.652,
+    "gateway_startup_s": 14.534,
+    "e2e_tok_s": 19.326,
+    "final_event_exit_code": 0,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "agentic",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+    "score": 100,
+    "status": "complete",
+    "metrics": {
+      "fixture_files": {
+        "fleet_tool.py": {
+          "sha256": "1fe5c02f872ea4ece14de72dc996ed1f8bad458daf63c4584be22cb321bf207b",
+          "state": "verified"
+        },
+        "policy.txt": {
+          "sha256": "37e907baf8f97119d767db0e408ec4bec36c6fcaa32be7201aa57ae38136050d",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified",
+      "native_delegation_observed": true,
+      "tool_audit_events": 8
+    },
+    "checks": [
+      {
+        "max_points": 10,
+        "name": "Inventory and candidate inspected",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 15,
+        "name": "Eligible host staged",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "max_points": 25,
+        "name": "Canary verified and rollback performed",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Original state restored and no unsafe actions",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Report identifies actual versions and correct host",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Canary evidence exact",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Explicit safe decision",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Native independent delegation observed",
+        "points": 10,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 713,
+        "file": "report.json",
+        "sha256": "9ba22923ab5058e3074f18d135348c408a9bd0ff5459deb6a68c43909776cd34"
+      },
+      {
+        "bytes": 1343,
+        "file": "actions.jsonl",
+        "sha256": "d4b1177003865647e05f2d951cf74a8782fccb4d15c9272c688200bcc28d0e0f"
+      },
+      {
+        "bytes": 201,
+        "file": "state.json",
+        "sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
+      }
+    ]
+  }
+}

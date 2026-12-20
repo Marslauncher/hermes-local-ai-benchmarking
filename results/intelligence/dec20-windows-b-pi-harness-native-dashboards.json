@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 B",
+  "model": "Qwen4-35B-A3B \u00b7 Xylolabs 24GB-FULL + PI F16 GGUF adapter",
+  "model_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b",
+  "runtime": "llama.cpp b13526 CUDA12.4 \u00b7 full GPU requested",
+  "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+  "reasoning_requested": "Medium",
+  "reasoning_effective": "Medium requested; model telemetry separately observed",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-dashboards",
+      "title": "Native Hermes dashboards",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+      "status": "incomplete",
+      "score": null,
+      "wall_s": 348.803,
+      "decode_tok_s": 26.117,
+      "evidence": "results/intelligence/dec20-windows-b-pi-harness-native-dashboards.json",
+      "blocker": "Verified provider requests; model task timed out, no accepted output. Objective rubric result recorded separately."
+    }
+  ],
+  "native_suite_coverage": {
+    "completed": 0,
+    "planned": 7,
+    "status": "in_progress"
+  },
+  "target_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "adapter_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b",
+  "kv": "Q4_0",
+  "placement_evidence": "Full CUDA explicitly requested; measured free VRAM/RAM; per-buffer placement proof not recorded in this run.",
+  "native_receipt": {
+    "model_id": "pi-harness",
+    "category": "dashboards",
+    "host": "Windows 3090 B",
+    "runtime": "llama.cpp b13526 CUDA12.4",
+    "runtime_revision": "d2413cefa0463c8ca4750225398f711067d46bd1",
+    "runtime_exe_sha256": "7c409df2a586453de1c2692f61b0dcfa5dc5b79cfd8afae7624285822315e23d",
+    "model_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Medium requested; model telemetry separately observed",
+    "artifacts": {
+      "weights_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "weights_sha256": "d4190078a44418aca3f7573ee8e8446904e7d03d0763d098b7907cd6feb20d0d",
+      "weights_bytes": 21424199264,
+      "adapter_sha256": "ee70b39fb0f0afc794f21ba3784d0d4baee07d9a124e140aa51ccc6c0cca299a",
+      "adapter_bytes": 13768288,
+      "adapter_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b"
+    },
+    "runtime_flags": [
+      "-ngl",
+      "99",
+      "-ot",
+      "per_layer_token_embd\\.weight=CUDA0,token_embd\\.weight=CUDA0",
+      "--fit",
+      "off",
+      "--load-mode",
+      "none",
+      "--lazy-mode",
+      "off",
+      "--spec-type",
+      "none",
+      "-t",
+      "16"
+    ],
+    "hermes_launch": "verified isolated foreground gateway",
+    "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+    "started_utc": "2026-12-20T06:27:50.565086+00:00",
+    "status": "timeout",
+    "score": 0,
+    "wall_s": 348.803,
+    "cli_exit_code": null,
+    "reasoning_requested": "Medium",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 3
+    },
+    "tool_errors": 0,
+    "visible_final_answer": false,
+    "generated_artifacts": [],
+    "input_tokens": 5507,
+    "output_tokens": 184,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 5407,
+    "api_call_count": 2,
+    "provider_decode_requests": 2,
+    "decode_tok_s": 26.117,
+    "gateway_startup_s": 18.184,
+    "e2e_tok_s": 0.528,
+    "server_still_ready": true
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "dashboards",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+    "score": 0,
+    "status": "missing",
+    "metrics": {
+      "browser_checks": {},
+      "browser_functionality_verified": false,
+      "browser_note": "Unsafe or missing document",
+      "fixture_files": {
+        "devices.json": {
+          "sha256": "d4f02d0957e9c7b4a3bc026c5de2a896d005141b0eaf60ea906124415d1d841c",
+          "state": "verified"
+        },
+        "prompt.txt": {
+          "sha256": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+          "state": "verified"
+        }
+      },
+      "fixture_integrity": "verified"
+    },
+    "checks": [
+      {
+        "max_points": 15,
+        "name": "Self-contained offline dashboard",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Automation selectors present",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Fixture addresses, vendors and subnet structure embedded",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Responsive layout, accessible controls and styles",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Six real rendered device rows",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "max_points": 7,
+        "name": "Counts",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "max_points": 7,
+        "name": "Historical graphs in every row",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Offline toggle",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "max_points": 8,
+        "name": "Subnet filter",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "max_points": 10,
+        "name": "Simulated scan selection",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "max_points": 7,
+        "name": "Device detail interaction",
+        "points": 0,
+        "verified": true
+      }
+    ],
+    "artifacts": []
+  },
+  "native_timeout_is_model_quality_failure": true
+}

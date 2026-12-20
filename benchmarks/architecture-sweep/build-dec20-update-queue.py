@@ -2,6 +2,7 @@
 """Create the resumable fleet benchmark plan from immutable source and coverage records."""
 import argparse
 import json
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,6 +25,18 @@ def pending(status):
     return not (status.startswith("completed") or status == "not_applicable")
 
 
+def coverage_class(label):
+    tests = label["tests"]
+    if all(not pending(status) for status in tests.values()):
+        return "full_matrix_complete"
+    inferential = (status for key, status in tests.items() if key != "windows_placement")
+    if any(status.startswith(("completed", "measured", "verified", "partial_", "typed_tool")) for status in inferential):
+        return "partial_observed"
+    if "blocked" in label["status"] or "unsupported" in label["status"]:
+        return "blocked_or_unsupported"
+    return "pending_or_staging"
+
+
 def build():
     manifest, coverage, blacklist = load(MANIFEST), load(COVERAGE), load(BLACKLIST)
     excluded = {value.casefold() for item in blacklist["entries"] if item.get("excluded")
@@ -33,6 +46,7 @@ def build():
     assert source.keys() == {row["repository"] for row in coverage["rows"]}
     assert not any(repo.casefold() in excluded for repo in source)
     items = []
+    host_counts = {host: Counter() for host in coverage["hosts"]}
     for row in coverage["rows"]:
         candidate = source[row["repository"]]
         assert candidate["revision"] == row["revision"]
@@ -48,18 +62,27 @@ def build():
         for host in coverage["hosts"]:
             label = row["hosts"][host]
             assert set(label["tests"]) == set(coverage["test_families"])
+            state = coverage_class(label)
+            host_counts[host][state] += 1
             hosts.append({"host": host, "admission_status": label["status"], "admission_reason": label["reason"],
+                          "summary_class": state,
                           "test_status": label["tests"],
                           "remaining_families": [key for key,value in label["tests"].items() if pending(value)],
                           "execute_via_repository": label.get("equivalent_representative_repository", row["repository"]),
                           "published_evidence": label["evidence"]})
         items.append({"repository": row["repository"], "model_revision": row["revision"],
+                      "source_change_class": candidate["change_class"],
                       "model_source": candidate["source_url"], "verified_artifact_files": len(files),
                       "manifest_ref": MANIFEST.relative_to(ROOT).as_posix(), "known_evidence_pins": known,
                       "added_or_changed_files_across_verified_pins": changes, "hosts": hosts})
+    classes = ("full_matrix_complete", "partial_observed", "blocked_or_unsupported", "pending_or_staging")
+    summary = {"source_classes": dict(sorted(Counter(item["source_change_class"] for item in items).items())),
+               "hosts": {host: {key: count[key] for key in classes} for host, count in host_counts.items()},
+               "total": {key: sum(count[key] for count in host_counts.values()) for key in classes}}
     return {"schema_version": 1, "scope": "Standalone rolling 48-hour model update sweep. Resume eligible unfinished cases after source refresh; no paired/RDMA inference.",
             "source_review": "docs/model-48h-dec20.md", "coverage_ledger": COVERAGE.relative_to(ROOT).as_posix(),
             "exclusion_list": BLACKLIST.relative_to(ROOT).as_posix(), "coverage_snapshot_utc": coverage["updated_utc"],
+            "summary": summary,
             "test_protocol": {"shared_code": {"sample_count_per_tier": 3, "workloads": ["short", "medium", "long"], "matched_output_budget_tokens": 128},
                               "intelligence_pilot": "54 fixed cases; uniform grade; preserve gated GPQA and strict format separately",
                               "full_standardized": {"expanded_panel": "benchmarks/intelligence/expanded-panel-manifest.json", "planned_cases": 15079, "status": "planned", "rule": "Run the pinned expanded selection in bounded resumable batches; still requires independently scored workflow, engineering, context and factual coverage. Pilot completion never means full benchmark completion."},

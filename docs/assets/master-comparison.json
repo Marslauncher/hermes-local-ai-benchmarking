@@ -642,6 +642,11 @@
       "id": "dec20-atomic-muse-ledger-warm",
       "label": "Mac A Atomic Muse filled context · warm",
       "description": "Same dedicated ledger and short edited follow-up, measured prefix reuse. Medium strength32, 1,024 output cap and independent three-record recall. Provider decode includes generated reasoning tokens."
+    },
+    {
+      "id": "dec20-windows-atomic-muse-64000",
+      "label": "RTX 3090 Atomic Muse direct shared-code",
+      "description": "Pinned Q4_K_M, llama.cpp b13526 CUDA12.4, Q4 KV, 64,000 context, no speculative draft. Shared-code requests Off and disable_thinking, but Muse emitted reasoning; independent apply-template proof maps Off to XHigh strength512. Decode counts generated tokens. Visible-code success is not established by these samples. Actual placement recorded per host."
     }
   ],
   "rows": [
@@ -11146,6 +11151,67 @@
       }
     },
     {
+      "id": "dec20-atomic-muse-64k-standard",
+      "model": "Muse Glimmer 1.5 30B · Atomic standard Q4_K_M",
+      "modelId": "muse-atomic-standard-q4-k-m",
+      "run": "Splash 1.9.0 · BF16 assistant DFlash2 · INT8 KV · Medium 32",
+      "host": "Mac A",
+      "cohort": "dec20-atomic-muse-64k",
+      "results": {
+        "1k": {
+          "decode": 85.12,
+          "input": "508–511",
+          "samples": 3,
+          "cache": "128 cached"
+        },
+        "3k": {
+          "decode": 78.83,
+          "input": "2,618–2,619",
+          "samples": 3,
+          "cache": "128 cached"
+        },
+        "10k": {
+          "decode": 65.14,
+          "input": "8,720–8,724",
+          "samples": 3,
+          "cache": "128 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-mac-a-atomic-muse-standard.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-atomic-uncensored-muse-at-64k"
+      },
+      "note": "Separate recall: failed at 8697 input tokens."
+    },
+    {
+      "id": "dec20-atomic-muse-native-standard",
+      "model": "Muse Glimmer 1.5 30B · Atomic standard Q4_K_M",
+      "modelId": "muse-atomic-standard-q4-k-m",
+      "run": "Splash 1.9.0 · BF16 assistant DFlash2 · INT8 KV · Medium 32",
+      "host": "Mac A",
+      "cohort": "dec20-atomic-muse-native",
+      "results": {
+        "variable": {
+          "decode": 76.863212,
+          "input": "Varied multi-turn input",
+          "samples": 2,
+          "note": "2/2 native cases accepted; token-weighted engine decode."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-mac-a-atomic-muse-standard.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-atomic-uncensored-muse-at-64k"
+      }
+    },
+    {
       "id": "dec20-atomic-muse-ledger-cold-uncensored",
       "model": "Muse Glimmer 1.5 30B · Atomic uncensored Q4_K_M",
       "modelId": "muse-atomic-uncensored-q4-k-m",
@@ -11208,6 +11274,107 @@
         "label": "Methodology",
         "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-atomic-uncensored-muse-at-64k"
       }
+    },
+    {
+      "id": "dec20-atomic-muse-ledger-cold-standard",
+      "model": "Muse Glimmer 1.5 30B · Atomic standard Q4_K_M",
+      "modelId": "muse-atomic-standard-q4-k-m",
+      "run": "Splash 1.9.0 · BF16 assistant DFlash2 · INT8 KV · Medium 32",
+      "host": "Mac A",
+      "cohort": "dec20-atomic-muse-ledger-cold",
+      "results": {
+        "16k": {
+          "decode": 62.77202,
+          "input": "15,556",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Recall 3/3; first visible token 33.692 s."
+        },
+        "64k": {
+          "decode": 56.931966,
+          "input": "62,232",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Recall 3/3; first visible token 105.157 s."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-mac-a-atomic-muse-standard-ledger.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-atomic-uncensored-muse-at-64k"
+      }
+    },
+    {
+      "id": "dec20-atomic-muse-ledger-warm-standard",
+      "model": "Muse Glimmer 1.5 30B · Atomic standard Q4_K_M",
+      "modelId": "muse-atomic-standard-q4-k-m",
+      "run": "Splash 1.9.0 · BF16 assistant DFlash2 · INT8 KV · Medium 32",
+      "host": "Mac A",
+      "cohort": "dec20-atomic-muse-ledger-warm",
+      "results": {
+        "16k": {
+          "decode": 59.758408,
+          "input": "15,555",
+          "samples": 1,
+          "cache": "12,288 cached",
+          "note": "Recall 3/3; first visible token 18.556 s."
+        },
+        "64k": {
+          "decode": 54.360588,
+          "input": "62,231",
+          "samples": 1,
+          "cache": "62,208 cached",
+          "note": "Recall 3/3; first visible token 14.548 s."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-mac-a-atomic-muse-standard-ledger.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#mac-a-atomic-uncensored-muse-at-64k"
+      }
+    },
+    {
+      "id": "dec20-windows-atomic-muse-64000-a-standard",
+      "model": "Muse Glimmer 1.5 30B · Atomic standard Q4_K_M",
+      "modelId": "muse-atomic-standard-q4-k-m",
+      "run": "llama.cpp b13526 CUDA12.4 · Q4 KV · no draft · CUDA and small resident host model buffer",
+      "host": "Windows 3090 A",
+      "cohort": "dec20-windows-atomic-muse-64000",
+      "results": {
+        "1k": {
+          "decode": 40.71,
+          "input": "507–508",
+          "samples": 3,
+          "cache": "145 cached"
+        },
+        "3k": {
+          "decode": 39.81,
+          "input": "2,616–2,619",
+          "samples": 3,
+          "cache": "145 cached"
+        },
+        "10k": {
+          "decode": 37.61,
+          "input": "8,720–8,722",
+          "samples": 3,
+          "cache": "145 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-windows-a-atomic-muse-standard-shared.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/model-48h-dec20.md#windows-a-atomic-standard-muse-direct"
+      },
+      "note": "Off requested; effective XHigh strength512 observed in same-route template and reasoning streams; separate recall result in receipt."
     }
   ]
 }

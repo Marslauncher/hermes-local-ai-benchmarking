@@ -4,7 +4,53 @@
   "source_review": "docs/model-48h-dec20.md",
   "coverage_ledger": "results/architecture-sweep/dec20-model-update-coverage.json",
   "exclusion_list": "benchmarks/source-watch/model-blacklist.json",
-  "coverage_snapshot_utc": "2026-12-20T06:28:34Z",
+  "coverage_snapshot_utc": "2026-12-20T06:50:41Z",
+  "summary": {
+    "source_classes": {
+      "confirmed_distinct_tensor_changes_or_additions": 6,
+      "equivalent_tensor_payload_packaging": 1,
+      "metadata_only_or_byte_identical_to_earlier_pin": 13,
+      "new_packaging_or_release_no_prior_comparator": 3
+    },
+    "hosts": {
+      "Mac A": {
+        "full_matrix_complete": 0,
+        "partial_observed": 3,
+        "blocked_or_unsupported": 2,
+        "pending_or_staging": 18
+      },
+      "Mac B": {
+        "full_matrix_complete": 0,
+        "partial_observed": 2,
+        "blocked_or_unsupported": 9,
+        "pending_or_staging": 12
+      },
+      "Mac C": {
+        "full_matrix_complete": 0,
+        "partial_observed": 0,
+        "blocked_or_unsupported": 23,
+        "pending_or_staging": 0
+      },
+      "Windows 3090 A": {
+        "full_matrix_complete": 0,
+        "partial_observed": 3,
+        "blocked_or_unsupported": 3,
+        "pending_or_staging": 17
+      },
+      "Windows 3090 B": {
+        "full_matrix_complete": 0,
+        "partial_observed": 3,
+        "blocked_or_unsupported": 3,
+        "pending_or_staging": 17
+      }
+    },
+    "total": {
+      "full_matrix_complete": 0,
+      "partial_observed": 11,
+      "blocked_or_unsupported": 40,
+      "pending_or_staging": 64
+    }
+  },
   "test_protocol": {
     "shared_code": {
       "sample_count_per_tier": 3,
@@ -66,6 +112,7 @@
     {
       "repository": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
       "model_revision": "b9bf6175d25bc2cbdda2bb2965ea1f9acb428845",
+      "source_change_class": "metadata_only_or_byte_identical_to_earlier_pin",
       "model_source": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-GGUF/tree/b9bf6175d25bc2cbdda2bb2965ea1f9acb428845",
       "verified_artifact_files": 15,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -78,22 +125,20 @@
       "hosts": [
         {
           "host": "Mac A",
-          "admission_status": "staging",
-          "admission_reason": "Exact Q4_K_M target and shared official BF16 draft verified by bounded header metadata and engine model-check. Actual load subject to current 23.7 GiB measured safety headroom; no new performance result yet.",
+          "admission_status": "direct_pilot_native_acceptance_context_subset_complete",
+          "admission_reason": "Exact standard Q4_K_M and official BF16 assistant verified. Nine shared-code requests, complete 54-case pilot and typed Low tool plus two independent Medium acceptance cases passed. Separate short-output recall returned false; dedicated 16K and64K cold/warm ledger recorded actual independent recall with 1,024-output cap. Production restored. Full seven native, expanded, additional reasoning and context tiers pending.",
+          "summary_class": "partial_observed",
           "test_status": {
-            "shared_code": "pending",
-            "intelligence_pilot": "pending",
-            "native_acceptance": "pending",
+            "shared_code": "completed_9_samples_separate_recall_failed",
+            "intelligence_pilot": "completed_54_cases_gpqa_blocked",
+            "native_acceptance": "completed_typed_tool_and_2_cases",
             "native_full_suite": "pending",
-            "filled_context": "pending",
+            "filled_context": "measured_16k_64k_cold_warm_other_tiers_pending",
             "reasoning_levels": "pending",
             "windows_placement": "not_applicable",
             "full_standardized": "pending"
           },
           "remaining_families": [
-            "shared_code",
-            "intelligence_pilot",
-            "native_acceptance",
             "native_full_suite",
             "filled_context",
             "reasoning_levels",
@@ -101,6 +146,9 @@
           ],
           "execute_via_repository": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
           "published_evidence": [
+            "results/architecture-sweep/dec20-mac-a-atomic-muse-standard.json",
+            "results/intelligence/dec20-mac-a-atomic-muse-standard-pilot.json",
+            "results/architecture-sweep/dec20-mac-a-atomic-muse-standard-ledger.json",
             "results/architecture-sweep/dec20-atomic-muse-splash-header-admission.json"
           ]
         },
@@ -108,6 +156,7 @@
           "host": "Mac B",
           "admission_status": "metadata_only",
           "admission_reason": "Current checkpoint files unchanged versus pinned prior native baseline; repeat with current verified runtime if eligible after changed candidates.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -133,7 +182,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -154,24 +204,26 @@
             "full_standardized"
           ],
           "execute_via_repository": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
-          "admission_status": "staging_exact_weight_pair",
-          "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "admission_status": "direct_shared_code_complete",
+          "admission_reason": "Exact standard Q4_K_M target at llama.cpp b13526 CUDA12.4, 64000 context Q4 KV, no speculation. Direct three repeats each tier measured, separate recall false. Verbose model buffers CUDA0 15416.82 MiB plus host 721.42 MiB and CUDA KV253.22 MiB; actual mixed placement. Intelligence and native/ledger in progress. Off/enable_thinking=false requested but reasoning content observed in every response, same-route apply-template probe maps this request to effective XHigh strength512; measured decode includes generated reasoning.",
+          "summary_class": "partial_observed",
           "test_status": {
-            "shared_code": "pending",
+            "shared_code": "completed_9_samples_separate_recall_failed",
             "intelligence_pilot": "pending",
             "native_acceptance": "pending",
             "native_full_suite": "pending",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending",
+            "windows_placement": "verified_gpu_host_ram_remaining_modes_pending",
             "full_standardized": "pending"
           },
           "remaining_families": [
-            "shared_code",
             "intelligence_pilot",
             "native_acceptance",
             "native_full_suite",
@@ -181,12 +233,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-windows-a-atomic-muse-standard-shared.json"
+          ]
         },
         {
           "host": "Windows 3090 B",
           "admission_status": "pending_after_active_pi",
           "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -215,6 +270,7 @@
     {
       "repository": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
       "model_revision": "8ef2a4b676103e8541a885c86f28203a9b0e49d4",
+      "source_change_class": "confirmed_distinct_tensor_changes_or_additions",
       "model_source": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/tree/8ef2a4b676103e8541a885c86f28203a9b0e49d4",
       "verified_artifact_files": 16,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -245,6 +301,7 @@
           "host": "Mac A",
           "admission_status": "direct_pilot_native_acceptance_complete",
           "admission_reason": "Exact changed Q4_K_M and official BF16 assistant verified. 9 shared-code requests and 54-case pilot graded. Native typed tool and 2 independent acceptance cases passed. Separate 8,697-input short-output recall failed. Dedicated cold/warm 16K and64K ledger each retrieved all 3 records at Medium32 with 1,024-output cap. Production restored. Full seven native suite and additional reasoning/window tiers pending.",
+          "summary_class": "partial_observed",
           "test_status": {
             "shared_code": "completed_9_samples_separate_recall_failed",
             "intelligence_pilot": "completed_54_cases_gpqa_blocked",
@@ -273,6 +330,7 @@
           "host": "Mac B",
           "admission_status": "pending_changed_weights",
           "admission_reason": "Changed target GGUF and LoRA; IQ3_S 12.52 GB and Q4_K_M 16.94 GB candidate, select based post-run guard. Verify current llama.cpp Muse architecture and native typed tools.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -298,7 +356,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -319,12 +378,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "staging_exact_weight_pair",
           "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -352,6 +414,7 @@
           "host": "Windows 3090 B",
           "admission_status": "pending_after_active_pi",
           "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -380,6 +443,7 @@
     {
       "repository": "Xylolabs/Qwen4-35B-A3B-GGUF",
       "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+      "source_change_class": "metadata_only_or_byte_identical_to_earlier_pin",
       "model_source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/ab0db1d219ad7c6b5cc2893de2182edabf336d58",
       "verified_artifact_files": 38,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -400,6 +464,7 @@
           "host": "Mac A",
           "admission_status": "pending",
           "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -426,6 +491,7 @@
           "host": "Mac B",
           "admission_status": "metadata_only",
           "admission_reason": "Prior 24GB full-GPU target unchanged; Windows qualification primary, Mac repeat pending if resources allow.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -451,7 +517,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -472,12 +539,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "Xylolabs/Qwen4-35B-A3B-GGUF",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "immutable_target_preverified_pending_optimized_route",
           "admission_reason": "Updated repo has identical 24GB-FULL target bytes. B PI-harness adapted route all 9 direct,54 panel and native coding100/100; bare target control pending. A unchanged prior target staged.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -503,22 +573,22 @@
         },
         {
           "host": "Windows 3090 B",
-          "admission_status": "panel_and_3_native_cases_graded",
-          "admission_reason": "Current Windows 3090 B alternate Xylolabs Q4 KV64K route with PI GGUF F16 representative completed three repeats each input tier, direct 54-case panel and 3 independently graded native cases. Current control and remaining modes pending.",
+          "admission_status": "panel_and_5_native_graded_2_timeout",
+          "admission_reason": "Current Windows 3090 B alternate Xylolabs Q4 KV64K route with equivalent PI GGUF F16 representative completed three repeats each input tier, direct 54-case panel and 5 independently graded complete native cases, 2 observed native quality timeout(s). Await remaining modes and cases. Exact same-pin separate verbose replay verified CUDA-only model, PLE, LoRA and KV; original measured timing and grade receipts retained.",
+          "summary_class": "partial_observed",
           "test_status": {
             "shared_code": "adapter_route_measured_bare_control_pending",
             "intelligence_pilot": "completed_54_case_alternate_route_gpqa_blocked",
-            "native_acceptance": "adapter_coding_measured_pending_publication",
-            "native_full_suite": "running_or_incomplete_3_of_7",
+            "native_acceptance": "verified_native_coding_delegation_tool_calls_dedicated_smoke_pending",
+            "native_full_suite": "completed_7_attempted_5_complete_2_quality_timeout",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending",
+            "windows_placement": "verified_full_gpu_same_pin_replay_other_modes_pending",
             "full_standardized": "pending"
           },
           "remaining_families": [
             "shared_code",
             "native_acceptance",
-            "native_full_suite",
             "filled_context",
             "reasoning_levels",
             "windows_placement",
@@ -530,7 +600,12 @@
             "results/intelligence/dec20-windows-b-pi-harness-native-coding.json",
             "results/intelligence/dec20-windows-b-pi-xylolabs-pilot.json",
             "results/intelligence/dec20-windows-b-pi-harness-native-agentic.json",
-            "results/intelligence/dec20-windows-b-pi-harness-native-websearch.json"
+            "results/intelligence/dec20-windows-b-pi-harness-native-websearch.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-image_generation.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-troubleshooting.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-dashboards.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-object_design.json",
+            "results/architecture-sweep/dec20-windows-b-pi-harness-full-gpu-placement-proof.json"
           ]
         }
       ]
@@ -538,6 +613,7 @@
     {
       "repository": "YTan2000/Muse-Glimmer-1.5-30B-TQ",
       "model_revision": "75d3cb97f547d0ef5c77f651de86edc5b1770e2f",
+      "source_change_class": "new_packaging_or_release_no_prior_comparator",
       "model_source": "https://huggingface.co/YTan2000/Muse-Glimmer-1.5-30B-TQ/tree/75d3cb97f547d0ef5c77f651de86edc5b1770e2f",
       "verified_artifact_files": 7,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -548,6 +624,7 @@
           "host": "Mac A",
           "admission_status": "pending",
           "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -574,6 +651,7 @@
           "host": "Mac B",
           "admission_status": "blocked_unsupported_metal_gguf_architecture",
           "admission_reason": "TQ_M target + Q4_0 assistant and tqLLM3.5.0/MLX0.32.4 exact pins all downloaded/hash verified; safe memory post-suspend 27.276GB. Runtime exited before readiness: MLX dense forward requires qwen3 or qwen35 architecture. Source builtin_mlx.cpp shows Muse-specific Metal dispatch requires HF safetensor folder, not GGUF; corresponding DFlash2 requires config.json/model.safetensors. Exact TQ_M unsupported on current Metal route. Production restored released, normal; no inference score. Independent CUDA route separate.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked_incompatible_metal_gguf_loader",
             "intelligence_pilot": "blocked_incompatible_metal_gguf_loader",
@@ -601,7 +679,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -622,12 +701,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "YTan2000/Muse-Glimmer-1.5-30B-TQ",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "runtime_admission_pending",
           "admission_reason": "No official native Windows wheel. A only Docker WSL distribution. B separate Ubuntu WSL2 stopped and available for bounded compatible CUDA qualification after current job.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -655,6 +737,7 @@
           "host": "Windows 3090 B",
           "admission_status": "runtime_admission_pending",
           "admission_reason": "No official native Windows wheel. A only Docker WSL distribution. B separate Ubuntu WSL2 stopped and available for bounded compatible CUDA qualification after current job.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -683,6 +766,7 @@
     {
       "repository": "beamster/NemoChonk-Flash-422B-A24B-Preview-Sushi-STQ-2.4bpw",
       "model_revision": "be5115d636d72e4d6d0404ac1fae4bd3a18835b6",
+      "source_change_class": "metadata_only_or_byte_identical_to_earlier_pin",
       "model_source": "https://huggingface.co/beamster/NemoChonk-Flash-422B-A24B-Preview-Sushi-STQ-2.4bpw/tree/be5115d636d72e4d6d0404ac1fae4bd3a18835b6",
       "verified_artifact_files": 42,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -698,6 +782,7 @@
           "host": "Mac A",
           "admission_status": "blocked_disk_memory",
           "admission_reason": "Latest target exceeds current 53 GiB preflight disk headroom and conservative memory fit; an eligible reviewed SSD stream and enough staged disk are needed.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -724,6 +809,7 @@
           "host": "Mac B",
           "admission_status": "metadata_only_memory_blocked",
           "admission_reason": "Expert metadata added, no weight change; far exceeds safe local memory.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -749,7 +835,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -770,12 +857,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "beamster/NemoChonk-Flash-422B-A24B-Preview-Sushi-STQ-2.4bpw",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "blocked_memory",
           "admission_reason": "111.73 GiB target alone, insufficient current verified safe resident GPU/RAM. Requires reviewed SSD expert streaming route.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -803,6 +893,7 @@
           "host": "Windows 3090 B",
           "admission_status": "blocked_memory",
           "admission_reason": "111.73 GiB target alone, insufficient current verified safe resident GPU/RAM. Requires reviewed SSD expert streaming route.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -831,6 +922,7 @@
     {
       "repository": "beamster/NemoChonk-Nano-95B-A7B-Preview-Sushi-STQ-2bpw",
       "model_revision": "78ded7744544c0573905e73121c1a80661106d46",
+      "source_change_class": "metadata_only_or_byte_identical_to_earlier_pin",
       "model_source": "https://huggingface.co/beamster/NemoChonk-Nano-95B-A7B-Preview-Sushi-STQ-2bpw/tree/78ded7744544c0573905e73121c1a80661106d46",
       "verified_artifact_files": 32,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -846,6 +938,7 @@
           "host": "Mac A",
           "admission_status": "admission_pending",
           "admission_reason": "Target/quant larger than current measured safe headroom or requires verified placement. Exact latest weights must fit actual runtime budget or reviewed streaming route.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -872,6 +965,7 @@
           "host": "Mac B",
           "admission_status": "metadata_only_memory_blocked",
           "admission_reason": "Expert metadata added, no weight change; ~27GiB weights exceed measured safe headroom.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -897,7 +991,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -918,12 +1013,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "beamster/NemoChonk-Nano-95B-A7B-Preview-Sushi-STQ-2bpw",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "runtime_admission_pending",
           "admission_reason": "Specialized Sushi quant needs reviewed Windows CUDA-compatible loader; no verified native 3090 run yet.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -951,6 +1049,7 @@
           "host": "Windows 3090 B",
           "admission_status": "runtime_admission_pending",
           "admission_reason": "Specialized Sushi quant needs reviewed Windows CUDA-compatible loader; no verified native 3090 run yet.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -979,6 +1078,7 @@
     {
       "repository": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
       "model_revision": "f3fb9c7ea5b4f026692ac12c81666e7692a6ed2b",
+      "source_change_class": "confirmed_distinct_tensor_changes_or_additions",
       "model_source": "https://huggingface.co/ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF/tree/f3fb9c7ea5b4f026692ac12c81666e7692a6ed2b",
       "verified_artifact_files": 4,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -1000,6 +1100,7 @@
           "host": "Mac A",
           "admission_status": "admission_pending",
           "admission_reason": "Target/quant larger than current measured safe headroom or requires verified placement. Exact latest weights must fit actual runtime budget or reviewed streaming route.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1026,6 +1127,7 @@
           "host": "Mac B",
           "admission_status": "blocked_memory",
           "admission_reason": "New/changed MXFP4 and Q2_K targets 49.7 and 41.2GiB plus 3.29GiB MTP and mmproj; exceeds guarded host headroom; no verified safe streaming route for exact newly changed GGUF.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -1051,7 +1153,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -1072,12 +1175,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "pending",
           "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1105,6 +1211,7 @@
           "host": "Windows 3090 B",
           "admission_status": "pending",
           "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1133,6 +1240,7 @@
     {
       "repository": "harness-hub/Qwen4-35B-A3B-pi-adapted",
       "model_revision": "a611deb0aa902252cea5898bdbef556713887fed",
+      "source_change_class": "metadata_only_or_byte_identical_to_earlier_pin",
       "model_source": "https://huggingface.co/harness-hub/Qwen4-35B-A3B-pi-adapted/tree/a611deb0aa902252cea5898bdbef556713887fed",
       "verified_artifact_files": 3,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -1149,6 +1257,7 @@
           "host": "Mac A",
           "admission_status": "screening_completed",
           "admission_reason": "Exact PEFT adapter a611deb0 on stock Qwen4; matched direct and independent native acceptance complete. 54-case pilot grades available; GPQA gated. Full seven-category native suite, filled-context and multilevel reasoning remain pending.",
+          "summary_class": "partial_observed",
           "test_status": {
             "shared_code": "completed_3_repeats_each_tier",
             "intelligence_pilot": "completed_54_cases_gpqa_blocked",
@@ -1176,6 +1285,7 @@
           "host": "Mac B",
           "admission_status": "metadata_only",
           "admission_reason": "README/banner change, weight unchanged; new merged/LoRA GGUF sibling tracked separately.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1201,7 +1311,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -1222,12 +1333,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "harness-hub/Qwen4-35B-A3B-pi-adapted",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "converted_route_in_progress",
           "admission_reason": "Original adapter metadata-only; converted F16 GGUF representative A direct+panel complete; B direct+panel+native coding independently graded100/100. Original PEFT native Windows source remains separate unqualified.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1255,6 +1369,7 @@
           "host": "Windows 3090 B",
           "admission_status": "converted_route_in_progress",
           "admission_reason": "Original adapter metadata-only; converted F16 GGUF representative A direct+panel complete; B direct+panel+native coding independently graded100/100. Original PEFT native Windows source remains separate unqualified.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1283,6 +1398,7 @@
     {
       "repository": "harness-hub/Qwen4-35B-A3B-pi-adapted-GGUF",
       "model_revision": "116267717257bdf6e771d005fe033cba0e4fcf7b",
+      "source_change_class": "confirmed_distinct_tensor_changes_or_additions",
       "model_source": "https://huggingface.co/harness-hub/Qwen4-35B-A3B-pi-adapted-GGUF/tree/116267717257bdf6e771d005fe033cba0e4fcf7b",
       "verified_artifact_files": 4,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -1302,6 +1418,7 @@
           "host": "Mac A",
           "admission_status": "pending_adapter",
           "admission_reason": "Official F16 standalone GGUF adapter added; Mac A completed distinct PEFT source route, not this converted artifact.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1328,6 +1445,7 @@
           "host": "Mac B",
           "admission_status": "pending_adapter",
           "admission_reason": "New 55.86GiB Q8_0 merged exceeds headroom; F16 LoRA ~14MB, root evaluating independent Mac A, same-host B repeat pending if resources permit.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1353,7 +1471,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -1374,17 +1493,20 @@
             "full_standardized"
           ],
           "execute_via_repository": "harness-hub/Qwen4-35B-A3B-pi-adapted-GGUF",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
-          "admission_status": "direct_panel_native_coding_complete",
-          "admission_reason": "All nine mixed placement direct samples and 54-case panel completed; recovered native coding 100/100 on verified GPU + RAM. Original CLI telemetry failure retained; final native event and engine logs recovered, wrapper wall not available. Remaining native and placement modes pending.",
+          "admission_status": "direct_panel_2_native_graded_0_timeout",
+          "admission_reason": "Current Windows 3090 A mixed Q8 GPU + RAM verified route with equivalent PI GGUF F16 representative completed nine direct samples, 54-case panel, 2 independently graded complete native cases and 0 observed native quality timeout(s). Original coding telemetry collector failure recovered final event; remaining native and placement modes pending.",
+          "summary_class": "partial_observed",
           "test_status": {
             "shared_code": "completed_3_repeats_each_tier",
             "intelligence_pilot": "completed_54_cases_gpqa_blocked",
-            "native_acceptance": "verified_native_coding_recovery",
-            "native_full_suite": "measured_1_of_7_remaining_pending",
+            "native_acceptance": "verified_native_coding_delegation_tool_calls_dedicated_smoke_pending",
+            "native_full_suite": "incomplete_2_graded_0_timeout",
             "filled_context": "pending",
             "reasoning_levels": "pending",
             "windows_placement": "verified_gpu_host_ram_remaining_modes_pending",
@@ -1404,27 +1526,28 @@
             "results/intelligence/dec20-windows-a-pi-harness-pilot.json",
             "results/intelligence/dec20-windows-a-pi-harness-native-admission.json",
             "results/architecture-sweep/dec20-windows-a-pi-harness-mixed-placement-proof.json",
-            "results/intelligence/dec20-windows-a-pi-harness-native-coding-recovered.json"
+            "results/intelligence/dec20-windows-a-pi-harness-native-coding-recovered.json",
+            "results/intelligence/dec20-windows-a-pi-harness-native-agentic.json"
           ]
         },
         {
           "host": "Windows 3090 B",
-          "admission_status": "panel_and_3_native_cases_graded",
-          "admission_reason": "Current Windows 3090 B alternate Xylolabs Q4 KV64K route with PI GGUF F16 representative completed three repeats each input tier, direct 54-case panel and 3 independently graded native cases. Current control and remaining modes pending.",
+          "admission_status": "panel_and_5_native_graded_2_timeout",
+          "admission_reason": "Current Windows 3090 B alternate Xylolabs Q4 KV64K route with equivalent PI GGUF F16 representative completed three repeats each input tier, direct 54-case panel and 5 independently graded complete native cases, 2 observed native quality timeout(s). Await remaining modes and cases. Exact same-pin separate verbose replay verified CUDA-only model, PLE, LoRA and KV; original measured timing and grade receipts retained.",
+          "summary_class": "partial_observed",
           "test_status": {
             "shared_code": "partial_mixed_then_3_repeats_alternate",
             "intelligence_pilot": "completed_54_case_alternate_route_gpqa_blocked",
-            "native_acceptance": "verified_native_coding_recovery",
-            "native_full_suite": "running_or_incomplete_3_of_7",
+            "native_acceptance": "verified_native_coding_delegation_tool_calls_dedicated_smoke_pending",
+            "native_full_suite": "completed_7_attempted_5_complete_2_quality_timeout",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending",
+            "windows_placement": "verified_full_gpu_same_pin_replay_other_modes_pending",
             "full_standardized": "pending"
           },
           "remaining_families": [
             "shared_code",
             "native_acceptance",
-            "native_full_suite",
             "filled_context",
             "reasoning_levels",
             "windows_placement",
@@ -1437,7 +1560,12 @@
             "results/intelligence/dec20-windows-b-pi-harness-native-coding.json",
             "results/intelligence/dec20-windows-b-pi-xylolabs-pilot.json",
             "results/intelligence/dec20-windows-b-pi-harness-native-agentic.json",
-            "results/intelligence/dec20-windows-b-pi-harness-native-websearch.json"
+            "results/intelligence/dec20-windows-b-pi-harness-native-websearch.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-image_generation.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-troubleshooting.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-dashboards.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-object_design.json",
+            "results/architecture-sweep/dec20-windows-b-pi-harness-full-gpu-placement-proof.json"
           ]
         }
       ]
@@ -1445,6 +1573,7 @@
     {
       "repository": "joshuaswarren/SelfForge-35B",
       "model_revision": "96259d20f8aeee94ae5694587c353a9c1cbf81fc",
+      "source_change_class": "confirmed_distinct_tensor_changes_or_additions",
       "model_source": "https://huggingface.co/joshuaswarren/SelfForge-35B/tree/96259d20f8aeee94ae5694587c353a9c1cbf81fc",
       "verified_artifact_files": 35,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -1510,8 +1639,9 @@
       "hosts": [
         {
           "host": "Mac A",
-          "admission_status": "admission_pending",
-          "admission_reason": "Target/quant larger than current measured safe headroom or requires verified placement. Exact latest weights must fit actual runtime budget or reviewed streaming route.",
+          "admission_status": "pinned_weights_staging_no_model_load",
+          "admission_reason": "Exact Gen6 single Q4_K_M artifact 33.08 GiB, bounded header parsed and tokenizer derived; Splash1.9.0 model-check Qwen4-35B-A3B family, planned original weight21.53 GB, budget39.13 GB. Embedded template supports Off/Low/High/XHigh; Medium invalid unless verified runtime alias. Full bytes, disk and conservative memory admission, bare and draft routes still pending. Temporary completed Muse benchmark files reclaimed; 45.0 GiB free before 33.08 GiB stage, leaving projected 11.91 GiB and enforcing 11 GiB transfer headroom. Per-stage disk guard active; planned Splash cache0 and12 GiB experts. No full target load or inference yet.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1532,12 +1662,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "joshuaswarren/SelfForge-35B",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-a-selfforge-gen6-header-admission.json"
+          ]
         },
         {
           "host": "Mac B",
           "admission_status": "blocked_memory",
           "admission_reason": "Gen6 merged Q4_K_M33.08GiB and MLX4bit29.1GiB exceed measured headroom; specialist LoRA declared Gen6 base required, cannot substitute stock Qwen4. Review exact loader SSD/expert-placement support before staging.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -1563,7 +1696,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -1584,12 +1718,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "joshuaswarren/SelfForge-35B",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "pending",
           "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1617,6 +1754,7 @@
           "host": "Windows 3090 B",
           "admission_status": "pending",
           "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1645,6 +1783,7 @@
     {
       "repository": "magnitudedev/DeepSeek-V4.1-Flash-1214-GGUF",
       "model_revision": "4af51a45a574c17eff8f0565aa6d512eb5e05334",
+      "source_change_class": "confirmed_distinct_tensor_changes_or_additions",
       "model_source": "https://huggingface.co/magnitudedev/DeepSeek-V4.1-Flash-1214-GGUF/tree/4af51a45a574c17eff8f0565aa6d512eb5e05334",
       "verified_artifact_files": 23,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -1672,6 +1811,7 @@
           "host": "Mac A",
           "admission_status": "blocked_disk_memory",
           "admission_reason": "Latest target exceeds current 53 GiB preflight disk headroom and conservative memory fit; an eligible reviewed SSD stream and enough staged disk are needed.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -1698,6 +1838,7 @@
           "host": "Mac B",
           "admission_status": "blocked_memory_disk",
           "admission_reason": "Updated all target shards, full 6/7 shards exceed available storage/memory and combined use out of scope.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -1723,7 +1864,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -1744,12 +1886,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "magnitudedev/DeepSeek-V4.1-Flash-1214-GGUF",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "ssd_eligibility_pending",
           "admission_reason": "Current changed shards invalidate prior weight pin; large model requires explicit compatible SSD expert route and enough space. Earlier completion not carried forward as new.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1777,6 +1922,7 @@
           "host": "Windows 3090 B",
           "admission_status": "ssd_eligibility_pending",
           "admission_reason": "Current changed shards invalidate prior weight pin; large model requires explicit compatible SSD expert route and enough space. Earlier completion not carried forward as new.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1805,6 +1951,7 @@
     {
       "repository": "magnitudedev/NemoChonk-Nano-95B-A7B-Preview-GGUF",
       "model_revision": "b99721efdfe499cb2bd82ef70085ea26277194a2",
+      "source_change_class": "confirmed_distinct_tensor_changes_or_additions",
       "model_source": "https://huggingface.co/magnitudedev/NemoChonk-Nano-95B-A7B-Preview-GGUF/tree/b99721efdfe499cb2bd82ef70085ea26277194a2",
       "verified_artifact_files": 6,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -1821,6 +1968,7 @@
           "host": "Mac A",
           "admission_status": "admission_pending",
           "admission_reason": "Target/quant larger than current measured safe headroom or requires verified placement. Exact latest weights must fit actual runtime budget or reviewed streaming route.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1845,34 +1993,41 @@
         },
         {
           "host": "Mac B",
-          "admission_status": "blocked_memory",
-          "admission_reason": "Changed IQ2_XXS27.68GiB/IQ3_XXS38.18GiB exceed guarded host headroom plus runtime/KV. Future verified SSD stream route needed.",
+          "admission_status": "actual_ssd_inference_typed_smoke_full_panel_running",
+          "admission_reason": "Exact hash verified, 64K load after transient prices_pending recovered. Actual Metal model placement 28 of 512 expert slots initially, 22,799,056,896 B cold experts on SSD, 5,517,876,086 B total device-domain claim. Direct Low 20-token smoke decode25.107 and native typed read-file Low33.706 tok/s, both passed. Full panel and seven native tasks underway; context tiers >64K only projected. Later actual panel snapshot 201/512 slots, 14,126,137,344 B cold routed disk, 16,464,827,366 B total claimed memory, pressure code 1. Same-worker process I/O during panel added 150,441,459,712 read bytes in 60.239 s.",
+          "summary_class": "partial_observed",
           "test_status": {
-            "shared_code": "blocked",
-            "intelligence_pilot": "blocked",
-            "native_acceptance": "blocked",
-            "native_full_suite": "blocked",
-            "filled_context": "blocked",
-            "reasoning_levels": "blocked",
-            "windows_placement": "not_applicable",
-            "full_standardized": "blocked"
+            "shared_code": "pending",
+            "intelligence_pilot": "running",
+            "full_standardized": "pending",
+            "native_acceptance": "verified_typed_smoke_coding_delegation_pending",
+            "native_full_suite": "pending",
+            "filled_context": "planner_only_actual_inference_pending",
+            "reasoning_levels": "pending",
+            "windows_placement": "not_applicable"
           },
           "remaining_families": [
             "shared_code",
             "intelligence_pilot",
+            "full_standardized",
             "native_acceptance",
             "native_full_suite",
             "filled_context",
-            "reasoning_levels",
-            "full_standardized"
+            "reasoning_levels"
           ],
           "execute_via_repository": "magnitudedev/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-b-nano-magnitude-planner.json",
+            "results/architecture-sweep/dec20-mac-b-nano-first-load-plan.json",
+            "results/architecture-sweep/dec20-mac-b-nano-ssd-live-admission.json",
+            "results/architecture-sweep/dec20-mac-b-nano-ssd-process-io.json"
+          ]
         },
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -1893,12 +2048,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "magnitudedev/NemoChonk-Nano-95B-A7B-Preview-GGUF",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "pending",
           "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1926,6 +2084,7 @@
           "host": "Windows 3090 B",
           "admission_status": "pending",
           "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1954,6 +2113,7 @@
     {
       "repository": "meta-models/Muse-Glimmer-1.5-30B",
       "model_revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+      "source_change_class": "new_packaging_or_release_no_prior_comparator",
       "model_source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/tree/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
       "verified_artifact_files": 13,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -1964,6 +2124,7 @@
           "host": "Mac A",
           "admission_status": "admission_pending",
           "admission_reason": "Target/quant larger than current measured safe headroom or requires verified placement. Exact latest weights must fit actual runtime budget or reviewed streaming route.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -1990,6 +2151,7 @@
           "host": "Mac B",
           "admission_status": "blocked_memory",
           "admission_reason": "Official full model source revision metadata updated; unquantized full weights exceed local headroom.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -2015,7 +2177,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -2036,12 +2199,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "converted_route_pending",
           "admission_reason": "Full/source weights and converted quant distinguished; verify exact converted route and source-level eligibility rather than duplicate artifact measurement.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2069,6 +2235,7 @@
           "host": "Windows 3090 B",
           "admission_status": "converted_route_pending",
           "admission_reason": "Full/source weights and converted quant distinguished; verify exact converted route and source-level eligibility rather than duplicate artifact measurement.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2097,6 +2264,7 @@
     {
       "repository": "meta-models/Muse-Glimmer-1.5-30B-ExecuTorch",
       "model_revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+      "source_change_class": "metadata_only_or_byte_identical_to_earlier_pin",
       "model_source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch/tree/e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
       "verified_artifact_files": 17,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -2109,6 +2277,7 @@
           "host": "Mac A",
           "admission_status": "pending",
           "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2134,11 +2303,12 @@
         {
           "host": "Mac B",
           "admission_status": "native_7_executed_7_graded",
-          "admission_reason": "Full 54-case direct pilot and all seven native execution cases completed. 7 native cases graded complete; Chrome dashboard grader recovered independently. Official package maps Medium to strength32; native request verified, advertised context64K, underlying worker argument not independently observed. Production restored.",
+          "admission_reason": "Full 54-case direct pilot and all seven native execution cases completed. 7 native cases graded complete; Chrome dashboard grader recovered independently. Official package maps Medium to strength32; native request verified, advertised context64K, underlying worker argument not independently observed. Production restored. Independent native agentic grade confirms actual delegation.",
+          "summary_class": "partial_observed",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "completed_54_cases_gpqa_blocked",
-            "native_acceptance": "typed_tool_probe_passed",
+            "native_acceptance": "completed_typed_tool_smoke_coding_delegation",
             "native_full_suite": "completed_7_executed_7_graded",
             "filled_context": "pending",
             "reasoning_levels": "pending",
@@ -2147,7 +2317,6 @@
           },
           "remaining_families": [
             "shared_code",
-            "native_acceptance",
             "filled_context",
             "reasoning_levels",
             "full_standardized"
@@ -2168,7 +2337,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -2189,12 +2359,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B-ExecuTorch",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "runtime_admission_pending",
           "admission_reason": "Exact text PTE unchanged from tested pin; confirm native Windows CUDA backend package availability before downloading. Apple Metal route separate.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2222,6 +2395,7 @@
           "host": "Windows 3090 B",
           "admission_status": "runtime_admission_pending",
           "admission_reason": "Exact text PTE unchanged from tested pin; confirm native Windows CUDA backend package availability before downloading. Apple Metal route separate.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2250,6 +2424,7 @@
     {
       "repository": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
       "model_revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+      "source_change_class": "new_packaging_or_release_no_prior_comparator",
       "model_source": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/tree/916bf4e6737f6e99751310a7d4c569f21da516aa",
       "verified_artifact_files": 3,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -2260,6 +2435,7 @@
           "host": "Mac A",
           "admission_status": "pending",
           "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2286,6 +2462,7 @@
           "host": "Mac B",
           "admission_status": "metadata_only",
           "admission_reason": "Same historical merged GGUF target; repeat eligible after new weight variants if resources permit.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2311,7 +2488,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -2332,12 +2510,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "pending",
           "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2365,6 +2546,7 @@
           "host": "Windows 3090 B",
           "admission_status": "pending",
           "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2393,6 +2575,7 @@
     {
       "repository": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
       "model_revision": "8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07",
+      "source_change_class": "metadata_only_or_byte_identical_to_earlier_pin",
       "model_source": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/tree/8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07",
       "verified_artifact_files": 5,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -2407,6 +2590,7 @@
           "host": "Mac A",
           "admission_status": "admission_pending",
           "admission_reason": "Target/quant larger than current measured safe headroom or requires verified placement. Exact latest weights must fit actual runtime budget or reviewed streaming route.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2433,6 +2617,7 @@
           "host": "Mac B",
           "admission_status": "metadata_only_memory_blocked",
           "admission_reason": "README only, full source model weights exceed local headroom.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -2458,7 +2643,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -2479,12 +2665,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "converted_route_pending",
           "admission_reason": "Full/source weights and converted quant distinguished; verify exact converted route and source-level eligibility rather than duplicate artifact measurement.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2512,6 +2701,7 @@
           "host": "Windows 3090 B",
           "admission_status": "converted_route_pending",
           "admission_reason": "Full/source weights and converted quant distinguished; verify exact converted route and source-level eligibility rather than duplicate artifact measurement.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2540,6 +2730,7 @@
     {
       "repository": "mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp",
       "model_revision": "764746fac552478b10594a3bd6989e3b6e26b608",
+      "source_change_class": "metadata_only_or_byte_identical_to_earlier_pin",
       "model_source": "https://huggingface.co/mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp/tree/764746fac552478b10594a3bd6989e3b6e26b608",
       "verified_artifact_files": 13,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -2552,6 +2743,7 @@
           "host": "Mac A",
           "admission_status": "admission_pending",
           "admission_reason": "Target/quant larger than current measured safe headroom or requires verified placement. Exact latest weights must fit actual runtime budget or reviewed streaming route.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2578,6 +2770,7 @@
           "host": "Mac B",
           "admission_status": "metadata_only_memory_blocked",
           "admission_reason": "README only, full weight and MTP combination exceed safe headroom.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -2603,7 +2796,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -2624,12 +2818,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "unsupported_native_cuda",
           "admission_reason": "MLX package requires Apple Silicon; no native sm86 loader.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "unsupported",
             "intelligence_pilot": "unsupported",
@@ -2657,6 +2854,7 @@
           "host": "Windows 3090 B",
           "admission_status": "unsupported_native_cuda",
           "admission_reason": "MLX package requires Apple Silicon; no native sm86 loader.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "unsupported",
             "intelligence_pilot": "unsupported",
@@ -2685,6 +2883,7 @@
     {
       "repository": "ukisai/Swift-Inkling-2-Mini",
       "model_revision": "2ac3c8d55072b6d6f0870c1a03b1d157f0e29e60",
+      "source_change_class": "metadata_only_or_byte_identical_to_earlier_pin",
       "model_source": "https://huggingface.co/ukisai/Swift-Inkling-2-Mini/tree/2ac3c8d55072b6d6f0870c1a03b1d157f0e29e60",
       "verified_artifact_files": 6,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -2697,6 +2896,7 @@
           "host": "Mac A",
           "admission_status": "pending",
           "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2723,6 +2923,7 @@
           "host": "Mac B",
           "admission_status": "metadata_only",
           "admission_reason": "README only, existing baseline pin retained; repeat if compatible runtime and safe headroom after changed models.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2748,7 +2949,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -2769,12 +2971,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "ukisai/Swift-Inkling-2-Mini",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "converted_route_pending",
           "admission_reason": "Full/source weights and converted quant distinguished; verify exact converted route and source-level eligibility rather than duplicate artifact measurement.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2802,6 +3007,7 @@
           "host": "Windows 3090 B",
           "admission_status": "converted_route_pending",
           "admission_reason": "Full/source weights and converted quant distinguished; verify exact converted route and source-level eligibility rather than duplicate artifact measurement.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2830,6 +3036,7 @@
     {
       "repository": "ukisai/Swift-Inkling-2-Mini-GGUF",
       "model_revision": "e5ebfb571e094cf85b17a3be3831eea33d1d5679",
+      "source_change_class": "metadata_only_or_byte_identical_to_earlier_pin",
       "model_source": "https://huggingface.co/ukisai/Swift-Inkling-2-Mini-GGUF/tree/e5ebfb571e094cf85b17a3be3831eea33d1d5679",
       "verified_artifact_files": 27,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -2844,6 +3051,7 @@
           "host": "Mac A",
           "admission_status": "pending",
           "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2870,6 +3078,7 @@
           "host": "Mac B",
           "admission_status": "metadata_only",
           "admission_reason": "README only, existing baseline pin retained; repeat if compatible runtime and safe headroom after changed models.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2895,7 +3104,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -2916,12 +3126,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "ukisai/Swift-Inkling-2-Mini-GGUF",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "pending",
           "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2949,6 +3162,7 @@
           "host": "Windows 3090 B",
           "admission_status": "pending",
           "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -2977,6 +3191,7 @@
     {
       "repository": "ukisai/Swift-Qwen4-35B-A3B",
       "model_revision": "1b5a2e9eaf9d57d36a89038e9dfcf17cf603e10f",
+      "source_change_class": "metadata_only_or_byte_identical_to_earlier_pin",
       "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B/tree/1b5a2e9eaf9d57d36a89038e9dfcf17cf603e10f",
       "verified_artifact_files": 38,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -2989,6 +3204,7 @@
           "host": "Mac A",
           "admission_status": "pending",
           "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -3015,6 +3231,7 @@
           "host": "Mac B",
           "admission_status": "metadata_only",
           "admission_reason": "README only, existing baseline pins retained.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -3040,7 +3257,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -3061,12 +3279,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "converted_route_pending",
           "admission_reason": "Full/source weights and converted quant distinguished; verify exact converted route and source-level eligibility rather than duplicate artifact measurement.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -3094,6 +3315,7 @@
           "host": "Windows 3090 B",
           "admission_status": "converted_route_pending",
           "admission_reason": "Full/source weights and converted quant distinguished; verify exact converted route and source-level eligibility rather than duplicate artifact measurement.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -3122,6 +3344,7 @@
     {
       "repository": "ukisai/Swift-Qwen4-35B-A3B-GGUF",
       "model_revision": "13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
+      "source_change_class": "metadata_only_or_byte_identical_to_earlier_pin",
       "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/tree/13978aa0c053a7fc10fd10b8e68daf6bb4627f10",
       "verified_artifact_files": 44,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -3136,6 +3359,7 @@
           "host": "Mac A",
           "admission_status": "pending",
           "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -3162,6 +3386,7 @@
           "host": "Mac B",
           "admission_status": "metadata_only",
           "admission_reason": "README only, previous stored verified target and draft available. Same-host repeat pending after changed weight candidates.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -3187,7 +3412,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -3208,12 +3434,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B-GGUF",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "pending",
           "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -3241,6 +3470,7 @@
           "host": "Windows 3090 B",
           "admission_status": "pending",
           "admission_reason": "Exact latest source manifest identified; verify loader and stage when host free.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -3269,6 +3499,7 @@
     {
       "repository": "ukisai/Swift-Qwen4-35B-A3B-MLX-4bit",
       "model_revision": "cf1fc96742a78e5728aa379c913ef8c5f2830595",
+      "source_change_class": "metadata_only_or_byte_identical_to_earlier_pin",
       "model_source": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-MLX-4bit/tree/cf1fc96742a78e5728aa379c913ef8c5f2830595",
       "verified_artifact_files": 11,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -3283,6 +3514,7 @@
           "host": "Mac A",
           "admission_status": "pending",
           "admission_reason": "Pinned latest artifact verified. Queue for current-runtime same-host benchmark when fit and loader admission are verified.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -3309,6 +3541,7 @@
           "host": "Mac B",
           "admission_status": "metadata_only",
           "admission_reason": "README only, existing baseline pins retained; standalone Mac B recheck when memory allows.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -3334,7 +3567,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -3355,12 +3589,15 @@
             "full_standardized"
           ],
           "execute_via_repository": "ukisai/Swift-Qwen4-35B-A3B-MLX-4bit",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
           "admission_status": "unsupported_native_cuda",
           "admission_reason": "MLX package requires Apple Silicon; no native sm86 loader.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "unsupported",
             "intelligence_pilot": "unsupported",
@@ -3388,6 +3625,7 @@
           "host": "Windows 3090 B",
           "admission_status": "unsupported_native_cuda",
           "admission_reason": "MLX package requires Apple Silicon; no native sm86 loader.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "unsupported",
             "intelligence_pilot": "unsupported",
@@ -3416,6 +3654,7 @@
     {
       "repository": "verycoololiver/Qwen4-35B-A3B-Agent-LoRA-GGUF",
       "model_revision": "69f4b632f49f1852e3074751c27ad5ad3949f5be",
+      "source_change_class": "equivalent_tensor_payload_packaging",
       "model_source": "https://huggingface.co/verycoololiver/Qwen4-35B-A3B-Agent-LoRA-GGUF/tree/69f4b632f49f1852e3074751c27ad5ad3949f5be",
       "verified_artifact_files": 7,
       "manifest_ref": "benchmarks/architecture-sweep/dec20-model-revision-manifests.json",
@@ -3431,6 +3670,7 @@
           "host": "Mac A",
           "admission_status": "pending_adapter",
           "admission_reason": "Updated GGUF adapter exact bytes; Splash local --lora accepts PEFT directory, so use a reviewed compatible GGUF-capable loader rather than substitute untested conversion.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -3457,6 +3697,7 @@
           "host": "Mac B",
           "admission_status": "pending_adapter",
           "admission_reason": "Changed F16 PI all-efforts adapter, exact stock Qwen4 GGUF support documented. Root Mac A test first, Mac B native repeat pending after RC7/TQ.",
+          "summary_class": "pending_or_staging",
           "test_status": {
             "shared_code": "pending",
             "intelligence_pilot": "pending",
@@ -3482,7 +3723,8 @@
         {
           "host": "Mac C",
           "admission_status": "blocked_workload_and_memory",
-          "admission_reason": "4 native Hermes queued admissions, physical29/32GiB in use, 7.9GiB compressor, disk61GiB; do not interfere with user work.",
+          "admission_reason": "Final read-only admission check: 4 queued native Hermes admissions and 1 unknown, no live leases, available pages 11,910,283,264 bytes (~11.09 GiB), compressor 7,827,275,776 bytes, recorded pressure code 1. Guarded headroom insufficient for tested candidate weight/runtime and user workload remains queued.",
+          "summary_class": "blocked_or_unsupported",
           "test_status": {
             "shared_code": "blocked",
             "intelligence_pilot": "blocked",
@@ -3503,17 +3745,20 @@
             "full_standardized"
           ],
           "execute_via_repository": "verycoololiver/Qwen4-35B-A3B-Agent-LoRA-GGUF",
-          "published_evidence": []
+          "published_evidence": [
+            "results/architecture-sweep/dec20-mac-c-standalone-readiness.json"
+          ]
         },
         {
           "host": "Windows 3090 A",
-          "admission_status": "equivalent_payload_representative",
-          "admission_reason": "GGUF F16 tensor payload and adapter metadata identical to the harness-hub representative (80 tensors, manifest SHA-256 5bc90b0852862a48fecbcdc95ffcb4ccb392e541f0fa86e389ca9b147049013a). Reuse its evidence on this matching host and protocol; no duplicate inference. Pending modes continue with the representative.",
+          "admission_status": "direct_panel_2_native_graded_0_timeout",
+          "admission_reason": "Current Windows 3090 A mixed Q8 GPU + RAM verified route with equivalent PI GGUF F16 representative completed nine direct samples, 54-case panel, 2 independently graded complete native cases and 0 observed native quality timeout(s). Original coding telemetry collector failure recovered final event; remaining native and placement modes pending.",
+          "summary_class": "partial_observed",
           "test_status": {
             "shared_code": "completed_3_repeats_each_tier",
             "intelligence_pilot": "completed_54_cases_gpqa_blocked",
-            "native_acceptance": "verified_native_coding_recovery",
-            "native_full_suite": "measured_1_of_7_remaining_pending",
+            "native_acceptance": "verified_native_coding_delegation_tool_calls_dedicated_smoke_pending",
+            "native_full_suite": "incomplete_2_graded_0_timeout",
             "filled_context": "pending",
             "reasoning_levels": "pending",
             "windows_placement": "verified_gpu_host_ram_remaining_modes_pending",
@@ -3534,27 +3779,28 @@
             "results/intelligence/dec20-windows-a-pi-harness-pilot.json",
             "results/intelligence/dec20-windows-a-pi-harness-native-admission.json",
             "results/architecture-sweep/dec20-windows-a-pi-harness-mixed-placement-proof.json",
-            "results/intelligence/dec20-windows-a-pi-harness-native-coding-recovered.json"
+            "results/intelligence/dec20-windows-a-pi-harness-native-coding-recovered.json",
+            "results/intelligence/dec20-windows-a-pi-harness-native-agentic.json"
           ]
         },
         {
           "host": "Windows 3090 B",
-          "admission_status": "equivalent_payload_representative",
-          "admission_reason": "GGUF F16 tensor payload and adapter metadata identical to the harness-hub representative (80 tensors, manifest SHA-256 5bc90b0852862a48fecbcdc95ffcb4ccb392e541f0fa86e389ca9b147049013a). Reuse its evidence on this matching host and protocol; no duplicate inference. Pending modes continue with the representative.",
+          "admission_status": "panel_and_5_native_graded_2_timeout",
+          "admission_reason": "Current Windows 3090 B alternate Xylolabs Q4 KV64K route with equivalent PI GGUF F16 representative completed three repeats each input tier, direct 54-case panel and 5 independently graded complete native cases, 2 observed native quality timeout(s). Await remaining modes and cases. Exact same-pin separate verbose replay verified CUDA-only model, PLE, LoRA and KV; original measured timing and grade receipts retained.",
+          "summary_class": "partial_observed",
           "test_status": {
             "shared_code": "partial_mixed_then_3_repeats_alternate",
             "intelligence_pilot": "completed_54_case_alternate_route_gpqa_blocked",
-            "native_acceptance": "verified_native_coding_recovery",
-            "native_full_suite": "running_or_incomplete_3_of_7",
+            "native_acceptance": "verified_native_coding_delegation_tool_calls_dedicated_smoke_pending",
+            "native_full_suite": "completed_7_attempted_5_complete_2_quality_timeout",
             "filled_context": "pending",
             "reasoning_levels": "pending",
-            "windows_placement": "pending",
+            "windows_placement": "verified_full_gpu_same_pin_replay_other_modes_pending",
             "full_standardized": "pending"
           },
           "remaining_families": [
             "shared_code",
             "native_acceptance",
-            "native_full_suite",
             "filled_context",
             "reasoning_levels",
             "windows_placement",
@@ -3568,7 +3814,12 @@
             "results/intelligence/dec20-windows-b-pi-harness-native-coding.json",
             "results/intelligence/dec20-windows-b-pi-xylolabs-pilot.json",
             "results/intelligence/dec20-windows-b-pi-harness-native-agentic.json",
-            "results/intelligence/dec20-windows-b-pi-harness-native-websearch.json"
+            "results/intelligence/dec20-windows-b-pi-harness-native-websearch.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-image_generation.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-troubleshooting.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-dashboards.json",
+            "results/intelligence/dec20-windows-b-pi-harness-native-object_design.json",
+            "results/architecture-sweep/dec20-windows-b-pi-harness-full-gpu-placement-proof.json"
           ]
         }
       ]

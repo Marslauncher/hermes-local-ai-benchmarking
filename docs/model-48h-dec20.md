@@ -1,6 +1,6 @@
 # Model source changes — rolling 48-hour review
 
-Inventory checked at 2026-12-20 05:41 UTC. Cutoff 2026-12-18 05:40:50 UTC. The 216-source inventory now has 2,835 references, 19 updated since the preceding check, 194 current and three access failures with previously verified digests preserved. The later focused intelligence registration added 13 successfully checked sources without replacing these existing observations. The model table filters current Hub revision timestamps over the rolling window (23 repositories). The manifests compare each distinct referenced evidence pin and the latest commit at or before the cutoff when available. New releases can have no earlier commit in the window. Source changes do not imply an altered checkpoint or measured improvement. Hardware eligibility below is an admission plan; measured outcomes appear in individual raw benchmark receipts.
+Inventory checked at 2026-12-20 05:41 UTC. Cutoff 2026-12-18 05:40:50 UTC. The 216-source inventory now has 2,835 references, 19 updated since the preceding check, 194 current and three access failures with previously verified digests preserved. Additional model-component and benchmark/dataset sources bring the final tracked inventory to 230 identities and 2,908 references (14 newly established baselines, 19 updated, 194 current and three access failures), without replacing the original observations. The model table filters current Hub revision timestamps over the rolling window (23 repositories). The manifests compare each distinct referenced evidence pin and the latest commit at or before the cutoff when available. New releases can have no earlier commit in the window. Source changes do not imply an altered checkpoint or measured improvement. Hardware eligibility below is an admission plan; measured outcomes appear in individual raw benchmark receipts.
 
 | Model repository | Latest immutable revision (UTC) | Change | Standalone admission |
 |---|---|---|---|
@@ -164,7 +164,7 @@ Run one admitted candidate at a time on each independently available host. Prese
 
 ## Mac A Atomic uncensored Muse at 64K
 
-The exact changed [AtomicChat uncensored Q4_K_M revision](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/tree/8ef2a4b676103e8541a885c86f28203a9b0e49d4) was loaded with verified 16,935,316,192-byte target SHA-256 `8550cacbb313e343263de526873a3b2300da712b92e7600be4e3b1301c7381a3`, Splash 1.9.0, the official BF16 DFlash2 assistant at `f8417c127ef82fd30337acd210ea2a89c9f9f65c`, INT8 KV, language-only serving, Medium strength32 and 65,536-token context. The memory gate measured 30,512,545,792 bytes available after idle suspension. The direct shared-code fixture completed three repeats at every input tier. The separate short-output recall probe failed at 8,697 input tokens; cause is not established. The dedicated ledger subsequently recovered at larger actual inputs using the mandatory Medium setting and 1,024-output cap. The matched standard arm remains pending.
+The exact changed [AtomicChat uncensored Q4_K_M revision](https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/tree/8ef2a4b676103e8541a885c86f28203a9b0e49d4) was loaded with verified 16,935,316,192-byte target SHA-256 `8550cacbb313e343263de526873a3b2300da712b92e7600be4e3b1301c7381a3`, Splash 1.9.0, the official BF16 DFlash2 assistant at `f8417c127ef82fd30337acd210ea2a89c9f9f65c`, INT8 KV, language-only serving, Medium strength32 and 65,536-token context. The memory gate measured 30,512,545,792 bytes available after idle suspension. The direct shared-code fixture completed three repeats at every input tier. The separate short-output recall probe failed at 8,697 input tokens; cause is not established. The dedicated ledger subsequently recovered at larger actual inputs using the mandatory Medium setting and 1,024-output cap. The standard matched control subsequently completed on the same host and runtime (see comparison below).
 
 | Shared-code tier | Median input (tokens) | Median decode (tok/s) | First token (s) |
 |---|---:|---:|---:|
@@ -196,3 +196,111 @@ Mac B staged and SHA-256-verified TQllm 3.5.0, MLX 0.32.4, the exact updated YTa
 Windows A's mixed Q8 route recovered a successful native coding final event after the post-turn SQLite telemetry collector raised an OperationalError. Independent grading verified all acceptance checks, 100/100. Engine telemetry scoped to the final event measured 28.72 decode tok/s across 12 scoped requests. The native final event duration was 322.221 seconds; process-wrapper wall and reasoning token count remain unavailable after the collector exception. There was no second inference fabricated for the recovery. [Native receipt and independent grade](../results/intelligence/dec20-windows-a-pi-harness-native-coding-recovered.json).
 
 The expanded [15,079-case panel plan](../benchmarks/intelligence/expanded-panel-manifest.json) and [bounded batch and resume instructions](intelligence-benchmark-methodology.md#expanded-dataset-plan-unmeasured) are now available for outstanding full standardized testing. All expanded cases remain planned or gated at this snapshot; the existing direct scorecard contains actual pilot measurements only.
+
+### Mac B Nano Magnitude SSD planner admission
+
+The exact source-pinned Nano IQ2_XXS candidate was assessed by Magnitude 0.3.43 at a conservative 18 GiB unified-memory cap with an additional 8 GiB reserve. Its metadata-only planner reported the following before model load. The 512K and 1M forecasts have very little slack, so actual memory admission and measured quality and throughput remain required. These are computed placements and no inference rates are assigned.
+
+| Context (tokens) | Predicted resident expert slots (/512) | Predicted cold expert disk placement (bytes) | Model-plan remaining (bytes) |
+|---|---:|---:|---:|
+| 65,536 | 222 | 13,170,769,920 | 3,511,321,061 |
+| 131,072 | 222 | 13,170,769,920 | 2,615,604,165 |
+| 262,144 | 222 | 13,170,769,920 | 816,727,897 |
+| 524,288 | 162 | 15,895,756,800 | 17,983,653 |
+| 1,048,576 | 6 | 22,980,722,688 | 38,060,024 |
+
+[Source-pinned metadata planner and lifecycle evidence](../results/architecture-sweep/dec20-mac-b-nano-magnitude-planner.json). Exact weight download was hash verified. An initial load-plan HTTP 409 prices_pending was recorded, then runtime calibration recovered and the exact model reached readiness. The first actual load placed 28/512 expert slots in Metal memory with 22,799,056,896 cold expert bytes on SSD and 5,517,876,086 bytes total runtime claim. A later actual active-panel snapshot measured 201/512 slots, 14,126,137,344 cold SSD bytes and 16,464,827,366 bytes total claim. Low direct 20-token smoke decoded at 25.107 tok/s and native typed read-file smoke passed at 33.706 tok/s. These are measured admission/short probes, not sustained performance or filled 64K recall. The standardized panel and native full-suite results are pending. [First loader recovery](../results/architecture-sweep/dec20-mac-b-nano-first-load-plan.json) · [Actual admission, dynamic placement and typed smoke](../results/architecture-sweep/dec20-mac-b-nano-ssd-live-admission.json). Over 60.239 seconds of active panel generation, Darwin process-attributed I/O reported 150,441,459,712 additional read bytes from the same inference worker (2.497 GB/s), with cumulative process read bytes reaching 526,011,011,072. This is independent of the planner placement forecast and excludes whole-device counter attribution. [Measured per-process disk I/O](../results/architecture-sweep/dec20-mac-b-nano-ssd-process-io.json).
+
+
+### Windows B PI native suite and same-pin placement proof
+
+All seven native first-pass attempts finished or reached an objective model-quality timeout. Coding, agentic, websearch and object design scored 100/100 each; troubleshooting scored 95/100. Image generation and dashboards each timed out after actual provider requests and produced no required artifact, so the independent objective rubric assigned 0/100 to each. The [native scorecard](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/native-hermes-intelligence) retains both timeout outcomes. Complete-case mean is 99/100 across five completed cases; the full attempted suite is **495/700 (70.71/100)** across all seven graded attempts. The complete-only mean requiring seven successful completions remains blank. Both hosts' independent native agentic grading documents actual `delegate_task` invocation. The model-quality timeouts are not infrastructure blocks, and the first-pass grades remain unchanged.
+
+A separate [verbose same-pin placement replay](../results/architecture-sweep/dec20-windows-b-pi-harness-full-gpu-placement-proof.json) validated 20,421.21 MiB target model buffers exclusively on CUDA0, token and PLE embeddings CUDA0, 13.12 MiB CUDA LoRA, 439.45 MiB CUDA K/V and 63.09 MiB recurrent state on CUDA0. Only 12.79 MiB host compute scratch was reported; no draft was loaded. The earlier nonverbose benchmark timings and native grades remain historical evidence with the explicit placement request. The separate exact-matching replay supplies the missing residency proof, and therefore establishes the fully CUDA-resident target/adapter/KV configuration for the measured pins. GPU headroom returned to 22,931 MiB when the replay closed.
+
+### Windows A Atomic standard Muse direct
+
+The byte-identical latest Atomic standard Q4_K_M target on Windows A was verified at its exact pinned 16,935,315,776-byte file, SHA-256 `0e9c64737b4d660a0e7399714792e7a2f55d75fef205e7354e6deec5136feb5e`, llama.cpp b13526 CUDA 12.4, 64,000 context, Q4 KV, and no speculative draft. Observed model buffers were 15,416.82 MiB on CUDA0 and 721.42 MiB on CUDA_Host; 253.22 MiB CUDA KV. It is an actual mixed resident placement despite a nominal 53/53 layer request. The common fixture requested Off and `enable_thinking=false`; reasoning content was nonetheless observed in all 11 response streams, including warmup and the short-output recall probe. A separate same-route `/apply-template` probe subsequently verified Off plus `enable_thinking=false` maps to XHigh strength512, while both top-level and template-kwargs Medium map to strength32. The generated token rate measures reasoning and visible generation together, with no independently established visible-code success from this throughput fixture.
+
+| Shared-code tier | Median input (tokens) | Median generated decode (tok/s) | First token (s) |
+|---|---:|---:|---:|
+| Short | 508 | 40.71 | 0.392 |
+| Medium | 2,617 | 39.81 | 1.719 |
+| Long | 8,721 | 37.61 | 5.597 |
+
+The separate recall probe returned false at 8,694 actual input tokens. Native and public pilot route grades use separately recorded reasoning settings. The Windows Off-requested/effective XHigh no-speculation measurements and Apple Medium32 speculative or official RC7 observations use different reasoning and runtime protocols. [Shared-code, source pin and placement receipt](../results/architecture-sweep/dec20-windows-a-atomic-muse-standard-shared.json).
+
+### Mac A SelfForge Gen6 bounded header qualification
+
+The exact flagship `96259d20f8aeee94ae5694587c353a9c1cbf81fc` single `SelfForge-35B-Gen6-Q4_K_M.gguf` is 35,521,117,568 bytes (33.08 GiB), declared SHA-256 `1fcaae0067e64f608199be46c4d0960f4bb0de0f1c038486426fe874f08ec9bd`. A bounded 32 MiB range retrieved 11,020,129 GGUF header bytes. Splash 1.9.0 parsed `qwen4exp`, derived its tokenizer, validated the Qwen4-35B-A3B engine family and reported 21,527,052,288 planned target weight bytes with memory budget 39,127,154,688. Conservative staging admission subsequently observed 45.0 GiB free before the 33.08 GiB target transfer, leaving 11.91 GiB projected disk reserve, with an enforced 11 GiB minimum during transfer. Actual full-model hash verification, safe memory admission and model loading remain pending. The embedded template accepts Off, Low, High and XHigh with default High; Medium requires an independently verified compatible alias. The separate Gen6 specialist adapter is confined to the reviewed Gen6 base. The compatible DFlash2 engine-family check does not establish model-specific draft acceptance or throughput. [Bounded header and engine evidence](../results/architecture-sweep/dec20-mac-a-selfforge-gen6-header-admission.json).
+
+### Mac A matched standard and uncensored Muse
+
+The exact standard and uncensored Q4_K_M targets used the same Mac A, Splash 1.9.0 revision, official BF16 DFlash2 assistant, language-only route, INT8 KV, 65,536-token slot, Medium strength32 and 54-case immutable direct panel (prompt cap 1,024 and temperature 0). Both production services were restored. The standard source revision's weights are identical to an earlier pin, while the recent uncensored quant payload changed.
+
+| Direct shared-code tier | Standard decode (tok/s) | Uncensored decode (tok/s) | Standard first token (s) | Uncensored first token (s) |
+|---|---:|---:|---:|---:|
+| Short | 85.12 | 109.48 | 0.750 | 0.749 |
+| Medium | 78.83 | 83.79 | 3.459 | 3.552 |
+| Long | 65.14 | 77.48 | 11.610 | 11.770 |
+
+| Public intelligence pilot | Standard correct | Uncensored correct |
+|---|---:|---:|
+| MMLU-Pro | 8/14 | 8/14 |
+| ARC Challenge | 8/8 | 8/8 |
+| AIME 2024 | 2/6 | 1/6 |
+| MATH-500 integer subset | 6/6 | 5/6 |
+| GSM8K | 8/8 | 8/8 |
+| IFEval single-instruction | 8/8 | 7/8 |
+| HumanEval+ independently graded | 4/4 | 4/4 |
+| Normalized pilot | **44/54 (81.48%)** | **41/54 (75.93%)** |
+| Strict eligible cases | 40/50 | 37/50 |
+| Panel median generated decode (tok/s) | 69.80 | 69.92 |
+
+Both typed Low probes passed and independent Medium inventory/dependency-stages native acceptance passed. Standard wall times were 33.553/53.202 s, uncensored 29.997/51.972 s. Both original short-output recall probes failed with a 48-output cap. Dedicated ledger recovery used 1,024 output tokens with exact matched input/cache sizes at each tier and returned three of three records on every cold and warm attempt.
+
+| Window | Actual input (tokens), cold / warm | Cached tokens, cold / warm | Standard decode (tok/s), cold / warm | Uncensored decode (tok/s), cold / warm | Standard first visible (s), cold / warm | Uncensored first visible (s), cold / warm |
+|---|---:|---:|---:|---:|---:|---:|
+| 16K | 15,556 / 15,555 | 0 / 12,288 | 62.772 / 59.758 | 63.684 / 57.322 | 33.692 / 18.556 | 31.483 / 19.445 |
+| 64K | 62,232 / 62,231 | 0 / 62,208 | 56.932 / 54.361 | 52.608 / 57.325 | 105.157 / 14.548 | 108.719 / 14.713 |
+
+The uncensored checkpoint generated short shared-code tokens 28.6% faster, medium 6.3% faster and long 18.9% faster; broader panel median decode was nearly equal. Standard answered three more pilot questions correctly and maintained the same independently verified 4/4 HumanEval+ on this small fixed sample. Both arms recorded exact recall across the two dedicated tiers. These observations describe the tested checkpoint/runtime pair; full intelligence, reasoning and larger context tests remain queued. [Standard direct and native](../results/architecture-sweep/dec20-mac-a-atomic-muse-standard.json) · [Uncensored direct and native](../results/architecture-sweep/dec20-mac-a-atomic-muse-uncensored.json) · [Standard pilot](../results/intelligence/dec20-mac-a-atomic-muse-standard-pilot.json) · [Uncensored pilot](../results/intelligence/dec20-mac-a-atomic-muse-uncensored-pilot.json) · [Standard ledger](../results/architecture-sweep/dec20-mac-a-atomic-muse-standard-ledger.json) · [Uncensored ledger](../results/architecture-sweep/dec20-mac-a-atomic-muse-uncensored-ledger.json).
+
+## Cumulative standalone sweep progress
+
+Snapshot 2026-12-20T06:50:41Z. There are 23 reviewed model repository revisions and 115 independent source-host records. Of the source revisions, 6 contain confirmed distinct changed or newly added weight/adapter tensors versus an earlier manifest, 3 are newly published package/base releases with no earlier comparator, 1 is a converted package whose effective tensor payload matches the separate representative, and 13 have metadata-only changes or byte-identical payloads compared with an earlier pin. These are repository classifications, not unique model families or a count of every quant file.
+
+| System | Full benchmark matrix complete | Partial observed test evidence | Blocked / unsupported | Pending / staging |
+|---|---:|---:|---:|---:|
+| Mac A | 0 | 3 | 2 | 18 |
+| Mac B | 0 | 2 | 9 | 12 |
+| Mac C | 0 | 0 | 23 | 0 |
+| Windows 3090 A | 0 | 3 | 3 | 17 |
+| Windows 3090 B | 0 | 3 | 3 | 17 |
+| Fleet total | 0 | 11 | 40 | 64 |
+
+Equivalent source packages and checkpoints used with another adapter retain separate source-host cells. The partial column counts actual measured or verified acceptance subsets, not duplicate inference runs. Blocked and unsupported conditions persist in the queue until a compatible route is demonstrated. The full matrix requires all applicable families, including the expanded dataset plan, native seven-workload suite, reasoning, filled context, and verified placement tests. No host has completed that entire matrix.
+
+### Direct public intelligence pilots
+
+| System | Model and runtime | Requested/effective reasoning | Answer score | Strict eligible checks |
+|---|---|---|---:|---:|
+| Mac A | [Muse Glimmer 1.5 30B · Atomic standard Q4_K_M](../results/intelligence/dec20-mac-a-atomic-muse-standard-pilot.json) · Splash 1.9.0 + official BF16 assistant DFlash2 · Muse-Glimmer-1.5-30B-GGUF Q4_K_M | medium / medium (strength 32 template) | 44/54 | 40/50 |
+| Mac A | [Muse Glimmer 1.5 30B · Atomic uncensored Q4_K_M](../results/intelligence/dec20-mac-a-atomic-muse-uncensored-pilot.json) · Splash 1.9.0 + official BF16 assistant DFlash2 · Muse-Glimmer-1.5-30B-Uncensored-GGUF Q4_K_M | medium / medium (strength 32 template) | 41/54 | 37/50 |
+| Mac A | [Qwen4-35B-A3B · stock Unsloth GGUF](../results/intelligence/dec20-mac-a-qwen4-base-pilot.json) · Splash 1.9.0 + DFlash2 + 12GiB experts | off / off | 39/54 | 31/50 |
+| Mac A | [Qwen4-35B-A3B · PI all-efforts PEFT](../results/intelligence/dec20-mac-a-qwen4-pi-pilot.json) · Splash 1.9.0 + DFlash2 + 12GiB experts + PI PEFT | off / off | 41/54 | 29/50 |
+| Mac B | [Muse Glimmer 1.5 30B · official ExecuTorch INT4](../results/intelligence/dec20-mac-b-muse-rc7-pilot.json) · Muse Inference 0.1.0rc7 · Apple Metal ExecuTorch/Helion · DFlash2 | medium / Medium learned strength32, official RC7 rejects none/Off | 41/54 | 38/50 |
+| Windows 3090 A | [Qwen4-35B-A3B · PI F16 GGUF adapter](../results/intelligence/dec20-windows-a-pi-harness-pilot.json) · llama.cpp b13526 CUDA12.4 · CPU MoE/host PLE requested | off / off requested; provider response inspected | 38/54 | 30/50 |
+| Windows 3090 B | [Qwen4-35B-A3B · Xylolabs 24GB-FULL + PI F16 GGUF adapter](../results/intelligence/dec20-windows-b-pi-xylolabs-pilot.json) · llama.cpp b13526 CUDA12.4 · Xylolabs full GPU requested | off / off requested; provider response inspected | 44/54 | 32/50 |
+
+The 54 fixed cases are sampled accuracy measurements on seven pinned tasks; GPQA is gated. The larger [15,079-case expanded dataset plan](../benchmarks/intelligence/expanded-panel-manifest.json) has no model scores yet. Model routes with distinct actual reasoning, runtime, quant or placement remain distinct. Native applied workflow grades are independent of the direct public pilot.
+
+### Native Hermes seven-workload progress
+
+| System | Model and runtime | Completed and graded | Objective timeout grades | Other cases pending | Full attempted mean (/100) |
+|---|---|---:|---:|---:|---:|
+| Mac B | Muse Glimmer 1.5 30B · official ExecuTorch INT4 · Muse Inference 0.1.0rc7 · Apple Metal ExecuTorch/Helion · DFlash2 | 7/7 | 0/7 | 0/7 | 99.29 |
+| Windows 3090 A | Qwen4-35B-A3B · PI F16 GGUF adapter · llama.cpp b13526 CUDA12.4 · GPU + RAM verified | 2/7 | 0/7 | 5/7 | — |
+| Windows 3090 B | Qwen4-35B-A3B · Xylolabs 24GB-FULL + PI F16 GGUF adapter · llama.cpp b13526 CUDA12.4 · full GPU requested | 5/7 | 2/7 | 0/7 | 70.71 |
+
+The native scorecard [shows per-category grades and verified timeout outcomes](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/native-hermes-intelligence). Actual typed tool and independent acceptance cases from the Mac A matched PI and Atomic tests are reported separately from these seven-category workflows. Speed and quality remain separately inspectable. The recurring source refresh and [resumable per-host queue](../benchmarks/architecture-sweep/dec20-model-update-queue.json) carry all unfinished eligible cases forward.

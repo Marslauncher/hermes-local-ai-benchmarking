@@ -494,43 +494,67 @@ def reasoning_tables():
     return primary, progress, archive, candidates
 
 
-def delegation_table(native):
-    local_hosts = {"Mac A", "Mac B", "Windows 3090 A", "Windows 3090 B"}
-    rows = []
-    categories = ("Coding", "Agentic", "WebSearch", "Troubleshooting", "Image generation", "Dashboards", "Object design")
+def delegation_tables(native):
+    platforms = {
+        "macOS": {"label": "macOS · Apple Silicon", "hosts": ["Mac A", "Mac B"]},
+        "windows-cuda": {"label": "Windows · RTX 3090", "hosts": ["Windows 3090 A", "Windows 3090 B"]},
+    }
+    local_hosts = [host for platform in platforms.values() for host in platform["hosts"]]
+    tasks = []
+
     def receipt(cell):
-        href=cell.get("href")
+        href = cell.get("href")
         if not href or "/blob/main/" not in href:
             return None
-        path=ROOT/unquote(href.split("/blob/main/",1)[1])
+        path = ROOT / unquote(href.split("/blob/main/", 1)[1])
         if not path.resolve().is_relative_to(ROOT.resolve()) or not path.is_file():
             return None
-        data=read_json(path)
-        return data.get("native_receipt",data)
+        return read_json(path)
+
     def reference(column, host):
-        found=next((r[column] for r in native["rows"] if r[1]["text"]==host),None)
-        if found is None: return text("Pending matched evidence",sort=None)
-        return {key:value for key,value in found.items() if key!="rateMarker"}
-    for i,name in enumerate(categories):
-        column=8+i
-        candidates=[]
+        found = next((row[column] for row in native["rows"] if row[1]["text"] == host), None)
+        return {key: value for key, value in found.items() if key != "rateMarker"} if found else text("Pending matched evidence", sort=None)
+
+    def ranked(candidates):
+        return min(candidates, key=lambda candidate: (
+            candidate["status"] == "direct_fixture_only_native_pending",
+            -(candidate["score"] if valid_number(candidate["score"]) else 0),
+            candidate["wall_s"] if valid_number(candidate["wall_s"]) else math.inf,
+            candidate["model"], candidate["host"],
+        )) if candidates else None
+
+    def task_entry(name, scope, candidates, astra, fable, fixture):
+        by_host = {host: ranked([c for c in candidates if c["host"] == host]) for host in local_hosts}
+        by_platform = {
+            key: {"label": platform["label"], "candidate": ranked([by_host[h] for h in platform["hosts"] if by_host[h]])}
+            for key, platform in platforms.items()
+        }
+        tasks.append({"task": name, "scope": scope, "fixture": fixture,
+                      "platform_candidates": by_platform, "host_candidates": by_host,
+                      "references": {"astra": astra, "fable": fable}})
+
+    categories = ("Coding", "Agentic", "WebSearch", "Troubleshooting", "Image generation", "Dashboards", "Object design")
+    for i, name in enumerate(categories):
+        column = 8 + i
+        candidates = []
         for row in native["rows"]:
-            cell=row[column]
+            cell = row[column]
             if row[1]["text"] not in local_hosts or not valid_number(cell.get("sort")):
                 continue
-            raw=receipt(cell)
-            if raw and raw.get("status")=="complete":
-                candidates.append((cell["sort"],raw.get("wall_s") if valid_number(raw.get("wall_s")) else math.inf,row,raw,cell))
-        if candidates:
-            points,_,r,raw,cell=min(candidates,key=lambda item:(-item[0],item[1],item[2][0]["text"]))
-            route=text(r[0]["text"],detail=f'{r[1]["text"]} · {r[2]["text"]} · {r[3]["text"]}',href=cell.get("href"))
-            grade=numeric(points,detail="Verified complete native task",href=cell.get("href"))
-            wall=numeric(raw.get("wall_s"));decode=numeric(raw.get("decode_tok_s"))
-            context=text(raw["context_tokens"],sort=raw["context_tokens"]) if raw.get("context_tokens") else text("Unrecorded",sort=None)
-        else:
-            route=text("Pending verified local acceptance",sort=None)
-            grade=wall=decode=numeric(None)
-            context=text("—",sort=None)
+            data = receipt(cell)
+            raw = data.get("native_receipt", data) if data else None
+            if not raw or raw.get("status") != "complete":
+                continue
+            points = cell["sort"]
+            checks = [{key: check.get(key) for key in ("name", "points", "max_points", "verified")}
+                      for check in data.get("grade", {}).get("checks", [])]
+            candidates.append({
+                "host": row[1]["text"], "model": row[0]["text"], "runtime": row[2]["text"],
+                "reasoning": row[3]["text"], "grade": f"{points:g}/100", "score": points,
+                "status": "recorded_native_fixture_acceptance" if points == 100 else "recorded_native_fixture_grade_with_omissions",
+                "wall_s": raw.get("wall_s"), "decode_tok_s": raw.get("decode_tok_s"),
+                "context_tokens": raw.get("context_tokens"), "href": cell.get("href"), "criteria": checks,
+            })
         scope = "Matched seven-task native rubric"
         if name == "Image generation":
             name = "Image generation (SVG/vector)"
@@ -538,50 +562,91 @@ def delegation_table(native):
         elif name == "Object design":
             name = "Object design (printable mesh)"
             scope = "Single printable mesh and specified geometry"
-        checks = []
-        if candidates:
-            href=grade.get("href","")
-            if "/blob/main/" in href:
-                source=ROOT/unquote(href.split("/blob/main/",1)[1])
-                checks=[item.get("name") for item in read_json(source).get("grade",{}).get("checks",[]) if item.get("name")]
-        rows.append([text(name),route,grade,wall,decode,context,reference(column,"OpenAI"),reference(column,"Anthropic"),text(scope,detail="; ".join(checks[:3]) if checks else None)])
-    fleet=read_json(ROOT/"docs/assets/benchmark-data.json")
-    suite=next(s for s in fleet["suites"] if s["id"]=="fleet")
-    trials=next(t for t in suite["tables"] if t["id"]=="measured-fleet-trials")
-    fields={name:i for i,name in enumerate(trials["columns"])}
-    def f(row,key):return row[fields[key]]
-    # Compare only the same fixture digest and accepted native case. Do not turn these binary acceptance tasks into /100 scores.
-    for task,case in (("System diagnostics","inference_diagnostics"),("System log incident investigation","runner_incident"),
-                      ("Hermes fleet management","fleet_placement"),("Storage management","storage_recovery"),
-                      ("Hermes updating & troubleshooting","hermes_release"),("Hermes feature development & recovery","agent_recovery_feature"),
-                      ("Hermes CUA / Tailscale","cua_tailscale")):
-        candidates=[]
-        for r in trials["rows"]:
-            if f(r,"System")["text"] not in local_hosts or f(r,"Case")["text"]!=case or f(r,"Fixture digest")["text"]!="6b2f2d9ad9f2" or f(r,"Mode")["text"]!="native hermes" or f(r,"Status")["text"]!="passed":
+        task_entry(name, scope, candidates, reference(column, "OpenAI"),
+                   reference(column, "Anthropic"), "seven-workload-native-suite-v1")
+
+    fleet = read_json(ROOT / "docs/assets/benchmark-data.json")
+    suite = next(s for s in fleet["suites"] if s["id"] == "fleet")
+    trials = next(t for t in suite["tables"] if t["id"] == "measured-fleet-trials")
+    fields = {name: i for i, name in enumerate(trials["columns"])}
+
+    def f(row, key):
+        return row[fields[key]]
+
+    for task, case in (("System diagnostics", "inference_diagnostics"), ("System log incident investigation", "runner_incident"),
+                       ("Hermes fleet management", "fleet_placement"), ("Storage management", "storage_recovery"),
+                       ("Hermes updating & troubleshooting", "hermes_release"), ("Hermes feature development & recovery", "agent_recovery_feature"),
+                       ("Hermes CUA / Tailscale", "cua_tailscale")):
+        candidates = []
+        for row in trials["rows"]:
+            host = f(row, "System")["text"]
+            mode = f(row, "Mode")["text"]
+            if (host not in local_hosts or f(row, "Case")["text"] != case or
+                f(row, "Fixture digest")["text"] != "6b2f2d9ad9f2" or
+                mode not in {"native hermes", "fixture http"} or f(row, "Status")["text"] != "passed"):
                 continue
-            if f(r,"Accuracy (/1)").get("sort")!=1 or f(r,"Functionality (/1)").get("sort")!=1:
+            if f(row, "Accuracy (/1)").get("sort") != 1 or f(row, "Functionality (/1)").get("sort") != 1:
                 continue
-            wall=f(r,"Wall time (s)").get("sort")
-            candidates.append((wall if valid_number(wall) else math.inf,r))
-        if candidates:
-            _,r=min(candidates,key=lambda item:item[0]);link=f(r,"System").get("href")
-            route=text(f(r,"Checkpoint")["text"],detail=f'{f(r,"System")["text"]} · {f(r,"Runtime")["text"]} · {f(r,"Resolved reasoning")["text"]}',href=link)
-            grade=text("Pass",detail="Accuracy 1/1 · functionality 1/1",href=link)
-            wall=f(r,"Wall time (s)");decode=f(r,"Decode (tok/s)");context=f(r,"Context (tokens)")
-        else:
-            direct=[r for r in trials["rows"] if f(r,"System")["text"] in local_hosts and f(r,"Case")["text"]==case and f(r,"Fixture digest")["text"]=="6b2f2d9ad9f2" and f(r,"Mode")["text"]=="fixture http" and f(r,"Status")["text"]=="passed" and f(r,"Accuracy (/1)").get("sort")==1 and f(r,"Functionality (/1)").get("sort")==1]
-            if direct:
-                r=min(direct,key=lambda trial:f(trial,"Wall time (s)").get("sort") if valid_number(f(trial,"Wall time (s)").get("sort")) else math.inf)
-                link=f(r,"System").get("href")
-                route=text(f(r,"Checkpoint")["text"],detail=f'{f(r,"System")["text"]} · {f(r,"Runtime")["text"]} · direct fixture only',href=link)
-                grade=text("Direct pass · native pending",detail="Accuracy 1/1 · functionality 1/1",href=link)
-                wall=f(r,"Wall time (s)");decode=f(r,"Decode (tok/s)");context=f(r,"Context (tokens)")
-            else:
-                route=text("Pending matched native acceptance",sort=None);grade=wall=decode=numeric(None);context=text("—",sort=None)
-        rows.append([text(task),route,grade,wall,decode,context,text("No matched cloud trial",sort=None),text("No matched cloud trial",sort=None),text(f"Fleet fixture {case}; binary acceptance")])
-    return table("local-delegation-by-task","Local delegation by task · best recorded verified fixture",
-                 ["Task","Local route","Local grade","Wall (s)","Decode (tok/s)","Context (tokens)","GPT-6.3 Astra","Claude Fable 5.2","Scope"],rows,
-                 "Highest independently verified local native grade on each exact seven-task fixture, then fastest recorded task wall time among equal scores. Fleet binary cases are reported separately; cloud baselines use only actual historical matched seven-task outputs, with timeout and missing grades retained. Context is the configured capacity recorded for that route, not a claim of full-window task recall. These scoped fixtures guide local delegation; complex work beyond accepted context or independent validation can use the paid reference route. A prior result is not a new production-default qualification.",source="docs/benchmark-score-interpretation.md")
+            direct = mode == "fixture http"
+            candidates.append({
+                "host": host, "model": f(row, "Checkpoint")["text"], "runtime": f(row, "Runtime")["text"],
+                "reasoning": f(row, "Resolved reasoning")["text"], "grade": "Direct pass · native pending" if direct else "Pass",
+                "score": None, "status": "direct_fixture_only_native_pending" if direct else "recorded_native_fixture_acceptance",
+                "wall_s": f(row, "Wall time (s)").get("sort"), "decode_tok_s": f(row, "Decode (tok/s)").get("sort"),
+                "context_tokens": f(row, "Context (tokens)").get("sort"), "href": f(row, "System").get("href"),
+                "criteria": [{"name": "Exact fixture accuracy", "points": 1, "max_points": 1, "verified": True},
+                             {"name": "Exact fixture functionality", "points": 1, "max_points": 1, "verified": True}],
+            })
+        task_entry(task, f"Fleet fixture {case}; binary accuracy/functionality acceptance", candidates,
+                   text("No matched cloud trial", sort=None), text("No matched cloud trial", sort=None), "6b2f2d9ad9f2")
+
+    rows, host_rows = [], []
+
+    def grade_cell(candidate):
+        if not candidate:
+            return text("Pending native acceptance", sort=None)
+        return text(candidate["grade"], sort=candidate["score"], href=candidate["href"],
+                    detail="Completed native fixture" if candidate["status"] == "recorded_native_fixture_acceptance"
+                    else "Verified grade · inspect omissions" if candidate["status"] == "recorded_native_fixture_grade_with_omissions"
+                    else "Accuracy 1/1 · functionality 1/1; native pending")
+
+    def route_cell(candidate):
+        if not candidate:
+            return text("No verified native candidate on recorded fixture", sort=None)
+        details = [candidate["host"], candidate["runtime"], candidate["reasoning"]]
+        if valid_number(candidate["wall_s"]):
+            details.append(f'{candidate["wall_s"]:.2f}s wall')
+        if valid_number(candidate["decode_tok_s"]):
+            details.append(f'{candidate["decode_tok_s"]:.2f} tok/s')
+        if valid_number(candidate["context_tokens"]):
+            details.append(f'{candidate["context_tokens"]:,.0f} tokens configured')
+        return text(candidate["model"], detail=" · ".join(details), href=candidate["href"])
+
+    for task in tasks:
+        candidate_mac = task["platform_candidates"]["macOS"]["candidate"]
+        candidate_win = task["platform_candidates"]["windows-cuda"]["candidate"]
+        rows.append([text(task["task"]), route_cell(candidate_mac), grade_cell(candidate_mac),
+                     route_cell(candidate_win), grade_cell(candidate_win),
+                     task["references"]["astra"], task["references"]["fable"], text(task["scope"])])
+        for host, candidate in task["host_candidates"].items():
+            host_rows.append([text(task["task"]), text(host), route_cell(candidate), grade_cell(candidate),
+                              numeric(candidate["wall_s"] if candidate else None),
+                              numeric(candidate["decode_tok_s"] if candidate else None),
+                              numeric(candidate["context_tokens"] if candidate else None),
+                              text(candidate["status"].replace("_"," ") if candidate else "Pending native acceptance")])
+
+    main = table("local-delegation-by-task", "Local delegation by task · best recorded candidate per platform",
+                 ["Task", "macOS best recorded route", "macOS grade", "Windows RTX 3090 best recorded route", "Windows grade",
+                  "GPT-6.3 Astra", "Claude Fable 5.2", "Scope"], rows,
+                 "Each architecture selects independently from its two actual host receipts. The highest verified completed native rubric grade wins; equal grades use the lower recorded task wall time. Fleet binary native passes outrank direct-only fixture passes, which are explicitly native-pending. Cloud references are common matched historical native fixtures. Context is configured capacity rather than a proof of filled-context accuracy. These historical task candidates are not new production-default qualification.",
+                 source="docs/benchmark-score-interpretation.md")
+    main["task_candidates"] = tasks
+    main["platforms"] = platforms
+    details = table("local-delegation-hosts", "Local delegation evidence · all four standalone hosts",
+                    ["Task", "Host", "Best recorded route", "Grade", "Wall (s)", "Decode (tok/s)", "Configured context (tokens)", "Qualification status"],
+                    host_rows, "Same task ranking independently for each host. Pending reflects absence of a verified completed native result or accepted direct fixture on that host; click a recorded route or grade for exact receipt and actual response where available.",
+                    source="docs/benchmark-score-interpretation.md")
+    return main, details
 
 
 def cuda_pilot_telemetry_table():
@@ -657,6 +722,7 @@ def main():
     overview, detail = intelligence_tables()
     matched, reasoning_progress, archived, catalog_admission = reasoning_tables()
     native = native_hermes_table()
+    delegation, delegation_hosts = delegation_tables(native)
     suite = {"id": "intelligence", "title": "Intelligence and quality benchmarks",
              "description": "Measured model accuracy and native Hermes task completion. Weighted intelligence uses a fixed ten-category rubric; matched coverage is required for numerical comparisons.",
              "methodology": url(METHOD),
@@ -667,7 +733,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, delegation_table(native), reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

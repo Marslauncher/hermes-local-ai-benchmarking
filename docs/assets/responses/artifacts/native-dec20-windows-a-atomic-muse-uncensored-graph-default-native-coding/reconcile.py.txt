@@ -1,0 +1,103 @@
+"""Warehouse inventory event reconciliation."""
+
+from collections.abc import Mapping
+
+
+def _is_int(value):
+    # bool is a subclass of int, but booleans are not integers here.
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_nonempty_str(value):
+    return isinstance(value, str) and len(value) > 0
+
+
+def _is_valid_event(event):
+    if not isinstance(event, Mapping):
+        return False
+    # Missing keys -> invalid. Extra keys are harmless.
+    try:
+        event_id = event["id"]
+        ts = event["ts"]
+        sku = event["sku"]
+        delta = event["delta"]
+    except Exception:
+        return False
+    if not _is_nonempty_str(event_id):
+        return False
+    if not _is_nonempty_str(sku):
+        return False
+    if not _is_int(ts) or ts < 0:
+        return False
+    if not _is_int(delta) or delta == 0:
+        return False
+    return True
+
+
+def reconcile(initial, events):
+    """Reconcile inventory events against initial stock.
+
+    Returns a dict with exactly the keys ``stock``, ``applied``,
+    ``rejected``, ``duplicate_count`` and ``invalid_count``.
+    Inputs are never mutated.
+    """
+    # Copy initial stock (do not mutate caller's mapping).
+    stock = {}
+    if isinstance(initial, Mapping):
+        for sku, qty in initial.items():
+            stock[sku] = qty
+
+    # Materialize events without mutating the caller's container.
+    try:
+        event_list = list(events) if events is not None else []
+    except Exception:
+        event_list = []
+
+    valid = []  # list of (original_index, event)
+    invalid_count = 0
+    for index, event in enumerate(event_list):
+        if _is_valid_event(event):
+            valid.append((index, event))
+        else:
+            invalid_count += 1
+
+    # Sort by (ts, id) ascending; Python's sort is stable, so
+    # identical (ts, id) pairs retain original input order.
+    valid.sort(key=lambda item: (item[1]["ts"], item[1]["id"]))
+
+    # Deduplicate by id: first occurrence in processing order wins.
+    # duplicate_count counts every later occurrence among valid events,
+    # regardless of whether the winner is later rejected.
+    seen_ids = set()
+    deduped = []
+    duplicate_count = 0
+    for _index, event in valid:
+        event_id = event["id"]
+        if event_id in seen_ids:
+            duplicate_count += 1
+        else:
+            seen_ids.add(event_id)
+            deduped.append(event)
+
+    applied = []
+    rejected = []
+    for event in deduped:
+        event_id = event["id"]
+        sku = event["sku"]
+        delta = event["delta"]
+        current = stock.get(sku, 0)
+        new_qty = current + delta
+        if new_qty < 0:
+            rejected.append(event_id)
+            # Do not add an unseen SKU on rejection; existing SKU unchanged.
+        else:
+            stock[sku] = int(new_qty)
+            applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

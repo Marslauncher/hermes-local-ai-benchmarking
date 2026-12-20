@@ -15,38 +15,49 @@ def path_from(cell):
     return unquote(href.split("/blob/main/",1)[1]) if "/blob/main/" in href else None
 
 
+def candidate_record(candidate):
+    if not candidate:
+        return {"status": "pending_native_acceptance", "candidate": None}
+    source = path_from({"href": candidate.get("href", "")})
+    return {"status": candidate["status"],
+            "candidate": {"route": candidate["model"], "host": candidate["host"], "runtime": candidate["runtime"],
+                          "reasoning": candidate["reasoning"], "grade": candidate["grade"],
+                          "numeric_grade": candidate["score"], "wall_s": candidate["wall_s"],
+                          "decode_tok_s": candidate["decode_tok_s"], "configured_context_tokens": candidate["context_tokens"],
+                          "context_floor_for_matched_reproduction_tokens": candidate["context_tokens"],
+                          "minimum_actual_task_context": None, "evidence": source,
+                          "required_fixture_criteria": candidate["criteria"]}}
+
+
 def build():
-    scorecard=json.loads((ROOT/"docs/assets/intelligence-scorecard.json").read_text())
-    table=next(table for table in scorecard["tables"] if table["id"]=="local-delegation-by-task")
-    tasks=[]
-    for row in table["rows"]:
-        task,route,grade,wall,decode,context,astra,fable,scope=row
-        source=path_from(grade) or path_from(route)
-        local=None;criteria=[]
-        if source:
-            receipt=json.loads((ROOT/source).read_text())
-            if "grade" in receipt:
-                criteria=[{key:check.get(key) for key in ("name","points","max_points","verified")} for check in receipt["grade"].get("checks",[])]
-            if not criteria and "Fleet fixture" in scope["text"]:
-                criteria=[{"name":"Exact fixture accuracy","points":1,"max_points":1,"verified":True},{"name":"Exact fixture functionality","points":1,"max_points":1,"verified":True}]
-            status="direct_fixture_only_native_pending" if grade["text"].startswith("Direct pass") else "recorded_native_fixture_acceptance"
-            local={"route":route["text"],"details":route.get("detail"),"grade":grade["text"],"grade_detail":grade.get("detail"),
-                   "wall_s":wall.get("sort"),"decode_tok_s":decode.get("sort"),"configured_context_tokens":context.get("sort"),
-                   "context_floor_for_matched_reproduction_tokens":context.get("sort"),
-                   "minimum_actual_task_context":None,"evidence":source,"status":status}
-        refs=[]
-        for name,cell in (("GPT-6.3 Astra",astra),("Claude Fable 5.2",fable)):
-            refs.append({"model":name,"observed_grade":cell["text"],"grade_detail":cell.get("detail"),"evidence":path_from(cell)})
-        tasks.append({"task":task["text"],"scope":scope["text"],"candidate":local,
-                      "status":local["status"] if local else "pending_native_acceptance",
-                      "required_fixture_criteria":criteria,
-                      "matched_cloud_references":refs,
-                      "fallback_triggers":["required tool or modality unsupported","independent task validation fails","input context exceeds the verified route or scope","no currently qualified local route"]})
-    return {"schema_version":1,"purpose":"Quality-first guidance for bounded local Hermes task delegation; recorded past fixture evidence does not automatically change production defaults.",
-            "selection_order":["current daily runtime/model qualification","native functional acceptance","independently verified rubric score","matched context coverage","wall time and speed","cost"],
-            "context_interpretation":"Configured context is the conservative reproduction floor of the recorded fixture route, not the minimum needed for every task or proof of full-window comprehension. No untested context is inferred.",
-            "future_scheduler_hosts":["Mac A","Mac B","Windows 3090 A","Windows 3090 B"],"historical_only_hosts":["Mac C"],
-            "qualification_policy":"benchmarks/intelligence/daily-runtime-policy.json","grading_methodology":"docs/benchmark-score-interpretation.md","tasks":tasks}
+    scorecard = json.loads((ROOT / "docs/assets/intelligence-scorecard.json").read_text())
+    table = next(table for table in scorecard["tables"] if table["id"] == "local-delegation-by-task")
+    tasks = []
+    for task in table["task_candidates"]:
+        platforms = {key: {"label": value["label"], **candidate_record(value["candidate"])}
+                     for key, value in task["platform_candidates"].items()}
+        hosts = {host: candidate_record(candidate) for host, candidate in task["host_candidates"].items()}
+        refs = [{"model": name, "observed_grade": cell["text"], "grade_detail": cell.get("detail"),
+                 "evidence": path_from(cell)} for name, cell in (
+                     ("GPT-6.3 Astra", task["references"]["astra"]), ("Claude Fable 5.2", task["references"]["fable"]))]
+        tasks.append({"task": task["task"], "scope": task["scope"], "fixture": task["fixture"],
+                      "platform_candidates": platforms, "host_candidates": hosts,
+                      "matched_cloud_references": refs,
+                      "fallback_triggers": ["required tool or modality unsupported", "independent task validation fails",
+                                            "input context exceeds the verified route or scope",
+                                            "no currently qualified reachable local route"]})
+    return {"schema_version": 2,
+            "purpose": "Quality-first guidance for bounded local Hermes task delegation. Best observed fixture candidates are selected independently by platform and host; recorded history does not automatically change production defaults.",
+            "selection_order": ["current availability and independent runtime/model qualification", "native functional acceptance",
+                                "independently verified rubric score", "matched context coverage", "wall time and speed", "cost"],
+            "context_interpretation": "Configured context is the conservative reproduction floor of the recorded fixture route, not the minimum needed for every task or proof of full-window comprehension. No untested context is inferred.",
+            "future_scheduler_hosts": ["Mac A", "Mac B", "Windows 3090 A", "Windows 3090 B"],
+            "historical_only_hosts": ["Mac C"],
+            "availability_policy": {"persistent_pool": ["Windows 3090 A", "Windows 3090 B"],
+                                    "reachable_idle_pool": ["Mac A", "Mac B"], "historical_only": ["Mac C"],
+                                    "qualification": "Start on reachable idle hosts; replicate exact settings on unavailable counterparts after admission. Complete both host receipts before declaring a paired architecture qualification. Windows qualification proceeds independently of Mac availability."},
+            "qualification_policy": "benchmarks/intelligence/daily-runtime-policy.json",
+            "grading_methodology": "docs/benchmark-score-interpretation.md", "tasks": tasks}
 
 
 def main():

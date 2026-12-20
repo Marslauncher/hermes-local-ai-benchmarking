@@ -254,6 +254,9 @@ async function main() {
   await eventually(`!!document.querySelector('.dashboard-primary svg') && !!document.querySelector('.task-delegation-card')`,'overview: responsive benchmark charts and task cards');
   assert.ok(await evaluate(`document.querySelector('#intelligence-landing').getBoundingClientRect().top < document.querySelector('main h1').getBoundingClientRect().top`),'overview: chart landing before title');
   assert.equal(await evaluate(`document.querySelectorAll('.dashboard-kpi').length`),4,'overview: coverage KPIs');
+  assert.equal(await evaluate(`document.querySelectorAll('.task-delegation-card').length`),14,'overview: all task cards');
+  assert.equal(await evaluate(`document.querySelectorAll('.task-delegation-card .task-platform-pair .task-platform-candidate').length`),28,'overview: separate macOS and Windows result per task');
+  assert.ok(await evaluate(`document.querySelector('.task-availability-note').textContent.includes('persistent pool')`),'overview: availability policy visible');
   assert.ok(await evaluate(`Array.from(document.querySelectorAll('.overview-table-disclosure')).every(d=>!d.open)`),'overview: detailed tables collapsed');
   await evaluate(`document.querySelector('.dashboard-primary svg .chart-point').focus()`);
   assert.ok(await evaluate(`document.activeElement.classList.contains('chart-point')`),'overview: plot data point keyboard focus');
@@ -263,7 +266,8 @@ async function main() {
   await client.call('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
   await client.call('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
   await eventually(`!document.querySelector('dialog[open]')`,'overview: Escape dismisses response');
-  await evaluate(`Array.from(document.querySelectorAll('.task-delegation-card .response-drilldown-button')).find(b=>b.textContent==='Inspect local output').click()`);
+  await evaluate(`document.querySelector('.task-delegation-card .task-platform-candidate:nth-child(2) .response-drilldown-button').click()`);
+  await eventually(`document.querySelector('dialog[open] .response-meta')?.textContent.includes('Windows 3090')`,'overview: exact Windows candidate response');
   await eventually(`document.querySelector('dialog[open] .response-reference')`,'overview: native task popup has matched reference outputs');
   await evaluate(`Array.from(document.querySelectorAll('dialog[open] .response-reference')).find(b=>b.textContent.includes('Fable')).click()`);
   await eventually(`document.querySelector('dialog[open] .response-meta')?.textContent.includes('fable') || document.querySelector('dialog[open] .response-meta')?.textContent.includes('Fable')`,'overview: actual Fable reference response rendered');
@@ -274,6 +278,7 @@ async function main() {
   await capture('overview-dashboard-desktop');
   await viewport(390,844);
   await inspectPage(overview,'overview: chart dashboard mobile');
+  assert.ok(await evaluate(`Array.from(document.querySelectorAll('.task-platform-candidate')).filter(el=>el.clientWidth>0).every(el=>el.scrollWidth<=el.clientWidth+2)`),'overview: platform card text wraps at mobile width');
   await capture('overview-dashboard-mobile');
 
   const detail = {key:'overview',path:'#intelligence',ready:'#benchmark-view .comparison tbody tr'};
@@ -285,6 +290,9 @@ async function main() {
   await evaluate(`(()=>{const select=document.querySelector('.suite-table-chooser select');select.value='native-hermes-intelligence';select.dispatchEvent(new Event('change'));})()`);
   await eventually(`!!document.getElementById('intelligence/native-hermes-intelligence')`,'intelligence: native table selected');
   assert.equal(await evaluate(`document.getElementById('intelligence/native-hermes-intelligence').querySelectorAll('tbody tr').length`),nativeSummary.rows.length,'intelligence: all native routes');
+  await evaluate(`(()=>{const select=document.querySelector('.suite-table-chooser select');select.value='local-delegation-hosts';select.dispatchEvent(new Event('change'));})()`);
+  await eventually(`!!document.getElementById('intelligence/local-delegation-hosts')`,'intelligence: per-host delegation detail selected');
+  assert.equal(await evaluate(`document.getElementById('intelligence/local-delegation-hosts').querySelectorAll('tbody tr').length`),56,'intelligence: 14 tasks by four hosts');
   await evaluate(`(()=>{const select=document.querySelector('.suite-table-chooser select');select.value='weighted-intelligence-summary';select.dispatchEvent(new Event('change'));})()`);
   await eventually(`!!document.getElementById('intelligence/weighted-intelligence-summary')`,'intelligence: academic detail selected');
   assert.equal(await evaluate(`document.getElementById('intelligence/weighted-intelligence-summary').querySelectorAll('tbody tr:not(.comparison-group)').length`),academicSummary.rows.length,'intelligence: all academic routes');

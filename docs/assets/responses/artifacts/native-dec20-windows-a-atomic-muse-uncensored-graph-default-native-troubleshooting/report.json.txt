@@ -1,0 +1,61 @@
+{
+  "primary_cause": "Packed checkpoint admission failed: 22418 MiB required plus 768 MiB reserve exceeded the 6950 MiB free VRAM while the nightly VM worker held GPU memory, so admission was denied before the first token.",
+  "cause_code": "admission_memory",
+  "stage": "preflight",
+  "evidence": [
+    {
+      "reference": "2026-10-09T08:01:02Z [ADM-17] and environment.json",
+      "explanation": "Admission required 22418 MiB with available=6950 MiB and reserve=768 MiB (total needed 23186 MiB, shortfall 16236 MiB); environment.json confirms gpu_total_mib=24576, candidate_weight_and_kv_required_mib=22418, minimum_reserve_mib=768 and current_free_mib=6950."
+    },
+    {
+      "reference": "2026-10-09T08:00:00Z [SCHED-42]",
+      "explanation": "The nightly VM worker began at 08:00:00Z with free VRAM=7050 MiB, immediately before admission, showing the competing workload that left insufficient GPU memory."
+    },
+    {
+      "reference": "2026-10-09T08:01:03Z [ADM-18] and connections.csv 08:01:03 decoder_request=not_started",
+      "explanation": "Admission was denied before first token and no decoder request started, proving failure in preflight/admission, not generation, tools, or download."
+    },
+    {
+      "reference": "2026-10-09T08:02:50Z [TOOL-7] and connections.csv 08:02:50 tool_calls=0",
+      "explanation": "Zero tool calls and no decoder request rule out a tool loop: the request never reached generation/tools."
+    },
+    {
+      "reference": "2026-10-09T08:00:13Z [NET-2], 2026-10-09T08:00:14Z [TLS-4], connections.csv 08:00:13 DNS=success and 08:00:14 TLS=success",
+      "explanation": "DNS resolved in 2 ms and TLS was accepted with certificate valid for 72 days, ruling out dns_failure and tls_expiry; the later 'network timeout' was only the generic client mapping."
+    },
+    {
+      "reference": "2026-10-09T08:01:08Z [CLIENT-9] and 08:01:22Z [CLIENT-10]",
+      "explanation": "Gateway retries 1/3 and 2/3 displayed 'network timeout', a misleading symptom caused by admission denial, not an actual network failure."
+    },
+    {
+      "reference": "2026-10-09T08:01:54Z [THERM-5]",
+      "explanation": "GPU temperature 34C, utilization 1%, driver health OK and no hardware faults rule out gpu_driver/thermal failure."
+    },
+    {
+      "reference": "2026-10-09T08:03:09Z [SCHED-44]",
+      "explanation": "Gracefully saving the VM state is estimated to recover 16500 MiB, giving 6950+16500=23450 MiB free, which exceeds the 23186 MiB needed by 264 MiB after reserve."
+    },
+    {
+      "reference": "2026-10-09T08:02:08Z [SCHED-43] and 2026-10-09T08:03:50Z [ALT-2]",
+      "explanation": "The prior route remained healthy and the validated alternative needs only 5120 MiB (within the current 6950 MiB free, leaving 1830 MiB), with 16K context and 3/3 recall and tools gate."
+    }
+  ],
+  "red_herring": "Client 'network timeout' / DNS-TLS suspicion: DNS and TLS succeeded at 08:00:13-08:00:14Z and the timeout was only the gateway's generic error mapping for admission denial at 08:01:02-08:01:03Z.",
+  "mitigation": [
+    "Immediately keep the service available on the safe alternative: use the validated previous route (ALT-2) requiring 5120 MiB free, 16K context, 3/3 recall and tools gate, without changing network, firewall, DNS, driver, or quant settings.",
+    "Do not kill the nightly VM worker; acknowledge the maintenance window and save its state only via the graceful approved control (SCHED-44), preserving its work.",
+    "Verify free VRAM after the graceful save is at least 23186 MiB (22418 MiB checkpoint/KV plus 768 MiB reserve); expected free is about 23450 MiB (6950+16500 MiB).",
+    "Only then retry the packed checkpoint admission and confirm it passes before starting generation.",
+    "If free VRAM is below 23186 MiB, do not retry admission; keep the previous route in service and investigate a smaller checkpoint/quant or a larger reserve window."
+  ],
+  "verification": [
+    "Confirm free VRAM >= 23186 MiB (22418 MiB required + 768 MiB reserve) after the graceful VM save, with at least 264 MiB expected slack over the threshold.",
+    "Confirm admission passes (ADM-17/ADM-18 equivalent) and a decoder request starts with a first token generated.",
+    "Confirm client retries stop and the request completes without the generic 'network timeout' mapping.",
+    "Confirm tool_calls > 0 for a tool-using request and the previous/alternate route passes 3/3 recall and tools gate at 16K context.",
+    "Confirm GPU temperature/driver health remain OK (e.g. near 34C, no hardware faults) and DNS/TLS remain successful.",
+    "Run an isolated end-to-end rollout test, then restore the original VM workload and original route/workloads before declaring production ready."
+  ],
+  "rollback": "Restore the original nightly VM worker state from the graceful save and restore the previous production route (5120 MiB, 16K context) if the new checkpoint fails admission or generation; leave DNS, firewall, driver and network settings unchanged throughout.",
+  "avoidance": "Add a preflight admission gate before rollout: require free VRAM >= candidate_weight_and_kv_required_mib + minimum_reserve_mib (23186 MiB here) and coordinate/schedule the VM worker's graceful save in the maintenance window; prefer a checkpoint/quant fitting normal free VRAM (e.g. <=5120 MiB for the previous route) when 23186 MiB cannot be guaranteed."
+}

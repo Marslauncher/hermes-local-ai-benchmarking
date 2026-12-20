@@ -53,6 +53,10 @@ def private_dir(private, filename):
         return private / "apple-remote/rc7/native" / prefix.split("-native-",1)[1]
     if prefix.startswith("mac-b-nano-magnitude-native-"):
         return private / "apple-remote/nano/native" / prefix.split("-native-",1)[1]
+    graph_muse = re.fullmatch(r"windows-([ab])-atomic-muse-(standard|uncensored)-graph-default-native-(.+)", prefix)
+    if graph_muse:
+        host, variant, case = graph_muse.groups()
+        return private / "windows" / f"windows-{host}-muse-{variant}-graph-default-{case}"
     if prefix.startswith("windows-a-atomic-muse-standard-native-"):
         return private / "windows" / prefix.replace("atomic-muse-standard-native-", "muse-standard-")
     if prefix.startswith(("windows-a-pi-harness-native-","windows-b-pi-harness-native-")):

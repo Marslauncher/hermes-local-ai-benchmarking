@@ -54,5 +54,19 @@
   "alternate_format_comparison": {
     "same_weight": "Exact common target SHA and quant; rank relative ratios only within this matched baseline.",
     "practical_stack": "Identical fixed pilot, native requirements, shared fixture, common context and generation cap, verified same model family; independent format-cohort baselines when available. Compare absolute median matched host/tier decode after quality gate against common practical reference. Distinct artifact format is explicit."
+  },
+  "availability_policy": {
+    "persistent_pool": [
+      "Windows 3090 A",
+      "Windows 3090 B"
+    ],
+    "reachable_idle_pool": [
+      "Mac A",
+      "Mac B"
+    ],
+    "historical_only": [
+      "Mac C"
+    ],
+    "rule": "Run on reachable idle hosts independently per architecture; reproduce exact settings after an unavailable counterpart is admitted. Final paired qualification still requires both actual receipts. Do not gate Windows on Mac availability."
   }
 }

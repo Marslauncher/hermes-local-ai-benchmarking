@@ -162,6 +162,8 @@ function createTable(table, rows, key) {
             }
           } else if (cell?.href) {
             td.append(evidenceLink(cell.text, cell.href));
+            const response = window.benchmarkResponseButton?.(cell.href);
+            if (response) td.append(response);
           } else {
             td.textContent = cell?.text ?? "";
           }
@@ -794,68 +796,41 @@ function renderRecommendation(suite) {
 function renderIntelligenceLanding(suite) {
   const data = suites.get("intelligence");
   intelligenceLanding.hidden = !data || !["overview", "master-comparison"].includes(suite) || Boolean(query.trim());
-  if (intelligenceLanding.hidden || intelligenceLanding.hasChildNodes()) return;
+  if (intelligenceLanding.hidden) return;
+  if (intelligenceLanding.dataset.view === suite && intelligenceLanding.hasChildNodes()) return;
+  intelligenceLanding.dataset.view = suite;
+  intelligenceLanding.replaceChildren();
 
-  const heading = element("h2", "", "Intelligence and real-world capability");
+  const heading = element("h2", "", suite === "overview" ? "Intelligence and real-world capability" : "Intelligence benchmarks");
   heading.id = "intelligence-landing-heading";
-  const description = element("p", "intelligence-landing-description", "Measured model accuracy, generated-token speed and native Hermes task grades across the standalone fleet.");
   const links = element("nav", "intelligence-discovery-links");
   links.setAttribute("aria-label", "Intelligence benchmark evidence");
-  links.append(evidenceLink("Matched Off / Low / Medium / High", "#intelligence/matched-reasoning-pilot"),
-    evidenceLink("Full intelligence scorecard", "#intelligence"),
+  links.append(evidenceLink("Matched reasoning table", "#intelligence/matched-reasoning-pilot"),
     evidenceLink("Native Hermes grades", "#intelligence/native-hermes-intelligence"),
-    evidenceLink("Fleet coverage and remaining tests", "#intelligence/fleet-model-update-progress"),
-    evidenceLink("Latest runtime source check", "#intelligence/runtime-refresh"),
-    evidenceLink("Scoring methodology", data.methodology, true));
-  intelligenceLanding.append(heading, description, links);
-
-  const coverage = data.tables.find(table => table.id === "fleet-model-update-progress");
-  const total = coverage?.rows.find(row => row[0]?.text === "Fleet total");
-  if (total) {
-    intelligenceLanding.append(element("p", "intelligence-coverage-summary",
-      `${total[1].text} repository–system records · ${total[2].text} full matrices complete · ${total[3].text} partial observed · ${total[4].text} blocked or unsupported · ${total[5].text} pending or staging. Comprehensive intelligence coverage remains in progress.`));
+    evidenceLink("Scoring and interpretation", `${repository}/blob/main/docs/benchmark-score-interpretation.md`, true),
+    evidenceLink("Runtime qualification status", "#intelligence/daily-runtime-qualification-progress"),
+    evidenceLink("Source updates", "#intelligence/runtime-refresh"));
+  intelligenceLanding.append(heading, links);
+  if (suite === "overview") {
+    intelligenceLanding.append(element("p", "intelligence-landing-description", "Compare exact test accuracy, sustained generated-token speed and objective task results across the standalone fleet."));
+    window.renderBenchmarkDashboard(intelligenceLanding, data, suites.get("overview"));
+  } else {
+    const coverage = data.tables.find(table => table.id === "matched-reasoning-pilot")?.coverage;
+    if (coverage) intelligenceLanding.append(element("p", "intelligence-coverage-summary",
+      `${coverage.current_statuses.measured ?? 0} of ${coverage.current_cells} exact reasoning cells measured. Open the overview for charts and interpretation.`));
+    intelligenceLanding.append(evidenceLink("View interactive charts", "#overview"));
   }
+}
 
-  const reasoning = data.tables.find(table => table.id === "matched-reasoning-pilot");
-  if (reasoning) {
-    const counts = reasoning.coverage?.current_statuses ?? {};
-    intelligenceLanding.append(element("h3", "", reasoning.title),
-      element("p", "intelligence-coverage-summary", `${counts.measured ?? 0} of ${reasoning.coverage.current_cells} exact route-effort cells measured · ${counts.pending ?? 0} pending · ${counts.unsupported ?? 0} unsupported. Each measured cell uses the same 54-case pilot.`),
-      createTable(reasoning, reasoning.rows, "intelligence/landing-reasoning-pilot"));
-  }
-
-  const detailed = data.tables.find(table => table.id === "intelligence-case-results");
-  if (detailed) {
-    const columns = ["Model", "Host", "Reasoning", "Benchmark", "Normalized score (/100)", "Strict score (/100)", "Decode (tok/s)"];
-    const indices = columns.map(column => detailed.columns.indexOf(column));
-    const cohortIndex = detailed.columns.indexOf("Cohort");
-    const statusIndex = detailed.columns.indexOf("Status");
-    if ([...indices, cohortIndex, statusIndex].every(index => index >= 0)) {
-      const rows = detailed.rows.filter(row => row[cohortIndex].text.includes("public-intelligence-expanded") && row[statusIndex].text === "Measured")
-        .map(row => indices.map(index => row[index]));
-      if (rows.length) {
-        const table = { id: "landing-expanded-results", title: "Completed expanded benchmark families", columns, rows, rowHeaders: true };
-        intelligenceLanding.append(element("h3", "", table.title), createTable(table, rows, "intelligence/landing-expanded-results"));
-      }
-    }
-  }
-
-  const native = data.tables.find(table => table.id === "native-hermes-intelligence");
-  if (native) {
-    const attemptedIndex = native.columns.indexOf("Full attempted mean (/100)");
-    const completedRoutes = attemptedIndex >= 0 ? native.rows.filter(row => row[0]?.detail && typeof row[attemptedIndex]?.sort === "number") : [];
-    if (completedRoutes.length) {
-      const results = element("ul", "intelligence-native-summary");
-      for (const row of completedRoutes) {
-        const item = element("li");
-        item.append(element("strong", "", `${row[attemptedIndex].text}/100`),
-          document.createTextNode(` · ${row[0].text} on ${row[1].text}`));
-        results.append(item);
-      }
-      intelligenceLanding.append(element("h3", "", "Completed seven-workload native attempts"), results);
-    }
-  }
-  intelligenceLanding.append(element("p", "intelligence-landing-note", "Each pilot uses the same fixed questions, with the measured reasoning and runtime shown. These sampled scores are separate from full weighted intelligence coverage."));
+function tableChooser(suite, selected) {
+  const region = element("div", "suite-table-chooser");
+  const label = element("label", "", "Compare");
+  const select = element("select");
+  select.append(...suite.tables.map(table => new Option(table.title, table.id, false, table.id === selected)));
+  select.addEventListener("change", () => { location.hash = `#${suite.id}/${select.value}`; });
+  label.append(select);
+  region.append(label);
+  return region;
 }
 
 function render() {
@@ -894,10 +869,22 @@ function render() {
   } else {
     fragment.append(suiteIntroduction(suite));
   }
-  for (const table of suite.tables) {
-    fragment.append(comparison(suite, table, table.rows, suite.id === "overview" ? "h2" : "h3"));
+  if (suite.id === "overview") {
+    const archive = element("div", "overview-data-archive");
+    archive.append(element("h2", "", "Detailed benchmark data"));
+    for (const table of suite.tables) {
+      const disclosure = element("details", "overview-table-disclosure");
+      disclosure.open = route.table === table.id;
+      disclosure.append(element("summary", "", table.title), comparison(suite, table, table.rows, "h3"));
+      archive.append(disclosure);
+    }
+    fragment.append(archive, suiteIntroduction(suite));
+  } else if (suite.id === "intelligence" && suite.tables.length) {
+    const selected = suite.tables.find(table => table.id === route.table) ?? suite.tables[0];
+    fragment.append(tableChooser(suite, selected.id), comparison(suite, selected, selected.rows, "h3"));
+  } else {
+    for (const table of suite.tables) fragment.append(comparison(suite, table, table.rows, "h3"));
   }
-  if (suite.id === "overview") fragment.append(suiteIntroduction(suite));
   status.textContent = `${suite.title}, ${suite.tables.length} comparison tables`;
   view.replaceChildren(fragment);
 }
@@ -908,6 +895,8 @@ function navigateToFragment() {
   const target = document.getElementById(`${route.suite}/${route.table}`);
   if (!target) return;
   if (target instanceof HTMLDetailsElement) target.open = true;
+  const disclosure = target.closest("details.overview-table-disclosure");
+  if (disclosure) disclosure.open = true;
   target.scrollIntoView({ block: "start" });
 }
 

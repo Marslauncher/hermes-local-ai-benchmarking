@@ -458,3 +458,7 @@ body[data-site-page] {
 .site-fallback-nav a { color: var(--ui-accent); }
 :root:not([data-site-ready]) .site-sidebar:empty { display: none; }
 :root:not([data-site-ready]) .site-layout:has(> .site-sidebar:empty) { display: block; }
+
+/* Keep long model names, revisions and evidence links inside their table cells. */
+table :is(th,td) { overflow-wrap:anywhere; word-break:normal; }
+table :is(th,td) :is(a,span,code) { max-inline-size:100%; overflow-wrap:anywhere; }

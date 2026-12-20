@@ -577,6 +577,31 @@
       "id": "laya-routing",
       "label": "Laya classification",
       "description": "Closed-label routing records accuracy and latency. Decode columns apply to the generative models."
+    },
+    {
+      "id": "splash-190-expert16-direct",
+      "label": "Splash 1.9.0 versus 1.8.2 on Mac A at 64K",
+      "description": "Same Qwen4 weights and draft, INT8 KV, one 65,536-token slot and 16 GiB experts. Three fresh shared-code requests per tier, 128 output tokens, reasoning Off. Separate recall check; native acceptance measured separately."
+    },
+    {
+      "id": "splash-190-expert16-ledger-cold",
+      "label": "Splash 1.9.0 versus 1.8.2 ledger, cold",
+      "description": "One fresh 16K and 64K ledger request per runtime at a 65,536-token cap, zero cache reuse and 192 output tokens. Exact recall is recorded in the result."
+    },
+    {
+      "id": "splash-190-expert16-ledger-warm",
+      "label": "Splash 1.9.0 versus 1.8.2 ledger, warm",
+      "description": "One edited follow-up per runtime and tier, same cached input counts and 192 output tokens. Exact recall is recorded in the result."
+    },
+    {
+      "id": "splash-190-expert16-native-fresh",
+      "label": "Splash 1.9.0 versus 1.8.2 fresh native Hermes",
+      "description": "One fresh native dependency-stages run per runtime, on separate reloads at the same 65,536-token cap and 16 GiB expert budget. Requested Low. Independent coding tests and delegation passed. Engine decode is weighted by generated tokens; native execution time and reasoning token counts also differ."
+    },
+    {
+      "id": "qwen4-fast-64000-medium-high-alias",
+      "label": "qwen4_fast Medium → High native alias",
+      "description": "Single 64,000-token native dependency-stages observation per admitted Windows 3090 host. Requested Medium maps to High in the bridge. Acceptances and weighted engine decode are recorded. Historical Low used an earlier Hermes revision and remains in its original cohort."
     }
   ],
   "rows": [
@@ -10486,6 +10511,308 @@
         "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/solo-model-testing.md#laya-and-runtime-preflight"
       },
       "note": "15/15 correctly routed. 3.832 ms p50 and 4.123 ms p95 over 45 timed classifications."
+    },
+    {
+      "id": "splash-190-expert16-direct-1-8-2",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.2 · Inco DFlash 2 · INT8 KV · 16 GiB experts",
+      "host": "Mac A",
+      "cohort": "splash-190-expert16-direct",
+      "results": {
+        "1k": {
+          "decode": 181.35,
+          "input": "428–431",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 232.51,
+          "input": "2,823–2,825",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 230.1,
+          "input": "9,752–9,755",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-190-versus-182-on-mac-a"
+      },
+      "note": "Separate fixture recall passed."
+    },
+    {
+      "id": "splash-190-expert16-direct-1-9-0",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.9.0 · Inco DFlash 2 · INT8 KV · 16 GiB experts",
+      "host": "Mac A",
+      "cohort": "splash-190-expert16-direct",
+      "results": {
+        "1k": {
+          "decode": 192.96,
+          "input": "427–431",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 229.57,
+          "input": "2,822–2,825",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 211.97,
+          "input": "9,749–9,754",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-190-versus-182-on-mac-a"
+      },
+      "note": "Separate fixture recall passed."
+    },
+    {
+      "id": "watch-mac-a-splash-1-8-2-splash-190-expert16-ledger-cold",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.2 · Inco DFlash 2 · INT8 KV · 16 GiB experts",
+      "host": "Mac A",
+      "cohort": "splash-190-expert16-ledger-cold",
+      "results": {
+        "16k": {
+          "decode": 119.79,
+          "input": "15,553",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        },
+        "64k": {
+          "decode": 106.68,
+          "input": "62,252",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-190-versus-182-on-mac-a"
+      },
+      "note": "Tested context cap 65,536 tokens."
+    },
+    {
+      "id": "watch-mac-a-splash-1-8-2-splash-190-expert16-ledger-warm",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.2 · Inco DFlash 2 · INT8 KV · 16 GiB experts",
+      "host": "Mac A",
+      "cohort": "splash-190-expert16-ledger-warm",
+      "results": {
+        "16k": {
+          "decode": 118.34,
+          "input": "15,552",
+          "samples": 1,
+          "cache": "15,520 cached",
+          "note": "Exact recall 3/3."
+        },
+        "64k": {
+          "decode": 117.67,
+          "input": "62,251",
+          "samples": 1,
+          "cache": "62,240 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-190-versus-182-on-mac-a"
+      },
+      "note": "Tested context cap 65,536 tokens."
+    },
+    {
+      "id": "watch-mac-a-splash-1-9-0-splash-190-expert16-ledger-cold",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.9.0 · Inco DFlash 2 · INT8 KV · 16 GiB experts",
+      "host": "Mac A",
+      "cohort": "splash-190-expert16-ledger-cold",
+      "results": {
+        "16k": {
+          "decode": 126.27,
+          "input": "15,553",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        },
+        "64k": {
+          "decode": 110.87,
+          "input": "62,252",
+          "samples": 1,
+          "cache": "0 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-190-versus-182-on-mac-a"
+      },
+      "note": "Tested context cap 65,536 tokens."
+    },
+    {
+      "id": "watch-mac-a-splash-1-9-0-splash-190-expert16-ledger-warm",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.9.0 · Inco DFlash 2 · INT8 KV · 16 GiB experts",
+      "host": "Mac A",
+      "cohort": "splash-190-expert16-ledger-warm",
+      "results": {
+        "16k": {
+          "decode": 123.92,
+          "input": "15,552",
+          "samples": 1,
+          "cache": "15,520 cached",
+          "note": "Exact recall 3/3."
+        },
+        "64k": {
+          "decode": 118.86,
+          "input": "62,251",
+          "samples": 1,
+          "cache": "62,240 cached",
+          "note": "Exact recall 3/3."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-190-versus-182-on-mac-a"
+      },
+      "note": "Tested context cap 65,536 tokens."
+    },
+    {
+      "id": "splash-190-expert16-native-fresh-1-8-2",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.8.2 · Inco DFlash 2 · INT8 KV · 16 GiB experts · Hermes Low",
+      "host": "Mac A",
+      "cohort": "splash-190-expert16-native-fresh",
+      "results": {
+        "variable": {
+          "decode": 136.803482,
+          "input": "Varied multi-turn input",
+          "samples": 1,
+          "note": "Independent acceptance True; delegation True; singleton fresh native run."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-190-versus-182-on-mac-a"
+      }
+    },
+    {
+      "id": "splash-190-expert16-native-fresh-1-9-0",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.9.0 · Inco DFlash 2 · INT8 KV · 16 GiB experts · Hermes Low",
+      "host": "Mac A",
+      "cohort": "splash-190-expert16-native-fresh",
+      "results": {
+        "variable": {
+          "decode": 144.884429,
+          "input": "Varied multi-turn input",
+          "samples": 1,
+          "note": "Independent acceptance True; delegation True; singleton fresh native run."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/inference-watch.md#splash-190-versus-182-on-mac-a"
+      }
+    },
+    {
+      "id": "qwen4-fast-64000-medium-high-alias-a",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · hybrid · INT8 KV · Medium → High",
+      "host": "Windows 3090 A",
+      "cohort": "qwen4-fast-64000-medium-high-alias",
+      "results": {
+        "variable": {
+          "decode": 378.407,
+          "input": "Varied multi-turn input",
+          "samples": 1,
+          "note": "1/1 native accepted. Requested Medium, resolved High alias; singleton observation."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/fleet/baselines/windows-a-qwen4-fast-v041-exact64000-medium.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#qwen4_fast-native-medium-alias-at-64000-context"
+      }
+    },
+    {
+      "id": "qwen4-fast-64000-medium-high-alias-b-blocked",
+      "model": "Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS",
+      "modelId": "qwen4-fast-ud-iq4xs",
+      "run": "qwen4_fast v0.4.1 · hybrid · Medium requested",
+      "host": "Windows 3090 B",
+      "cohort": "qwen4-fast-64000-medium-high-alias",
+      "results": {
+        "variable": {
+          "decode": null,
+          "input": "Unmeasured",
+          "samples": 0,
+          "note": "Three native launch attempts were infrastructure-blocked before any provider request. No decode or quality measurement."
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/results/architecture-sweep/windows-b-qwen4-fast-medium-task-blocked.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/mac-hermes-local-ai/blob/main/docs/architecture-sweep.md#qwen4_fast-native-medium-alias-at-64000-context"
+      }
     }
   ]
 }

@@ -1,0 +1,231 @@
+{
+  "host": "Windows 3090 B",
+  "context_tokens": 64000,
+  "kv": "INT8",
+  "prefix_cache_slots_requested": 4,
+  "thinking_budget_tokens": 0,
+  "native_reasoning_requested": "medium",
+  "native_reasoning_effective": "high (bridge alias)",
+  "track": "ud_iq4_xs",
+  "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+  "target": {
+    "bytes": 20583333184,
+    "sha256": "a2d33a36cbafb7a7fc976e791622df6212c0ec713a7e38b07f48347726998633"
+  },
+  "artifacts": {
+    "draft": {
+      "bytes": 421546496,
+      "sha256": "315ed661c82d1be9ca05885bb631689ac075f2e732137939a26d355168d4d208"
+    },
+    "ple": {
+      "bytes": 11520258240,
+      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    },
+    "tokenizer.json": {
+      "bytes": 13305274,
+      "sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e"
+    },
+    "chat_template.jinja": {
+      "bytes": 11897,
+      "git_blob_oid": "b197b4ac286fe3d94b5958305738eb4467f7fd0c"
+    }
+  },
+  "runtime_release": "v0.4.1",
+  "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+  "package_sha256": "99dc25233c8be89e76c4ef36c85222dbc19ff6e371ebca1ef83a9b2b172e4937",
+  "exe_sha256": "f36181f77a782c1fddacaa177723b43a243e850269f8c0105814cf14f3b63d98",
+  "bridge_sha256": "de92cf9c2ef988b1737b78c0f0f2849824665932bf694d901c73e2ab0ae7a3fc",
+  "metadata_wrapper_sha256": "28c20c4428aed765e0a4c3c860729eeb123a3e47826f769b21c1780a8283292a",
+  "comparison_scope": "Native only, exact 64000 context, Medium requested and High effective per pinned alias. Same immutable fixture/deadline and sampler. No explicit server thinking cap. Metadata wrapper checks only fixed rendered effort marker and changes no generation semantics.",
+  "native_runner_sha256": "7b1e0c660cf308b02f53096e7f23ec50e5b988e6558d4ad99c057e42567c1d72",
+  "native_fixture_sha256": "598615a9b45a400f4a5ad24cc5c403f73bcc78d123b840b34bf11bfd87568ddf",
+  "shared_fixture_sha256": "995c5f3df70f2fde6173d206cbda938d7bcf0512f465628ed55cfb5f326dbd83",
+  "ledger_fixture_sha256": "8865a718292a35f73e8a1574c45cf3d80499a40626d6eaea9a34d96d25cc4167",
+  "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+  "native_launcher": {
+    "mode": "isolated native source launcher, existing legacy 3.11 libraries",
+    "python": "3.11.15",
+    "openai": "2.24.0",
+    "aiohttp": "3.14.3"
+  },
+  "python_version": "3.14.7",
+  "tokenizers_version": "0.23.1",
+  "jinja2_version": "3.1.6",
+  "started_utc": "2026-12-20T01:46:38.486883+00:00",
+  "trials": [
+    {
+      "mode": "hybrid",
+      "repeat": 1,
+      "status": "infrastructure_blocked",
+      "started_utc": "2026-12-20T01:46:38.487547+00:00",
+      "gpu_before": {
+        "memory.free": 22908,
+        "memory.used": 1418,
+        "utilization.gpu": 0,
+        "temperature.gpu": 44.41,
+        "power.draw": 127.36,
+        "clocks.sm": 1800,
+        "clocks.mem": 9951
+      },
+      "free_ram_mib_before": 68874,
+      "flags": {
+        "engine": [
+          "--model",
+          "<pinned target>",
+          "--ple-gguf",
+          "<pinned host PLE>",
+          "--dflash",
+          "<pinned draft>",
+          "--max-seq",
+          "64000",
+          "--kv",
+          "int8",
+          "--prefix-cache-slots",
+          "4",
+          "--ple-io",
+          "ram",
+          "--vram-reserve-mb",
+          "768",
+          "--serve-stdin"
+        ],
+        "bridge": [
+          "--host",
+          "127.0.0.1",
+          "--track",
+          "ud_iq4_xs",
+          "--max-seq",
+          "64000",
+          "--kv",
+          "int8",
+          "--mode",
+          "hybrid",
+          "--reasoning-effort",
+          "high",
+          "--thinking-budget",
+          "0",
+          "--max-tokens",
+          "64000",
+          "--allow-sampling"
+        ]
+      },
+      "startup_s": 26.249,
+      "telemetry": {
+        "status": "ok",
+        "track": "ud_iq4_xs",
+        "max_seq": 64000,
+        "mode": "hybrid",
+        "sampling_enabled": true,
+        "default_reasoning_effort": "high",
+        "default_temp": 1,
+        "default_top_k": 20,
+        "default_top_p": 0.95,
+        "vram_used_mb": 22683,
+        "vram_total_mb": 24576,
+        "last_finish_reason": ""
+      },
+      "gpu_loaded": {
+        "memory.free": 1643,
+        "memory.used": 22683,
+        "utilization.gpu": 48,
+        "temperature.gpu": 46.72,
+        "power.draw": 133.59,
+        "clocks.sm": 1800,
+        "clocks.mem": 9701
+      },
+      "free_ram_mib_loaded": 54793,
+      "placement": [
+        "HybridPrefixCache initialized: 4 slots x 73.0 MiB = 291.8 MiB pinned RAM",
+        "[engine] embed_tokens (0.95 GiB) -> zero-copy UVA mmap pinned RAM (0 commit, saves VRAM!)",
+        "[engine] Loaded DFlash2 drafter (159.0 MiB VRAM + 0-VRAM UVA codebooks)",
+        "[engine] Loaded PLE IQ4_NL table (10.73 GiB) via zero-copy UVA mmap in 0.00s",
+        "[engine] Experts resident: 10240/10240 (100.0% VRAM = 16.25 GiB, UVA RAM = 0.00 GiB, profile=round-robin) loaded in 17.06s",
+        "[engine] Ready! max_seq=64000 (INT8 KV, QSA-Top2048 INT8-TC) | VRAM used: 21.89 / 24.00 GiB (2.11 GiB free)"
+      ],
+      "native": {
+        "wall_s": 4.301,
+        "cli_exit_code": 1,
+        "final_event_exit_code": 1,
+        "tool_calls": {},
+        "fixture_preserved": true,
+        "code_changed": false,
+        "delegation_verified": false,
+        "visible_tests": false,
+        "independent_acceptance": false,
+        "passed": false,
+        "visible_final_answer": false,
+        "reasoning_requested": "medium",
+        "reasoning_effective": "high",
+        "deadline_seconds": 180,
+        "fixture": "dependency-stages",
+        "tool_result_count": 0,
+        "tool_errors": 0
+      },
+      "native_provider_requests": [],
+      "native_prefix_cache": [],
+      "native_request_metadata": [],
+      "reasoning_template_proof": {
+        "expected": "high",
+        "observed_requests": 0,
+        "verified_requests": 0,
+        "wire_efforts": [],
+        "all_verified": false
+      },
+      "listener_closed": true,
+      "placement_and_cache_lines": [
+        "HybridPrefixCache initialized: 4 slots x 73.0 MiB = 291.8 MiB pinned RAM",
+        "[engine] embed_tokens (0.95 GiB) -> zero-copy UVA mmap pinned RAM (0 commit, saves VRAM!)",
+        "[engine] Loaded DFlash2 drafter (159.0 MiB VRAM + 0-VRAM UVA codebooks)",
+        "[engine] Loaded PLE IQ4_NL table (10.73 GiB) via zero-copy UVA mmap in 0.00s",
+        "[engine] Experts resident: 10240/10240 (100.0% VRAM = 16.25 GiB, UVA RAM = 0.00 GiB, profile=round-robin) loaded in 17.06s",
+        "[engine] Ready! max_seq=64000 (INT8 KV, QSA-Top2048 INT8-TC) | VRAM used: 21.89 / 24.00 GiB (2.11 GiB free)"
+      ],
+      "gpu_sample_ranges": {
+        "memory.free": {
+          "min": 1643,
+          "max": 20291
+        },
+        "memory.used": {
+          "min": 4035,
+          "max": 22683
+        },
+        "utilization.gpu": {
+          "min": 0,
+          "max": 32
+        },
+        "temperature.gpu": {
+          "min": 44.34,
+          "max": 45.28
+        },
+        "power.draw": {
+          "min": 126.6,
+          "max": 144.45
+        },
+        "clocks.sm": {
+          "min": 1800,
+          "max": 1965
+        },
+        "clocks.mem": {
+          "min": 9701,
+          "max": 9701
+        }
+      },
+      "gpu_after": {
+        "memory.free": 22908,
+        "memory.used": 1418,
+        "utilization.gpu": 0,
+        "temperature.gpu": 44.44,
+        "power.draw": 127.02,
+        "clocks.sm": 1800,
+        "clocks.mem": 9951
+      },
+      "finished_utc": "2026-12-20T01:47:11.948958+00:00",
+      "original_status": "reasoning_unverified",
+      "infrastructure_error": "Native gateway startup: windows_breakaway_unavailable (WinError 5: Access is denied) despite generic detached child preflight success",
+      "quality_score": null
+    }
+  ],
+  "skipped_repeats": [],
+  "finished_utc": "2026-12-20T01:47:11.951033+00:00",
+  "scope_note": "Third admission via a temporary normal interactive-user Task Scheduler launch. Harmless detached child preflight passed, exact pinned engine loaded and listener became ready. Native Hermes gateway CreateProcess still refused: windows_breakaway_unavailable (WinError 5) before any provider request. No model quality or throughput measurement; task removed; no production changes.",
+  "benchmark_runner_sha256": "bfdd4827ab4b560f5c5618c15953e45b498e470885410d053f86e0e561a32d10"
+}

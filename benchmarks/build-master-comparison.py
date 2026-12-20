@@ -424,7 +424,7 @@ def splash_release_rows(host, cohort, method):
         )
 
 
-def splash_release_context_rows(filename, method, cohorts):
+def splash_release_context_rows(filename, method, cohorts, windows=SPLASH_WINDOWS):
     if not (ROOT / "results" / filename).is_file():
         return
     report = result_file(filename)
@@ -435,7 +435,7 @@ def splash_release_context_rows(filename, method, cohorts):
     for version, arm in report["arms"].items():
         for phase, (cohort, _, _) in zip(("cold", "warm"), cohorts):
             results = {}
-            for window, tier in SPLASH_WINDOWS.items():
+            for window, tier in windows.items():
                 entry = arm["ledger"].get(str(window), {})
                 sample = entry.get(phase)
                 if sample is None:
@@ -1390,6 +1390,74 @@ def architecture_sweep_rows():
     return rows, cohorts
 
 
+def dec19_release_and_alias_rows():
+    rows, cohorts = [], []
+    splash = "inference-watch/mac-a-splash-182-vs-190-64k-expert16.json"
+    splash_anchor = "splash-190-versus-182-on-mac-a"
+    if (ROOT / "results" / splash).is_file():
+        configs = tuple((v, QWEN, f"Splash {v} · Inco DFlash 2 · INT8 KV · 16 GiB experts")
+                        for v in ("1.8.2", "1.9.0"))
+        direct = ("splash-190-expert16-direct", "Splash 1.9.0 versus 1.8.2 on Mac A at 64K",
+                  "Same Qwen4 weights and draft, INT8 KV, one 65,536-token slot and 16 GiB experts. Three fresh shared-code requests per tier, 128 output tokens, reasoning Off. Separate recall check; native acceptance measured separately.")
+        ledger = (
+            ("splash-190-expert16-ledger-cold", "Splash 1.9.0 versus 1.8.2 ledger, cold",
+             "One fresh 16K and 64K ledger request per runtime at a 65,536-token cap, zero cache reuse and 192 output tokens. Exact recall is recorded in the result."),
+            ("splash-190-expert16-ledger-warm", "Splash 1.9.0 versus 1.8.2 ledger, warm",
+             "One edited follow-up per runtime and tier, same cached input counts and 192 output tokens. Exact recall is recorded in the result."),
+        )
+        cohorts.extend((direct, *ledger))
+        rows.extend(watch_stack_rows(splash, "Mac A", direct[0], splash_anchor, configs))
+        rows.extend(splash_release_context_rows(splash, f"docs/inference-watch.md#{splash_anchor}",
+                                               ledger, windows={16384: "16k", 65536: "64k"}))
+        native = ("splash-190-expert16-native-fresh", "Splash 1.9.0 versus 1.8.2 fresh native Hermes",
+                  "One fresh native dependency-stages run per runtime, on separate reloads at the same 65,536-token cap and 16 GiB expert budget. Requested Low. Independent coding tests and delegation passed. Engine decode is weighted by generated tokens; native execution time and reasoning token counts also differ.")
+        report = result_file(splash)
+        for version, model, config in configs:
+            result = report["arms"][version].get("native_fresh")
+            if not result:
+                continue
+            if native not in cohorts:
+                cohorts.append(native)
+            trial = result["trial"]
+            measurement = cell(result["engine_decode_tok_s"], "Varied multi-turn input", 1,
+                               note=f"Independent acceptance {trial['independent_acceptance']}; delegation {trial['delegation_verified']}; singleton fresh native run.")
+            rows.append(comparison_row(native[0] + "-" + version.replace(".", "-"), model,
+                                       config + " · Hermes Low", "Mac A", native[0], {"variable": measurement},
+                                       splash, f"docs/inference-watch.md#{splash_anchor}"))
+    alias_cohort = ("qwen4-fast-64000-medium-high-alias", "qwen4_fast Medium → High native alias",
+                    "Single 64,000-token native dependency-stages observation per admitted Windows 3090 host. Requested Medium maps to High in the bridge. Acceptances and weighted engine decode are recorded. Historical Low used an earlier Hermes revision and remains in its original cohort.")
+    for host in ("a", "b"):
+        filename = f"fleet/baselines/windows-{host}-qwen4-fast-v041-exact64000-medium.json"
+        if not (ROOT / "results" / filename).is_file():
+            continue
+        report = result_file(filename)
+        trials = report["trials"]
+        valid = [trial for trial in trials if trial.get("provider_decode_tok_s") is not None]
+        count = sum(trial.get("passed", False) for trial in trials)
+        results = {"variable": cell(median(t["provider_decode_tok_s"] for t in valid) if valid else None,
+                                    "Varied multi-turn input", len(valid),
+                                    note=f"{count}/{len(trials)} native accepted. Requested Medium, resolved High alias; singleton observation.")}
+        model = ("Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS", "qwen4-fast-ud-iq4xs")
+        rows.append(comparison_row(alias_cohort[0] + "-" + host, model,
+                                   "qwen4_fast v0.4.1 · hybrid · INT8 KV · Medium → High", report["host"],
+                                   alias_cohort[0], results, filename,
+                                   "docs/architecture-sweep.md#qwen4_fast-native-medium-alias-at-64000-context"))
+    blocked = "architecture-sweep/windows-b-qwen4-fast-medium-task-blocked.json"
+    if (ROOT / "results" / blocked).is_file() and not any(row["id"] == alias_cohort[0] + "-b" for row in rows):
+        report = result_file(blocked)
+        trial = report["trials"][0]
+        if trial.get("status") == "infrastructure_blocked" and not trial.get("native_provider_requests"):
+            model = ("Qwen4-35B-A3B · qwen4_fast packed UD-IQ4_XS", "qwen4-fast-ud-iq4xs")
+            results = {"variable": cell(None, "Unmeasured", 0, note="Three native launch attempts were infrastructure-blocked before any provider request. No decode or quality measurement.")}
+            rows.append(comparison_row(alias_cohort[0] + "-b-blocked", model,
+                                       "qwen4_fast v0.4.1 · hybrid · Medium requested", report["host"],
+                                       alias_cohort[0], results, blocked,
+                                       "docs/architecture-sweep.md#qwen4_fast-native-medium-alias-at-64000-context"))
+    if any(row["cohort"] == alias_cohort[0] for row in rows):
+        cohorts.append(alias_cohort)
+    return rows, cohorts
+
+
 def build():
     architecture_rows, architecture_cohorts = architecture_sweep_rows()
     repository = list(repository_rows())
@@ -1525,6 +1593,9 @@ def build():
         *((MAC_STRATA_Q4_LITE_COHORT,) if mac_strata_q4_lite else ()),
         *architecture_cohorts, *COHORTS,
     )
+    evening_rows, evening_cohorts = dec19_release_and_alias_rows()
+    rows.extend(evening_rows)
+    cohorts = (*cohorts, *evening_cohorts)
     used_tiers = {tier for row in rows for tier in row["results"]}
     return {
         "intro": INTRO,

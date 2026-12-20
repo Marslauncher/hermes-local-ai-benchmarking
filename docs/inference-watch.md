@@ -769,3 +769,44 @@ The first native Hermes v1.0.6 Off fixture used the same slot and returned the i
 A retry used a shorter working directory and asked Hermes to pass relative paths. Six requests completed at 8.78–10.58 engine tok/s, generating 907 tokens in a 312.328-second native run. Delegation, file search and two reads succeeded. The last request returned a malformed `write_file` call as text and the fixture remained unchanged. A model-free replay against the pinned parser reproduced both native failures. A well-formed synthetic `write_file` control produced one structured call. The Mac route passes basic typed tools and delegation. Full coding and final-answer acceptance remain open. [Parser replay harness](../benchmarks/macseek/replay-dsml.cpp) · [Pinned reply parser](https://github.com/arnavprabhu/MacSeek/blob/cde88d1a8973508be66320bd978d09b2518edcd0/src/tok/chat.cpp#L528) · [Replay outcomes and timing](../results/inference-watch/2026-12-17-mac-a-macseek-deepseek-1214.json)
 
 The December 18 UTC read-write follow-up stopped during model admission. All seven logical file sizes still matched the verified manifest. macOS had evicted the fifth shard's physical data, leaving a 37,282,531,776-byte logical cloud placeholder with zero allocated blocks. The process sample showed a blocked GGUF reader `pread`. Available internal SSD space was below the missing shard size. The isolated engine exited and regular service health was verified, with normal pressure and unchanged swap. Future retries now check physical residency as well as logical length and verify the restored shard digest. [Admission evidence](../results/inference-watch/2026-12-18-mac-a-macseek-cloud-admission.json)
+
+## Splash 1.9.0 versus 1.8.2 on Mac A
+
+The December 19 evening standalone trial (December 20 UTC) used fresh, sequential Splash 1.8.2 and 1.9.0 servers on the same M5 Pro with 48 GiB unified memory. Both retained stock Qwen4-35B-A3B Unsloth UD-Q4_K_XL GGUF, Inco DFlash 2, INT8 KV, a 65,536-token slot, 16 GiB routed-expert budget, and a 4 GiB disk-cache allowance. The release pins are `dc47951c3e2b778f3acae00dfd598eaa1be59c1b` and `5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd`. The model, draft, fixture and orchestration digests are recorded in the receipt. [Splash 1.9.0 release](https://github.com/incoai/splash/releases/tag/1.9.0) · [Pinned model manifest](../benchmarks/model-manifest.json) · [Per-request and workflow evidence](../results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json)
+
+### Matched shared-code decode and first-token latency
+
+Each release ran three fresh requests per tier with reasoning Off and 128 generated tokens. All 18 requests reported zero cached input tokens and reliable decode samples. Both separate identifier recall checks passed. The prompt lengths vary slightly with the fresh request labels. [Shared fixture driver](../scripts/mac-ai-bench.py) · [Per-request and workflow evidence](../results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json) · [Sortable direct comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-190-expert16-direct)
+
+| Workload | Median input, 1.8.2 / 1.9.0 (tokens) | Repeats per release | 1.8.2 decode (tok/s) | 1.9.0 decode (tok/s) | Decode change (%) | 1.8.2 first token (s) | 1.9.0 first token (s) | First-token change (%) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Short | 430 / 428 | 3 | 181.35 | 192.96 | +6.40% | 0.504 | 0.298 | -40.87% |
+| Medium | 2,824 / 2,824 | 3 | 232.51 | 229.57 | -1.26% | 1.157 | 0.865 | -25.24% |
+| Long | 9,752 / 9,752 | 3 | 230.10 | 211.97 | -7.88% | 3.934 | 2.917 | -25.85% |
+
+The fresh matched control yields a 25–41% reduction in first-token latency, alongside mixed decode results. Earlier same-host stock shared-code tests at the 524,288-token serving cap recorded tierwise best first-token times of 0.208, 0.984 and 3.435 seconds across the earlier 1.8.0 and 1.8.1 releases and primary throughput sweep. The earlier configuration had a different context and residency budget. The current short result is slower than that historical observation, while medium and long are faster. [Earlier matched releases](#splash-181-versus-180-on-mac-a) · [Historical primary sweep](../results/long-context/primary-throughput.json)
+
+### 16K and 64K ledger recall and prefix reuse
+
+Each ledger size has one cold request and one edited warm follow-up per release, with the same actual input counts, cache state and 192 generated tokens. All eight responses recalled all three exact identifiers. The 65,536-token slot remained constant for both input tiers. [Ledger fixture functions](../benchmarks/long-context/splash-context-bench.py) · [Per-request and workflow evidence](../results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json) · [Sortable cold ledger](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-190-expert16-ledger-cold) · [Sortable warm ledger](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-190-expert16-ledger-warm)
+
+| Input tier | Cache state | Actual input (tokens) | Cached input (tokens) | 1.8.2 decode (tok/s) | 1.9.0 decode (tok/s) | 1.8.2 first token (s) | 1.9.0 first token (s) | Exact recall, 1.8.2 / 1.9.0 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 16K | Cold | 15,553 | 0 | 119.79 | 126.27 | 6.506 | 4.980 | 3/3 / 3/3 |
+| 16K | Warm | 15,552 | 15,520 | 118.34 | 123.92 | 0.066 | 0.071 | 3/3 / 3/3 |
+| 64K | Cold | 62,252 | 0 | 106.68 | 110.87 | 27.715 | 20.482 | 3/3 / 3/3 |
+| 64K | Warm | 62,251 | 62,240 | 117.67 | 118.86 | 0.071 | 0.072 | 3/3 / 3/3 |
+
+The 1.9.0 cold ledger first-token time fell by 23.46% at 16K and 26.10% at 64K. Warm first-token times were already below 0.1 s and changed by only 1–5 ms. Each decode observation is a single request.
+
+### Fresh native Hermes dependency-stages recovery
+
+Both original arms completed the typed API round trip and ledger before a sustained memory warning stopped the native continuation. Those guards emitted no native quality scores. Each runtime then reloaded independently with the same stock target, draft, 65,536-token cap, 16 GiB expert budget and stable Hermes revision `364f6582025d4c9c85690e1030924699f175b02d`. A fresh native dependency-stages task requested Low reasoning on each arm. Both passed the structured tool round trip, independent code acceptance, visible tests, and actual parent/child delegation with the child receipt preserved. The production 524,288-token service recovered after every arm. [Fixture and native runner](../benchmarks/swift/bench-swift-hermes.py) · [Per-request and workflow evidence](../results/inference-watch/mac-a-splash-182-vs-190-64k-expert16.json) · [Sortable native comparison](https://marslauncher.github.io/mac-hermes-local-ai/#master-comparison/splash-190-expert16-native-fresh)
+
+| Runtime | Native acceptance | Verified delegation | Wall time (s) | Engine decode (tok/s) | End-to-end (tok/s) | Generated (tokens) | Hermes reasoning (tokens) | API calls |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Splash 1.8.2 | 1/1 | 1/1 | 47.620 | 136.803 | 92.776 | 4,418 | 1,802 | 12 |
+| Splash 1.9.0 | 1/1 | 1/1 | 37.693 | 144.884 | 91.741 | 3,458 | 1,069 | 11 |
+
+The fresh 1.9.0 workflow finished 20.85% sooner and engine decode increased approximately 5.9%. It generated fewer tokens and used one fewer model request; whole-task end-to-end output rate was slightly lower. Reasoning counts are persisted Hermes usage. Both fresh observations passed, but one trial per release is insufficient to establish a repeatable native speed improvement or change the production default. The three-repeat direct prefill latency improvement is real under this configuration. The original 512K production service and benchmark selection stay in place.
+

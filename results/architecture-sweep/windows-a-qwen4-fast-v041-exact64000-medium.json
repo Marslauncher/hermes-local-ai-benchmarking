@@ -1,0 +1,531 @@
+{
+  "host": "Windows 3090 A",
+  "context_tokens": 64000,
+  "kv": "INT8",
+  "prefix_cache_slots_requested": 4,
+  "thinking_budget_tokens": 0,
+  "native_reasoning_requested": "medium",
+  "native_reasoning_effective": "high (bridge alias)",
+  "track": "ud_iq4_xs",
+  "model_revision": "19470ce0e2f23c891123b288879d9396980a437e",
+  "target": {
+    "bytes": 20583333184,
+    "sha256": "a2d33a36cbafb7a7fc976e791622df6212c0ec713a7e38b07f48347726998633"
+  },
+  "artifacts": {
+    "draft": {
+      "bytes": 421546496,
+      "sha256": "315ed661c82d1be9ca05885bb631689ac075f2e732137939a26d355168d4d208"
+    },
+    "ple": {
+      "bytes": 11520258240,
+      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    },
+    "tokenizer.json": {
+      "bytes": 13305274,
+      "sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e"
+    },
+    "chat_template.jinja": {
+      "bytes": 11897,
+      "git_blob_oid": "b197b4ac286fe3d94b5958305738eb4467f7fd0c"
+    }
+  },
+  "runtime_release": "v0.4.1",
+  "runtime_revision": "647a9a616fe119fe7f925e8bbd88ac7c405d5cf4",
+  "package_sha256": "99dc25233c8be89e76c4ef36c85222dbc19ff6e371ebca1ef83a9b2b172e4937",
+  "exe_sha256": "f36181f77a782c1fddacaa177723b43a243e850269f8c0105814cf14f3b63d98",
+  "bridge_sha256": "de92cf9c2ef988b1737b78c0f0f2849824665932bf694d901c73e2ab0ae7a3fc",
+  "metadata_wrapper_sha256": "28c20c4428aed765e0a4c3c860729eeb123a3e47826f769b21c1780a8283292a",
+  "comparison_scope": "Native only, exact 64000 context, Medium requested and High effective per pinned alias. Same immutable fixture/deadline and sampler. No explicit server thinking cap. Metadata wrapper checks only fixed rendered effort marker and changes no generation semantics.",
+  "native_runner_sha256": "7b1e0c660cf308b02f53096e7f23ec50e5b988e6558d4ad99c057e42567c1d72",
+  "native_fixture_sha256": "598615a9b45a400f4a5ad24cc5c403f73bcc78d123b840b34bf11bfd87568ddf",
+  "shared_fixture_sha256": "995c5f3df70f2fde6173d206cbda938d7bcf0512f465628ed55cfb5f326dbd83",
+  "ledger_fixture_sha256": "8865a718292a35f73e8a1574c45cf3d80499a40626d6eaea9a34d96d25cc4167",
+  "hermes_revision": "2819be45678626c000b584c6755068c55085e5bd",
+  "python_version": "3.11.9",
+  "tokenizers_version": "0.22.2",
+  "jinja2_version": "3.1.6",
+  "started_utc": "2026-12-20T01:36:58.532013+00:00",
+  "trials": [
+    {
+      "mode": "hybrid",
+      "repeat": 1,
+      "status": "complete",
+      "started_utc": "2026-12-20T01:36:58.532013+00:00",
+      "gpu_before": {
+        "memory.free": 23612,
+        "memory.used": 711,
+        "utilization.gpu": 0,
+        "temperature.gpu": 22,
+        "power.draw": 25.87,
+        "clocks.sm": 210,
+        "clocks.mem": 405
+      },
+      "free_ram_mib_before": 42989,
+      "flags": {
+        "engine": [
+          "--model",
+          "<pinned target>",
+          "--ple-gguf",
+          "<pinned host PLE>",
+          "--dflash",
+          "<pinned draft>",
+          "--max-seq",
+          "64000",
+          "--kv",
+          "int8",
+          "--prefix-cache-slots",
+          "4",
+          "--ple-io",
+          "ram",
+          "--vram-reserve-mb",
+          "768",
+          "--serve-stdin"
+        ],
+        "bridge": [
+          "--host",
+          "127.0.0.1",
+          "--track",
+          "ud_iq4_xs",
+          "--max-seq",
+          "64000",
+          "--kv",
+          "int8",
+          "--mode",
+          "hybrid",
+          "--reasoning-effort",
+          "high",
+          "--thinking-budget",
+          "0",
+          "--max-tokens",
+          "64000",
+          "--allow-sampling"
+        ]
+      },
+      "startup_s": 31.593,
+      "telemetry": {
+        "status": "ok",
+        "track": "ud_iq4_xs",
+        "max_seq": 64000,
+        "mode": "hybrid",
+        "sampling_enabled": true,
+        "default_reasoning_effort": "high",
+        "default_temp": 1,
+        "default_top_k": 20,
+        "default_top_p": 0.95,
+        "vram_used_mb": 22010,
+        "vram_total_mb": 24576,
+        "last_finish_reason": ""
+      },
+      "gpu_loaded": {
+        "memory.free": 2313,
+        "memory.used": 22010,
+        "utilization.gpu": 0,
+        "temperature.gpu": 28,
+        "power.draw": 124.4,
+        "clocks.sm": 1800,
+        "clocks.mem": 9701
+      },
+      "free_ram_mib_loaded": 32676,
+      "placement": [
+        "HybridPrefixCache initialized: 4 slots x 73.0 MiB = 291.8 MiB pinned RAM",
+        "[engine] embed_tokens (0.95 GiB) -> zero-copy UVA mmap pinned RAM (0 commit, saves VRAM!)",
+        "[engine] Loaded DFlash2 drafter (159.0 MiB VRAM + 0-VRAM UVA codebooks)",
+        "[engine] Loaded PLE IQ4_NL table (10.73 GiB) via zero-copy UVA mmap in 0.00s",
+        "[engine] Experts resident: 10240/10240 (100.0% VRAM = 16.25 GiB, UVA RAM = 0.00 GiB, profile=round-robin) loaded in 22.26s",
+        "[engine] Ready! max_seq=64000 (INT8 KV, QSA-Top2048 INT8-TC) | VRAM used: 21.90 / 24.00 GiB (2.10 GiB free)"
+      ],
+      "native": {
+        "wall_s": 46.047,
+        "cli_exit_code": 0,
+        "final_event_exit_code": 0,
+        "tool_calls": {
+          "read_file": 2,
+          "delegate_task": 1,
+          "write_file": 2,
+          "terminal": 3
+        },
+        "fixture_preserved": true,
+        "code_changed": true,
+        "delegation_verified": true,
+        "visible_tests": true,
+        "independent_acceptance": true,
+        "passed": true,
+        "visible_final_answer": true,
+        "reasoning_requested": "medium",
+        "reasoning_effective": "high",
+        "deadline_seconds": 180,
+        "fixture": "dependency-stages",
+        "tool_result_count": 8,
+        "tool_errors": 1,
+        "usage": {
+          "input_tokens": 79958,
+          "output_tokens": 5413,
+          "reasoning_tokens": 0,
+          "api_call_count": 9
+        },
+        "end_to_end_tok_s": 117.55380372228376
+      },
+      "native_provider_requests": [
+        {
+          "prompt_tokens": 5777,
+          "output_tokens": 1484,
+          "prefill_tok_s": 4674,
+          "decode_tok_s": 361.6,
+          "spec_avg_accept": 3.6,
+          "finish_reason": "tool_calls"
+        },
+        {
+          "prompt_tokens": 5342,
+          "output_tokens": 124,
+          "prefill_tok_s": 4599,
+          "decode_tok_s": 435.4,
+          "spec_avg_accept": 4.81,
+          "finish_reason": "tool_calls"
+        },
+        {
+          "prompt_tokens": 5533,
+          "output_tokens": 88,
+          "prefill_tok_s": 5332,
+          "decode_tok_s": 439.1,
+          "spec_avg_accept": 4.24,
+          "finish_reason": "stop"
+        },
+        {
+          "prompt_tokens": 8148,
+          "output_tokens": 1803,
+          "prefill_tok_s": 5990,
+          "decode_tok_s": 347.7,
+          "spec_avg_accept": 3.31,
+          "finish_reason": "tool_calls"
+        },
+        {
+          "prompt_tokens": 10134,
+          "output_tokens": 106,
+          "prefill_tok_s": 5298,
+          "decode_tok_s": 500.4,
+          "spec_avg_accept": 6.18,
+          "finish_reason": "tool_calls"
+        },
+        {
+          "prompt_tokens": 10308,
+          "output_tokens": 551,
+          "prefill_tok_s": 4773,
+          "decode_tok_s": 390.4,
+          "spec_avg_accept": 3.78,
+          "finish_reason": "tool_calls"
+        },
+        {
+          "prompt_tokens": 10953,
+          "output_tokens": 603,
+          "prefill_tok_s": 4397,
+          "decode_tok_s": 515,
+          "spec_avg_accept": 5.68,
+          "finish_reason": "tool_calls"
+        },
+        {
+          "prompt_tokens": 11752,
+          "output_tokens": 227,
+          "prefill_tok_s": 5318,
+          "decode_tok_s": 458.9,
+          "spec_avg_accept": 5.7,
+          "finish_reason": "tool_calls"
+        },
+        {
+          "prompt_tokens": 12011,
+          "output_tokens": 427,
+          "prefill_tok_s": 5593,
+          "decode_tok_s": 344,
+          "spec_avg_accept": 3.33,
+          "finish_reason": "stop"
+        }
+      ],
+      "native_weighted_decode_tok_s": 378.407,
+      "native_prefix_cache": [
+        "[prefix-cache] reused=0 prefilled=5777",
+        "[prefix-cache] reused=0 prefilled=5342",
+        "[prefix-cache] reused=4096 prefilled=1437",
+        "[prefix-cache] reused=0 prefilled=8148",
+        "[prefix-cache] reused=6144 prefilled=3990",
+        "[prefix-cache] reused=8192 prefilled=2116",
+        "[prefix-cache] reused=10240 prefilled=713",
+        "[prefix-cache] reused=10240 prefilled=1512",
+        "[prefix-cache] reused=10240 prefilled=1771"
+      ],
+      "native_request_metadata": [
+        {
+          "rendered_reasoning_effort": "high",
+          "request_max_tokens": null,
+          "default_max_tokens": 64000,
+          "actual_context_tokens": 64000,
+          "actual_prompt_tokens": 5777,
+          "clamped_output_token_cap": 58207,
+          "request_reasoning_effort": "medium",
+          "default_reasoning_effort": "high",
+          "request_enable_thinking": null,
+          "starts_in_reasoning": true,
+          "request_thinking_budget": null,
+          "effective_thinking_budget": null,
+          "request_temperature": null,
+          "request_top_p": null,
+          "request_top_k": null,
+          "request_min_p": null,
+          "effective_temperature": 1,
+          "effective_top_p": 0.95,
+          "effective_top_k": 20,
+          "effective_seed": null
+        },
+        {
+          "rendered_reasoning_effort": "high",
+          "request_max_tokens": null,
+          "default_max_tokens": 64000,
+          "actual_context_tokens": 64000,
+          "actual_prompt_tokens": 5342,
+          "clamped_output_token_cap": 58642,
+          "request_reasoning_effort": "medium",
+          "default_reasoning_effort": "high",
+          "request_enable_thinking": null,
+          "starts_in_reasoning": true,
+          "request_thinking_budget": null,
+          "effective_thinking_budget": null,
+          "request_temperature": null,
+          "request_top_p": null,
+          "request_top_k": null,
+          "request_min_p": null,
+          "effective_temperature": 1,
+          "effective_top_p": 0.95,
+          "effective_top_k": 20,
+          "effective_seed": null
+        },
+        {
+          "rendered_reasoning_effort": "high",
+          "request_max_tokens": null,
+          "default_max_tokens": 64000,
+          "actual_context_tokens": 64000,
+          "actual_prompt_tokens": 5533,
+          "clamped_output_token_cap": 58451,
+          "request_reasoning_effort": "medium",
+          "default_reasoning_effort": "high",
+          "request_enable_thinking": null,
+          "starts_in_reasoning": true,
+          "request_thinking_budget": null,
+          "effective_thinking_budget": null,
+          "request_temperature": null,
+          "request_top_p": null,
+          "request_top_k": null,
+          "request_min_p": null,
+          "effective_temperature": 1,
+          "effective_top_p": 0.95,
+          "effective_top_k": 20,
+          "effective_seed": null
+        },
+        {
+          "rendered_reasoning_effort": "high",
+          "request_max_tokens": null,
+          "default_max_tokens": 64000,
+          "actual_context_tokens": 64000,
+          "actual_prompt_tokens": 8148,
+          "clamped_output_token_cap": 55836,
+          "request_reasoning_effort": "medium",
+          "default_reasoning_effort": "high",
+          "request_enable_thinking": null,
+          "starts_in_reasoning": true,
+          "request_thinking_budget": null,
+          "effective_thinking_budget": null,
+          "request_temperature": null,
+          "request_top_p": null,
+          "request_top_k": null,
+          "request_min_p": null,
+          "effective_temperature": 1,
+          "effective_top_p": 0.95,
+          "effective_top_k": 20,
+          "effective_seed": null
+        },
+        {
+          "rendered_reasoning_effort": "high",
+          "request_max_tokens": null,
+          "default_max_tokens": 64000,
+          "actual_context_tokens": 64000,
+          "actual_prompt_tokens": 10134,
+          "clamped_output_token_cap": 53850,
+          "request_reasoning_effort": "medium",
+          "default_reasoning_effort": "high",
+          "request_enable_thinking": null,
+          "starts_in_reasoning": true,
+          "request_thinking_budget": null,
+          "effective_thinking_budget": null,
+          "request_temperature": null,
+          "request_top_p": null,
+          "request_top_k": null,
+          "request_min_p": null,
+          "effective_temperature": 1,
+          "effective_top_p": 0.95,
+          "effective_top_k": 20,
+          "effective_seed": null
+        },
+        {
+          "rendered_reasoning_effort": "high",
+          "request_max_tokens": null,
+          "default_max_tokens": 64000,
+          "actual_context_tokens": 64000,
+          "actual_prompt_tokens": 10308,
+          "clamped_output_token_cap": 53676,
+          "request_reasoning_effort": "medium",
+          "default_reasoning_effort": "high",
+          "request_enable_thinking": null,
+          "starts_in_reasoning": true,
+          "request_thinking_budget": null,
+          "effective_thinking_budget": null,
+          "request_temperature": null,
+          "request_top_p": null,
+          "request_top_k": null,
+          "request_min_p": null,
+          "effective_temperature": 1,
+          "effective_top_p": 0.95,
+          "effective_top_k": 20,
+          "effective_seed": null
+        },
+        {
+          "rendered_reasoning_effort": "high",
+          "request_max_tokens": null,
+          "default_max_tokens": 64000,
+          "actual_context_tokens": 64000,
+          "actual_prompt_tokens": 10953,
+          "clamped_output_token_cap": 53031,
+          "request_reasoning_effort": "medium",
+          "default_reasoning_effort": "high",
+          "request_enable_thinking": null,
+          "starts_in_reasoning": true,
+          "request_thinking_budget": null,
+          "effective_thinking_budget": null,
+          "request_temperature": null,
+          "request_top_p": null,
+          "request_top_k": null,
+          "request_min_p": null,
+          "effective_temperature": 1,
+          "effective_top_p": 0.95,
+          "effective_top_k": 20,
+          "effective_seed": null
+        },
+        {
+          "rendered_reasoning_effort": "high",
+          "request_max_tokens": null,
+          "default_max_tokens": 64000,
+          "actual_context_tokens": 64000,
+          "actual_prompt_tokens": 11752,
+          "clamped_output_token_cap": 52232,
+          "request_reasoning_effort": "medium",
+          "default_reasoning_effort": "high",
+          "request_enable_thinking": null,
+          "starts_in_reasoning": true,
+          "request_thinking_budget": null,
+          "effective_thinking_budget": null,
+          "request_temperature": null,
+          "request_top_p": null,
+          "request_top_k": null,
+          "request_min_p": null,
+          "effective_temperature": 1,
+          "effective_top_p": 0.95,
+          "effective_top_k": 20,
+          "effective_seed": null
+        },
+        {
+          "rendered_reasoning_effort": "high",
+          "request_max_tokens": null,
+          "default_max_tokens": 64000,
+          "actual_context_tokens": 64000,
+          "actual_prompt_tokens": 12011,
+          "clamped_output_token_cap": 51973,
+          "request_reasoning_effort": "medium",
+          "default_reasoning_effort": "high",
+          "request_enable_thinking": null,
+          "starts_in_reasoning": true,
+          "request_thinking_budget": null,
+          "effective_thinking_budget": null,
+          "request_temperature": null,
+          "request_top_p": null,
+          "request_top_k": null,
+          "request_min_p": null,
+          "effective_temperature": 1,
+          "effective_top_p": 0.95,
+          "effective_top_k": 20,
+          "effective_seed": null
+        }
+      ],
+      "reasoning_template_proof": {
+        "expected": "high",
+        "observed_requests": 9,
+        "verified_requests": 9,
+        "wire_efforts": [
+          "medium"
+        ],
+        "all_verified": true
+      },
+      "listener_closed": true,
+      "placement_and_cache_lines": [
+        "HybridPrefixCache initialized: 4 slots x 73.0 MiB = 291.8 MiB pinned RAM",
+        "[engine] embed_tokens (0.95 GiB) -> zero-copy UVA mmap pinned RAM (0 commit, saves VRAM!)",
+        "[engine] Loaded DFlash2 drafter (159.0 MiB VRAM + 0-VRAM UVA codebooks)",
+        "[engine] Loaded PLE IQ4_NL table (10.73 GiB) via zero-copy UVA mmap in 0.00s",
+        "[engine] Experts resident: 10240/10240 (100.0% VRAM = 16.25 GiB, UVA RAM = 0.00 GiB, profile=round-robin) loaded in 22.26s",
+        "[engine] Ready! max_seq=64000 (INT8 KV, QSA-Top2048 INT8-TC) | VRAM used: 21.90 / 24.00 GiB (2.10 GiB free)",
+        "[prefix-cache] reused=0 prefilled=5777",
+        "[prefix-cache] reused=0 prefilled=5342",
+        "[prefix-cache] reused=4096 prefilled=1437",
+        "[prefix-cache] reused=0 prefilled=8148",
+        "[prefix-cache] reused=6144 prefilled=3990",
+        "[prefix-cache] reused=8192 prefilled=2116",
+        "[prefix-cache] reused=10240 prefilled=713",
+        "[prefix-cache] reused=10240 prefilled=1512",
+        "[prefix-cache] reused=10240 prefilled=1771"
+      ],
+      "gpu_sample_ranges": {
+        "memory.free": {
+          "min": 2313,
+          "max": 20995
+        },
+        "memory.used": {
+          "min": 3328,
+          "max": 22010
+        },
+        "utilization.gpu": {
+          "min": 0,
+          "max": 100
+        },
+        "temperature.gpu": {
+          "min": 23,
+          "max": 42
+        },
+        "power.draw": {
+          "min": 26.16,
+          "max": 346.65
+        },
+        "clocks.sm": {
+          "min": 210,
+          "max": 1995
+        },
+        "clocks.mem": {
+          "min": 405,
+          "max": 9701
+        }
+      },
+      "gpu_after": {
+        "memory.free": 23612,
+        "memory.used": 711,
+        "utilization.gpu": 0,
+        "temperature.gpu": 34,
+        "power.draw": 134.14,
+        "clocks.sm": 1995,
+        "clocks.mem": 9951
+      },
+      "finished_utc": "2026-12-20T01:38:19.361644+00:00"
+    }
+  ],
+  "skipped_repeats": [],
+  "finished_utc": "2026-12-20T01:38:19.370737+00:00",
+  "native_launcher": {
+    "mode": "production installed native Hermes executable in isolated benchmark home"
+  },
+  "benchmark_runner_sha256": "a706c1c142368f89eb7e5082052b11382e806aab47821f11ab8b74369f944640",
+  "scope_note": "Single new Medium-requested High-effective native dependency-stage arm, same 64,000-token fixture and 180s deadline; compare with historical Low arm with distinct Hermes source revisions. Process-only reasoning count not provider telemetry."
+}

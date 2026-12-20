@@ -1,0 +1,22 @@
+def plan_batches(dependencies):
+    # Collect all nodes: keys plus any prerequisite-only tasks.
+    nodes = set(dependencies)
+    for prerequisites in dependencies.values():
+        nodes.update(prerequisites)
+
+    # Remaining prerequisites per task; sets absorb duplicate prerequisites.
+    # Built fresh from the input so the mapping is never mutated.
+    remaining = {task: set(dependencies.get(task, ())) for task in nodes}
+
+    batches = []
+    while remaining:
+        ready = sorted(task for task, pending in remaining.items() if not pending)
+        if not ready:
+            raise ValueError('dependency cycle detected')
+        batches.append(ready)
+        for task in ready:
+            del remaining[task]
+        for pending in remaining.values():
+            pending.difference_update(ready)
+
+    return batches

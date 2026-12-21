@@ -1,0 +1,419 @@
+{
+  "schema_version": 1,
+  "cycle": "2026-12-21-runtime-first",
+  "source_checked_at": "2026-12-21T13:23:28Z",
+  "source_summary": {
+    "Baseline": 23,
+    "Current": 208,
+    "Updated": 27,
+    "Check failed": 3
+  },
+  "models": [
+    {
+      "source": "scoltzero/Qwen4-35B-A3B-DFlash2-v2",
+      "url": "https://huggingface.co/scoltzero/Qwen4-35B-A3B-DFlash2-v2",
+      "revision": "442fe8f9fa198bbf45f0191f309c3f4d2019b592",
+      "priority": 1,
+      "hosts": "Both RTX 3090s; M5 Pro if draft format supported",
+      "artifact": "BF16 draft, model.safetensors",
+      "bytes": 790326337,
+      "sha256": "d1888cc10e72f61d7fbba43e3186a0a2f4cc6d069d6a01d609fab34351845c9f",
+      "status": "Windows queue started; v2 phase follows the control",
+      "evidence": "Training card and a public single-3090 benchmark claim of 538.9 tok/s on R1 and 468.7 tok/s on C1 at a configured 262K. Different input and settings require a matched repeat.",
+      "next_test": "Replace only the DFlash2 draft on the same target, runtime, sampler, and context; record acceptance and grade."
+    },
+    {
+      "source": "0xref/Qwen4-35B-A3B-FiskQ-GGUF",
+      "url": "https://huggingface.co/0xref/Qwen4-35B-A3B-FiskQ-GGUF",
+      "revision": "1b6906b0e75b260e1fd425e82d7bf4c7c51d2ea5",
+      "priority": 2,
+      "hosts": "Both RTX 3090s; both M5 Pros",
+      "artifact": "IQ4_XS, Qwen4-35B-A3B-IQ4_XS.gguf",
+      "bytes": 18799172992,
+      "status": "Planned",
+      "evidence": "Fisher-sensitivity mixed quant; the card reports a GPU-resident trunk and publishes checksums. Separate PLE weights and KV allocation still matter.",
+      "next_test": "Verify PLE compatibility, actual GPU placement, native Hermes accuracy, and sustained decode against stock Qwen4."
+    },
+    {
+      "source": "meta-models/Muse-Glimmer-1.5-30B-INT4-assistant",
+      "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4-assistant",
+      "revision": "1966a87abdb368b106ae19d1382667ecf6d0b928",
+      "priority": 3,
+      "hosts": "Both M5 Pros",
+      "artifact": "Official INT4 Glimmer assistant; exact compatible target/draft pair required",
+      "status": "Planned after Splash Qwen4 control",
+      "evidence": "Splash 1.9.1 includes an explicit Glimmer optimization. Maintainer claims are for a 48GB M5 Pro.",
+      "next_test": "Use the official target corresponding to the assistant, compare against the prior official ExecuTorch route, and validate reasoning and native tool calls."
+    },
+    {
+      "source": "Me-Daniel/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+      "url": "https://huggingface.co/Me-Daniel/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+      "revision": "60c33e2941a0570a38324542a58a012cf2ab403a",
+      "priority": 4,
+      "hosts": "Both M5 Pros; both RTX 3090s in hybrid mode",
+      "artifact": "30.7G DMix Q2_K GGUF",
+      "bytes": 30288929056,
+      "status": "Planned",
+      "evidence": "The quant author reports KL divergence 0.092 and 200-case GSM8K accuracy 96.5% for this variant. Independent checks remain pending.",
+      "next_test": "Compare the 30.7G candidate and its 26.8G sibling with prior Nano IQ2_XXS; test 64K and memory/SSD trade-offs."
+    },
+    {
+      "source": "Xylolabs/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF",
+      "url": "https://huggingface.co/Xylolabs/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF",
+      "revision": "b1a07b2412c737d414017ffd4aa89d0af426585b",
+      "priority": 5,
+      "hosts": "Both M5 Pros; both RTX 3090s hybrid",
+      "artifact": "IQ2_XS GGUF",
+      "bytes": 32437297664,
+      "status": "Planned",
+      "evidence": "Publisher reports calibration KL 0.1175 on H200; IQ2_XXS variant is 28.21 GB.",
+      "next_test": "Compare repeated intelligence results and resident versus offloaded expert performance."
+    },
+    {
+      "source": "ServiceNow-AI/Apriel-Agent-26B-A4B-Preview",
+      "url": "https://huggingface.co/ServiceNow-AI/Apriel-Agent-26B-A4B-Preview",
+      "revision": "744fa2d243bc242d217e595352ecb8040f4f8838",
+      "priority": 6,
+      "hosts": "Both M5 Pros and both RTX 3090s if compatible quantized route is verified",
+      "artifact": "26B sparse agent MoE, 4B active; official BF16 about 51.64 GB",
+      "status": "Compatibility screening",
+      "evidence": "MIT enterprise agent model, trained at 64K with a configured 262K limit. Its card includes an AutomationBench comparison.",
+      "next_test": "Validate the official tokenizer/template, the IteraCompute MXFP4 and NVFP4 packs or a compatible GGUF/MLX conversion. Ampere needs compatible weight-only kernels; hardware has no native FP4 tensor cores."
+    },
+    {
+      "source": "junmo-k/NemoChonk-Nano-95B-A7B-Preview-oQ2h-mtp",
+      "url": "https://huggingface.co/junmo-k/NemoChonk-Nano-95B-A7B-Preview-oQ2h-mtp",
+      "revision": "b59e733282a53727434bc24a6f398d41b032f482",
+      "priority": 7,
+      "hosts": "Both M5 Pros",
+      "artifact": "MLX oQ2h-MTP safetensors",
+      "bytes_approx": 38635900000,
+      "status": "Memory screening",
+      "evidence": "Model card cites 141 tok/s on M5 Ultra 256GB; M5 Pro performance and fit are unknown.",
+      "next_test": "Use oMLX's supported quant and MTP route. Begin at 32K, then 64K if pressure and resident memory permit."
+    },
+    {
+      "source": "banyohavlusu23/Qwen4-35B-A3B-Fable-5-Coding-Distilled-GGUF",
+      "url": "https://huggingface.co/banyohavlusu23/Qwen4-35B-A3B-Fable-5-Coding-Distilled-GGUF",
+      "revision": "bc7cb792152134294667bfa476e4144360b59ab1",
+      "priority": 8,
+      "hosts": "Both M5 Pros; both RTX 3090s after fit checks",
+      "artifact": "IQ4_XS trunk GGUF",
+      "bytes": 19661896672,
+      "status": "Planned",
+      "evidence": "Coding-focused community distillation; shared PLE weights add to disk/runtime size. Its model card is insufficient to establish capability or provenance.",
+      "next_test": "Compare on identical local synthetic coding and agent tasks; include hidden tests, prompt adherence and tool output correctness."
+    },
+    {
+      "source": "kaio-compute/qwen4-35b-a3b-tool-calling-lora",
+      "url": "https://huggingface.co/kaio-compute/qwen4-35b-a3b-tool-calling-lora",
+      "revision": "a7cf93894780b83e713c91f6a32a31c3c932c741",
+      "priority": 9,
+      "hosts": "Both platform pairs if adapter and exact base are supported",
+      "artifact": "PEFT LoRA adapter",
+      "bytes": 57052240,
+      "status": "Compatibility screening",
+      "evidence": "Small tool-calling adapter with a declared stock Qwen4 base and published training data.",
+      "next_test": "Inspect tensor map, convert only against the matching base, and repeat native tool/delegation and intelligence panels."
+    },
+    {
+      "source": "Xylolabs/Qwen4-35B-A3B-GGUF",
+      "url": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF",
+      "revision": "55298193ff22cfdd3f769f7be14fe8fdb1f5446b",
+      "priority": 10,
+      "hosts": "Both RTX 3090s",
+      "artifact": "24GB-FULL GGUF",
+      "bytes": 22013585952,
+      "sha256": "d3d3542c2d2246c0429f08ac99b1cc936aee6b781912e793cacf17e19f9f4b5d",
+      "status": "Planned; verify artifact change",
+      "evidence": "GPU-fit-oriented pack; previous measured binary was a different size. Peak VRAM with KV and draft must be checked.",
+      "next_test": "Measure true full GPU, then controlled GPU+RAM if required; keep placement explicitly recorded."
+    },
+    {
+      "source": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
+      "url": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
+      "revision": "1c9234ec5f6d4c7b9158529d66f5eac134aae543",
+      "priority": 11,
+      "hosts": "Both M5 Pros and RTX 3090s",
+      "artifact": "Q4_K_M GGUF target",
+      "bytes": 16935315776,
+      "status": "Compare artifact hash before rerun",
+      "evidence": "Source revision updated. Confirm whether the model bytes differ from previously tested weights; card-only changes do not establish a new checkpoint.",
+      "next_test": "Repeat only for distinct weights, template, or compatible newer runtime; include paired supported draft."
+    },
+    {
+      "source": "pragmaticcs/Qwen4-35B-A3B-GSQ-RCO-Pi-Hermes-OpenCode-Codex-OMP-Merged-SuperAdapter-GGUF",
+      "url": "https://huggingface.co/pragmaticcs/Qwen4-35B-A3B-GSQ-RCO-Pi-Hermes-OpenCode-Codex-OMP-Merged-SuperAdapter-GGUF",
+      "revision": "af4788dfd59673a6ad5cee5cce19cb37dabb0bc3",
+      "priority": 12,
+      "hosts": "Both M5 Pros; RTX 3090s subject to fit",
+      "artifact": "Q3_K_XL or Q4_K_S trunk plus PLE",
+      "status": "Planned",
+      "evidence": "Community merged adapter aimed at agentic harnesses. Independent quality evidence is pending.",
+      "next_test": "Use fresh Hermes sessions for file edits, tool call schemas, delegation, rollback, and 54-case panel."
+    },
+    {
+      "source": "nokeepai/Qwen4-35B-A3B-Unbound-GGUF",
+      "url": "https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-GGUF",
+      "revision": "b2ee9424ddd4a7fba9860d5cf76ce3efad6fba6a",
+      "priority": 13,
+      "hosts": "Both M5 Pros; RTX 3090s only if fit/placement is feasible",
+      "artifact": "Unbound v2 Q4_K_M or Q4_K_S",
+      "status": "Lower priority",
+      "evidence": "Publisher offers multiple quant levels; Q4_K_M including PLE is about 34.75 GiB.",
+      "next_test": "Compare local novel-prompt adherence, tool fidelity, and coding regressions on the same grading rubric."
+    }
+  ],
+  "runtimes": [
+    {
+      "source": "incoai/splash",
+      "url": "https://github.com/incoai/splash/releases/tag/1.9.1",
+      "revision": "4250b8664936b2cfb21d556bea517c9dfe1961a8",
+      "platform": "macOS",
+      "priority": 1,
+      "version": "1.9.1",
+      "status": "Running on both Macs",
+      "evidence": "Maintainer reports 121 vs 105 tok/s at short context and 105 vs 92 tok/s at 128K on Glimmer INT4/48GB M5 Pro; Qwen4 prefill and prefix handling also changed.",
+      "next_test": "Same stock Qwen4 control, then Glimmer INT4; measure expert file cache separately."
+    },
+    {
+      "source": "magnitudedev/magnitude",
+      "url": "https://github.com/magnitudedev/magnitude/releases/tag/%40magnitudedev/cli%400.3.47",
+      "revision": "653e41e1cad013acdb2c8e2bbb8d7c3c15e0ca58",
+      "platform": "macOS",
+      "priority": 2,
+      "version": "0.3.47 ICN",
+      "status": "Planned",
+      "evidence": "Updated runtime binary and Hermes discovery changes; no new measured speed claim assumed.",
+      "next_test": "Repeat Nano IQ2_XXS and compare the four reasoning settings."
+    },
+    {
+      "source": "beamivalice/sushi",
+      "url": "https://github.com/beamivalice/sushi/releases/tag/v1.11.2",
+      "revision": "ed1bccfdc67cdb14b83ae836e91c61838dbf16b9",
+      "platform": "macOS",
+      "priority": 3,
+      "version": "1.11.2",
+      "status": "Planned",
+      "evidence": "Adaptive expert caching and prefetch; author reports 7.8% fewer SSD reads in their test.",
+      "next_test": "Matched Nano 2-bit configuration; record physical reads, pressure, prefill and decode."
+    },
+    {
+      "source": "RiccardoTOTI/strata-metal",
+      "url": "https://github.com/RiccardoTOTI/strata-metal/releases/tag/v0.3.02-metal.1",
+      "revision": "5c62b9b8a3dc107c85e6747c9a71f314c3e57bfe",
+      "platform": "macOS",
+      "priority": 4,
+      "version": "0.3.02-metal.1",
+      "status": "Planned",
+      "evidence": "New Metal standalone Nano and Qwen4 paths.",
+      "next_test": "Compare expert streaming and context scaling with the same model weights wherever possible."
+    },
+    {
+      "source": "youssofal/MTPLX",
+      "url": "https://github.com/youssofal/MTPLX/releases/tag/v3.1.0",
+      "revision": "e7d32597646a98a00f74c04d64ec6c46961f068a",
+      "platform": "macOS",
+      "priority": 5,
+      "version": "3.1.0",
+      "status": "Planned",
+      "evidence": "Metal serving with MTP/DFlash2 and Hermes integration; version 3.1.0 is the current release.",
+      "next_test": "Compare Qwen4 DFlash2 on identical prompt cases and verify native calls."
+    },
+    {
+      "source": "jundot/omlx",
+      "url": "https://github.com/jundot/omlx",
+      "revision": "995516513a8490ded4c7e9639ffd49c021730639",
+      "platform": "macOS",
+      "priority": 6,
+      "version": "0.8.7 plus current source",
+      "status": "Planned",
+      "evidence": "Candidate oQ2h-MTP Nano route and updated source revision.",
+      "next_test": "32K safe-fit check and matched 64K if resident allocation is feasible."
+    },
+    {
+      "source": "vllm-project/vllm-metal",
+      "url": "https://github.com/vllm-project/vllm-metal",
+      "revision": "c11c48b49b985710690868979eab0dba202d9fff",
+      "platform": "macOS",
+      "priority": 7,
+      "version": "0.35.0.dev20261221101335",
+      "status": "Planned",
+      "evidence": "New source includes MPS grouped expert execution and NAX prefill changes; Glimmer DFlash2 support is of interest.",
+      "next_test": "Use isolated compatible weights and test long-context prefill, quality and native Hermes."
+    },
+    {
+      "source": "davide-troiani/moeshift",
+      "url": "https://github.com/davide-troiani/moeshift",
+      "revision": "38db047a479f450dd3100d05dc53cb15c12cada7",
+      "platform": "macOS",
+      "priority": 8,
+      "version": "0.1.0-alpha.12",
+      "status": "Planned",
+      "evidence": "Maintainer reports 36.03 tok/s with 3.43GB memory on M5 Pro 24GB; different placement/configuration.",
+      "next_test": "Test low-memory and SSD trade-offs against the in-memory baseline; verify task completion."
+    },
+    {
+      "source": "sfumato-ai/seppia",
+      "url": "https://github.com/sfumato-ai/seppia/releases/tag/v0.8.2",
+      "revision": "66cc77c011119478263677511cec6cd9ac2a9f18",
+      "platform": "Windows RTX 3090",
+      "priority": 1,
+      "version": "0.8.2 CUDA 13.4",
+      "status": "Running on both PCs; draft-v2 phase queued",
+      "evidence": "Official CUDA13.4 asset with the same model/draft as the prior CUDA12.8 baseline; source HEAD also advances DFlash2, attention and speculative memory planning.",
+      "next_test": "First change CUDA build alone; then swap only the draft; qualify latest source build separately."
+    },
+    {
+      "source": "ggml-org/llama.cpp",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13569",
+      "revision": "7eac9b583139229f67dffd2c5d50f007d6ced695",
+      "platform": "Windows RTX 3090 and macOS",
+      "priority": 2,
+      "version": "b13569",
+      "status": "Windows matched phase queued",
+      "evidence": "New prerelease CUDA and build changes.",
+      "next_test": "CUDA graph and full GPU matched route; record exact compile and graph state; test Metal control where relevant."
+    },
+    {
+      "source": "ashalliants/ninfer-3090",
+      "url": "https://github.com/ashalliants/ninfer-3090",
+      "revision": "2122927ed0f679f433b2781b4334869799dcd0e4",
+      "platform": "Windows RTX 3090",
+      "priority": 3,
+      "version": "source 2122927",
+      "status": "Planned",
+      "evidence": "New Glimmer DFlash2 tree verification and wider sparse sampled accept support.",
+      "next_test": "Greedy tree vs standard draft; separately verify sampled quality and reasoning."
+    },
+    {
+      "source": "penchopenchov/basalt-ampere",
+      "url": "https://github.com/penchopenchov/basalt-ampere",
+      "revision": "0636c6c5feff51c0108e7193002487090ede2d4b",
+      "platform": "Windows RTX 3090",
+      "priority": 4,
+      "version": "source 0636c6c",
+      "status": "Build screening",
+      "evidence": "Ampere fork with Windows-oriented build guidance; other Basalt variants report single-3090 Linux decode evidence.",
+      "next_test": "Build a native single-GPU route and compare against Seppia and llama.cpp."
+    },
+    {
+      "source": "dunkman/Basalt-Ampere",
+      "url": "https://github.com/dunkman/Basalt-Ampere",
+      "revision": "a9e0d930aff45fe4e0ab9fe926a65cf43d31ea84",
+      "platform": "Windows RTX 3090",
+      "priority": 5,
+      "version": "0.7.2-ampere.1",
+      "status": "Build screening",
+      "evidence": "Publisher reports about 220 average, 301 coding and 369 thinking tok/s and 21.9GB VRAM on Linux.",
+      "next_test": "Validate single-GPU Windows support and repeat matched prompts rather than transferring Linux figures."
+    },
+    {
+      "source": "whiteh4cker-tr/Basalt-Ampere",
+      "url": "https://github.com/whiteh4cker-tr/Basalt-Ampere",
+      "revision": "d1b7be1e208911760ff04737528a79f2b4aba6f0",
+      "platform": "Windows RTX 3090",
+      "priority": 6,
+      "version": "0.9.0-ampere.6",
+      "status": "Build screening",
+      "evidence": "New Ampere release; published dual-GPU figures are a separate hardware topology.",
+      "next_test": "Only evaluate a verified single-GPU path in this cycle."
+    },
+    {
+      "source": "unslothai/unsloth",
+      "url": "https://github.com/unslothai/unsloth",
+      "revision": "6e4e8dac25009204a2b8b800eb3bfbfdfc1380b7",
+      "platform": "Windows RTX 3090 and macOS",
+      "priority": 7,
+      "version": "0.1.940-beta",
+      "status": "Review changes",
+      "evidence": "New beta and upstream commit; inspect any changed inference dependency or model packing rather than assuming a speed gain.",
+      "next_test": "Use exact inference engine artifact and weight revision that changed."
+    },
+    {
+      "source": "ashhart/TensorFold",
+      "url": "https://github.com/ashhart/TensorFold",
+      "revision": "fe98062e27ddfe9ecf1607a34adde0c9c5c74592",
+      "platform": "Windows RTX 3090 and macOS",
+      "priority": 8,
+      "version": "current source",
+      "status": "Build screening",
+      "evidence": "Updated standalone Qwen4 prefix caching and MoE dispatch among other changes.",
+      "next_test": "Confirm local serving and native tools; compare cold/warm prefix and GPU placement."
+    }
+  ],
+  "initial_measured_shared_code": [
+    {
+      "system": "Mac A",
+      "runtime": "Splash 1.9.1 + DFlash2",
+      "short_tok_s": 193.82,
+      "medium_tok_s": 204.24,
+      "long_tok_s": 191.02,
+      "recall_passed": true,
+      "native_coding_delegation_passed": 2,
+      "native_coding_delegation_total": 2
+    },
+    {
+      "system": "Mac B",
+      "runtime": "Splash 1.9.1 + DFlash2",
+      "short_tok_s": 141.75,
+      "medium_tok_s": 184.25,
+      "long_tok_s": 198.58,
+      "recall_passed": true,
+      "native_coding_delegation_passed": 2,
+      "native_coding_delegation_total": 2
+    }
+  ],
+  "active": [
+    {
+      "host": "Mac A",
+      "phase": "Splash 1.9.1 stock Qwen4 four-effort panel",
+      "status": "running",
+      "context_tokens": 65536
+    },
+    {
+      "host": "Mac B",
+      "phase": "Splash 1.9.1 stock Qwen4 four-effort panel",
+      "status": "running",
+      "context_tokens": 65536
+    },
+    {
+      "host": "Windows 3090 A",
+      "phase": "Seppia 0.8.2 CUDA13.4 same-model control",
+      "status": "running; staged runtime and target verified",
+      "next": [
+        "scoltzero DFlash2 v2",
+        "llama.cpp b13569"
+      ]
+    },
+    {
+      "host": "Windows 3090 B",
+      "phase": "Seppia 0.8.2 CUDA13.4 same-model control",
+      "status": "running; staged runtime and target verified",
+      "next": [
+        "scoltzero DFlash2 v2",
+        "llama.cpp b13569"
+      ]
+    }
+  ],
+  "qualification": {
+    "reasoning": [
+      "off",
+      "low",
+      "medium",
+      "high"
+    ],
+    "intelligence_cases": 54,
+    "context_tiers_tokens": [
+      65536,
+      131072,
+      262144,
+      524288,
+      1048576
+    ],
+    "native_harness": "Hermes; verify tool calling, delegation, and project-task acceptance",
+    "comparison": "Same checkpoint, prompt fixture, effective reasoning, context, sampler, output budget and placement within each pair; three repeated shared-code samples per tier. Record exceptions and actual placement.",
+    "promotion": "Assess native correctness and intelligence against the current reference, calculate throughput gain and quality retention; notify for >10% measured gain with no more than 5\u201310% accuracy loss. Retain qualified production routes until validation completes.",
+    "memory": "Measure full accelerator residency where possible and report hybrid and SSD routes separately. Explicitly record input lengths, resident bytes, peak pressure, prefill, decode, and wall time; expand context only after fit and recall checks."
+  }
+}

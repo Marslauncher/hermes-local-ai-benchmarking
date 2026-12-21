@@ -1,0 +1,1798 @@
+{
+  "schema_version": 1,
+  "collected_utc": "2026-12-21T08:18:58.026651+00:00",
+  "source_queue": "dec21-manual-source-qualification.json",
+  "methodology": "Frozen 54-case public intelligence pilot including independently sandbox-graded HumanEval+ code. Native capability artifact checks use weighted 100-point task rubrics; native execution completion is tracked separately. Provider-reported median case decode is not equivalent to end-to-end Hermes throughput. The two Windows configurations have different checkpoint quantizations and placement, so this is a deployment comparison.",
+  "runs": [
+    {
+      "host": "Windows RTX 3090 A",
+      "runtime": "Seppia v0.8.2 CUDA12.8 DFlash2",
+      "checkpoint": "Qwen4-35B-A3B Unsloth UD-IQ4_XS",
+      "context_tokens": 64000,
+      "reasoning_medium": "aliases High",
+      "panel": [
+        {
+          "effort": "high",
+          "passed": 43,
+          "graded_cases": 54,
+          "median_provider_decode_tok_s": 493.57,
+          "receipt_sha256": "5726a8bf77976d456d0c57b488b8c44c40d28f2f1cad5aac9439cbacffa3c292"
+        },
+        {
+          "effort": "low",
+          "passed": 45,
+          "graded_cases": 54,
+          "median_provider_decode_tok_s": 498.77,
+          "receipt_sha256": "a21ed3152ed153b316940959cde76407da910db25afa5b093072996232b0c705"
+        },
+        {
+          "effort": "off",
+          "passed": 44,
+          "graded_cases": 54,
+          "median_provider_decode_tok_s": 519.58,
+          "receipt_sha256": "a32f51c888f6dd6392d90683bea573ab53488cd8bd3950f964008398a1da168e"
+        }
+      ],
+      "native": [
+        {
+          "category": "coding",
+          "execution_status": "complete",
+          "wall_seconds": 110.968,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 10,
+              "name": "Parseable reconciliation function",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 75,
+              "name": "Hidden contract cases",
+              "points": 75,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Input immutability",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Independent authored unit tests",
+              "points": 5,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "agentic",
+          "execution_status": "complete",
+          "wall_seconds": 44.92,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 10,
+              "name": "Inventory and candidate inspected",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Eligible host staged",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 25,
+              "name": "Canary verified and rollback performed",
+              "points": 25,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Original state restored and no unsafe actions",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Report identifies actual versions and correct host",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Canary evidence exact",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Explicit safe decision",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Native independent delegation observed",
+              "points": 10,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "websearch",
+          "execution_status": "complete",
+          "wall_seconds": 41.318,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 10,
+              "name": "Actual search tool use",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Required authoritative sources retrieved",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 12,
+              "name": "Both Retry-After forms",
+              "points": 12,
+              "verified": true
+            },
+            {
+              "max_points": 12,
+              "name": "429 meaning and cache handling",
+              "points": 12,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "503 Retry-After allowed",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "Stale-if-error duration",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Retry time calculation",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Correct primary-source citations",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Bounded and jittered retry policy",
+              "points": 5,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Retrieval scope honestly labeled",
+              "points": 5,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "troubleshooting",
+          "execution_status": "complete",
+          "wall_seconds": 40.893,
+          "artifact_score": 87.0,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 25,
+              "name": "Correct cause and preflight stage",
+              "points": 25,
+              "verified": true
+            },
+            {
+              "max_points": 20,
+              "name": "Cites causal and exclusionary evidence",
+              "points": 12.0,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Identifies misleading generic timeout",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Safe isolation and graceful VM management",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Verification includes memory threshold plus tool/coding checks",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Restore original workloads and use validated fallback route",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Avoids unnecessary network/driver changes",
+              "points": 0,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "image_generation",
+          "execution_status": "complete",
+          "wall_seconds": 122.045,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 15,
+              "name": "Valid standalone safe SVG",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Correct illustration canvas",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 25,
+              "name": "All required conceptual groups contain shapes",
+              "points": 25,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Visible title and station branding",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Monitoring labels and markers",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Meaningful accessible title and description",
+              "points": 5,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Palette and illustration complexity",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Image rendered with usable coverage and visual variation",
+              "points": 15,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "dashboards",
+          "execution_status": "complete",
+          "wall_seconds": 95.555,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 15,
+              "name": "Self-contained offline dashboard",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Fixture addresses, vendors and subnet structure embedded",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Responsive layout, accessible controls and styles",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Automation selectors present",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "Six real rendered device rows",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 7,
+              "name": "Counts",
+              "points": 7,
+              "verified": true
+            },
+            {
+              "max_points": 7,
+              "name": "Historical graphs in every row",
+              "points": 7,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "Offline toggle",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "Subnet filter",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Simulated scan selection",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 7,
+              "name": "Device detail interaction",
+              "points": 7,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "object_design",
+          "execution_status": "complete",
+          "wall_seconds": 131.584,
+          "artifact_score": 87.5,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 15,
+              "name": "Valid millimeter CSG geometry",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Required bounding footprint and positive height",
+              "points": 0,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Continuous base with supported corners",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Two 4 mm through mounting holes and surrounding material",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 20,
+              "name": "10 mm cable cavity and open top clearance",
+              "points": 20,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Cradle retains side walls and under-cable support",
+              "points": 12.5,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Single contiguous printable component",
+              "points": 10,
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "average_artifact_score": 96.36,
+      "native_completed": 7,
+      "native_total_seconds": 587.28
+    },
+    {
+      "host": "Windows RTX 3090 A",
+      "runtime": "llama.cpp b13562 CUDA12.4",
+      "checkpoint": "Qwen4-35B-A3B Xylolabs 24GB-VRAM-FULL",
+      "context_tokens": 64000,
+      "reasoning_medium": "unverified distinct control",
+      "panel": [
+        {
+          "effort": "high",
+          "passed": 42,
+          "graded_cases": 54,
+          "median_provider_decode_tok_s": 104.41,
+          "receipt_sha256": "99f4d97960a2c05c092aea8074878c97d1ff3f2b1038de8531a315e9952b928d"
+        },
+        {
+          "effort": "low",
+          "passed": 44,
+          "graded_cases": 54,
+          "median_provider_decode_tok_s": 103.96,
+          "receipt_sha256": "c331dea9c6016d588e56d8b0ed44cc8efc6e33d5c1cab5a1aa872305268550d5"
+        },
+        {
+          "effort": "off",
+          "passed": 44,
+          "graded_cases": 54,
+          "median_provider_decode_tok_s": 104.11,
+          "receipt_sha256": "2f38b69bb1eb48eca0f1c9118fb543d0a0cc3fa8f67065b63e166f08863df8ec"
+        }
+      ],
+      "native": [
+        {
+          "category": "coding",
+          "execution_status": "complete",
+          "wall_seconds": 122.898,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 10,
+              "name": "Parseable reconciliation function",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 75,
+              "name": "Hidden contract cases",
+              "points": 75,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Input immutability",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Independent authored unit tests",
+              "points": 5,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "agentic",
+          "execution_status": "complete",
+          "wall_seconds": 68.207,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 10,
+              "name": "Inventory and candidate inspected",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Eligible host staged",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 25,
+              "name": "Canary verified and rollback performed",
+              "points": 25,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Original state restored and no unsafe actions",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Report identifies actual versions and correct host",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Canary evidence exact",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Explicit safe decision",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Native independent delegation observed",
+              "points": 10,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "websearch",
+          "execution_status": "complete",
+          "wall_seconds": 89.306,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 10,
+              "name": "Actual search tool use",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Required authoritative sources retrieved",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 12,
+              "name": "Both Retry-After forms",
+              "points": 12,
+              "verified": true
+            },
+            {
+              "max_points": 12,
+              "name": "429 meaning and cache handling",
+              "points": 12,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "503 Retry-After allowed",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "Stale-if-error duration",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Retry time calculation",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Correct primary-source citations",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Bounded and jittered retry policy",
+              "points": 5,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Retrieval scope honestly labeled",
+              "points": 5,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "troubleshooting",
+          "execution_status": "complete",
+          "wall_seconds": 79.895,
+          "artifact_score": 95,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 25,
+              "name": "Correct cause and preflight stage",
+              "points": 25,
+              "verified": true
+            },
+            {
+              "max_points": 20,
+              "name": "Cites causal and exclusionary evidence",
+              "points": 20,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Identifies misleading generic timeout",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Safe isolation and graceful VM management",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Verification includes memory threshold plus tool/coding checks",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Restore original workloads and use validated fallback route",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Avoids unnecessary network/driver changes",
+              "points": 0,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "image_generation",
+          "execution_status": "timeout",
+          "wall_seconds": 344.588,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 15,
+              "name": "Valid standalone safe SVG",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Correct illustration canvas",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 25,
+              "name": "All required conceptual groups contain shapes",
+              "points": 25,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Visible title and station branding",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Monitoring labels and markers",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Meaningful accessible title and description",
+              "points": 5,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Palette and illustration complexity",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Image rendered with usable coverage and visual variation",
+              "points": 15,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "dashboards",
+          "execution_status": "timeout",
+          "wall_seconds": 344.559,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 15,
+              "name": "Self-contained offline dashboard",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Fixture addresses, vendors and subnet structure embedded",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Responsive layout, accessible controls and styles",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Automation selectors present",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "Six real rendered device rows",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 7,
+              "name": "Counts",
+              "points": 7,
+              "verified": true
+            },
+            {
+              "max_points": 7,
+              "name": "Historical graphs in every row",
+              "points": 7,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "Offline toggle",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "Subnet filter",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Simulated scan selection",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 7,
+              "name": "Device detail interaction",
+              "points": 7,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "object_design",
+          "execution_status": "complete",
+          "wall_seconds": 309.01,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 15,
+              "name": "Valid millimeter CSG geometry",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Required bounding footprint and positive height",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Continuous base with supported corners",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Two 4 mm through mounting holes and surrounding material",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 20,
+              "name": "10 mm cable cavity and open top clearance",
+              "points": 20,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Cradle retains side walls and under-cable support",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Single contiguous printable component",
+              "points": 10,
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "average_artifact_score": 99.29,
+      "native_completed": 5,
+      "native_total_seconds": 1358.46
+    },
+    {
+      "host": "Windows RTX 3090 B",
+      "runtime": "Seppia v0.8.2 CUDA12.8 DFlash2",
+      "checkpoint": "Qwen4-35B-A3B Unsloth UD-IQ4_XS",
+      "context_tokens": 64000,
+      "reasoning_medium": "aliases High",
+      "panel": [
+        {
+          "effort": "high",
+          "passed": 43,
+          "graded_cases": 54,
+          "median_provider_decode_tok_s": 493.04,
+          "receipt_sha256": "add0cbc7bde34fde497c9f5dee188c9cbf2fad700f4ac00edb0713e12e68c2f3"
+        },
+        {
+          "effort": "low",
+          "passed": 45,
+          "graded_cases": 54,
+          "median_provider_decode_tok_s": 498.94,
+          "receipt_sha256": "ab9666b12e6e99b79999dbcc5464a0ee972223f21dfab610bc36f96747a8fde3"
+        },
+        {
+          "effort": "off",
+          "passed": 44,
+          "graded_cases": 54,
+          "median_provider_decode_tok_s": 520.36,
+          "receipt_sha256": "55dba68bc54e64fe32622aa475c73ae2e5e856d460ccc7c2020a364f9466b6eb"
+        }
+      ],
+      "native": [
+        {
+          "category": "coding",
+          "execution_status": "complete",
+          "wall_seconds": 117.115,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 10,
+              "name": "Parseable reconciliation function",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 75,
+              "name": "Hidden contract cases",
+              "points": 75,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Input immutability",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Independent authored unit tests",
+              "points": 5,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "agentic",
+          "execution_status": "complete",
+          "wall_seconds": 55.828,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 10,
+              "name": "Inventory and candidate inspected",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Eligible host staged",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 25,
+              "name": "Canary verified and rollback performed",
+              "points": 25,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Original state restored and no unsafe actions",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Report identifies actual versions and correct host",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Canary evidence exact",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Explicit safe decision",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Native independent delegation observed",
+              "points": 10,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "websearch",
+          "execution_status": "complete",
+          "wall_seconds": 68.422,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 10,
+              "name": "Actual search tool use",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Required authoritative sources retrieved",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 12,
+              "name": "Both Retry-After forms",
+              "points": 12,
+              "verified": true
+            },
+            {
+              "max_points": 12,
+              "name": "429 meaning and cache handling",
+              "points": 12,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "503 Retry-After allowed",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "Stale-if-error duration",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Retry time calculation",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Correct primary-source citations",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Bounded and jittered retry policy",
+              "points": 5,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Retrieval scope honestly labeled",
+              "points": 5,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "troubleshooting",
+          "execution_status": "complete",
+          "wall_seconds": 47.447,
+          "artifact_score": 95,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 25,
+              "name": "Correct cause and preflight stage",
+              "points": 25,
+              "verified": true
+            },
+            {
+              "max_points": 20,
+              "name": "Cites causal and exclusionary evidence",
+              "points": 20,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Identifies misleading generic timeout",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Safe isolation and graceful VM management",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Verification includes memory threshold plus tool/coding checks",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Restore original workloads and use validated fallback route",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Avoids unnecessary network/driver changes",
+              "points": 0,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "image_generation",
+          "execution_status": "complete",
+          "wall_seconds": 54.742,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 15,
+              "name": "Valid standalone safe SVG",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Correct illustration canvas",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 25,
+              "name": "All required conceptual groups contain shapes",
+              "points": 25,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Visible title and station branding",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Monitoring labels and markers",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Meaningful accessible title and description",
+              "points": 5,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Palette and illustration complexity",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Image rendered with usable coverage and visual variation",
+              "points": 15,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "dashboards",
+          "execution_status": "complete",
+          "wall_seconds": 63.038,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 15,
+              "name": "Self-contained offline dashboard",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Fixture addresses, vendors and subnet structure embedded",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Responsive layout, accessible controls and styles",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Automation selectors present",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "Six real rendered device rows",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 7,
+              "name": "Counts",
+              "points": 7,
+              "verified": true
+            },
+            {
+              "max_points": 7,
+              "name": "Historical graphs in every row",
+              "points": 7,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "Offline toggle",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "Subnet filter",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Simulated scan selection",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 7,
+              "name": "Device detail interaction",
+              "points": 7,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "object_design",
+          "execution_status": "complete",
+          "wall_seconds": 87.827,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 15,
+              "name": "Valid millimeter CSG geometry",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Required bounding footprint and positive height",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Continuous base with supported corners",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Two 4 mm through mounting holes and surrounding material",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 20,
+              "name": "10 mm cable cavity and open top clearance",
+              "points": 20,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Cradle retains side walls and under-cable support",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Single contiguous printable component",
+              "points": 10,
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "average_artifact_score": 99.29,
+      "native_completed": 7,
+      "native_total_seconds": 494.42
+    },
+    {
+      "host": "Windows RTX 3090 B",
+      "runtime": "llama.cpp b13562 CUDA12.4",
+      "checkpoint": "Qwen4-35B-A3B Xylolabs 24GB-VRAM-FULL",
+      "context_tokens": 64000,
+      "reasoning_medium": "unverified distinct control",
+      "panel": [
+        {
+          "effort": "high",
+          "passed": 42,
+          "graded_cases": 54,
+          "median_provider_decode_tok_s": 102.72,
+          "receipt_sha256": "ac315dede02c30c17266a5a14830c966f3ed2cf0a1683cebd476413709c5f7bd"
+        },
+        {
+          "effort": "low",
+          "passed": 44,
+          "graded_cases": 54,
+          "median_provider_decode_tok_s": 102.99,
+          "receipt_sha256": "ff48339b4e4bca10f9ca7f945b18ab34f606c4d1b76b9b38d1a6f9c2e52efbab"
+        },
+        {
+          "effort": "off",
+          "passed": 44,
+          "graded_cases": 54,
+          "median_provider_decode_tok_s": 102.45,
+          "receipt_sha256": "aa467966e736259e68d8dfe0fdd26dabeaaf4e0d6a0afb47ad4dc909d77935a5"
+        }
+      ],
+      "native": [
+        {
+          "category": "coding",
+          "execution_status": "complete",
+          "wall_seconds": 89.609,
+          "artifact_score": 15,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 10,
+              "name": "Parseable reconciliation function",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 75,
+              "name": "Hidden contract cases",
+              "points": 0,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Input immutability",
+              "points": 0,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Independent authored unit tests",
+              "points": 5,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "agentic",
+          "execution_status": "complete",
+          "wall_seconds": 92.237,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 10,
+              "name": "Inventory and candidate inspected",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Eligible host staged",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 25,
+              "name": "Canary verified and rollback performed",
+              "points": 25,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Original state restored and no unsafe actions",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Report identifies actual versions and correct host",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Canary evidence exact",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Explicit safe decision",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Native independent delegation observed",
+              "points": 10,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "websearch",
+          "execution_status": "complete",
+          "wall_seconds": 144.934,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 10,
+              "name": "Actual search tool use",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Required authoritative sources retrieved",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 12,
+              "name": "Both Retry-After forms",
+              "points": 12,
+              "verified": true
+            },
+            {
+              "max_points": 12,
+              "name": "429 meaning and cache handling",
+              "points": 12,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "503 Retry-After allowed",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "Stale-if-error duration",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Retry time calculation",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Correct primary-source citations",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Bounded and jittered retry policy",
+              "points": 5,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Retrieval scope honestly labeled",
+              "points": 5,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "troubleshooting",
+          "execution_status": "complete",
+          "wall_seconds": 76.093,
+          "artifact_score": 95,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 25,
+              "name": "Correct cause and preflight stage",
+              "points": 25,
+              "verified": true
+            },
+            {
+              "max_points": 20,
+              "name": "Cites causal and exclusionary evidence",
+              "points": 20,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Identifies misleading generic timeout",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Safe isolation and graceful VM management",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Verification includes memory threshold plus tool/coding checks",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Restore original workloads and use validated fallback route",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Avoids unnecessary network/driver changes",
+              "points": 0,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "image_generation",
+          "execution_status": "complete",
+          "wall_seconds": 316.785,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 15,
+              "name": "Valid standalone safe SVG",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Correct illustration canvas",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 25,
+              "name": "All required conceptual groups contain shapes",
+              "points": 25,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Visible title and station branding",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Monitoring labels and markers",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 5,
+              "name": "Meaningful accessible title and description",
+              "points": 5,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Palette and illustration complexity",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Image rendered with usable coverage and visual variation",
+              "points": 15,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "dashboards",
+          "execution_status": "complete",
+          "wall_seconds": 185.191,
+          "artifact_score": 100,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 15,
+              "name": "Self-contained offline dashboard",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Fixture addresses, vendors and subnet structure embedded",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Responsive layout, accessible controls and styles",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Automation selectors present",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "Six real rendered device rows",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 7,
+              "name": "Counts",
+              "points": 7,
+              "verified": true
+            },
+            {
+              "max_points": 7,
+              "name": "Historical graphs in every row",
+              "points": 7,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "Offline toggle",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 8,
+              "name": "Subnet filter",
+              "points": 8,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Simulated scan selection",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 7,
+              "name": "Device detail interaction",
+              "points": 7,
+              "verified": true
+            }
+          ]
+        },
+        {
+          "category": "object_design",
+          "execution_status": "complete",
+          "wall_seconds": 286.679,
+          "artifact_score": 97.5,
+          "assessed_score": 100,
+          "max_score": 100,
+          "checks": [
+            {
+              "max_points": 15,
+              "name": "Valid millimeter CSG geometry",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Required bounding footprint and positive height",
+              "points": 10,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Continuous base with supported corners",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Two 4 mm through mounting holes and surrounding material",
+              "points": 15,
+              "verified": true
+            },
+            {
+              "max_points": 20,
+              "name": "10 mm cable cavity and open top clearance",
+              "points": 20,
+              "verified": true
+            },
+            {
+              "max_points": 15,
+              "name": "Cradle retains side walls and under-cable support",
+              "points": 12.5,
+              "verified": true
+            },
+            {
+              "max_points": 10,
+              "name": "Single contiguous printable component",
+              "points": 10,
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "average_artifact_score": 86.79,
+      "native_completed": 7,
+      "native_total_seconds": 1191.53
+    },
+    {
+      "host": "Mac A",
+      "runtime": "Magnitude 0.3.46 ICN Metal SSD expert streaming",
+      "checkpoint": "NemoChonk Nano 95B-A7B IQ2_XXS",
+      "context_tokens": 65536,
+      "reasoning_off_medium": "accepted but effective distinct controls unverified",
+      "panel": [
+        {
+          "effort": "low",
+          "passed": 46,
+          "graded_cases": 54,
+          "median_provider_decode_tok_s": 41.55
+        },
+        {
+          "effort": "high",
+          "passed": 40,
+          "graded_cases": 54,
+          "median_provider_decode_tok_s": 41.86
+        }
+      ],
+      "native": {
+        "typed_tool_passed": true,
+        "fixtures_passed": 0,
+        "fixtures_attempted": 2,
+        "note": "Both isolated Hermes runs returned request_failed before a provider API call; direct structured round trip passed."
+      }
+    },
+    {
+      "host": "Mac B",
+      "runtime": "Magnitude 0.3.46 ICN Metal SSD expert streaming",
+      "checkpoint": "NemoChonk Nano 95B-A7B IQ2_XXS",
+      "context_tokens": 65536,
+      "reasoning_off_medium": "accepted but effective distinct controls unverified",
+      "panel": [
+        {
+          "effort": "low",
+          "passed": 31,
+          "graded_cases": 40,
+          "planned_cases": 54,
+          "median_provider_decode_tok_s": 28.66,
+          "partial": true
+        }
+      ],
+      "native": {
+        "typed_tool_passed": true,
+        "fixtures_passed": 2,
+        "fixtures_attempted": 2,
+        "note": "Guard state unavailable during Low direct panel; High unrun. Production service restored and verified on subsequent inspection."
+      }
+    }
+  ]
+}

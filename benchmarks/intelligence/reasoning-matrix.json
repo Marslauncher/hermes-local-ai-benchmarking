@@ -2896,7 +2896,7 @@
       "context_tokens": 65536,
       "state": "current",
       "configuration": "Splash 1.9.1 · DFlash2 · INT8 KV · 12 GiB experts · 22 GiB cap · disk prefix cache disabled",
-      "admission": "Exact target and draft hashes verified; matched shared code, recall, and native Hermes fixtures passed. Four-effort direct panel; independently graded. Guard read failure interrupted Medium after 39 responses; production restored and continuation staged. High remains pending.",
+      "admission": "Exact target and draft hashes verified; matched shared code, recall, and native Hermes fixtures passed. Four-effort direct panel; independently graded. Guard interruption recovered; all four levels completed and production independently restored.",
       "evidence": [
         "results/architecture-sweep/dec21-morning-splash191.json",
         "results/architecture-sweep/dec21-morning-splash191.md"
@@ -2943,42 +2943,225 @@
           "completed_utc": "2026-12-21T13:32:06.621403+00:00"
         },
         "medium": {
-          "status": "partial",
-          "reason": "Distinct Medium template/runtime probe; last 40 generation log entries were Medium. Guard stopped after 39 saved cases.",
+          "status": "measured",
+          "reason": "Distinct Medium template/runtime probe; last 40 generation log entries were Medium before the guard stopped after 39 saved cases. The exact immutable continuation preserved those cases, matched the template digest, and verified Medium in its runtime log for all remaining requests.",
           "requested": "medium",
           "effective": "medium",
-          "passed": 30,
-          "graded": 39,
+          "passed": 42,
+          "graded": 54,
           "selected": 54,
-          "strict_passed": 19,
-          "strict_graded": 39,
-          "median_generated_decode_tok_s": 130.1553729764907,
-          "decode_case_count": 39,
+          "strict_passed": 27,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 125.94779506512339,
+          "decode_case_count": 54,
           "decode_sources": [
             "provider_timing"
           ],
-          "length_terminated_cases": 5,
-          "at_output_cap_cases": 5,
+          "length_terminated_cases": 7,
+          "at_output_cap_cases": 7,
           "receipt": "results/intelligence/reasoning-mac-b-qwen4-stock-splash191-morning-medium.json",
-          "completed_utc": null
+          "completed_utc": "2026-12-21T13:47:08.233703+00:00"
         },
         "high": {
-          "status": "pending",
-          "reason": "Awaiting exact verified case receipt."
+          "status": "measured",
+          "reason": "Runtime logs verified high across all requests; template SHA256 52562440befdeda58ed991fd5769975b4fbac228e9760d6aacd7299578216990.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 44,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 29,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 127.58773174570233,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 6,
+          "at_output_cap_cases": 6,
+          "receipt": "results/intelligence/reasoning-mac-b-qwen4-stock-splash191-morning-high.json",
+          "completed_utc": "2026-12-21T13:50:06.017057+00:00"
+        }
+      }
+    },
+    {
+      "id": "win-a-seppia-v082-cu134-morning",
+      "model_id": "qwen4-unsloth-gguf",
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B · Unsloth UD-IQ4_XS (Seppia)",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "runtime": "Seppia v0.8.2 CUDA13.4 DFlash2",
+      "runtime_revision": "ea36f3c35904ffc8603fcc630f0da66388678e55",
+      "context_tokens": 64000,
+      "state": "current",
+      "configuration": "RTX 3090 · CUDA13.4 · INT8 KV · 22 GB VRAM cap · host embedding and PLE · three MoE layers backed in host RAM · DFlash2 int4",
+      "evidence": [
+        "results/architecture-sweep/dec21-seppia-cu134-control.json",
+        "results/architecture-sweep/dec21-seppia-cu134-control.md"
+      ],
+      "admission": "Matched direct panels completed, native seven-task execution reported complete or failed separately, independent native artifact grades pending. Shared-code check blocked at absent llama.cpp /props endpoint; compatible adapter prepared.",
+      "levels": {
+        "off": {
+          "status": "measured",
+          "reason": "Pinned Seppia four-tier renderer and warmup tokenizer proof. Runtime request used none.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 44,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 34,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 498.4177379896539,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-win-a-seppia-v082-cu134-morning-off.json",
+          "completed_utc": "2026-12-21T13:31:47.563360+00:00"
+        },
+        "low": {
+          "status": "measured",
+          "reason": "Pinned Seppia four-tier renderer and warmup tokenizer proof. Runtime request used low.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 45,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 38,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 501.5546516550204,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 3,
+          "at_output_cap_cases": 3,
+          "receipt": "results/intelligence/reasoning-win-a-seppia-v082-cu134-morning-low.json",
+          "completed_utc": "2026-12-21T13:32:23.592062+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Medium request renders identically to High; no independent Medium measurement.",
+          "evidence": "results/architecture-sweep/dec21-seppia-cu134-control.json"
+        },
+        "high": {
+          "status": "measured",
+          "reason": "Pinned Seppia four-tier renderer and warmup tokenizer proof. Runtime request used high.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 43,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 32,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 492.2105499451414,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-win-a-seppia-v082-cu134-morning-high.json",
+          "completed_utc": "2026-12-21T13:33:08.655720+00:00"
+        }
+      }
+    },
+    {
+      "id": "win-b-seppia-v082-cu134-morning",
+      "model_id": "qwen4-unsloth-gguf",
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B · Unsloth UD-IQ4_XS (Seppia)",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "runtime": "Seppia v0.8.2 CUDA13.4 DFlash2",
+      "runtime_revision": "ea36f3c35904ffc8603fcc630f0da66388678e55",
+      "context_tokens": 64000,
+      "state": "current",
+      "configuration": "RTX 3090 · CUDA13.4 · INT8 KV · 22 GB VRAM cap · host embedding and PLE · three MoE layers backed in host RAM · DFlash2 int4",
+      "evidence": [
+        "results/architecture-sweep/dec21-seppia-cu134-control.json",
+        "results/architecture-sweep/dec21-seppia-cu134-control.md"
+      ],
+      "admission": "Matched direct panels completed, native seven-task execution reported complete or failed separately, independent native artifact grades pending. Shared-code check blocked at absent llama.cpp /props endpoint; compatible adapter prepared.",
+      "levels": {
+        "off": {
+          "status": "measured",
+          "reason": "Pinned Seppia four-tier renderer and warmup tokenizer proof. Runtime request used none.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 44,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 34,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 520.6187222519465,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-win-b-seppia-v082-cu134-morning-off.json",
+          "completed_utc": "2026-12-21T13:30:23.144684+00:00"
+        },
+        "low": {
+          "status": "measured",
+          "reason": "Pinned Seppia four-tier renderer and warmup tokenizer proof. Runtime request used low.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 45,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 38,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 500.40525034253665,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 3,
+          "at_output_cap_cases": 3,
+          "receipt": "results/intelligence/reasoning-win-b-seppia-v082-cu134-morning-low.json",
+          "completed_utc": "2026-12-21T13:30:59.120382+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Medium request renders identically to High; no independent Medium measurement.",
+          "evidence": "results/architecture-sweep/dec21-seppia-cu134-control.json"
+        },
+        "high": {
+          "status": "measured",
+          "reason": "Pinned Seppia four-tier renderer and warmup tokenizer proof. Runtime request used high.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 43,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 32,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 495.54255411938675,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-win-b-seppia-v082-cu134-morning-high.json",
+          "completed_utc": "2026-12-21T13:31:44.561258+00:00"
         }
       }
     }
   ],
   "summary": {
-    "current_routes": 36,
-    "current_cells": 144,
+    "current_routes": 38,
+    "current_cells": 152,
     "current_statuses": {
-      "measured": 78,
+      "measured": 86,
       "aliased": 4,
-      "unsupported": 37,
-      "pending": 20,
-      "blocked": 4,
-      "partial": 1
+      "unsupported": 39,
+      "pending": 19,
+      "blocked": 4
     },
     "historical_statuses": {
       "effective_unverified": 3,
@@ -2995,26 +3178,25 @@
       "Mac B": {
         "routes": 7,
         "unsupported": 9,
-        "measured": 14,
-        "pending": 2,
-        "aliased": 2,
-        "partial": 1
+        "measured": 16,
+        "pending": 1,
+        "aliased": 2
       },
       "Mac C": {
         "routes": 1,
         "blocked": 4
       },
       "Windows 3090 A": {
-        "routes": 10,
-        "unsupported": 9,
+        "routes": 11,
+        "unsupported": 10,
         "pending": 8,
-        "measured": 23
+        "measured": 26
       },
       "Windows 3090 B": {
-        "routes": 10,
-        "unsupported": 10,
+        "routes": 11,
+        "unsupported": 11,
         "pending": 4,
-        "measured": 26
+        "measured": 29
       }
     },
     "catalog_models": 33,
@@ -3375,7 +3557,8 @@
           "status": "exact_route",
           "reason": "See linked exact current route(s), including unsupported efforts and outstanding cells.",
           "route_ids": [
-            "win-a-seppia-v081"
+            "win-a-seppia-v081",
+            "win-a-seppia-v082-cu134-morning"
           ],
           "historical_configurations": [
             {
@@ -3391,25 +3574,29 @@
             "off": {
               "status": "see_route",
               "route_ids": [
-                "win-a-seppia-v081"
+                "win-a-seppia-v081",
+                "win-a-seppia-v082-cu134-morning"
               ]
             },
             "low": {
               "status": "see_route",
               "route_ids": [
-                "win-a-seppia-v081"
+                "win-a-seppia-v081",
+                "win-a-seppia-v082-cu134-morning"
               ]
             },
             "medium": {
               "status": "see_route",
               "route_ids": [
-                "win-a-seppia-v081"
+                "win-a-seppia-v081",
+                "win-a-seppia-v082-cu134-morning"
               ]
             },
             "high": {
               "status": "see_route",
               "route_ids": [
-                "win-a-seppia-v081"
+                "win-a-seppia-v081",
+                "win-a-seppia-v082-cu134-morning"
               ]
             }
           }
@@ -3418,32 +3605,37 @@
           "status": "exact_route",
           "reason": "See linked exact current route(s), including unsupported efforts and outstanding cells.",
           "route_ids": [
-            "win-b-seppia-v081"
+            "win-b-seppia-v081",
+            "win-b-seppia-v082-cu134-morning"
           ],
           "historical_configurations": [],
           "levels": {
             "off": {
               "status": "see_route",
               "route_ids": [
-                "win-b-seppia-v081"
+                "win-b-seppia-v081",
+                "win-b-seppia-v082-cu134-morning"
               ]
             },
             "low": {
               "status": "see_route",
               "route_ids": [
-                "win-b-seppia-v081"
+                "win-b-seppia-v081",
+                "win-b-seppia-v082-cu134-morning"
               ]
             },
             "medium": {
               "status": "see_route",
               "route_ids": [
-                "win-b-seppia-v081"
+                "win-b-seppia-v081",
+                "win-b-seppia-v082-cu134-morning"
               ]
             },
             "high": {
               "status": "see_route",
               "route_ids": [
-                "win-b-seppia-v081"
+                "win-b-seppia-v081",
+                "win-b-seppia-v082-cu134-morning"
               ]
             }
           }

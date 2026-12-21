@@ -12,10 +12,11 @@ Both 48 GiB M5 Pro Macs ran stock Qwen4 with the same immutable Splash release, 
 | Mac A | High | 45/54 | 54 | 138.14 |
 | Mac B | Off | 41/54 | 54 | 120.01 |
 | Mac B | Low | 44/54 | 54 | 116.50 |
-| Mac B | Medium | 30/54 | 39 | 130.16 |
+| Mac B | Medium | 42/54 | 54 | 125.95 |
+| Mac B | High | 44/54 | 54 | 127.59 |
 
-Mac A completed all four verified independent efforts. Mac B entered a fail-closed guard stop after 39 Medium responses; High is pending. Its normal 524,288-token production service was restarted and verified with normal pressure and released weights. The same-pinned continuation retains all 39 completed cases and the prior successful native and shared-code receipts.
+Both Macs completed all four verified independent efforts. Mac B recovered from an initial fail-closed guard stop, retained its 39 Medium responses, verified the same template digest, completed the remaining Medium and High panels, and independently restored its normal 524,288-token production service.
 
-The selected pilot contains 54 cases; scores reflect correct answers against the fixed source-specific rubric and independent HumanEval+ tests. Decode is the median provider timing across graded cases. The partial Medium score has incomplete coverage, and no weighted intelligence score is calculated for this cohort.
+The selected pilot contains 54 cases; scores reflect correct answers against the fixed source-specific rubric and independent HumanEval+ tests. Decode is the median provider timing across graded cases. No weighted intelligence score is calculated for this cohort.
 
 See the [measurement receipt](dec21-morning-splash191.json) and [matched reasoning ledger](../../benchmarks/intelligence/reasoning-matrix.json).

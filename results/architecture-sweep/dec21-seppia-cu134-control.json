@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "methodology": "Same immutable target and original int4 draft, exact 64,000-token context, INT8 KV, 54 selected cases, temperature 0, 1024 output cap. Independent restricted HumanEval+ evaluator verified via known-good calibration; native artifact grades not yet complete.",
+  "controls": [
+    {
+      "host": "Windows 3090 A",
+      "model": "Qwen4-35B-A3B \u00b7 Unsloth UD-IQ4_XS (Seppia)",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "runtime": "Seppia v0.8.2 CUDA13.4 DFlash2",
+      "runtime_revision": "ea36f3c35904ffc8603fcc630f0da66388678e55",
+      "runtime_exe_sha256": "ff999a6adfda6c10bda94a96d8db4c7f7a8b45d93d211d14b596e2ba85f25848",
+      "context_tokens": 64000,
+      "quant": "Unsloth UD-IQ4_XS GGUF",
+      "kv": "INT8",
+      "configuration": "RTX 3090 \u00b7 CUDA13.4 \u00b7 INT8 KV \u00b7 22 GB VRAM cap \u00b7 host embedding and PLE \u00b7 three MoE layers backed in host RAM \u00b7 DFlash2 int4",
+      "placement_evidence": [
+        "[07:31:00.982] [info] qwen4: moe-cache 256/256 slots x 3 layers (1.22 GiB VRAM), 1.67 GiB pinned host",
+        "[07:31:09.613] [info] qwen4: PLE io=ram (UVA pinned 10.73 GiB, zero-copy GPU gather)",
+        "[07:31:09.676] [info] dflash2: auto-selected int4 drafter weights for VRAM budget",
+        "[07:31:10.981] [info] engine: batch pool slots=17 ckpt=1 verify_rows=48 neural=16 suffix=17 kv_pages=128/4000 (free=3927 MiB floor=1280 MiB reserve=1144 MiB)",
+        ": = +####   model      mac-ai-qwen4 | dense=q5_k expert=iq4_xs/q4_k | kv int8 | resident (40/40, embed host)",
+        ": = +####   drafter    Tree-DFlash2 (int4 | T<=8 user) | parking off"
+      ],
+      "gpu_loaded": {
+        "memory.free": 1611.0,
+        "utilization.gpu": 1.0,
+        "temperature.gpu": 30.0
+      },
+      "native_harness_revision": "4f81c377293d726b0da7e262e9b7a417a6f3a01f",
+      "native_execution": {
+        "coding": {
+          "status": "complete",
+          "wall_s": 75.793,
+          "decode_tok_s": null,
+          "reasoning_requested": "Low",
+          "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+          "provider_decode_requests": 0,
+          "visible_final_answer": true
+        },
+        "agentic": {
+          "status": "complete",
+          "wall_s": 50.925,
+          "decode_tok_s": null,
+          "reasoning_requested": "Low",
+          "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+          "provider_decode_requests": 0,
+          "visible_final_answer": true
+        },
+        "websearch": {
+          "status": "complete",
+          "wall_s": 65.064,
+          "decode_tok_s": null,
+          "reasoning_requested": "Low",
+          "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+          "provider_decode_requests": 0,
+          "visible_final_answer": true
+        },
+        "troubleshooting": {
+          "status": "complete",
+          "wall_s": 39.573,
+          "decode_tok_s": null,
+          "reasoning_requested": "Low",
+          "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+          "provider_decode_requests": 0,
+          "visible_final_answer": true
+        },
+        "image_generation": {
+          "status": "complete",
+          "wall_s": 78.835,
+          "decode_tok_s": null,
+          "reasoning_requested": "Low",
+          "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+          "provider_decode_requests": 0,
+          "visible_final_answer": true
+        },
+        "dashboards": {
+          "status": "complete",
+          "wall_s": 118.787,
+          "decode_tok_s": null,
+          "reasoning_requested": "Low",
+          "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+          "provider_decode_requests": 0,
+          "visible_final_answer": true
+        },
+        "object_design": {
+          "status": "complete",
+          "wall_s": 63.109,
+          "decode_tok_s": null,
+          "reasoning_requested": "Low",
+          "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+          "provider_decode_requests": 0,
+          "visible_final_answer": true
+        }
+      },
+      "native_artifact_grade_status": "pending independent artifact acceptance",
+      "reasoning_medium": "aliases High",
+      "shared_code": {
+        "status": "blocked",
+        "diagnosis": "Historical shared-code fixture requests /props when provider model card does not expose context length. Seppia does not implement /props; both original control runs hit HTTP 404 prior to shared-code inference. Compatible adapter verifies actual model alias and records configured context separately."
+      },
+      "production_restoration": "verified by guarded queue before next phase",
+      "panel": [
+        {
+          "reasoning": "off",
+          "grade": {
+            "selected": 54,
+            "graded": 54,
+            "passed": 44,
+            "strict_graded": 50,
+            "strict_passed": 34,
+            "weighted_intelligence_score": null
+          },
+          "median_decode_tok_s": 498.4177379896539,
+          "baseline_cuda12_8_tok_s": 519.58,
+          "baseline_passed": 44,
+          "decode_change_percent": -4.07295546601989
+        },
+        {
+          "reasoning": "low",
+          "grade": {
+            "selected": 54,
+            "graded": 54,
+            "passed": 45,
+            "strict_graded": 50,
+            "strict_passed": 38,
+            "weighted_intelligence_score": null
+          },
+          "median_decode_tok_s": 501.5546516550204,
+          "baseline_cuda12_8_tok_s": 498.77,
+          "baseline_passed": 45,
+          "decode_change_percent": 0.5583037582493677
+        },
+        {
+          "reasoning": "high",
+          "grade": {
+            "selected": 54,
+            "graded": 54,
+            "passed": 43,
+            "strict_graded": 50,
+            "strict_passed": 32,
+            "weighted_intelligence_score": null
+          },
+          "median_decode_tok_s": 492.2105499451414,
+          "baseline_cuda12_8_tok_s": 493.57,
+          "baseline_passed": 43,
+          "decode_change_percent": -0.2754320673579391
+        }
+      ]
+    },
+    {
+      "host": "Windows 3090 B",
+      "model": "Qwen4-35B-A3B \u00b7 Unsloth UD-IQ4_XS (Seppia)",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "runtime": "Seppia v0.8.2 CUDA13.4 DFlash2",
+      "runtime_revision": "ea36f3c35904ffc8603fcc630f0da66388678e55",
+      "runtime_exe_sha256": "ff999a6adfda6c10bda94a96d8db4c7f7a8b45d93d211d14b596e2ba85f25848",
+      "context_tokens": 64000,
+      "quant": "Unsloth UD-IQ4_XS GGUF",
+      "kv": "INT8",
+      "configuration": "RTX 3090 \u00b7 CUDA13.4 \u00b7 INT8 KV \u00b7 22 GB VRAM cap \u00b7 host embedding and PLE \u00b7 three MoE layers backed in host RAM \u00b7 DFlash2 int4",
+      "placement_evidence": [
+        "[07:29:33.320] [info] qwen4: moe-cache 256/256 slots x 3 layers (1.22 GiB VRAM), 1.67 GiB pinned host",
+        "[07:29:44.653] [info] qwen4: PLE io=ram (UVA pinned 10.73 GiB, zero-copy GPU gather)",
+        "[07:29:44.670] [info] dflash2: auto-selected int4 drafter weights for VRAM budget",
+        "[07:29:45.495] [info] engine: batch pool slots=19 ckpt=1 verify_rows=48 neural=16 suffix=19 kv_pages=128/4000 (free=4046 MiB floor=1280 MiB reserve=1144 MiB)",
+        ": = +####   model      mac-ai-qwen4 | dense=q5_k expert=iq4_xs/q4_k | kv int8 | resident (40/40, embed host)",
+        ": = +####   drafter    Tree-DFlash2 (int4 | T<=8 user) | parking off"
+      ],
+      "gpu_loaded": {
+        "memory.free": 931.0,
+        "utilization.gpu": 0.0,
+        "temperature.gpu": 46.75
+      },
+      "native_harness_revision": "02b8f3353462c1c459ea987b9c665aba91518ca3",
+      "native_execution": {
+        "coding": {
+          "status": "complete",
+          "wall_s": 66.296,
+          "decode_tok_s": null,
+          "reasoning_requested": "Low",
+          "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+          "provider_decode_requests": 0,
+          "visible_final_answer": true
+        },
+        "agentic": {
+          "status": "complete",
+          "wall_s": 63.642,
+          "decode_tok_s": null,
+          "reasoning_requested": "Low",
+          "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+          "provider_decode_requests": 0,
+          "visible_final_answer": true
+        },
+        "websearch": {
+          "status": "complete",
+          "wall_s": 77.054,
+          "decode_tok_s": null,
+          "reasoning_requested": "Low",
+          "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+          "provider_decode_requests": 0,
+          "visible_final_answer": true
+        },
+        "troubleshooting": {
+          "status": "complete",
+          "wall_s": 51.263,
+          "decode_tok_s": null,
+          "reasoning_requested": "Low",
+          "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+          "provider_decode_requests": 0,
+          "visible_final_answer": true
+        },
+        "image_generation": {
+          "status": "incomplete",
+          "wall_s": 171.561,
+          "decode_tok_s": null,
+          "reasoning_requested": "Low",
+          "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+          "provider_decode_requests": 0,
+          "visible_final_answer": true
+        },
+        "dashboards": {
+          "status": "complete",
+          "wall_s": 111.47,
+          "decode_tok_s": null,
+          "reasoning_requested": "Low",
+          "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+          "provider_decode_requests": 0,
+          "visible_final_answer": true
+        },
+        "object_design": {
+          "status": "complete",
+          "wall_s": 50.764,
+          "decode_tok_s": null,
+          "reasoning_requested": "Low",
+          "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+          "provider_decode_requests": 0,
+          "visible_final_answer": true
+        }
+      },
+      "native_artifact_grade_status": "pending independent artifact acceptance",
+      "reasoning_medium": "aliases High",
+      "shared_code": {
+        "status": "blocked",
+        "diagnosis": "Historical shared-code fixture requests /props when provider model card does not expose context length. Seppia does not implement /props; both original control runs hit HTTP 404 prior to shared-code inference. Compatible adapter verifies actual model alias and records configured context separately."
+      },
+      "production_restoration": "verified by guarded queue before next phase",
+      "panel": [
+        {
+          "reasoning": "off",
+          "grade": {
+            "selected": 54,
+            "graded": 54,
+            "passed": 44,
+            "strict_graded": 50,
+            "strict_passed": 34,
+            "weighted_intelligence_score": null
+          },
+          "median_decode_tok_s": 520.6187222519465,
+          "baseline_cuda12_8_tok_s": 520.36,
+          "baseline_passed": 44,
+          "decode_change_percent": 0.049719857780461396
+        },
+        {
+          "reasoning": "low",
+          "grade": {
+            "selected": 54,
+            "graded": 54,
+            "passed": 45,
+            "strict_graded": 50,
+            "strict_passed": 38,
+            "weighted_intelligence_score": null
+          },
+          "median_decode_tok_s": 500.40525034253665,
+          "baseline_cuda12_8_tok_s": 498.94,
+          "baseline_passed": 45,
+          "decode_change_percent": 0.29367265453494884
+        },
+        {
+          "reasoning": "high",
+          "grade": {
+            "selected": 54,
+            "graded": 54,
+            "passed": 43,
+            "strict_graded": 50,
+            "strict_passed": 32,
+            "weighted_intelligence_score": null
+          },
+          "median_decode_tok_s": 495.54255411938675,
+          "baseline_cuda12_8_tok_s": 493.04,
+          "baseline_passed": 43,
+          "decode_change_percent": 0.5075762857753352
+        }
+      ]
+    }
+  ],
+  "v2_draft_recovery": {
+    "source_revision": "442fe8f9fa198bbf45f0191f309c3f4d2019b592",
+    "source_sha256": "d1888cc10e72f61d7fbba43e3186a0a2f4cc6d069d6a01d609fab34351845c9f",
+    "diagnosis": "Guinevere server rejected __metadata__ as not an object. Both machines independently read the exact pinned source safetensors header and found null metadata.",
+    "planned_recovery": "Separate derivative changes null metadata to an empty object, preserves original source, exact descriptors and payload bytes; pending guarded retries after current queues."
+  }
+}

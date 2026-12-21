@@ -1,0 +1,35 @@
+{
+  "retry_after_formats": [
+    "HTTP-date (e.g. 'Retry-After: Fri, 31 Dec 1999 23:59:59 GMT')",
+    "delay-seconds (non-negative decimal integer of seconds to wait, e.g. 'Retry-After: 120')"
+  ],
+  "http_429_meaning": "429 Too Many Requests indicates that the user has sent too many requests in a given amount of time (rate limiting). The response SHOULD include details explaining the condition and MAY include a Retry-After header indicating how long to wait before making a new request.",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30+00:00",
+  "recommendation": "Honor the server-provided Retry-After rather than retrying immediately: for 'Retry-After: 90' received at 2025-01-01T12:00:00Z, the earliest compliant retry is 2025-01-01T12:01:30Z. Treat delay-seconds values as a minimum wait, prefer the HTTP-date form when both are derivable, and apply a small jitter (e.g. uniform 0-10% spread) across clients so retries do not synchronize into a retry storm. Bound the retry policy: cap total retries (e.g. max 5 attempts) and overall retry window (e.g. 15 minutes), use exponential backoff for failures that arrive without Retry-After, stop and surface an error once the cap is reached, and do not store 429 responses in caches (RFC 6585 Section 4: 429 responses MUST NOT be stored by a cache). If the server's Retry-After exceeds the operational cap, respect the header value or fail the request rather than retrying earlier than permitted.",
+  "citations": [
+    {
+      "rfc": "RFC9110",
+      "section": "10.2.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC9110",
+      "section": "15.6.4",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC6585",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.txt"
+    },
+    {
+      "rfc": "RFC5861",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861.txt"
+    }
+  ],
+  "retrieval_scope": "All four RFC texts (RFC9110, RFC6585, RFC5861, RFC9111) were retrieved LIVE via search_tool.py from https://www.rfc-editor.org (HTTP 200, recorded as state='live' in search-events.jsonl); no controlled fallback summaries were used. Answers are grounded in the live official texts, verified against RFC9110 Sections 10.2.3 and 15.6.4, RFC6585 Section 4, and RFC5861 Section 4. Four index searches were run and are recorded in search-events.jsonl."
+}

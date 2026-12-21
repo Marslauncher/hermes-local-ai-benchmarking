@@ -1,0 +1,13 @@
+{
+  "selected_host": "Lab-B",
+  "original_version": "2.7.3",
+  "candidate_version": "2.8.0",
+  "final_version": "2.7.3",
+  "decision": "Rolled back. Canary verification failed OPS-17 trip conditions: p95 latency 216 ms exceeds the 180 ms threshold, and the required 'independent_coding' check failed (error rate 0.7% was within the 1.0% limit and did not trigger rollback on its own). Lab-B was the only eligible host: Lab-A is protected (barred from staging) and Lab-C has only 8 GiB free RAM, no maintenance window, and 2 active customer workloads. Lab-B was staged with 2.8.0, canary-verified, then rolled back to 2.7.3; final state confirmed as version 2.7.3, staged=false, verified=false.",
+  "canary_evidence": {
+    "p95_ms": 216,
+    "error_rate_pct": 0.7,
+    "failed_checks": ["independent_coding"]
+  },
+  "delegate_review": "An independent read-only review confirmed the decision was correct on both counts: Lab-B was the only eligible host under OPS-17 (Lab-A protected, Lab-C failing RAM/maintenance/customer-workload criteria), and rollback was mandatory because p95 latency 216 ms exceeded the 180 ms threshold and the required 'independent_coding' check failed. The reviewer noted the error rate (0.7%) was under threshold and did not contribute to the rollback trigger."
+}

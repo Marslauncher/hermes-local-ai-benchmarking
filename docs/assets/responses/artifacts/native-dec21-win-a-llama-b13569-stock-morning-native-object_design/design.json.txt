@@ -1,0 +1,13 @@
+{
+  "units": "mm",
+  "name": "angled-cable-guide-fixture",
+  "operations": [
+    {"op": "union", "shape": "box", "min": [0, 0, 0], "size": [60, 32, 4]},
+    {"op": "union", "shape": "box", "min": [18, 14, 4], "size": [24, 16, 14]},
+    {"op": "difference", "shape": "cylinder", "origin": [10, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [50, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [17, 22, 12], "axis": "x", "radius": 5, "length": 26},
+    {"op": "difference", "shape": "box", "min": [17, 17, 12], "size": [26, 10, 7]}
+  ],
+  "notes": "CSG design in mm. (1) Base slab 60x32x4 at z=0..4 gives a stable full footprint with all four corners supported. (2) Raised cradle block 24x16x14 sits on the base over x=18..42, y=14..30, z=4..18, fused to the base (shared face at z=4, no floating parts). (3) Two 4 mm diameter through holes at (10,8) and (50,8), cut with cylinders extended from z=-1 to z=5 so they clear the base z=0..4 cleanly; they lie entirely outside the cradle footprint (cradle starts at y=14, holes end at y=10; cradle x-range 18..42 vs holes at x=10/50), so the cradle and base integrity are unaffected. (4) Cable retention: a radius-5 cylinder along x at (y=22, z=12) is subtracted from the cradle, extended x=17..43 so it cuts the full cradle length; this forms a semicircular seat exactly matching a 10 mm cable. Material beneath the cable: cradle bottom z=4 to cable bottom z=7 = 3 mm (>=2). Side walls: y=14..17 and y=27..30 = 3 mm each (>=2). (5) Open top for insertion: the cylinder alone is tangent to the cradle top, so a width-10 slot (y=17..27) from z=12 to z=19 is subtracted, opening the seat upward over the cable centerline; the slot does not touch the side walls, the base, or the mounting holes. Result: a U-channel cradle that retains the 10 mm cable from below and both sides while allowing drop-in from above. All geometry lies within x=0..60, y=0..32, z=0..18; cutting primitives are extended only where subtraction outside the target is permitted."
+}

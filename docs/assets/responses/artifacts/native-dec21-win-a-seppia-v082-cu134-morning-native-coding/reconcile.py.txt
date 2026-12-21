@@ -1,0 +1,125 @@
+"""Core inventory reconciliation for out-of-order / duplicated warehouse events.
+
+Pure standard library. ``reconcile(initial, events)`` returns a
+JSON-serializable dict with exactly the keys:
+
+    stock, applied, rejected, duplicate_count, invalid_count
+
+Input arguments are never mutated.
+"""
+
+from __future__ import annotations
+
+__all__ = ["reconcile"]
+
+
+def _is_int(value) -> bool:
+    """True for real integers; bools are explicitly excluded."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _valid_event(event) -> bool:
+    """Structural validation of a single event mapping.
+
+    Requirements: mapping with nonempty-string ``id``/``sku``, nonnegative
+    integer ``ts``, nonzero integer ``delta``. Extra fields are harmless.
+    Missing fields, wrong types, booleans-as-integers, empty strings, and
+    non-mapping rows are all invalid.
+    """
+    if not isinstance(event, dict):
+        return False
+    ev_id = event.get("id")
+    sku = event.get("sku")
+    ts = event.get("ts")
+    delta = event.get("delta")
+    if not isinstance(ev_id, str) or ev_id == "":
+        return False
+    if not isinstance(sku, str) or sku == "":
+        return False
+    if not _is_int(ts) or ts < 0:
+        return False
+    if not _is_int(delta) or delta == 0:
+        return False
+    return True
+
+
+def reconcile(initial, events):
+    """Reconcile a stock snapshot against out-of-order inventory events.
+
+    Semantics:
+      * ``initial``: mapping SKU -> nonnegative int stock (copied, never
+        mutated). Unseen SKUs start at zero.
+      * Events are processed in ascending ``ts``, then ascending ``id``
+        (lexicographic).
+      * Malformed events are invalid: counted in ``invalid_count`` (before
+        deduplication) and never applied.
+      * Among well-formed events, ids that appear more than once are applied
+        at most once; the earliest ``(ts, id)`` entry wins, with original
+        input order breaking identical ``(ts, id)`` ties. Dropped entries are
+        counted in ``duplicate_count``. This dedup is independent of whether
+        the kept entry is later applied or rejected (e.g. for negative stock).
+      * An event that would drive a SKU negative is rejected: its id lands in
+        ``rejected`` and an unseen SKU is NOT added to ``stock``. Zero
+        quantities are preserved in ``stock``.
+    """
+    # --- Stock baseline (defensive copy; input untouched) -----------------
+    stock = {}
+    if isinstance(initial, dict):
+        for sku, qty in initial.items():
+            if isinstance(sku, str) and _is_int(qty) and qty >= 0:
+                stock[sku] = qty
+
+    # --- Materialize events without touching the input ---------------------
+    if events is None:
+        event_list = []
+    else:
+        try:
+            event_list = list(events)
+        except TypeError:
+            event_list = []
+
+    # --- Validate (invalid rows counted BEFORE deduplication) --------------
+    valid_indexed = []  # (original_index, event)
+    invalid_count = 0
+    for index, event in enumerate(event_list):
+        if _valid_event(event):
+            valid_indexed.append((index, event))
+        else:
+            invalid_count += 1
+
+    # --- Deduplicate by id: earliest (ts, id), input order breaks ties -----
+    best = {}  # id -> ((ts, original_index), event)
+    duplicate_count = 0
+    for index, event in valid_indexed:
+        ev_id = event["id"]
+        rank = (event["ts"], index)
+        if ev_id not in best:
+            best[ev_id] = (rank, event)
+        else:
+            if rank < best[ev_id][0]:
+                best[ev_id] = (rank, event)
+            duplicate_count += 1
+
+    # --- Process in ascending (ts, id) order -------------------------------
+    ordered = sorted(best.values(), key=lambda pair: (pair[1]["ts"], pair[1]["id"]))
+
+    applied = []
+    rejected = []
+    for _rank, event in ordered:
+        sku = event["sku"]
+        delta = event["delta"]
+        current = stock.get(sku, 0)  # unseen SKUs start at zero
+        if current + delta < 0:
+            # Rejected: no stock mutation, unseen SKU not introduced.
+            rejected.append(event["id"])
+        else:
+            stock[sku] = current + delta
+            applied.append(event["id"])
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

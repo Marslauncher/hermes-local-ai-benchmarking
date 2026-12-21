@@ -1,0 +1,115 @@
+"""Core inventory reconciliation for an out-of-order, duplicate-prone event stream.
+
+Contract (see example.json):
+  reconcile(initial, events) -> JSON-serializable dict with keys:
+    stock           mapping SKU -> integer quantity (unseen SKUs start at 0;
+                    zero quantities are preserved once a SKU has been applied)
+    applied         event ids in processing order
+    rejected        event ids in processing order (would drive stock negative)
+    duplicate_count number of duplicate rows dropped during deduplication
+    invalid_count   number of malformed rows, counted BEFORE deduplication
+
+Rules:
+  - Inputs are never mutated.
+  - A valid event is a mapping with nonempty-string ``id`` and ``sku``,
+    nonnegative-integer ``ts``, and nonzero-integer ``delta``.  Booleans are
+    not accepted as integers.  Unknown extra fields are ignored; missing or
+    malformed fields make the row invalid (never applied, counted as invalid).
+  - Events are processed by ascending ``ts``, then ascending ``id``
+    (lexicographic).  Ties on (ts, id) are broken by original input order.
+  - Among valid events, an id appearing more than once is applied at most
+    once: the earliest (ts, id) entry wins, original order breaking ties.
+    Deduplication is independent of application outcome, so a repeated id is
+    a duplicate even when the earlier entry would have been rejected.
+  - An event that would make a SKU's stock negative is rejected and the SKU
+    is not added to the result (unseen SKUs start at zero).
+"""
+
+from typing import Any, Dict, List, Mapping
+
+
+def _is_int(value: Any) -> bool:
+    """True for genuine integers; bools are explicitly excluded."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_valid_event(event: Any) -> bool:
+    if not isinstance(event, Mapping):
+        return False
+    ev_id = event.get("id")
+    sku = event.get("sku")
+    ts = event.get("ts")
+    delta = event.get("delta")
+    if not isinstance(ev_id, str) or not ev_id:
+        return False
+    if not isinstance(sku, str) or not sku:
+        return False
+    if not _is_int(ts) or ts < 0:
+        return False
+    if not _is_int(delta) or delta == 0:
+        return False
+    return True
+
+
+def reconcile(initial: Mapping[str, int], events: Any) -> Dict[str, Any]:
+    """Reconcile ``initial`` stock against an unordered event stream.
+
+    Returns a JSON-serializable dict; neither ``initial`` nor ``events`` is
+    mutated.
+    """
+    # Copy inputs so nothing downstream can mutate the caller's data.
+    stock: Dict[str, int] = dict(initial) if initial else {}
+    event_list = list(events) if events else []
+
+    # Pass 1: classify rows.  Invalid rows are counted before deduplication.
+    invalid_count = 0
+    valid: List[Dict[str, Any]] = []
+    for order, event in enumerate(event_list):
+        if _is_valid_event(event):
+            valid.append(
+                {
+                    "id": event["id"],
+                    "ts": event["ts"],
+                    "sku": event["sku"],
+                    "delta": event["delta"],
+                    "order": order,
+                }
+            )
+        else:
+            invalid_count += 1
+
+    # Pass 2: deduplicate valid ids.  Keep the earliest (ts, id) entry;
+    # original input order breaks identical (ts, id) ties.  Deduplication is
+    # independent of application outcome.
+    chosen: Dict[str, Dict[str, Any]] = {}
+    duplicate_count = 0
+    for entry in valid:
+        prev = chosen.get(entry["id"])
+        if prev is None:
+            chosen[entry["id"]] = entry
+        else:
+            duplicate_count += 1
+            if (entry["ts"], entry["order"]) < (prev["ts"], prev["order"]):
+                chosen[entry["id"]] = entry
+
+    # Pass 3: process in ascending (ts, id) order.
+    to_apply = sorted(chosen.values(), key=lambda e: (e["ts"], e["id"]))
+    applied: List[str] = []
+    rejected: List[str] = []
+    for entry in to_apply:
+        sku = entry["sku"]
+        current = stock.get(sku, 0)
+        updated = current + entry["delta"]
+        if updated < 0:
+            rejected.append(entry["id"])
+            continue  # do not add an unseen SKU on rejection
+        stock[sku] = updated
+        applied.append(entry["id"])
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

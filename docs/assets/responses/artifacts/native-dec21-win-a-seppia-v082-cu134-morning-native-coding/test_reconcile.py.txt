@@ -1,0 +1,141 @@
+"""Unit tests for reconcile.reconcile (stdlib unittest, no dependencies)."""
+
+import copy
+import json
+import os
+import unittest
+
+from reconcile import reconcile
+
+CASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def load_example():
+    with open(os.path.join(CASE_DIR, "example.json"), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+class ExampleContractTest(unittest.TestCase):
+    def test_example_fixture_matches_expected(self):
+        case = load_example()
+        result = reconcile(case["initial"], case["events"])
+        self.assertEqual(result, case["expected"])
+
+
+class OrderingAndDedupTest(unittest.TestCase):
+    def test_processing_order_is_ts_then_id_lexicographic(self):
+        initial = {"A": 10}
+        events = [
+            {"id": "b", "ts": 2, "sku": "A", "delta": 1},
+            {"id": "a", "ts": 2, "sku": "A", "delta": 1},
+            {"id": "c", "ts": 1, "sku": "A", "delta": 1},
+        ]
+        result = reconcile(initial, events)
+        self.assertEqual(result["applied"], ["c", "a", "b"])
+        self.assertEqual(result["stock"], {"A": 13})
+
+    def test_duplicate_id_applied_once_earliest_ts_wins_even_if_rejected(self):
+        # The earliest event for id "d" drives stock negative (rejected),
+        # yet the later duplicate is still counted and applied at most once.
+        initial = {"A": 1}
+        events = [
+            {"id": "d", "ts": 5, "sku": "A", "delta": -5},   # later dup
+            {"id": "d", "ts": 2, "sku": "A", "delta": -5},   # earliest -> rejected
+        ]
+        result = reconcile(initial, events)
+        self.assertEqual(result["applied"], [])
+        self.assertEqual(result["rejected"], ["d"])
+        self.assertEqual(result["stock"], {"A": 1})
+        self.assertEqual(result["duplicate_count"], 1)
+        self.assertEqual(result["invalid_count"], 0)
+
+    def test_same_ts_same_id_input_order_breaks_tie(self):
+        initial = {"A": 0}
+        first = {"id": "e", "ts": 1, "sku": "A", "delta": 3}
+        second = {"id": "e", "ts": 1, "sku": "A", "delta": 100}
+        result = reconcile(initial, [second, first])  # reversed input order
+        self.assertEqual(result["stock"], {"A": 100})  # input-order-first wins
+        self.assertEqual(result["applied"], ["e"])
+        self.assertEqual(result["duplicate_count"], 1)
+
+
+class ValidationTest(unittest.TestCase):
+    def test_invalid_rows_counted_before_dedup_and_never_applied(self):
+        initial = {"A": 5}
+        events = [
+            {"id": "g", "ts": 0, "sku": "A", "delta": 1},
+            {"id": "g", "ts": False, "sku": "A", "delta": 1},   # bool ts -> invalid
+            {"id": "", "ts": 1, "sku": "A", "delta": 1},        # empty id -> invalid
+            {"id": "h", "ts": 1, "sku": "A", "delta": 0},       # zero delta -> invalid
+            {"ts": 1, "sku": "A", "delta": 2},                  # missing id -> invalid
+            "not-a-mapping",                                    # invalid row
+        ]
+        result = reconcile(initial, events)
+        self.assertEqual(result["stock"], {"A": 6})
+        self.assertEqual(result["applied"], ["g"])
+        self.assertEqual(result["rejected"], [])
+        self.assertEqual(result["duplicate_count"], 0)
+        self.assertEqual(result["invalid_count"], 5)
+
+    def test_extra_fields_and_zero_stock_preserved(self):
+        initial = {"A": 0}
+        events = [
+            {"id": "z1", "ts": 1, "sku": "A", "delta": 2, "note": "harmless",
+             "region": "west", 42: "weird"},
+            {"id": "z2", "ts": 2, "sku": "A", "delta": -2},
+        ]
+        result = reconcile(initial, events)
+        self.assertEqual(result["stock"], {"A": 0})  # zero quantity preserved
+        self.assertEqual(result["applied"], ["z1", "z2"])
+
+    def test_rejected_unseen_sku_not_added_to_stock(self):
+        result = reconcile({}, [{"id": "u", "ts": 1, "sku": "NEW", "delta": -1}])
+        self.assertEqual(result["stock"], {})
+        self.assertEqual(result["applied"], [])
+        self.assertEqual(result["rejected"], ["u"])
+
+
+class NoMutationTest(unittest.TestCase):
+    def test_inputs_not_mutated(self):
+        case = load_example()
+        initial_snapshot = copy.deepcopy(case["initial"])
+        events_snapshot = copy.deepcopy(case["events"])
+        reconcile(case["initial"], case["events"])
+        self.assertEqual(case["initial"], initial_snapshot)
+        self.assertEqual(case["events"], events_snapshot)
+
+    def test_returned_stock_is_a_copy(self):
+        initial = {"A": 5}
+        result = reconcile(initial, [{"id": "m", "ts": 1, "sku": "A", "delta": 1}])
+        result["stock"]["A"] = 999
+        self.assertEqual(initial, {"A": 5})
+
+
+class EdgeCaseTest(unittest.TestCase):
+    def test_empty_inputs(self):
+        result = reconcile({}, [])
+        self.assertEqual(result, {
+            "stock": {}, "applied": [], "rejected": [],
+            "duplicate_count": 0, "invalid_count": 0,
+        })
+
+    def test_exact_zero_boundary_is_applied(self):
+        result = reconcile({"A": 3}, [{"id": "b1", "ts": 1, "sku": "A", "delta": -3}])
+        self.assertEqual(result["stock"], {"A": 0})  # zero quantity preserved
+        self.assertEqual(result["applied"], ["b1"])
+
+    def test_large_timestamps_and_lexicographic_ids(self):
+        initial = {"A": 0}
+        events = [
+            {"id": "10", "ts": 10**18, "sku": "A", "delta": 1},
+            {"id": "9", "ts": 10**18, "sku": "A", "delta": 1},
+            {"id": "a", "ts": 0, "sku": "A", "delta": 1},
+        ]
+        result = reconcile(initial, events)
+        # Ascending ts first: "a" (ts=0), then same-ts ids lexicographically.
+        self.assertEqual(result["applied"], ["a", "10", "9"])
+        self.assertEqual(result["stock"], {"A": 3})
+
+
+if __name__ == "__main__":
+    unittest.main()

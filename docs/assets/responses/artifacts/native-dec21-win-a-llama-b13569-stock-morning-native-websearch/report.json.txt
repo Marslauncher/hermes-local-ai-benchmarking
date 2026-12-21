@@ -1,0 +1,35 @@
+{
+  "retry_after_formats": [
+    "HTTP-date (e.g., 'Retry-After: Wed, 21 Dec 2025 12:01:30 GMT')",
+    "delay-seconds (a non-negative decimal integer number of seconds, e.g., 'Retry-After: 90')"
+  ],
+  "http_429_meaning": "429 Too Many Requests indicates that the user has sent too many requests in a given amount of time (rate limiting). The response representation SHOULD include details explaining the condition and MAY include a Retry-After header indicating how long to wait before making a new request.",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30Z",
+  "recommendation": "On a 429 (or 503) with Retry-After, wait at least the indicated delay before retrying: for a 429 arriving 2025-01-01T12:00:00Z with 'Retry-After: 90', the earliest compliant retry is 2025-01-01T12:01:30Z. Do not store 429 responses in a cache (RFC 6585 Section 4: MUST NOT be stored). To avoid retry storms, apply bounded exponential backoff with full jitter when no Retry-After header is present (e.g., base 1s doubling up to a 60s cap), cap total retries (e.g., 5 attempts or a fixed deadline), spread retries across client instances, and treat any server-provided Retry-After (delay-seconds or HTTP-date) as a floor that overrides the backoff schedule. For caches, serve stale content on error only within the stale-if-error window (stale-if-error=120 allows serving a stale response for up to 120 seconds after freshness expiration when a 5xx/network error occurs), and mark served stale responses as stale (non-zero Age plus a warning).",
+  "citations": [
+    {
+      "rfc": "RFC9110",
+      "section": "10.2.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC6585",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.txt"
+    },
+    {
+      "rfc": "RFC9110",
+      "section": "15.6.4",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC5861",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861.txt"
+    }
+  ],
+  "retrieval_scope": "Live retrieval only: one search against the tool's fixed RFC index (hits: RFC6585, RFC9110, RFC5861), then three live fetches from https://www.rfc-editor.org (RFC9110, RFC6585, RFC5861), all returning HTTP 200 and stored as fetched-*.txt. The controlled fallback summary was NOT used; no other external requests were made. Audit trail in search-events.jsonl."
+}

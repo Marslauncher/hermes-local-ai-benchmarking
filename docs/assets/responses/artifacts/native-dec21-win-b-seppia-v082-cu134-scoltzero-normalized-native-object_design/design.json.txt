@@ -1,0 +1,13 @@
+{
+  "units": "mm",
+  "name": "angled-cable-guide-fixture",
+  "operations": [
+    {"op": "union", "shape": "box", "min": [0, 0, 0], "size": [60, 32, 4]},
+    {"op": "union", "shape": "box", "min": [18, 14, 4], "size": [24, 16, 14]},
+    {"op": "difference", "shape": "cylinder", "origin": [17, 22, 12], "axis": "x", "radius": 5, "length": 26},
+    {"op": "difference", "shape": "box", "min": [18, 17, 12], "size": [24, 10, 8]},
+    {"op": "difference", "shape": "cylinder", "origin": [10, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [50, 8, -1], "axis": "z", "radius": 2, "length": 6}
+  ],
+  "notes": "60x32x4 base plate at z=0..4. Integral cradle block x=18..42, y=14..30, z=4..18 (top at the 18 mm height limit) sits directly on the base, so it is fully connected with no floating parts and the footprint corners stay supported. A radius-5 cylinder along x at y=22, z=12 (start face extended to x=17, length 26 so the channel cuts clean through both cradle ends) forms the 10 mm diameter cable seat; its lowest point is z=7, leaving 3 mm of cradle material plus the 4 mm base beneath the cable. A 10 mm wide slot (y=17..27) from z=12 up past the top face opens the cradle for cable insertion at and above the cable centerline, giving a drop-in open-top guide. Side walls remain y=14..17 and y=27..30, i.e. 3 mm each, exceeding the 2 mm minimum. Mounting holes are 4 mm diameter through the base only, at (10,8) and (50,8); their cut cylinders start at z=-1 (length 6) purely to cut cleanly, and they lie well outside the cradle footprint (x=18..42), so the cradle and cable channel never intersect them. Everything fits x=0..60, y=0..32, z=0..18."
+}

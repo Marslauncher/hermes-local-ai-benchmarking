@@ -1,0 +1,12 @@
+{
+  "units": "mm",
+  "name": "angled-cable-guide-fixture",
+  "operations": [
+    {"op": "union", "shape": "box", "min": [0, 0, 0], "size": [60, 32, 4]},
+    {"op": "union", "shape": "box", "min": [18, 14, 3], "size": [24, 16, 10]},
+    {"op": "difference", "shape": "cylinder", "origin": [16, 22, 12], "axis": "x", "radius": 5.5, "length": 28},
+    {"op": "difference", "shape": "cylinder", "origin": [10, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [50, 8, -1], "axis": "z", "radius": 2, "length": 6}
+  ],
+  "notes": "Base plate 60x32x4 (z=0..4) supports the whole footprint, so all four corners stay supported. The cradle is a single raised block over x=18..42, y=14..30 (top at z=13, inside the 18 mm height envelope); it is sunk 1 mm into the base (starts at z=3) so the union is a true volumetric overlap and nothing floats. A single cylindrical channel (radius 5.5, axis along x at y=22, z=12) is cut through the cradle to seat a 10 mm cable with 0.5 mm radial clearance; the cut extends past both cradle ends (x=16..44) for a clean through-channel and stays above the base top, so it only removes cradle material. The channel top of the cut (z=17.5) is above the cradle top (z=13), leaving the top fully open for insertion, and the mouth width at the top (~10.8 mm) exceeds the 10 mm cable so it can also be pressed straight in. Side walls measure 2.5 mm at the widest point of the channel (y=14..16.5 and y=27.5..30) and the floor beneath the cable is 3.5 mm (z=3..6.5), both above the 2 mm minimum. Mounting holes are radius-2 through-cuts at (10,8) and (50,8); their cutters are extended to z=-1..5 for clean through-holes and lie far from the cradle (x=18..42), so holes stay clear. All geometry lies within x=0..60, y=0..32, z=0..13, well inside the 60x32x18 bounding target. Minimal CSG: 2 boxes + 3 cylinders, no fragments."
+}

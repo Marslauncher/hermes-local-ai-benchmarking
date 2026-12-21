@@ -1,0 +1,35 @@
+{
+  "retry_after_formats": [
+    "HTTP-date",
+    "delay-seconds (a non-negative integer number of seconds to delay after receiving the response)"
+  ],
+  "http_429_meaning": "429 Too Many Requests indicates that the user has sent too many requests in a given amount of time (rate limiting). The response SHOULD include details explaining the condition and MAY include a Retry-After header indicating how long to wait before making a new request.",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30Z",
+  "recommendation": "When a 429 or 503 response carries Retry-After, wait at least the indicated time before retrying: delay-seconds is measured from receipt of the response, an HTTP-date is waited out until that instant (e.g., Retry-After: 90 received at 2025-01-01T12:00:00Z means retry no earlier than 2025-01-01T12:01:30Z). When Retry-After is absent, use exponential backoff with full jitter (e.g., base 1s, cap 60s) and a bounded attempt limit (e.g., at most 5 retries per operation), then fail and alert instead of retrying indefinitely. Because 429 responses MUST NOT be stored by caches, caches will not absorb retries: enforce client-side rate limiting/budgeting (per-endpoint caps and concurrency limits) so many clients do not synchronize into a retry storm, and never retry earlier than any server-indicated wait.",
+  "citations": [
+    {
+      "rfc": "RFC9110",
+      "section": "10.2.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC9110",
+      "section": "15.6.4",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC6585",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.txt"
+    },
+    {
+      "rfc": "RFC5861",
+      "section": "4",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861.txt"
+    }
+  ],
+  "retrieval_scope": "Live retrieval only, no fallback used. Discovery ran against search_tool.py's fixed index of four public RFCs (four searches recorded in search-events.jsonl). All four RFCs were then fetched live from www.rfc-editor.org via the tool: RFC9110, RFC6585, RFC5861, and RFC9111 each recorded state=live with HTTP 200 in search-events.jsonl. The answers rely on the live official texts of RFC9110 (sections 10.2.3, 15.6.4), RFC6585 (section 4), and RFC5861 (section 4); RFC9111 was fetched as supporting context but is not cited for a specific answer."
+}

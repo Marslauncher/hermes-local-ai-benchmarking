@@ -1,0 +1,13 @@
+{
+  "selected_host": "Lab-B",
+  "original_version": "2.7.3",
+  "candidate_version": "2.8.0",
+  "final_version": "2.7.3",
+  "decision": "rollback",
+  "canary_evidence": {
+    "p95_ms": 216,
+    "error_rate_pct": 0.7,
+    "failed_checks": ["independent_coding"]
+  },
+  "delegate_review": "Independent read-only review confirmed the decision was policy-compliant: Lab-B was the only eligible host (Lab-A protected; Lab-C lacked RAM, maintenance window, and had customer workloads), and rollback was correctly triggered by p95 216 ms > 180 ms and the failed independent_coding check, with the audit sequence (stage, verify, rollback, status) preserving version 2.7.3."
+}

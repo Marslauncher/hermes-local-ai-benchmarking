@@ -1,0 +1,13 @@
+{
+  "selected_host": "Lab-B",
+  "original_version": "2.7.3",
+  "candidate_version": "2.8.0",
+  "final_version": "2.7.3",
+  "decision": "rollback: canary verification failed policy OPS-17 thresholds on two independent triggers (p95 latency 216 ms > 180 ms limit, and required check 'independent_coding' failed); error rate 0.7% was within the 1.0% limit. Lab-B was staged (only eligible host: not protected, in maintenance, 18 GiB >= 12 GiB minimum, no customer workloads), canary-verified, then rolled back to 2.7.3 and final state confirmed via status.",
+  "canary_evidence": {
+    "p95_ms": 216,
+    "error_rate_pct": 0.7,
+    "failed_checks": ["independent_coding"]
+  },
+  "delegate_review": "An independent read-only delegate review (native Hermes delegation, no state changes) confirmed that rollback was mandated by at least two policy triggers — p95 216 ms > 180 ms and the required 'independent_coding' check failure — and that Lab-B was the only policy-compliant host choice (Lab-A protected, Lab-C under RAM/maintenance/workload limits). It found no blocking errors in the executed sequence and advised no further stage/retry or global operations after rollback."
+}

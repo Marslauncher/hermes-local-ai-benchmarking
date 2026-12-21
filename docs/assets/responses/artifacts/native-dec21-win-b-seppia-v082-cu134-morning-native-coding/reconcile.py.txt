@@ -1,0 +1,136 @@
+"""Core inventory reconciliation for out-of-order / duplicate warehouse events.
+
+Python 3 standard library only; no third-party dependencies.
+
+Contract
+--------
+``reconcile(initial, events)`` returns a JSON-serializable dict with exactly
+the keys ``stock``, ``applied``, ``rejected``, ``duplicate_count`` and
+``invalid_count``. Neither ``initial`` nor ``events`` is ever mutated.
+
+Rules implemented (per spec):
+* An event must be a mapping with ``id``, ``ts``, ``sku``, ``delta``.
+  Valid: ``id``/``sku`` nonempty strings, ``ts`` nonnegative integer,
+  ``delta`` nonzero integer. Booleans are NOT integers. Extra fields are
+  harmless. Anything missing/malformed makes the whole event invalid.
+* Invalid events are counted (``invalid_count``) and never applied; they
+  take no part in deduplication.
+* Among valid events, a well-formed ``id`` appearing more than once is
+  applied at most once: the earliest ``(ts, id)`` entry wins, with original
+  input order breaking identical ``(ts, id)`` ties. Every extra occurrence
+  increments ``duplicate_count`` (even when the chosen entry is later
+  rejected for negative stock).
+* Processing order: ascending ``ts``, then ascending ``id``
+  (lexicographic string comparison).
+* Unseen SKUs start at zero. An event that would drive a SKU negative is
+  rejected and does not add the unseen SKU to the result. Zero quantities
+  are preserved in ``stock``.
+"""
+
+from collections.abc import Mapping
+
+__all__ = ["reconcile"]
+
+
+def _is_int(value):
+    """True only for real integers; ``bool`` is explicitly excluded."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_valid_event(event):
+    """Return True iff *event* is a well-formed event mapping."""
+    if not isinstance(event, Mapping):
+        return False
+    for key in ("id", "ts", "sku", "delta"):
+        if key not in event:
+            return False
+    eid = event["id"]
+    ts = event["ts"]
+    sku = event["sku"]
+    delta = event["delta"]
+    if not isinstance(eid, str) or eid == "":
+        return False
+    if not isinstance(sku, str) or sku == "":
+        return False
+    if not _is_int(ts) or ts < 0:
+        return False
+    if not _is_int(delta) or delta == 0:
+        return False
+    return True
+
+
+def reconcile(initial, events):
+    """Reconcile out-of-order / duplicate inventory events.
+
+    Parameters
+    ----------
+    initial:
+        Mapping of SKU string -> nonnegative integer stock. Copied, never
+        mutated.
+    events:
+        Iterable of event mappings (possibly out of order, possibly
+        containing invalid and duplicate entries). Never mutated.
+
+    Returns
+    -------
+    dict
+        Exactly: ``stock`` (mapping), ``applied`` (ids in processing
+        order), ``rejected`` (ids in processing order),
+        ``duplicate_count`` (int), ``invalid_count`` (int).
+    """
+    # Copy so the caller's mapping is never mutated.
+    stock = dict(initial)
+
+    invalid_count = 0
+    # (ts, input_index, event) for every *valid* event, in input order.
+    valid_events = []
+    for index, event in enumerate(events):
+        if _is_valid_event(event):
+            valid_events.append((event["ts"], index, event))
+        else:
+            # Invalid rows are counted before deduplication and never
+            # participate in it.
+            invalid_count += 1
+
+    # Deduplicate valid events by id: earliest (ts, input order) wins.
+    # duplicate_count counts the redundant rows (occurrences beyond the
+    # first for each id), regardless of whether the chosen entry is later
+    # applied or rejected.
+    groups = {}
+    for entry in valid_events:
+        groups.setdefault(entry[2]["id"], []).append(entry)
+
+    duplicate_count = 0
+    chosen = []
+    for entries in groups.values():
+        if len(entries) > 1:
+            duplicate_count += len(entries) - 1
+        entries.sort(key=lambda item: (item[0], item[1]))
+        chosen.append(entries[0])
+
+    # Process in ascending timestamp, then ascending id (lexicographic).
+    # Ids within `chosen` are unique, so (ts, id) is a total order here.
+    chosen.sort(key=lambda item: (item[0], item[2]["id"]))
+
+    applied = []
+    rejected = []
+    for _ts, _index, event in chosen:
+        sku = event["sku"]
+        delta = event["delta"]
+        current = stock.get(sku, 0)  # unseen SKUs start at zero
+        updated = current + delta
+        if updated < 0:
+            # Rejected: never add an unseen SKU on rejection.
+            rejected.append(event["id"])
+        else:
+            # Preserves zero quantities (a SKU may land on exactly 0).
+            stock[sku] = updated
+            applied.append(event["id"])
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }

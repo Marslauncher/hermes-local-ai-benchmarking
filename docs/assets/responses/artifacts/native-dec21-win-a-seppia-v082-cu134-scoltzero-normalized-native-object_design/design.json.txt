@@ -1,0 +1,12 @@
+{
+  "units": "mm",
+  "name": "Angled Cable Guide Fixture",
+  "operations": [
+    {"op": "union", "shape": "box", "min": [0, 0, 0], "size": [60, 32, 4]},
+    {"op": "union", "shape": "box", "min": [18, 14, 3], "size": [24, 16, 9]},
+    {"op": "difference", "shape": "cylinder", "origin": [10, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [50, 8, -1], "axis": "z", "radius": 2, "length": 6},
+    {"op": "difference", "shape": "cylinder", "origin": [18, 22, 12], "axis": "x", "radius": 5.2, "length": 24}
+  ],
+  "notes": "Base: 60x32x4 slab, z=0..4, all four footprint corners supported. Cradle block x=18..42, y=14..30 rises from z=3 (1 mm overlap into the base guarantees a continuous fused connection, no floating parts) to z=12. A half-round groove of radius 5.2 mm along the x axis at y=22, z=12 retains a 10 mm cable with 0.2 mm radial clearance; wall top is exactly at cable-center height so the groove is fully open from above with no undercut, allowing straight drop-in insertion. Side walls are 2.8 mm thick (y=14..16.8 and y=27.2..30 at the groove), exceeding the 2 mm minimum; material beneath the cable is ~3.8 mm (z=3..6.8 at the groove bottom). The groove is a through-channel open at both x ends for easy cable routing. Mounting holes: 4 mm diameter through-holes at (10,8) and (50,8), cut from z=-1 to z=5 (extended beyond the 0..4 base for a clean through cut); both lie well outside the cradle footprint x=18..42 and the groove region, so the holes stay clear. Maximum height is 12 mm, inside the 0..18 mm envelope; footprint stays within 60x32 mm. Geometry is minimal (2 boxes, 3 cylinders), fully printable with no tiny fragments."
+}

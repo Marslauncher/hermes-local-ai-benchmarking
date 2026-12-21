@@ -1,0 +1,156 @@
+"""Core reconciliation for out-of-order, duplicated warehouse inventory events.
+
+Public API:
+    reconcile(initial, events) -> JSON-serializable dict
+
+Rules implemented (see case prompt / example.json):
+  * ``initial`` is a mapping of SKU -> non-negative integer stock. It is never
+    mutated; the returned ``stock`` is a fresh mapping.
+  * An event row is valid only if it is a mapping whose ``id`` and ``sku`` are
+    nonempty strings, whose ``ts`` is a nonnegative integer, and whose ``delta``
+    is a nonzero integer. Booleans are NOT integers here. Missing keys, empty or
+    malformed values, and non-mapping rows are invalid. Unrecognized extra
+    fields are harmless and ignored.
+  * Invalid rows are counted (``invalid_count``) before deduplication and are
+    never applied.
+  * Among the *valid* rows, a repeated well-formed ``id`` is applied at most
+    once: the earliest ``(ts, id)`` entry is kept, with original input order
+    breaking identical ``(ts, id)`` ties. Every further valid occurrence is
+    counted in ``duplicate_count`` — even when the kept entry was rejected for
+    negative stock.
+  * Processing order is ascending ``ts``, then ascending ``id``
+    (lexicographically).
+  * Unseen SKUs start at zero. An event that would drive a SKU negative is
+    rejected and does not introduce the SKU into ``stock``. Applying an event
+    records its id and updates stock, preserving zero quantities (the SKU key
+    remains with value 0).
+  * The result has exactly the keys ``stock``, ``applied``, ``rejected``,
+    ``duplicate_count``, ``invalid_count``.
+
+No third-party dependencies.
+"""
+
+from collections.abc import Mapping
+
+__all__ = ["reconcile"]
+
+_REQUIRED_KEYS = ("id", "ts", "sku", "delta")
+
+
+def _is_plain_int(value):
+    """True for genuine integers; ``bool`` is explicitly excluded."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_valid_event(event):
+    """Classify a single event row without mutating anything."""
+    if not isinstance(event, Mapping):
+        return False
+    for key in _REQUIRED_KEYS:
+        if key not in event:
+            return False
+    event_id = event["id"]
+    sku = event["sku"]
+    ts = event["ts"]
+    delta = event["delta"]
+    if not isinstance(event_id, str) or not event_id:
+        return False
+    if not isinstance(sku, str) or not sku:
+        return False
+    if not _is_plain_int(ts) or ts < 0:
+        return False
+    if not _is_plain_int(delta) or delta == 0:
+        return False
+    return True
+
+
+def reconcile(initial, events):
+    """Reconcile inventory ``events`` against ``initial`` stock.
+
+    Parameters
+    ----------
+    initial:
+        Mapping of SKU string -> non-negative integer stock. Not mutated.
+    events:
+        Iterable of event mappings (possibly out of order, possibly
+        duplicated, possibly malformed). Not mutated; not reordered in place.
+
+    Returns
+    -------
+    dict
+        Exactly the keys ``stock`` (mapping), ``applied`` (ids in processing
+        order), ``rejected`` (ids in processing order), ``duplicate_count``
+        (int), ``invalid_count`` (int). JSON-serializable.
+    """
+    # Fresh top-level copy so the caller's mapping is never mutated.
+    # Values are ints (immutable), so a shallow copy suffices.
+    stock = dict(initial)
+
+    applied = []
+    rejected = []
+    invalid_count = 0
+    duplicate_count = 0
+
+    # Pass 1: classify every row; deduplicate among *valid* rows only.
+    # representatives[id] = (ts, input_index, event) for the earliest
+    # (ts, id) entry; identical (ts, id) ties are broken by original input
+    # order (the first occurrence in the input wins).
+    representatives = {}
+    for index, event in enumerate(events):
+        if not _is_valid_event(event):
+            # Malformed rows are counted before deduplication and never
+            # take part in dedup or application.
+            invalid_count += 1
+            continue
+        event_id = event["id"]
+        ts = event["ts"]
+        previous = representatives.get(event_id)
+        if previous is None:
+            representatives[event_id] = (ts, index, event)
+        else:
+            # Every further well-formed occurrence of the id is a duplicate
+            # row, regardless of whether the kept entry is later rejected.
+            duplicate_count += 1
+            if (ts, index) < (previous[0], previous[1]):
+                representatives[event_id] = (ts, index, event)
+
+    # Pass 2: process representatives in ascending ts, then ascending id
+    # (lexicographic string order). Ids are unique here, so the order is
+    # fully deterministic.
+    for event_id, (_ts, _index, event) in sorted(
+        representatives.items(), key=lambda item: (item[1][0], item[0])
+    ):
+        sku = event["sku"]
+        delta = event["delta"]
+        current = stock.get(sku, 0)  # unseen SKUs start at zero
+        updated = current + delta
+        if updated < 0:
+            # Reject; do NOT introduce an unseen SKU into the stock result,
+            # and leave any existing quantity untouched.
+            rejected.append(event_id)
+        else:
+            # Record the id and update stock; keep the key even when the
+            # resulting quantity is exactly zero.
+            stock[sku] = updated
+            applied.append(event_id)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": duplicate_count,
+        "invalid_count": invalid_count,
+    }
+
+
+if __name__ == "__main__":
+    import json
+    import os
+
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "example.json"), "r", encoding="utf-8") as fh:
+        case = json.load(fh)
+    result = reconcile(case["initial"], case["events"])
+    print(json.dumps(result, indent=2, sort_keys=True))
+    assert result == case["expected"], "example.json contract mismatch"
+    print("example.json contract: OK")

@@ -1,0 +1,95 @@
+"""Core inventory reconciliation for out-of-order warehouse events.
+
+reconcile(initial, events) returns a JSON-serializable dict with keys:
+    stock, applied, rejected, duplicate_count, invalid_count
+
+No third-party dependencies. Never mutates its inputs.
+"""
+
+from collections.abc import Mapping
+
+
+def _is_int(v):
+    # Booleans are not integers here.
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _is_nonempty_str(v):
+    return isinstance(v, str) and v != ""
+
+
+def _is_valid_event(ev):
+    if not isinstance(ev, Mapping):
+        return False
+    return (
+        _is_nonempty_str(ev.get("id"))
+        and _is_nonempty_str(ev.get("sku"))
+        and _is_int(ev.get("ts"))
+        and ev["ts"] >= 0
+        and _is_int(ev.get("delta"))
+        and ev["delta"] != 0
+    )
+
+
+def reconcile(initial, events):
+    if not isinstance(initial, Mapping):
+        raise TypeError("initial must be a mapping")
+    if not isinstance(events, (list, tuple)):
+        raise TypeError("events must be a list")
+
+    # Copy initial stock; never mutate the caller's mapping.
+    stock = {}
+    for sku, qty in initial.items():
+        if not _is_nonempty_str(sku) or not _is_int(qty) or qty < 0:
+            raise ValueError("initial must map nonempty strings to non-negative ints")
+        stock[sku] = qty
+
+    # Count invalid rows among raw events, before deduplication.
+    invalid_count = 0
+    valid_events = []  # (ts, id, sku, delta, input_index)
+    for idx, ev in enumerate(events):
+        if _is_valid_event(ev):
+            valid_events.append((ev["ts"], ev["id"], ev["sku"], ev["delta"], idx))
+        else:
+            invalid_count += 1
+
+    # Deduplicate by id: keep the earliest (ts, id); input order breaks
+    # identical (ts, id) ties. A repeated well-formed id is a duplicate even
+    # if the earlier event was later rejected for negative stock.
+    best = {}  # id -> (ts, input_index)
+    duplicates = set()
+    for ts, eid, sku, delta, idx in valid_events:
+        key = (ts, idx)
+        if eid not in best or key < best[eid]:
+            if eid in best:
+                duplicates.add(eid)
+            best[eid] = key
+        else:
+            duplicates.add(eid)
+
+    # Deduped events in processing order: ascending ts, then ascending id.
+    winners = {}
+    for ts, eid, sku, delta, idx in valid_events:
+        if best[eid] == (ts, idx):
+            winners[eid] = (ts, sku, delta)
+    deduped = [(ts, eid, sku, delta) for eid, (ts, sku, delta) in winners.items()]
+    deduped.sort(key=lambda e: (e[0], e[1]))
+
+    applied = []
+    rejected = []
+    for ts, eid, sku, delta in deduped:
+        current = stock.get(sku, 0)  # unseen SKUs start at zero
+        new_qty = current + delta
+        if new_qty < 0:
+            rejected.append(eid)
+            continue
+        stock[sku] = new_qty
+        applied.append(eid)
+
+    return {
+        "stock": stock,
+        "applied": applied,
+        "rejected": rejected,
+        "duplicate_count": len(duplicates),
+        "invalid_count": invalid_count,
+    }

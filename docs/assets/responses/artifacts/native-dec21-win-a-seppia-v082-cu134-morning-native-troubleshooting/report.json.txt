@@ -1,0 +1,50 @@
+{
+  "primary_cause": "New packed checkpoint admission was denied at preflight: it needs 22418MiB of GPU memory (weights+KV) plus a 768MiB reserve, but only 6950MiB is free because a co-located nightly VM worker holds ~16500MiB. No decoder request ever started, so the rollout failed before generation; the gateway then displayed a misleading generic 'network timeout'.",
+  "cause_code": "admission_memory",
+  "stage": "preflight",
+  "evidence": [
+    {
+      "reference": "incident.log line 5 [ADM-17] 2026-10-09T08:01:02Z",
+      "explanation": "Admission check: required=22418MiB, available=6950MiB, reserve=768MiB -> 'insufficient GPU memory'. Shortfall is 22418+768-6950 = 16236MiB, matching the ~16500MiB held by the nightly VM worker."
+    },
+    {
+      "reference": "incident.log line 6 [ADM-18] 08:01:03Z and connections.csv row 08:01:03",
+      "explanation": "Admission denied before first token; 'no decoder request started' (decoder_request=not_started). This proves the failure is preflight capacity admission, not generation or tools."
+    },
+    {
+      "reference": "environment.json: gpu_total_mib=24576, candidate_weight_and_kv_required_mib=22418, minimum_reserve_mib=768, current_free_mib=6950",
+      "explanation": "Even with the full 24576MiB card, candidate+reserve = 23186MiB leaves only ~1390MiB headroom; with the VM worker resident only 6950MiB is free, so admission cannot pass while the VM holds GPU memory."
+    },
+    {
+      "reference": "incident.log line 2 [SCHED-42] 08:00:00Z and line 12 [SCHED-44] 08:03:09Z",
+      "explanation": "Nightly VM worker started at 08:00:00 (free VRAM=7050MiB); scheduler confirms VM state can be gracefully saved and estimated GPU recovery is 16500MiB - the actionable mitigation lever."
+    },
+    {
+      "reference": "incident.log line 10 [SCHED-43] 08:02:08Z and line 13 [ALT-2] 08:03:50Z",
+      "explanation": "Prior route still healthy but new rollout unavailable; known previous route validated with 5120MiB required, 16K context, and 3/3 recall and tools gate - a safe alternative that keeps service available without touching network/firewall settings."
+    },
+    {
+      "reference": "incident.log line 1 [BOOT-11] 07:58:33Z",
+      "explanation": "Service booted fine with expert_budget=16GiB on slot=65536, ruling out a broken deployment package; the candidate checkpoint simply does not fit alongside the VM workload."
+    }
+  ],
+  "red_herring": "The gateway's displayed 'network timeout' at 08:01:08 [CLIENT-9] is a generic error mapping of the admission denial, not an actual network fault: DNS resolved successfully at 08:00:13 (RTT=2ms) and the TLS certificate was valid for 72 more days at 08:00:14. Related noise: tool_calls=0 at 08:02:50 looks like a tool-loop bug, but tools were never invoked because no decoder request ever started.",
+  "mitigation": [
+    "1. Halt/roll back the new checkpoint rollout immediately; keep the validated previous route (ALT-2: 5120MiB, 16K context, 3/3 recall and tools gate) serving production traffic - this is the safe alternative that keeps the service available without changing any firewall, DNS, or driver settings.",
+    "2. Confirm the previous route is healthy and absorbing traffic (SCHED-43 already shows it healthy) before any capacity work.",
+    "3. Acknowledge the maintenance window and, via the graceful approved control only, save/suspend the co-located nightly VM worker (SCHED-44), recovering an estimated 16500MiB of GPU memory.",
+    "4. Re-run the admission precheck: require free VRAM >= 22418MiB (candidate weights+KV) + 768MiB reserve = 23186MiB; expected post-recovery free ~23450MiB (6950+16500), leaving only ~264MiB headroom - if headroom is below the 768MiB reserve, reduce expert_budget (boot used 16GiB) or use a smaller quantization before retrying.",
+    "5. Retry the packed checkpoint admission only after the precheck passes; verify the decoder request actually starts and the first token is produced.",
+    "6. After an isolated test of the new checkpoint, restore the nightly VM worker via the same graceful control to return the original workload, and re-confirm both routes coexist or schedule them on separate slots/hosts."
+  ],
+  "verification": [
+    "1. Scheduler/GPU metrics show free VRAM >= 23186MiB after the VM state save (target ~23450MiB).",
+    "2. Admission log shows ADM-17-style check passing (required=22418MiB <= available, reserve 768MiB intact) and ADM-18 no longer firing.",
+    "3. Canary rollout request produces a first token (decoder_request transitions from not_started to started) with no gateway retries (target 0/3, vs. the 3 retries seen at 08:01:08-08:01:22).",
+    "4. Canary passes the same 3/3 recall and tools gate as ALT-2, and tool_calls > 0 is observed (vs. the misleading 0 at 08:02:50).",
+    "5. No 'network timeout' messages appear in gateway logs during the canary; error mapping is confirmed not to fire.",
+    "6. GPU temp/utilization and driver health remain normal (baseline 34C, driver OK per THERM-5) and VM worker is restored and running its nightly schedule after isolated testing."
+  ],
+  "rollback": "If any mitigation step fails: immediately re-point production to the validated previous route (5120MiB, 16K context, 3/3 gate), abort the new checkpoint admission, and restore the nightly VM worker from its saved state via the graceful approved control so the original workloads run unchanged. No firewall, DNS, or driver changes are ever made, so no network-layer rollback is needed.",
+  "avoidance": "Add a pre-rollout admission gate that compares free VRAM against candidate requirement + reserve (22418+768=23186MiB) and blocks deployment when co-located workloads (e.g., the nightly VM) exceed the budget, instead of failing mid-rollout; fix the gateway error mapping so admission denials surface as 'insufficient capacity' rather than a generic 'network timeout'; and schedule GPU-heavy rollouts against known resident workloads or on dedicated slots so the checkpoint always fits with reserve headroom."
+}

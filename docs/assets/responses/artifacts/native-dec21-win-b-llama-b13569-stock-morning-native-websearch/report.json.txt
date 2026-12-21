@@ -1,0 +1,40 @@
+{
+  "retry_after_formats": [
+    "delay-seconds (a number of seconds to delay after receiving the response)",
+    "HTTP-date (an absolute date/time after which the client may retry)"
+  ],
+  "http_429_meaning": "The 429 (Too Many Requests) status code indicates that the user has sent too many requests in a given amount of time (\"rate limiting\"). The response SHOULD include details explaining the condition and MAY include a Retry-After header indicating how long to wait before making a new request.",
+  "http_429_cacheable": false,
+  "http_503_retry_after_allowed": true,
+  "stale_if_error_seconds": 120,
+  "next_retry_utc": "2025-01-01T12:01:30Z",
+  "recommendation": "On any 429 or 503 response, honor Retry-After when present: wait at least the stated delay-seconds (or until the HTTP-date) before the next attempt, since RFC6585 Section 4 and RFC9110 Section 15.6.4 explicitly support server-directed waits. When the header is absent, use bounded exponential backoff with jitter (e.g., start 1s, double per attempt, cap at 60s, at most 5 attempts plus an overall deadline) so concurrent clients do not retry in lockstep and cause retry storms. Never store 429 responses in a cache (RFC6585 Section 4: MUST NOT be stored by a cache), and treat Retry-After as a floor, not a ceiling, when the server also signals load via other headers. For cache resilience, pair freshness with stale-if-error (e.g., stale-if-error=120) so stale content may still be served during 500/502/503/504 errors within the permitted window instead of returning hard errors.",
+  "citations": [
+    {
+      "rfc": "RFC9110",
+      "section": "10.2.3 (Retry-After field value can be either an HTTP-date or a number of seconds to delay)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC9110",
+      "section": "15.6.4 (503 Service Unavailable; server MAY send a Retry-After header field)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "rfc": "RFC6585",
+      "section": "4 (429 Too Many Requests; rate limiting; MAY include Retry-After; responses MUST NOT be stored by a cache)",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.txt"
+    },
+    {
+      "rfc": "RFC5861",
+      "section": "4 (stale-if-error = delta-seconds; value indicates the upper limit to staleness; error means a situation resulting in 500, 502, 503, or 504)",
+      "url": "https://www.rfc-editor.org/rfc/rfc5861.txt"
+    },
+    {
+      "rfc": "RFC9111",
+      "section": "4.2 (freshness lifetime determines how long a cached response is fresh; defines when a response becomes stale)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.txt"
+    }
+  ],
+  "retrieval_scope": "All four fetches were LIVE: RFC9110, RFC6585, RFC5861, and RFC9111 were retrieved over HTTPS from https://www.rfc-editor.org with HTTP 200 and stored as fetched-*.txt in this directory; no controlled fallback summaries were used. Four fixed-index searches were run to locate the relevant RFCs. Every search and fetch event is recorded in search-events.jsonl (state=live for all fetches)."
+}

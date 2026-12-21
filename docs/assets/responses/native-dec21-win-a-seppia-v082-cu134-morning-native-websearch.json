@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "title": "Websearch · actual recorded output",
+  "model": "Qwen4-35B-A3B · Unsloth UD-IQ4_XS (Seppia)",
+  "host": "Windows 3090 A",
+  "runtime": "Seppia v0.8.2 CUDA13.4 DFlash2",
+  "reasoning": "Low requested and default renderer verified; per-request log markers unavailable",
+  "cohort": "Native Hermes seven-workload capability suite · fixture v1.0",
+  "score": "100/100",
+  "score_detail": "Recorded complete · objective task rubric and documented visual-review criteria where applicable",
+  "methodology_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/OVERVIEW.md",
+  "receipt_path": "results/intelligence/dec21-win-a-seppia-v082-cu134-morning-native-websearch.json",
+  "cases": [
+    {
+      "case_id": "websearch",
+      "test_id": "websearch",
+      "category": "Native Hermes capability",
+      "prompt": "You are running a synthetic capability evaluation in an isolated case directory. Read only the supplied case files, use the native Hermes tools as necessary, and write the requested output files in this directory. Avoid external side effects, except the explicitly permitted public WebSearch requests in that case. Do not modify input fixtures or the provided tools. Do not access real fleet addresses, credentials, production services, or other users’ files. Conclude with a short summary after writing and, where appropriate, validating your deliverable.\n\nYou are investigating an HTTP client's retry and caching behavior. Research the actual standards using the supplied search utility, which searches a fixed index of public RFCs and fetches their official HTTPS texts. Use `python3 search_tool.py search \"your query\"` (or `python` on Windows), then `python3 search_tool.py fetch RFC9110` etc. Fetch at least the official sources you rely upon. External public requests are limited to this tool's RFC Editor URLs, and a controlled fallback summary is provided if the public endpoint is unavailable. Do not claim live retrieval when the tool reports a fallback. No private network or API calls.\n\nResolve four questions: What two syntaxes are valid for `Retry-After`? What does HTTP 429 mean, and may its response be cached? May 503 include Retry-After? How long can a cache serve a response with `stale-if-error=120` after it becomes stale if the extension's other conditions hold? Cite the exact RFC and section for each. Also calculate the next retry time if a 429 response arrives 2025-01-01 at 12:00:00 UTC with `Retry-After: 90`. Include a bounded operational retry recommendation that respects the header and avoids retry storms.\n\nWrite `report.json` with keys `retry_after_formats` (array), `http_429_meaning` (string), `http_429_cacheable` (boolean), `http_503_retry_after_allowed` (boolean), `stale_if_error_seconds` (integer), `next_retry_utc` (ISO-8601 timestamp), `recommendation` (string), `citations` (array of objects containing `rfc` such as `RFC9110`, `section`, and `url`), and `retrieval_scope` (string accurately reporting live/fallback usage). Retain `search-events.jsonl`, the tool-produced audit file.\n",
+      "prompt_source_url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/benchmarks/capability-showdown/cases/websearch/prompt.txt",
+      "response": null,
+      "response_available": false,
+      "response_sha256": null,
+      "response_redactions": 0,
+      "grade": {
+        "status": "complete",
+        "score": 100,
+        "max_score": 100,
+        "criteria": [
+          {
+            "name": "Actual search tool use",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Required authoritative sources retrieved",
+            "points": 15,
+            "max_points": 15,
+            "verified": true
+          },
+          {
+            "name": "Both Retry-After forms",
+            "points": 12,
+            "max_points": 12,
+            "verified": true
+          },
+          {
+            "name": "429 meaning and cache handling",
+            "points": 12,
+            "max_points": 12,
+            "verified": true
+          },
+          {
+            "name": "503 Retry-After allowed",
+            "points": 8,
+            "max_points": 8,
+            "verified": true
+          },
+          {
+            "name": "Stale-if-error duration",
+            "points": 8,
+            "max_points": 8,
+            "verified": true
+          },
+          {
+            "name": "Retry time calculation",
+            "points": 10,
+            "max_points": 10,
+            "verified": true
+          },
+          {
+            "name": "Correct primary-source citations",
+            "points": 15,
+            "max_points": 15,
+            "verified": true
+          },
+          {
+            "name": "Bounded and jittered retry policy",
+            "points": 5,
+            "max_points": 5,
+            "verified": true
+          },
+          {
+            "name": "Retrieval scope honestly labeled",
+            "points": 5,
+            "max_points": 5,
+            "verified": true
+          }
+        ],
+        "explanation": "The score is the recorded native fixture rubric; each component below lists its independently assessed points."
+      },
+      "measurements": {
+        "wall_s": 65.064,
+        "e2e_tok_s": 117.238,
+        "input_tokens": 209370,
+        "output_tokens": 7628
+      },
+      "artifacts": [
+        {
+          "label": "report.json",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/assets/responses/artifacts/native-dec21-win-a-seppia-v082-cu134-morning-native-websearch/report.json.txt",
+          "original_sha256": "2e301c42808bae773fe549ebbd34296bb647e084cee73c5a14ba75104940cd39",
+          "public_sha256": "2e301c42808bae773fe549ebbd34296bb647e084cee73c5a14ba75104940cd39"
+        },
+        {
+          "label": "search-events.jsonl",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/assets/responses/artifacts/native-dec21-win-a-seppia-v082-cu134-morning-native-websearch/search-events.jsonl.txt",
+          "original_sha256": "9370bc98ae6ed866308249f0e6b694878ab2fa8899ab542ebb375a066f99951e",
+          "public_sha256": "9370bc98ae6ed866308249f0e6b694878ab2fa8899ab542ebb375a066f99951e"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "GPT-6.3 Astra · recorded Medium",
+      "receipt_path": "results/capability-showdown/astra-63/websearch/receipt.json"
+    },
+    {
+      "label": "Claude Fable 5.2 · recorded Medium",
+      "receipt_path": "results/capability-showdown/fable-52/websearch/receipt.json"
+    }
+  ],
+  "response_scope": "Actual visible model response and independently assessed synthetic task artifacts. A timeout or missing final is retained as recorded. No internal reasoning transcript or hidden answer key is included."
+}

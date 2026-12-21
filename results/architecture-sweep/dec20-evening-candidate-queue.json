@@ -1,0 +1,769 @@
+{
+  "schema_version": 1,
+  "source_snapshot_head": "88a96dac87fa74cc8b24145b544913f806547c46",
+  "source_checked_utc": "2026-12-21T02:33:09Z",
+  "delta_classified_utc": "2026-12-21T02:34:41.569460Z",
+  "source_counts": {
+    "Current": 200,
+    "Updated": 34,
+    "Check failed": 4
+  },
+  "qualification_policy": "Continue already-authorized immutable lanes first. One current daily cycle, standalone per host, exact same architecture/control and supported effort; source evidence alone never promotes.",
+  "blacklist_applied": true,
+  "queue": [
+    {
+      "id": "llama-cpp-b13539",
+      "priority": "P1-next-separate-runtime-qualification",
+      "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13539",
+      "runtime_revision": "cd2112da81ab533ee19315bb1dc94c128f368a44",
+      "version": "b13539",
+      "prerelease": true,
+      "targets": [
+        "macOS arm64",
+        "Windows RTX 3090 CUDA12.4"
+      ],
+      "artifacts": [
+        {
+          "name": "llama-b13539-bin-macos-arm64.tar.gz",
+          "size": 17870066,
+          "digest": "sha256:c740a4bcd97b1a20062ded702324369ec2b155a497dca9f2da6ba5e182b8f333",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13539/llama-b13539-bin-macos-arm64.tar.gz"
+        },
+        {
+          "name": "llama-b13539-bin-win-cuda-12.4-x64.zip",
+          "size": 408251639,
+          "digest": "sha256:7b5a4a0a7a5ceb8501841f8aa6eb36a58dc662d9d4d506a984d5cab75a7a89db",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13539/llama-b13539-bin-win-cuda-12.4-x64.zip"
+        },
+        {
+          "name": "cudart-llama-bin-win-cuda-12.4-x64.zip",
+          "size": 391443627,
+          "digest": "sha256:8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13539/cudart-llama-bin-win-cuda-12.4-x64.zip"
+        }
+      ],
+      "evidence": {
+        "base": "7e99755453eb8bde3054c969bc737ae8c5433268",
+        "head": "cd2112da81ab533ee19315bb1dc94c128f368a44",
+        "total_commits": 4,
+        "commits": [
+          "opencl: perf optimization for the decode GEMVs (q4_0 / q4_K split-K, tiled q4_K / q6_K heads, f16 GEMV for f32 weights) (#35166)",
+          "sycl: add pragma to suppress compiler warning (#35186)",
+          "llama : check draft devices for DFlash feature buffer access (#35226)",
+          "opencl: speculative decoding verify path on X2 Elite and Adreno A8X (#35161)"
+        ],
+        "files": [
+          "ggml/src/ggml-opencl/CMakeLists.txt",
+          "ggml/src/ggml-opencl/cl-common.h",
+          "ggml/src/ggml-opencl/ggml-opencl.cpp",
+          "ggml/src/ggml-opencl/kernels/gemm_coopk_q4_0_q8_1_dp4a_bin_c8.cl",
+          "ggml/src/ggml-opencl/kernels/gemm_coopk_q4_k_q8_1_dp4a_bin_c8.cl",
+          "ggml/src/ggml-opencl/kernels/gemm_coopk_q6_k_q8_1_dp4a_bin_c8.cl",
+          "ggml/src/ggml-opencl/kernels/gemv_noshuffle_q4_0_f32_32b_trans.cl",
+          "ggml/src/ggml-opencl/kernels/gemv_noshuffle_q4_k_f32_32b_trans.cl",
+          "ggml/src/ggml-opencl/kernels/gemv_noshuffle_q4_k_f32_tiled.cl",
+          "ggml/src/ggml-opencl/kernels/gemv_noshuffle_q6_k_f32_tiled.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mm_f16_f32_l4_lm.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mm_f16_f32_skinny.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_f16_f32_pl.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_id_mxfp4_f32.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_id_mxfp4_f32_flat.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_id_q4_0_f32_8x_flat.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_id_q8_0_f32.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_id_q8_0_f32_flat.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_iq4_nl_f32.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_iq4_nl_f32_flat.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_mxfp4_f32.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_mxfp4_f32_flat.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q1_0_f32.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q1_0_f32_flat.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q4_0_f32.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q4_0_f32_1d_16x_flat.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q4_0_f32_1d_8x_flat.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q4_0_f32_8x_flat.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q4_0_f32_v.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q4_1_f32.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q4_1_f32_flat.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q4_k_f32.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q5_0_f32.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q5_0_f32_flat.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q5_1_f32.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q5_1_f32_flat.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q5_k_f32.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q5_k_f32_flat.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q8_0_f32.cl",
+          "ggml/src/ggml-opencl/kernels/mul_mv_q8_0_f32_flat.cl",
+          "ggml/src/ggml-opencl/ops.h",
+          "ggml/src/ggml-opencl/ops/mul_mat.cpp",
+          "ggml/src/ggml-opencl/ops/mul_mat_adreno.cpp",
+          "ggml/src/ggml-opencl/repack.cpp",
+          "ggml/src/ggml-sycl/esimd.hpp",
+          "src/llama-context.cpp"
+        ],
+        "url": "https://github.com/ggml-org/llama.cpp/compare/b13535...b13539"
+      },
+      "status": "queued_after_current_exact_pinned_cohort",
+      "reason": "DFlash draft-device feature-buffer check within four release-to-release commits; no measured acceleration yet. Keep existing active b13535 tests immutable; qualify b13539 independently with same artifacts/settings and native/quality gates."
+    },
+    {
+      "id": "abyss-v1.3.284",
+      "priority": "P1-next-compatible-Windows-runtime-qualification",
+      "source": "https://github.com/zephel01/Abyss/releases/tag/v1.3.284",
+      "runtime_revision": "eb42b2445d80ca9c6c27d2f7eb020b2dee225b58",
+      "version": "v1.3.284",
+      "targets": [
+        "Windows RTX 3090 CUDA"
+      ],
+      "artifacts": [
+        {
+          "name": "abyss-engine-cuda-windows-x64.zip",
+          "size": 477219510,
+          "digest": "sha256:09b8b8da8e4bb63800ce05832a2e6c42e99e4037f6d78e23ba129ca2babc405c",
+          "url": "https://github.com/zephel01/Abyss/releases/download/v1.3.284/abyss-engine-cuda-windows-x64.zip"
+        }
+      ],
+      "status": "queued_exact_runtime_source_review",
+      "reason": "Current stable release supports Muse Glimmer official/Atomic formats and DFlash2 official INT4 drafter. Review explicitly pinned already qualified standard/uncensored artifact; check architecture and blacklist before any acquisition, no implicit auto-download or unreviewed variant."
+    },
+    {
+      "id": "mlx-vlm-v085-qwen4-moe-native",
+      "priority": "P1-existing-checkpoint-compatible-runtime",
+      "source": "https://github.com/Neywa-Labs/mlx-vlm/blob/17b6dd1de772062a1255798e1d6f811c54fae1bd/mlx_vlm/models/qwen4_moe/__init__.py",
+      "runtime_revision": "17b6dd1de772062a1255798e1d6f811c54fae1bd",
+      "version": "v0.8.5",
+      "targets": [
+        "macOS arm64"
+      ],
+      "checkpoint": "mlx-community/Qwen4-35B-A3B-4bit",
+      "checkpoint_revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "status": "source_architecture_verified_actual_admission_pending",
+      "reason": "Exact qwen4_moe/qwen4_moe_text implementation and dynamic model import/MLX safetensors loading. Source proof only; separate isolated runtime qualification."
+    },
+    {
+      "id": "mometal-qwen4-native",
+      "priority": "P1-existing-checkpoint-compatible-runtime",
+      "source": "https://github.com/tinjakr/mometal/blob/d757431c13ad3bf8532ca17b9f4789f2ab23c4d3/docs/qwen4.md",
+      "runtime_revision": "d757431c13ad3bf8532ca17b9f4789f2ab23c4d3",
+      "version": "pinned default branch, no published release",
+      "targets": [
+        "macOS arm64"
+      ],
+      "checkpoint": "mlx-community/Qwen4-35B-A3B-4bit",
+      "checkpoint_revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "status": "source_exact_native_checkpoint_documented_actual_admission_pending",
+      "reason": "Official project documentation explicitly names this exact native MLX checkpoint and Metal/ANE/DFlash2 path. Hardware fit, native Hermes serving and measured quality still require verification."
+    },
+    {
+      "id": "rapid-mlx-v1.2.2-qwen4-moe",
+      "priority": "P1-existing-checkpoint-compatible-runtime",
+      "source": "https://github.com/raullenchai/Rapid-MLX/blob/9ebe17b9959dbee832f59fafb22a858d6029768a/tests/test_qwen4_moe_loading.py",
+      "runtime_revision": "9ebe17b9959dbee832f59fafb22a858d6029768a",
+      "version": "v1.2.2",
+      "targets": [
+        "macOS arm64"
+      ],
+      "checkpoint": "mlx-community/Qwen4-35B-A3B-4bit",
+      "checkpoint_revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "status": "source_routing_tests_verified_actual_admission_pending",
+      "reason": "Exact source contains qwen4_moe/group64 4-bit and unaliased text-lane contract tests. Use explicitly pinned local target; catalog defaults point to separate MTP/text variants."
+    },
+    {
+      "id": "xylolabs-qwen4-624d9b10",
+      "priority": "metadata-only",
+      "source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/624d9b10d887c5e7bd068d36b9a18aa1cfdc4924",
+      "checkpoint_revision": "624d9b10d887c5e7bd068d36b9a18aa1cfdc4924",
+      "status": "byte_equivalent_no_weight_reacquisition",
+      "reason": "Only MANIFEST and README changed; all 34 unique previous/new weight payload signatures identical. Reuse existing verified artifact by digest, record equivalent revision."
+    },
+    {
+      "id": "deepseek-maya-engram-bf16-a868d1ec",
+      "priority": "not-admitted-new-full-precision-artifact",
+      "source": "https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF/tree/a868d1ecdeaa7d88e41385741642980992134234",
+      "checkpoint_revision": "a868d1ecdeaa7d88e41385741642980992134234",
+      "new_weight_shards_bytes": [
+        101535150936,
+        101537926640
+      ],
+      "new_weight_bytes_total": 203073077576,
+      "status": "unsafe_standalone_fit_no_download",
+      "reason": "Two newly added Engram-BF16 safetensor shards alone exceed standalone host/GPU memory; previously tracked GGUF payloads unchanged. Consider only explicitly supported smaller quants or future measured alternate placement; no current acquisition."
+    },
+    {
+      "id": "tabbyapi-d6c644d4",
+      "priority": "associated-exl3-native-serving-candidate",
+      "source": "https://github.com/theroyallab/tabbyAPI/tree/d6c644d4db3b53fee10506fa2912d9f2629e9b77",
+      "runtime_revision": "d6c644d4db3b53fee10506fa2912d9f2629e9b77",
+      "status": "newly_tracked_pending_immutable_gateway_qualification",
+      "reason": "Existing EXL3 runtime candidate uses recommended TabbyAPI actual native gateway; no release tag or actual route score inferred."
+    },
+    {
+      "id": "ashalliants/ninfer-3090",
+      "priority": "source-review-wip",
+      "source": "https://github.com/ashalliants/ninfer-3090/compare/79e9392c51cbb23aafb0eff177e10aaecf0444ea...657f0d99380d0825565361a939c01c039d1f5721",
+      "runtime_revision": "657f0d99380d0825565361a939c01c039d1f5721",
+      "version": "v0.27.0-rtx3090",
+      "status": "review_pending_no_acquisition",
+      "reason": "New Muse Glimmer architecture/converter work includes WIP commits; stable runtime unchanged. Review usable exact support before testing."
+    },
+    {
+      "id": "ashhart/TensorFold",
+      "priority": "source-review-optimization",
+      "source": "https://github.com/ashhart/TensorFold/compare/f10fb1d04ec28eac5399e34cbfeded9fe9b130c8...f1d1f7d2a61986565eb06eb0644e9d659d8e2227",
+      "runtime_revision": "f1d1f7d2a61986565eb06eb0644e9d659d8e2227",
+      "version": "v1.4.7",
+      "status": "review_pending_no_acquisition",
+      "reason": "Opt-in multi-column weight-only GEMV/GEMM Metal kernels, default disabled, actual performance/quality not yet established."
+    },
+    {
+      "id": "ddalcu/mlx-serve",
+      "priority": "source-review-conditional",
+      "source": "https://github.com/ddalcu/mlx-serve/compare/ae6eea570d6f1be5178d97e78942a93b7d06ba25...8ea6a22d3fa06ee75ec3cd6c49b17289b4d5a18e",
+      "runtime_revision": "8ea6a22d3fa06ee75ec3cd6c49b17289b4d5a18e",
+      "version": "v26.12.6",
+      "status": "review_pending_no_acquisition",
+      "reason": "Fused qk-norm/rope path for Laguna and request queue changes; confirm current target applicability, stable runtime unchanged."
+    },
+    {
+      "id": "ml-explore/mlx",
+      "priority": "defer-until-compatible-release-or-required-fix",
+      "source": "https://github.com/ml-explore/mlx/compare/2fb92bbbb613a583e418cd33b2d67125e5fb31d1...7f0c3ee051dbb84e161da6eec4592d6e15d9b6db",
+      "runtime_revision": "7f0c3ee051dbb84e161da6eec4592d6e15d9b6db",
+      "version": "v0.33.0",
+      "status": "review_pending_no_acquisition",
+      "reason": "GGUF float64 metadata offset/write error fixes at default branch; MLX0.33.0 stable unchanged."
+    },
+    {
+      "id": "NousResearch/hermes-agent",
+      "priority": "defer-until-stable-or-verified-fix-required",
+      "source": "https://github.com/NousResearch/hermes-agent/compare/e619b11810ea45f66d568fa4b14230d73586a5dc...37ed0a66f956e69c7d05689d7cdaa23feedd1cee",
+      "runtime_revision": "37ed0a66f956e69c7d05689d7cdaa23feedd1cee",
+      "version": "canary.20261220T080916Z-v1.0.8",
+      "status": "review_pending_no_acquisition",
+      "reason": "Gateway/prompt/desktop fixes on default branch, stable Hermes1.0.8 unchanged."
+    },
+    {
+      "id": "sfumato-ai/seppia",
+      "priority": "source-review-telemetry",
+      "source": "https://github.com/sfumato-ai/seppia/compare/e30b16f0354c9141ac6065c5751d5572e1adaf44...fbc0bd605dcb8b98e2829ca7d786028143205718",
+      "runtime_revision": "fbc0bd605dcb8b98e2829ca7d786028143205718",
+      "version": "v0.8.1",
+      "status": "review_pending_no_acquisition",
+      "reason": "Residency/bandwidth/auto-spec startup banner updates, no verified decode improvement inferred; v0.8.1 stable unchanged.",
+      "note": "Prior v0.8.1 source and tests retained. New version is independently queued below."
+    },
+    {
+      "id": "unslothai/unsloth",
+      "priority": "defer-platform-specific-branch",
+      "source": "https://github.com/unslothai/unsloth/compare/b018564c709f2eb959c857925824ccb19fdd9eba...5448f794e38af9b4cd9e08e83485fe8421df265e",
+      "runtime_revision": "5448f794e38af9b4cd9e08e83485fe8421df265e",
+      "version": "v0.1.939-beta",
+      "status": "review_pending_no_acquisition",
+      "reason": "ROCm/Vulkan and Studio changes, existing published release unchanged; no Apple Metal or RTX3090 improvement inferred."
+    },
+    {
+      "id": "llama.cpp-b13547",
+      "priority": "P1-next-separate-runtime-qualification",
+      "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13547",
+      "runtime_revision": "f8de65784b4bce0bf7e1782e15daa7f7e19c11aa",
+      "version": "b13547",
+      "prerelease": true,
+      "targets": [
+        "macOS arm64",
+        "Windows RTX 3090 CUDA12.4"
+      ],
+      "artifacts": [
+        {
+          "name": "cudart-llama-bin-win-cuda-12.4-x64.zip",
+          "size": 391443627,
+          "digest": "sha256:8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/cudart-llama-bin-win-cuda-12.4-x64.zip"
+        },
+        {
+          "name": "llama-b13547-bin-macos-arm64.tar.gz",
+          "size": 17874294,
+          "digest": "sha256:22dac5e9e24c585d62f88e54766576877576492833910887f50c148f70853677",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-macos-arm64.tar.gz"
+        },
+        {
+          "name": "llama-b13547-bin-win-cuda-12.4-x64.zip",
+          "size": 408432950,
+          "digest": "sha256:d9117259f4d987beeaa5bb501896fc08cd1cbb3c5a2c0646a76585be8ea6c937",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13547/llama-b13547-bin-win-cuda-12.4-x64.zip"
+        }
+      ],
+      "status": "measured_separate_runtime_cohort_not_unrestricted_promotion",
+      "evidence": "results/architecture-sweep/dec20-continuation-candidate-queue.json",
+      "note": "Fixed 54-case controls and native receipts published in the previous continuation; some native timeouts retained."
+    },
+    {
+      "id": "inferd-v0.8.1",
+      "priority": "P1-next-separate-runtime-qualification",
+      "source": "https://github.com/Incept5-AI/inferd/releases/tag/v0.8.1",
+      "runtime_revision": "7b84ea768ceb6f27463a765e1187648ed2679f70",
+      "version": "v0.8.1",
+      "prerelease": false,
+      "targets": [
+        "macOS arm64"
+      ],
+      "artifacts": [
+        {
+          "name": "inferd-0.8.1-macos27-arm64.tar.gz",
+          "size": 23322884,
+          "digest": "sha256:d5b4ffa5656e63417db60d6c2e1a5dcebe4ee6a65dbf95ccf1fdbb1cb5ef767e",
+          "url": "https://github.com/Incept5-AI/inferd/releases/download/v0.8.1/inferd-0.8.1-macos27-arm64.tar.gz"
+        }
+      ],
+      "status": "source_verified_qualification_pending"
+    },
+    {
+      "id": "vllm-metal-v0.35.0.dev20261220121940",
+      "priority": "P1-next-separate-runtime-qualification",
+      "source": "https://github.com/vllm-project/vllm-metal/releases/tag/v0.35.0.dev20261220121940",
+      "runtime_revision": "302a26e1a95da0de1d763d8a496d7095f4040266",
+      "version": "v0.35.0.dev20261220121940",
+      "prerelease": true,
+      "targets": [
+        "macOS arm64"
+      ],
+      "artifacts": [
+        {
+          "name": "vllm_metal-0.35.0.dev20261220121940-cp312-cp312-macosx_15_0_arm64.whl",
+          "size": 2628119,
+          "digest": "sha256:22e7d43cf83f4b1388faf329b818fd6d6b53f75707bc8ecbfd8612bf2627382a",
+          "url": "https://github.com/vllm-project/vllm-metal/releases/download/v0.35.0.dev20261220121940/vllm_metal-0.35.0.dev20261220121940-cp312-cp312-macosx_15_0_arm64.whl"
+        },
+        {
+          "name": "vllm_metal-0.35.0.dev20261220121940-cp313-cp313-macosx_15_0_arm64.whl",
+          "size": 2628112,
+          "digest": "sha256:cd6d933e89b40727564e584522bfee6460720c15ff8c367b2b2032c092cbd59c",
+          "url": "https://github.com/vllm-project/vllm-metal/releases/download/v0.35.0.dev20261220121940/vllm_metal-0.35.0.dev20261220121940-cp313-cp313-macosx_15_0_arm64.whl"
+        }
+      ],
+      "status": "source_verified_qualification_pending"
+    },
+    {
+      "id": "BaireDon/Qwen4-35B-A3B-QB2-GGUF@7e6a5a9feea26f58742f6401e1e561bc3c8a72dd",
+      "priority": "P2-artifact-metadata-review",
+      "source": "https://huggingface.co/BaireDon/Qwen4-35B-A3B-QB2-GGUF/tree/7e6a5a9feea26f58742f6401e1e561bc3c8a72dd",
+      "model_revision": "7e6a5a9feea26f58742f6401e1e561bc3c8a72dd",
+      "classification": "metadata_comparison_unavailable",
+      "status": "qualification_pending_exact_artifact_admission",
+      "metadata_evidence": "results/architecture-sweep/dec20-morning-source-deltas.json"
+    },
+    {
+      "id": "Xylolabs/Qwen4-35B-A3B-GGUF@84e24d0c72fe84dcb78adc1de301781a56441958",
+      "priority": "P1-new-weight-artifact",
+      "source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/84e24d0c72fe84dcb78adc1de301781a56441958",
+      "model_revision": "84e24d0c72fe84dcb78adc1de301781a56441958",
+      "classification": "changed_weight_or_quant_payload",
+      "status": "qualification_pending_exact_artifact_admission",
+      "metadata_evidence": "results/architecture-sweep/dec20-morning-source-deltas.json"
+    },
+    {
+      "id": "Single RTX3090 Wave2.5 qwengine / Strata comparison",
+      "priority": "P2-source-review",
+      "source": "https://github.com/bonellisystems/Qwen4-35B-A3B-1x-RTX3090",
+      "status": "review_then_matched_qualification_pending",
+      "evidence": "results/architecture-sweep/dec20-morning-optimization-research.json"
+    },
+    {
+      "id": "Flashbang packaged Qwen4 quants and speculative draft",
+      "priority": "P2-source-review",
+      "source": "https://github.com/StuartRiffle/Flashbang",
+      "status": "review_then_matched_qualification_pending",
+      "evidence": "results/architecture-sweep/dec20-morning-optimization-research.json"
+    },
+    {
+      "id": "Layerwise low-VRAM calibration",
+      "priority": "P2-source-review",
+      "source": "https://github.com/Gilmore-Concepts/qwen4-lowvram-calibration",
+      "status": "review_then_matched_qualification_pending",
+      "evidence": "results/architecture-sweep/dec20-morning-optimization-research.json"
+    },
+    {
+      "id": "llama.cpp-b13548",
+      "priority": "P1-next-distinct-runtime",
+      "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13548",
+      "runtime_revision": "18e1bd7e513971330432b4d0f5b217cf5237dbc1",
+      "version": "b13548",
+      "prerelease": true,
+      "targets": [
+        "macOS arm64",
+        "Windows RTX 3090 CUDA12.4"
+      ],
+      "artifacts": [
+        {
+          "name": "cudart-llama-bin-win-cuda-12.4-x64.zip",
+          "size": 391443627,
+          "digest": "sha256:8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13548/cudart-llama-bin-win-cuda-12.4-x64.zip"
+        },
+        {
+          "name": "llama-b13548-bin-macos-arm64.tar.gz",
+          "size": 17874163,
+          "digest": "sha256:f636cd17f194e4965781d7f43c45feff663b0bb81afa3563735dfd15deaa6840",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13548/llama-b13548-bin-macos-arm64.tar.gz"
+        },
+        {
+          "name": "llama-b13548-bin-win-cuda-12.4-x64.zip",
+          "size": 408114484,
+          "digest": "sha256:a2670414044f5f180eb50becd17d0987ce2d4494784c1857fb9caf46620fdf3e",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13548/llama-b13548-bin-win-cuda-12.4-x64.zip"
+        }
+      ],
+      "status": "superseded_for_next_latest_runtime_screen",
+      "note": "Source pin retained. b13559 is the latest compatible official candidate; immutable earlier measurements remain distinct."
+    },
+    {
+      "id": "Abyss-v1.3.285",
+      "priority": "P1-next-distinct-runtime",
+      "source": "https://github.com/zephel01/Abyss/releases/tag/v1.3.285",
+      "runtime_revision": "467841b7890c29d11c8e338b5eb0d2f720760847",
+      "version": "v1.3.285",
+      "prerelease": false,
+      "targets": [
+        "Windows RTX3090 CUDA13.3"
+      ],
+      "artifacts": [
+        {
+          "name": "abyss-engine-cuda-linux-x64.tar.gz",
+          "size": 508582838,
+          "digest": "sha256:058a7c507e385f188e1a11487cd89a8ea888bca79483fb0785f08c379ec099ad",
+          "url": "https://github.com/zephel01/Abyss/releases/download/v1.3.285/abyss-engine-cuda-linux-x64.tar.gz"
+        },
+        {
+          "name": "abyss-engine-cuda-windows-x64.zip",
+          "size": 477219531,
+          "digest": "sha256:9d0044291a6ed36ef61adf32722c0a387563cc82bafbcc0200f52d1cb28bffaa",
+          "url": "https://github.com/zephel01/Abyss/releases/download/v1.3.285/abyss-engine-cuda-windows-x64.zip"
+        }
+      ],
+      "status": "source_verified_qualification_pending",
+      "note": "New gated Orcarouter Muse quant support; other model outputs unchanged per upstream."
+    },
+    {
+      "id": "Xylolabs/Qwen4-35B-A3B-GGUF@5ed132f63a8fc9149d008478cac452ab120a29db",
+      "priority": "P2-exact-fit-review",
+      "source": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF/tree/5ed132f63a8fc9149d008478cac452ab120a29db",
+      "model_revision": "5ed132f63a8fc9149d008478cac452ab120a29db",
+      "classification": "changed_weight_or_quant_payload",
+      "status": "qualification_pending_exact_artifact_admission",
+      "material_files": [
+        {
+          "path": "Qwen4-35B-A3B-12GB-VRAM-Q8E.gguf",
+          "kind": "weights",
+          "before": {
+            "sha": "bc4ba81494ad84460457a45e011146a8d9055e671f9cd70a562106187dc15101",
+            "size": 32099511904,
+            "lfs": true
+          },
+          "after": {
+            "sha": "6d4f167325c0e63502632f30feda6c91901de74ec066ea0b34d6fdc16db46e57",
+            "size": 32688898592,
+            "lfs": true
+          }
+        },
+        {
+          "path": "Qwen4-35B-A3B-16GB-VRAM-Q8E.gguf",
+          "kind": "weights",
+          "before": {
+            "sha": "07ce315b35208cc7501075cbc055e012fcabb14797968be262adc8ffa574abd9",
+            "size": 36366429792,
+            "lfs": true
+          },
+          "after": {
+            "sha": "d4904c8b86e75494e92a1ad66dc3eeb6039324bb407724f9564440769ae8a1f6",
+            "size": 36955816480,
+            "lfs": true
+          }
+        },
+        {
+          "path": "Qwen4-35B-A3B-24GB-VRAM-Q8E.gguf",
+          "kind": "weights",
+          "before": {
+            "sha": "a4983e6bdefa828b933ae0eb4673e93bf77228fa71d38fcd780ae0d8d46da0ff",
+            "size": 44830928480,
+            "lfs": true
+          },
+          "after": {
+            "sha": "16d8a95c0a5b69c9a85516067844845b5c2d75832e1f5893b2b5ff0df075a816",
+            "size": 45420315168,
+            "lfs": true
+          }
+        }
+      ],
+      "note": "New Q8E variants; 24GB-VRAM-FULL existing newer payload unchanged from previous check. Current recovery tests use earlier exact artifact, keep distinct.",
+      "metadata_evidence": "results/architecture-sweep/dec20-continuation-source-deltas.json"
+    },
+    {
+      "id": "Ignis Trellis 3bpw + native MTP on Ampere",
+      "priority": "P2-source-qualified-candidate",
+      "source": "https://github.com/gpillon/ignis",
+      "status": "review_then_matched_qualification_pending",
+      "evidence": "results/architecture-sweep/dec20-continuation-optimization-research.json"
+    },
+    {
+      "id": "Direct Splash MLX with RadixArk safetensors draft or oMLX proxy on M5 Pro48GB",
+      "priority": "P2-source-qualified-candidate",
+      "source": "https://github.com/vanmeegen/mac-local-coding-agent",
+      "status": "review_then_matched_qualification_pending",
+      "evidence": "results/architecture-sweep/dec20-continuation-optimization-research.json"
+    },
+    {
+      "id": "llama.cpp-b13559",
+      "priority": "P1-current-matched-runtime",
+      "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13559",
+      "runtime_revision": "6a72ead8115d17ffe8d37bd32d49cd1135548f96",
+      "version": "b13559",
+      "prerelease": true,
+      "status": "source_verified_qualification_pending",
+      "reason": "Latest official prerelease includes CUDA MMVQ launch and IQ2_S repack changes plus a new unrelated Quark loader. No target or quant speed inference; compare original exact target without silent weight replacement.",
+      "metadata_evidence": "results/architecture-sweep/dec20-evening-source-deltas.json",
+      "artifacts": [
+        {
+          "name": "cudart-llama-bin-win-cuda-12.4-x64.zip",
+          "size": 391443627,
+          "digest": "sha256:8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13559/cudart-llama-bin-win-cuda-12.4-x64.zip"
+        },
+        {
+          "name": "llama-b13559-bin-macos-arm64.tar.gz",
+          "size": 17874912,
+          "digest": "sha256:59fdff6b7407771bbeb3cfe7122fcb908193905ff8b2046467a87391c9f19d44",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13559/llama-b13559-bin-macos-arm64.tar.gz"
+        },
+        {
+          "name": "llama-b13559-bin-win-cuda-12.4-x64.zip",
+          "size": 407620643,
+          "digest": "sha256:c17e364dd0e6c81c05fb2216486a383db5f53b65eb650224225b43cec9383439",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13559/llama-b13559-bin-win-cuda-12.4-x64.zip"
+        }
+      ]
+    },
+    {
+      "id": "seppia-v0.8.2",
+      "priority": "P1-native-cuda-requalification",
+      "source": "https://github.com/sfumato-ai/seppia/releases/tag/v0.8.2",
+      "runtime_revision": "ea36f3c35904ffc8603fcc630f0da66388678e55",
+      "version": "v0.8.2",
+      "prerelease": false,
+      "status": "source_verified_native_requalification_pending",
+      "reason": "StreamParser grammar and XML tool-arg streaming fixes (#431/#446), split GGUF and Qwen4 PLE work (#447), and DFlash/MTP updates (#439) are relevant to prior weak coding and native timing failures. Neither fix nor local speed is established. RTX 3090 sm86 is outside stated sm89+ default FP8 change; preserve verified explicit settings.",
+      "metadata_evidence": "results/architecture-sweep/dec20-evening-source-deltas.json",
+      "artifacts": [
+        {
+          "name": "seppia-windows-x86_64-cu128.zip",
+          "size": 1136933275,
+          "digest": "sha256:a3e6e057bbe5c07e2f48616d8ccd949f286f457a9ea8300088d00b244665ca2e",
+          "url": "https://github.com/sfumato-ai/seppia/releases/download/v0.8.2/seppia-windows-x86_64-cu128.zip"
+        },
+        {
+          "name": "seppia-windows-x86_64-cu134.zip",
+          "size": 785592179,
+          "digest": "sha256:2ff57e4ec14b6fbf325f3ea855e8d1b85c56a570aa71e2813d0c89f3d2747ad3",
+          "url": "https://github.com/sfumato-ai/seppia/releases/download/v0.8.2/seppia-windows-x86_64-cu134.zip"
+        }
+      ]
+    },
+    {
+      "id": "magnitude-v0.3.45",
+      "priority": "P2-current-Mac-ICN",
+      "source": "https://github.com/magnitudedev/magnitude/releases/tag/%40magnitudedev/cli%400.3.45",
+      "runtime_revision": "54d8dfa03f896daa5dd85e123ba2f48a950cc23c",
+      "version": "@magnitudedev/cli@0.3.45",
+      "prerelease": false,
+      "status": "source_verified_qualification_pending",
+      "reason": "Seismic recipe/registry/planning singleflight/cache contention changes. Actual NemoChonk warmed/cold decode and native functionality require a matched predecessor control.",
+      "metadata_evidence": "results/architecture-sweep/dec20-evening-source-deltas.json",
+      "artifacts": [
+        {
+          "name": "magnitude-cli-darwin-arm64.tar.gz",
+          "size": 27437656,
+          "digest": "sha256:298a1497a50e353433f31190f521bb4c242ffc3838a3c2de0635b1828c23750b",
+          "url": "https://github.com/magnitudedev/magnitude/releases/download/%40magnitudedev/cli%400.3.45/magnitude-cli-darwin-arm64.tar.gz"
+        },
+        {
+          "name": "magnitude-cli-only-darwin-arm64.tar.gz",
+          "size": 67793370,
+          "digest": "sha256:5d4186806175f8844a47c8d8977f9d740f5d758d97a53df9eed6ad092475961f",
+          "url": "https://github.com/magnitudedev/magnitude/releases/download/%40magnitudedev/cli%400.3.45/magnitude-cli-only-darwin-arm64.tar.gz"
+        },
+        {
+          "name": "magnitude-icn-base-darwin-arm64.tar.gz",
+          "size": 124936818,
+          "digest": "sha256:24c6fefa69484fa5c2631904f4f2bd5d19cba0df5cdff0cdec7d4e95a38aea75",
+          "url": "https://github.com/magnitudedev/magnitude/releases/download/%40magnitudedev/cli%400.3.45/magnitude-icn-base-darwin-arm64.tar.gz"
+        }
+      ]
+    },
+    {
+      "id": "oxil-v0.2.1",
+      "priority": "P1-compatible-native-MLX-current",
+      "source": "https://github.com/zach0028/oxil/releases/tag/v0.2.1",
+      "runtime_revision": "f97baaa2b870a22893d4b86356fe1a7b015cf784",
+      "version": "v0.2.1",
+      "prerelease": false,
+      "status": "source_verified_admission_pending",
+      "reason": "Explicit pinned README and source expose Qwen4 MLX4bit, DFlash2, PLE mmap and Qwen4 Metal 4 NAX MoE. Earlier v0.1.8 public receipt used the exact MLX8f55c017/Radix162f0a55. Current default reasoning/sampling changed; set and verify exact matched temperature/effort. Capacity gate and standalone native checks apply.",
+      "metadata_evidence": "results/architecture-sweep/dec20-evening-source-deltas.json",
+      "artifacts": [
+        {
+          "name": "oxil-v0.2.1-macos-arm64.tar.gz",
+          "size": 6254086,
+          "digest": "sha256:5ba5ddf67be13beb0a874aa7e7724d563bea6ef509f47b89ff2542c8cc788db4",
+          "url": "https://github.com/zach0028/oxil/releases/download/v0.2.1/oxil-v0.2.1-macos-arm64.tar.gz"
+        }
+      ]
+    },
+    {
+      "id": "strata-v0.2.36-nemochonk-engine-0.1.88",
+      "priority": "P2-architecture-specific-recovery",
+      "source": "https://github.com/Niko1221/Strata/releases/tag/v0.2.36",
+      "runtime_revision": "498e83443241ed51e7054ce5c89dcd90406aa10f",
+      "version": "v0.2.36",
+      "prerelease": false,
+      "status": "source_verified_native-format_and_admission_pending",
+      "reason": "0.1.88 hotfix explicitly includes Ampere staging pool expert restoration on reset, stop and prefill-only requests plus non-finite logit guard. Current Qwen4 engine is not changed by this hotfix. Earlier Strata Qwen4 Compact/Ple pack is a distinct format from Xylolabs full GPU GGUF; do not assume loader compatibility.",
+      "metadata_evidence": "results/architecture-sweep/dec20-evening-source-deltas.json",
+      "artifacts": [
+        {
+          "name": "strata-control-0.1.87-windows-x86_64.zip",
+          "size": 66131672,
+          "digest": "sha256:a9c1610036ec7cbd164e5dd05c5cf0e3b1e09149e4475c61d7f0a07f0c368d73",
+          "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.36/strata-control-0.1.87-windows-x86_64.zip"
+        },
+        {
+          "name": "strata-nemochonk-0.1.88-windows-x86_64-cuda-cuda12.tar.gz",
+          "size": 780642702,
+          "digest": "sha256:059d77ac2c204dc41fdf9c0529a371a6ce3f7385085febfdf9e21f09b9163438",
+          "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.36/strata-nemochonk-0.1.88-windows-x86_64-cuda-cuda12.tar.gz"
+        },
+        {
+          "name": "strata-nemochonk-0.1.88-windows-x86_64-cuda-cuda13.tar.gz",
+          "size": 536388382,
+          "digest": "sha256:2dc413ac79973cb2ab0ad3e1537236543bb611ce08434676517f977fed59126f",
+          "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.36/strata-nemochonk-0.1.88-windows-x86_64-cuda-cuda13.tar.gz"
+        }
+      ]
+    },
+    {
+      "id": "project-maya-v1.2.35",
+      "priority": "P2-source-review-CUDA-placement",
+      "source": "https://github.com/mw00/project-maya/releases/tag/v1.2.35",
+      "runtime_revision": "48e7fc22b7821641eaef1f323f15aa414a63a418",
+      "version": "v1.2.35",
+      "prerelease": false,
+      "status": "source_review_no_artifact_admission",
+      "reason": "Qwen4 optional asymmetric KVarN/cache tail, host-backed CUDA KV streaming and experimental DFlash2 are distinct configuration/placement arms. Default Q8 unchanged. Published GitHub release has no binaries; verify source build/dependency/artifact before isolated test.",
+      "metadata_evidence": "results/architecture-sweep/dec20-evening-source-deltas.json",
+      "artifact_status": "No release binaries listed. Source/build/dependency manifest and safe independent admission still required."
+    },
+    {
+      "id": "flashbang-v0.17.0",
+      "priority": "P2-hybrid-expert-route",
+      "source": "https://github.com/StuartRiffle/Flashbang/releases/tag/v0.17.0",
+      "runtime_revision": "28892c16ab8776afc113141da5c0cd99d78b0dd8",
+      "version": "v0.17.0",
+      "prerelease": false,
+      "status": "source_review_no_install",
+      "reason": "Maintainer publishes Mistral 5 Nano hybrid-expert CPU/GPU prefill/decode gain on RTX 3090. Different model/placement, external claims only. Installer auto-updates; standalone isolated hash-pinned acquisition/portable behavior and current native support must be resolved first.",
+      "metadata_evidence": "results/architecture-sweep/dec20-evening-source-deltas.json",
+      "artifacts": [
+        {
+          "name": "Flashbang-Setup-0.17.0.exe",
+          "size": 33569192,
+          "digest": "sha256:6edf873de10d90bc0410b1c14d24927f29b43fffa56451cdf77a2f19a707efec",
+          "url": "https://github.com/StuartRiffle/Flashbang/releases/download/v0.17.0/Flashbang-Setup-0.17.0.exe"
+        }
+      ]
+    },
+    {
+      "id": "smalltide-v0.4.3",
+      "priority": "P2-source-review-placement",
+      "source": "https://github.com/raspy135/SmallTide/releases/tag/v0.4.3",
+      "runtime_revision": "49959b5c00629ef34ee7e037c62447ec3a24119f",
+      "version": "v0.4.3",
+      "prerelease": false,
+      "status": "source_verified_qualification_pending",
+      "reason": "NemoChonk hybrid zero-sync MTP and layerwise streamed prefill. Publisher profiles primarily other GPUs; actual RTX3090 and compatible pinned weights/native acceptance pending.",
+      "metadata_evidence": "results/architecture-sweep/dec20-evening-source-deltas.json",
+      "artifacts": [
+        {
+          "name": "smalltide-v0.4.3-linux-aarch64-cuda.tar.gz",
+          "size": 18858915,
+          "digest": "sha256:df511dc0c339b2eed1c0a36e9b21cb97b625947a47bdaa1705b3c89799133602",
+          "url": "https://github.com/raspy135/SmallTide/releases/download/v0.4.3/smalltide-v0.4.3-linux-aarch64-cuda.tar.gz"
+        },
+        {
+          "name": "smalltide-v0.4.3-windows-x64-cuda.zip",
+          "size": 16227490,
+          "digest": "sha256:294f030d7c186e8854dcf9e1db011e1afd4cc2ed5a066cc4a594ff071a47c8c3",
+          "url": "https://github.com/raspy135/SmallTide/releases/download/v0.4.3/smalltide-v0.4.3-windows-x64-cuda.zip"
+        },
+        {
+          "name": "smalltide-v0.4.3-windows-x64-gfx1201.zip",
+          "size": 16227724,
+          "digest": "sha256:92a797f9c73fe9aa71e700e0b29ea8ec3af2f520d92ae10dedcd1d57261b7c9e",
+          "url": "https://github.com/raspy135/SmallTide/releases/download/v0.4.3/smalltide-v0.4.3-windows-x64-gfx1201.zip"
+        }
+      ]
+    },
+    {
+      "id": "vllm-metal-0.35.0.dev20261220224405",
+      "priority": "P2-prerelease-review",
+      "source": "https://github.com/vllm-project/vllm-metal/releases/tag/v0.35.0.dev20261220224405",
+      "runtime_revision": "7040e63bcd75796049f2fe53a1b174d9040abc4a",
+      "version": "v0.35.0.dev20261220224405",
+      "prerelease": true,
+      "status": "source_verified_qualification_pending",
+      "reason": "Branch comparison includes grouped-query decode implementation and the latest prerelease itself changes documentation. Current stable remains0.35.0. Check actual Qwen4 architecture and runtime compatibility before using.",
+      "metadata_evidence": "results/architecture-sweep/dec20-evening-source-deltas.json",
+      "artifacts": [
+        {
+          "name": "vllm_metal-0.35.0.dev20261220224405-cp312-cp312-macosx_15_0_arm64.whl",
+          "size": 3250668,
+          "digest": "sha256:5020016d40c022c1fcfb63e8536d592ef87e697a8297f7e9ba1b9eb610efc014",
+          "url": "https://github.com/vllm-project/vllm-metal/releases/download/v0.35.0.dev20261220224405/vllm_metal-0.35.0.dev20261220224405-cp312-cp312-macosx_15_0_arm64.whl"
+        },
+        {
+          "name": "vllm_metal-0.35.0.dev20261220224405-cp313-cp313-macosx_15_0_arm64.whl",
+          "size": 3250657,
+          "digest": "sha256:630f130303e0e3d4f35edd2d54233a5128af50fbea8684d5f0f7242baf02a37f",
+          "url": "https://github.com/vllm-project/vllm-metal/releases/download/v0.35.0.dev20261220224405/vllm_metal-0.35.0.dev20261220224405-cp313-cp313-macosx_15_0_arm64.whl"
+        }
+      ]
+    },
+    {
+      "id": "xylolabs-qwen4-55298193-full-gpu-digest",
+      "priority": "P1-new-weight-artifact-fit-not-a-new-copy",
+      "source": "https://huggingface.co/api/models/Xylolabs/Qwen4-35B-A3B-GGUF/revision/55298193ff22cfdd3f769f7be14fe8fdb1f5446b?blobs=true",
+      "model_revision": "55298193ff22cfdd3f769f7be14fe8fdb1f5446b",
+      "artifact": {
+        "path": "Qwen4-35B-A3B-24GB-VRAM-FULL.gguf",
+        "sha": "d3d3542c2d2246c0429f08ac99b1cc936aee6b781912e793cacf17e19f9f4b5d",
+        "size": 22013585952,
+        "lfs": true
+      },
+      "status": "exact_full_gpu_artifact_reconfirmed_prior_head_unavailable",
+      "reason": "The current full-GPU file digest and size match already tracked d3d354. Prior 5ed132f metadata returns 404; other file equivalence not inferred. Runtime controls use the earlier exact d4190078 artifact; do not silently swap."
+    },
+    {
+      "id": "pi-adapter-a611deb0-matched-expanded-pilot",
+      "priority": "P1-current-small-adapter",
+      "source": "https://huggingface.co/api/models/harness-hub/Qwen4-35B-A3B-pi-adapted/revision/a611deb0aa902252cea5898bdbef556713887fed?blobs=true",
+      "model_revision": "a611deb0aa902252cea5898bdbef556713887fed",
+      "artifact": {
+        "path": "adapter_model.safetensors",
+        "sha": "5f061474dc444496764d8f69412aba779024b3918b0a2ac1412547e28c6cf482",
+        "size": 27537056,
+        "lfs": true
+      },
+      "status": "exact_source_verified_matched_expanded_pilot_pending",
+      "reason": "Adapter only 27,537,056 bytes; keep the verified same standalone stock target, draft, renderer, settings and test panel for matched comparison. Actual local hash/admission and independent grading required."
+    }
+  ],
+  "source_report": "docs/assets/source-watch.json",
+  "delta_report": "results/architecture-sweep/dec20-evening-source-deltas.json",
+  "runtime_source_details": "results/architecture-sweep/dec20-evening-source-deltas.json",
+  "qwen4_source_proof": "results/architecture-sweep/dec20-evening-checkpoint-pins.json"
+}

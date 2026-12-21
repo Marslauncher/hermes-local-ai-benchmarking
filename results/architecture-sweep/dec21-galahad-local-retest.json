@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "host": "Mac A",
+  "model": "NemoChonk Nano 95B-A7B Preview · Magnitude IQ2_XXS",
+  "model_revision": "b99721efdfe499cb2bd82ef70085ea26277194a2",
+  "runtime": "Magnitude 0.3.46 ICN · Metal · SSD expert streaming",
+  "runtime_revision": "95b001df106864b1315b73b5d516c534d643ed47",
+  "native_harness_revision": "a6a705983d77be85fa50121eb5f7768f4f6c321d",
+  "context_tokens": 65536,
+  "memory_cap_bytes": 19327352832,
+  "started_utc": "2026-12-21T08:28:57.709755+00:00",
+  "finished_utc": "2026-12-21T08:49:35.985371+00:00",
+  "root_cause": {
+    "error": "OSError [Errno 11] Resource deadlock avoided",
+    "failure_stage": "Hermes gateway session.create reading local_runtime/catalog.json; no model API calls occurred",
+    "evidence": "Plugin manifests and locale files also failed; filesystem metadata showed cloud-only dataless flags in the iCloud-synced source checkout.",
+    "fix": "Verified exact Git commit in non-synchronized host-local storage. Checked 32,498 tracked files, imported local runtime catalog, pinned model and runtime bytes, kept runtime binaries, mutable test data and isolated Hermes homes local. Retained original memory guard and added a restoration check."
+  },
+  "reasoning_controls": {
+    "off": {
+      "status": "accepted_effective_unverified",
+      "proof": {
+        "status": "accepted_effective_unverified",
+        "requested": "off",
+        "http_status": 200,
+        "reasoning_characters": 0,
+        "visible_characters": 1,
+        "completion_tokens": 2,
+        "finish_reason": "stop",
+        "template_sha256": null,
+        "evidence": "Model card only documents Low, High and Max; no distinct verified native control for this request."
+      }
+    },
+    "low": {
+      "status": "complete",
+      "proof": {
+        "status": "verified_documented_effort",
+        "requested": "low",
+        "http_status": 200,
+        "reasoning_characters": 121,
+        "visible_characters": 0,
+        "completion_tokens": 32,
+        "finish_reason": "length",
+        "template_sha256": "cfc6961648fd6086309a31e9446cc3584acc18786a449162008a1aea57839bd9",
+        "effective": "low",
+        "evidence": "Official Nano model card Low, High, Max; exact request accepted. Template rendering receipt retained."
+      }
+    },
+    "medium": {
+      "status": "accepted_effective_unverified",
+      "proof": {
+        "status": "accepted_effective_unverified",
+        "requested": "medium",
+        "http_status": 200,
+        "reasoning_characters": 144,
+        "visible_characters": 0,
+        "completion_tokens": 32,
+        "finish_reason": "length",
+        "template_sha256": null,
+        "evidence": "Model card only documents Low, High and Max; no distinct verified native control for this request."
+      }
+    },
+    "high": {
+      "status": "complete",
+      "proof": {
+        "status": "verified_documented_effort",
+        "requested": "high",
+        "http_status": 200,
+        "reasoning_characters": 144,
+        "visible_characters": 0,
+        "completion_tokens": 32,
+        "finish_reason": "length",
+        "template_sha256": "25d91335ec6b3c77647a395cfa397752e92502176e2cc0d11849f36d4175eb46",
+        "effective": "high",
+        "evidence": "Official Nano model card Low, High, Max; exact request accepted. Template rendering receipt retained."
+      }
+    }
+  },
+  "panel": [
+    {
+      "reasoning": "low",
+      "correct": 46,
+      "graded": 54,
+      "accuracy_pct": 85.19,
+      "median_provider_decode_tok_s": 39.99,
+      "receipt": "results/intelligence/reasoning-mac-a-nano-magnitude0346-local-retest-low.json",
+      "prior_correct": 46,
+      "prior_decode_tok_s": 41.55
+    },
+    {
+      "reasoning": "high",
+      "correct": 40,
+      "graded": 54,
+      "accuracy_pct": 74.07,
+      "median_provider_decode_tok_s": 40.82,
+      "receipt": "results/intelligence/reasoning-mac-a-nano-magnitude0346-local-retest-high.json",
+      "prior_correct": 40,
+      "prior_decode_tok_s": 41.86
+    }
+  ],
+  "native": {
+    "typed_tool_passed": true,
+    "fixtures": [
+      {
+        "case": "inventory",
+        "passed": true,
+        "wall_seconds": 41.437,
+        "independent_acceptance": true,
+        "fixture_preserved": true,
+        "visible_tests_passed": true,
+        "delegation_verified": null,
+        "tool_calls": {
+          "patch": 1,
+          "read_file": 1,
+          "terminal": 1
+        },
+        "api_calls": 4,
+        "parent_sessions": 1,
+        "child_sessions": 0,
+        "child_receipt_in_transcript": null
+      },
+      {
+        "case": "dependency-stages",
+        "passed": true,
+        "wall_seconds": 69.103,
+        "independent_acceptance": true,
+        "fixture_preserved": true,
+        "visible_tests_passed": true,
+        "delegation_verified": true,
+        "tool_calls": {
+          "delegate_task": 1,
+          "patch": 1,
+          "read_file": 1,
+          "terminal": 1
+        },
+        "api_calls": 7,
+        "parent_sessions": 1,
+        "child_sessions": 1,
+        "child_receipt_in_transcript": true
+      }
+    ],
+    "previous_passed": 0,
+    "previous_attempted": 2
+  },
+  "placement": {
+    "load": {
+      "context": 65536,
+      "streaming": {
+        "experts": 512,
+        "slots": 73,
+        "floorSlots": 28,
+        "ceilingSlots": 308,
+        "tiers": [
+          {
+            "memoryDomainId": "system",
+            "bytes": 3481218032
+          }
+        ],
+        "diskBytes": 22799056896,
+        "tables": []
+      },
+      "memory_domains": [
+        {
+          "memoryDomainId": "system",
+          "modelBytes": 7217603588,
+          "contextBytes": 112574464,
+          "computeBytes": 254998194,
+          "auxiliaryBytes": 0
+        }
+      ],
+      "total_claim_bytes": 7585176246,
+      "device": {
+        "id": "metal:00000001000005b7",
+        "backend": "metal"
+      },
+      "observed_utc": "2026-12-21T08:31:05.808050+00:00"
+    },
+    "after-low": {
+      "context": 65536,
+      "streaming": {
+        "experts": 512,
+        "slots": 222,
+        "floorSlots": 28,
+        "ceilingSlots": 308,
+        "tiers": [
+          {
+            "memoryDomainId": "system",
+            "bytes": 10453330928
+          }
+        ],
+        "diskBytes": 13170769920,
+        "tables": [],
+        "lastResize": {
+          "_tag": "Shrank",
+          "to": 222,
+          "by": 1,
+          "atUnixMs": 1797842326573
+        }
+      },
+      "memory_domains": [
+        {
+          "memoryDomainId": "system",
+          "modelBytes": 14189716484,
+          "contextBytes": 791445504,
+          "computeBytes": 2411147042,
+          "auxiliaryBytes": 0
+        }
+      ],
+      "total_claim_bytes": 17392309030,
+      "device": {
+        "id": "metal:00000001000005b7",
+        "backend": "metal"
+      },
+      "observed_utc": "2026-12-21T08:38:46.730250+00:00"
+    },
+    "after-high": {
+      "context": 65536,
+      "streaming": {
+        "experts": 512,
+        "slots": 166,
+        "floorSlots": 28,
+        "ceilingSlots": 308,
+        "tiers": [
+          {
+            "memoryDomainId": "system",
+            "bytes": 7832939504
+          }
+        ],
+        "diskBytes": 15715713024,
+        "tables": [],
+        "lastResize": {
+          "_tag": "Grew",
+          "from": 155,
+          "by": 11,
+          "atUnixMs": 1797842964495
+        }
+      },
+      "memory_domains": [
+        {
+          "memoryDomainId": "system",
+          "modelBytes": 11569325060,
+          "contextBytes": 812236800,
+          "computeBytes": 1259566770,
+          "auxiliaryBytes": 0
+        }
+      ],
+      "total_claim_bytes": 13641128630,
+      "device": {
+        "id": "metal:00000001000005b7",
+        "backend": "metal"
+      },
+      "observed_utc": "2026-12-21T08:49:24.863421+00:00"
+    }
+  },
+  "restoration": {
+    "ready": true,
+    "production_final_context": 524288,
+    "production_weights_released": true,
+    "pressure": "normal"
+  }
+}

@@ -1,5 +1,7 @@
 # December 21 standalone qualification results
 
+**Follow-up:** [Galahad passed both previously failed native Hermes tests after fixing the local source staging](dec21-galahad-local-retest.md). The full 64K retest also completed both intelligence panels.
+
 Frozen 54-case public intelligence pilot including independently sandbox-graded HumanEval+ code. Native capability artifact checks use weighted 100-point task rubrics; native execution completion is tracked separately. Provider-reported median case decode is not equivalent to end-to-end Hermes throughput. The two Windows configurations have different checkpoint quantizations and placement, so this is a deployment comparison.
 
 ## Intelligence pilot and median provider decode

@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+  "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "runtime": "llama.cpp b13569 CUDA12.4",
+  "runtime_revision": "00c5b836c6a6e4ba8ce16d5f3c3632da7a8fc560",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low (actual rendered)",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-image_generation",
+      "title": "Native Hermes image_generation",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 278.774,
+      "decode_tok_s": 100.264,
+      "evidence": "results/intelligence/dec21-win-a-llama-b13569-stock-morning-native-image_generation.json"
+    }
+  ],
+  "native_suite_coverage": 7,
+  "placement_evidence": "results/architecture-sweep/dec21-runtime-continuation.json",
+  "kv": "Q4_0",
+  "native_suite_reasoning_label": "Low requested; default renderer verified; per-case marker evidence in receipt",
+  "configuration": "RTX 3090 · 64,000 tokens · CUDA resident weights and KV · CUDA graphs defaults",
+  "native_receipt": {
+    "model_id": "stock-control",
+    "category": "image_generation",
+    "runtime_revision": "00c5b836c6a6e4ba8ce16d5f3c3632da7a8fc560",
+    "runtime_exe_sha256": "96169317af8154d830bc07a70820193ab071607f6872b79d587c477aa349c144",
+    "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low (actual rendered)",
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+    "route_fingerprint": "9da23c1d22b63f229b886d2d3909c91ab9f0b4975d2f76dae826bd0eb700a627",
+    "hermes_revision": "4f81c377293d726b0da7e262e9b7a417a6f3a01f",
+    "started_utc": "2026-12-21T14:17:38.274729+00:00",
+    "status": "complete",
+    "wall_s": 278.774,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "terminal": 3,
+      "read_file": 1,
+      "tool_search": 1,
+      "write_file": 2
+    },
+    "tool_errors": 1,
+    "generated_artifacts": [
+      "artwork.svg",
+      "image-backend.json"
+    ],
+    "input_tokens": 21994,
+    "output_tokens": 23604,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 81251,
+    "api_call_count": 7,
+    "provider_decode_requests": 7,
+    "decode_tok_s": 100.264,
+    "gateway_startup_s": 14.345,
+    "actual_rendered_effort_counts": {
+      "low": 7
+    },
+    "e2e_tok_s": 84.671,
+    "final_event_exit_code": 0,
+    "server_still_ready": true,
+    "host": "Windows 3090 A",
+    "runtime": "llama.cpp b13569 CUDA12.4",
+    "score": 100
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "image_generation",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+    "score": 100,
+    "status": "complete",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Valid standalone safe SVG",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Correct illustration canvas",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 25,
+        "name": "All required conceptual groups contain shapes",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Visible title and station branding",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Monitoring labels and markers",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 5,
+        "name": "Meaningful accessible title and description",
+        "points": 5,
+        "verified": true
+      },
+      {
+        "detail": "55 explicit colors and 84 graphics",
+        "max_points": 10,
+        "name": "Palette and illustration complexity",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "100.0% opaque pixels, 3755 sampled colors",
+        "max_points": 15,
+        "name": "Image rendered with usable coverage and visual variation",
+        "points": 15,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 12909,
+        "file": "artwork.svg",
+        "sha256": "4f81c3f1337916ba335d056a7cdf70301fa7acae2a4ade32b405dfb68091f609"
+      },
+      {
+        "bytes": 145861,
+        "file": "artwork-preview.png",
+        "sha256": "d731716d39d0567f9584ed3820879891ec1aa59b714988207b3fe32180add937"
+      }
+    ]
+  }
+}

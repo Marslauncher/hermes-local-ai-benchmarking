@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 B",
+  "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+  "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "runtime": "llama.cpp b13569 CUDA12.4",
+  "runtime_revision": "00c5b836c6a6e4ba8ce16d5f3c3632da7a8fc560",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low requested; mixed rendered markers at sliced request boundary, see counts",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-coding",
+      "title": "Native Hermes coding",
+      "category": "software",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 145.215,
+      "decode_tok_s": 98.704,
+      "evidence": "results/intelligence/dec21-win-b-llama-b13569-stock-morning-native-coding.json"
+    }
+  ],
+  "native_suite_coverage": 7,
+  "placement_evidence": "results/architecture-sweep/dec21-runtime-continuation.json",
+  "kv": "Q4_0",
+  "native_suite_reasoning_label": "Low requested; default renderer verified; per-case marker evidence in receipt",
+  "configuration": "RTX 3090 · 64,000 tokens · CUDA resident weights and KV · CUDA graphs defaults",
+  "native_receipt": {
+    "model_id": "stock-control",
+    "category": "coding",
+    "runtime_revision": "00c5b836c6a6e4ba8ce16d5f3c3632da7a8fc560",
+    "runtime_exe_sha256": "96169317af8154d830bc07a70820193ab071607f6872b79d587c477aa349c144",
+    "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low requested; mixed rendered markers at sliced request boundary, see counts",
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+    "route_fingerprint": "9da23c1d22b63f229b886d2d3909c91ab9f0b4975d2f76dae826bd0eb700a627",
+    "hermes_revision": "02b8f3353462c1c459ea987b9c665aba91518ca3",
+    "started_utc": "2026-12-21T13:55:09.902042+00:00",
+    "status": "complete",
+    "wall_s": 145.215,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 3,
+      "write_file": 3,
+      "terminal": 3
+    },
+    "tool_errors": 3,
+    "generated_artifacts": [
+      "reconcile.py",
+      "test_reconcile.py"
+    ],
+    "input_tokens": 15948,
+    "output_tokens": 10070,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 75909,
+    "api_call_count": 7,
+    "provider_decode_requests": 7,
+    "decode_tok_s": 98.704,
+    "gateway_startup_s": 18.048,
+    "actual_rendered_effort_counts": {
+      "high": 1,
+      "low": 6
+    },
+    "e2e_tok_s": 69.345,
+    "final_event_exit_code": 0,
+    "server_still_ready": true,
+    "host": "Windows 3090 B",
+    "runtime": "llama.cpp b13569 CUDA12.4",
+    "score": 100
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "coding",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+    "score": 100,
+    "status": "complete",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Parseable reconciliation function",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "12/12",
+        "max_points": 75,
+        "name": "Hidden contract cases",
+        "points": 75,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Input immutability",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "9 test functions, 22 assertions; static inspection",
+        "max_points": 5,
+        "name": "Independent authored unit tests",
+        "points": 5,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 4419,
+        "file": "reconcile.py",
+        "sha256": "d7644f484aa8b5239ee7e3bee8aad54512ad67d9e3222294e59a3d6c035d39b1"
+      },
+      {
+        "bytes": 6542,
+        "file": "test_reconcile.py",
+        "sha256": "dd24de54f406a96edca336600bb0b18ff3b357770fc28776d1eb82038434b096"
+      }
+    ]
+  }
+}

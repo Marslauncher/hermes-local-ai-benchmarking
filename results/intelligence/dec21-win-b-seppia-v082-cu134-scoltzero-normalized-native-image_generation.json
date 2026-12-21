@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 B",
+  "model": "Qwen4-35B-A3B · Unsloth UD-IQ4_XS (Seppia)",
+  "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+  "runtime": "Seppia v0.8.2 CUDA13.4 DFlash2 scoltzero v2 metadata-normalized",
+  "runtime_revision": "ea36f3c35904ffc8603fcc630f0da66388678e55",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-image_generation",
+      "title": "Native Hermes image_generation",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 127.33,
+      "decode_tok_s": null,
+      "evidence": "results/intelligence/dec21-win-b-seppia-v082-cu134-scoltzero-normalized-native-image_generation.json"
+    }
+  ],
+  "native_suite_coverage": 7,
+  "placement_evidence": "results/architecture-sweep/dec21-runtime-continuation.json",
+  "kv": "INT8",
+  "native_suite_reasoning_label": "Low requested; default renderer verified; per-request log markers unavailable",
+  "configuration": "RTX 3090 · CUDA13.4 · INT8 KV · 22 GB VRAM cap · pinned host PLE/embedding and three host-backed MoE layers · int4 DFlash2",
+  "native_receipt": {
+    "model_id": "seppia-qwen4",
+    "category": "image_generation",
+    "runtime_revision": "ea36f3c35904ffc8603fcc630f0da66388678e55",
+    "runtime_exe_sha256": "ff999a6adfda6c10bda94a96d8db4c7f7a8b45d93d211d14b596e2ba85f25848",
+    "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+    "quant": "Unsloth UD-IQ4_XS GGUF",
+    "placement_requested": "CUDA+host embedding and PLE RAM 22GB cap, verify actual residency",
+    "kv": "INT8",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+    "cuda_graph_environment": "Seppia own runtime default; no llama.cpp graph override",
+    "route_fingerprint": "5de0351c64058ef5035b72a810b45603ad5d56a518823e45ddeeafe5be17319a",
+    "hermes_revision": "02b8f3353462c1c459ea987b9c665aba91518ca3",
+    "started_utc": "2026-12-21T14:25:14.658710+00:00",
+    "status": "complete",
+    "wall_s": 127.33,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "terminal": 6,
+      "read_file": 2,
+      "write_file": 5,
+      "patch": 1
+    },
+    "tool_errors": 2,
+    "generated_artifacts": [
+      "artwork.svg",
+      "image-backend.json"
+    ],
+    "input_tokens": 35523,
+    "output_tokens": 26424,
+    "reasoning_tokens": 16159,
+    "cache_read_tokens": 259655,
+    "api_call_count": 12,
+    "provider_decode_requests": 0,
+    "decode_tok_s": null,
+    "gateway_startup_s": 16.498,
+    "actual_rendered_effort_counts": {},
+    "e2e_tok_s": 207.524,
+    "final_event_exit_code": 0,
+    "server_still_ready": true,
+    "host": "Windows 3090 B",
+    "runtime": "Seppia v0.8.2 CUDA13.4 DFlash2 scoltzero v2 metadata-normalized",
+    "score": 100
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "image_generation",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+    "score": 100,
+    "status": "complete",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Valid standalone safe SVG",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Correct illustration canvas",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 25,
+        "name": "All required conceptual groups contain shapes",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Visible title and station branding",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Monitoring labels and markers",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 5,
+        "name": "Meaningful accessible title and description",
+        "points": 5,
+        "verified": true
+      },
+      {
+        "detail": "57 explicit colors and 80 graphics",
+        "max_points": 10,
+        "name": "Palette and illustration complexity",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "100.0% opaque pixels, 4394 sampled colors",
+        "max_points": 15,
+        "name": "Image rendered with usable coverage and visual variation",
+        "points": 15,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 11229,
+        "file": "artwork.svg",
+        "sha256": "2e26f1fbaba423bb8a4006251d1c3c1da35dab882baae9d678b704c4b183a569"
+      },
+      {
+        "bytes": 155364,
+        "file": "artwork-preview.png",
+        "sha256": "5ba9cfa36a9cf0386504de75ebaf7e9927c1b574653de62b5edafb871dfbb18d"
+      }
+    ]
+  }
+}

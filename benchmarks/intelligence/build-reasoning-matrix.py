@@ -70,6 +70,7 @@ def measured(route, receipt, path, level, protocol, verification, effective=None
 
 def catalog_queue(routes, hosts, future_hosts):
     catalog = read(ROOT / "docs/assets/model-catalog.json")["models"]
+    retention = read(ROOT / "benchmarks/intelligence/mac-checkpoint-retention.json")
     historical = read(ROOT / "docs/assets/master-comparison.json")["rows"]
     evidence = defaultdict(dict)
     for row in historical:
@@ -95,6 +96,9 @@ def catalog_queue(routes, hosts, future_hosts):
             if host not in future_hosts:
                 status = "one_time_route" if exact else "historical_only"
                 reason = "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable."
+            elif host in {"Mac A", "Mac B"} and model["id"] not in retention["allowed_catalog_ids"]:
+                status = "retired_mac_checkpoint"
+                reason = "Historical comparisons remain visible. This checkpoint is excluded from automatic Mac dispatch by the current retention policy."
             elif exact:
                 status = "exact_route"
                 reason = "See linked exact current route(s), including unsupported efforts and outstanding cells."
@@ -112,7 +116,7 @@ def catalog_queue(routes, hosts, future_hosts):
                 reason = "Historical route evidence preserved; an exact safe standalone pin and effective-effort support must be confirmed."
             row["hosts"][host] = {"status": status, "reason": reason, "route_ids": [r["id"] for r in exact],
                                     "historical_configurations": historical_configs,
-                                    "levels": {level: {"status": "see_route" if exact else "historical_only" if host not in future_hosts else "pending", "route_ids": [r["id"] for r in exact]} for level in ("off","low","medium","high")}}
+                                    "levels": {level: {"status": "retired_mac_checkpoint" if status == "retired_mac_checkpoint" else "see_route" if exact else "historical_only" if host not in future_hosts else "pending", "route_ids": [r["id"] for r in exact]} for level in ("off","low","medium","high")}}
         result.append(row)
     return result
 
@@ -137,7 +141,10 @@ def build():
         if level in extra[rid]:
             raise ValueError(f"{path.name}: duplicate route/level receipt")
         extra[rid][level] = (path.relative_to(ROOT).as_posix(), receipt)
+    retention = read(ROOT / "benchmarks/intelligence/mac-checkpoint-retention.json")
     for route in routes:
+        if route["host"] in {"Mac A", "Mac B"} and route["model_id"] not in retention["allowed_catalog_ids"]:
+            route["retention_status"] = "retired_on_macs"
         route["levels"] = deepcopy(route["support"])
         for level, item in route.pop("baseline_receipts").items():
             receipt = read(ROOT / item["path"])
@@ -162,7 +169,7 @@ def build():
     candidates = catalog_queue(routes, plan["hosts"],future_hosts)
     return {"schema_version":1,"protocol":protocol,"hosts":plan["hosts"],"future_scheduled_hosts":future_hosts, "routes":routes,
             "summary":{"current_routes":len(current),"current_cells":4*len(current),"current_statuses":dict(statuses),"historical_statuses":dict(history),"hosts":host_summary,
-                       "catalog_models":len(candidates),"catalog_host_candidates":len(candidates)*len(plan["hosts"]),"future_catalog_host_candidates":len(candidates)*len(future_hosts),
+                       "catalog_models":len(candidates),"catalog_host_candidates":len(candidates)*len(plan["hosts"]),"future_catalog_host_candidates":sum(row["hosts"][host]["status"] != "retired_mac_checkpoint" for row in candidates for host in future_hosts),
                        "catalog_states":dict(Counter(s["status"] for row in candidates for s in row["hosts"].values()))},
             "historical_catalog_admission":candidates}
 

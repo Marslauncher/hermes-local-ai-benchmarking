@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+  "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "runtime": "llama.cpp b13569 CUDA12.4",
+  "runtime_revision": "00c5b836c6a6e4ba8ce16d5f3c3632da7a8fc560",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low requested; mixed rendered markers at sliced request boundary, see counts",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-coding",
+      "title": "Native Hermes coding",
+      "category": "software",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+      "status": "measured",
+      "score": 15,
+      "wall_s": 334.144,
+      "decode_tok_s": 100.078,
+      "evidence": "results/intelligence/dec21-win-a-llama-b13569-stock-morning-native-coding.json"
+    }
+  ],
+  "native_suite_coverage": 7,
+  "placement_evidence": "results/architecture-sweep/dec21-runtime-continuation.json",
+  "kv": "Q4_0",
+  "native_suite_reasoning_label": "Low requested; default renderer verified; per-case marker evidence in receipt",
+  "configuration": "RTX 3090 · 64,000 tokens · CUDA resident weights and KV · CUDA graphs defaults",
+  "native_receipt": {
+    "model_id": "stock-control",
+    "category": "coding",
+    "runtime_revision": "00c5b836c6a6e4ba8ce16d5f3c3632da7a8fc560",
+    "runtime_exe_sha256": "96169317af8154d830bc07a70820193ab071607f6872b79d587c477aa349c144",
+    "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low requested; mixed rendered markers at sliced request boundary, see counts",
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+    "route_fingerprint": "9da23c1d22b63f229b886d2d3909c91ab9f0b4975d2f76dae826bd0eb700a627",
+    "hermes_revision": "4f81c377293d726b0da7e262e9b7a417a6f3a01f",
+    "started_utc": "2026-12-21T14:05:44.053104+00:00",
+    "status": "complete",
+    "wall_s": 334.144,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 2,
+      "terminal": 3,
+      "write_file": 2,
+      "patch": 2
+    },
+    "tool_errors": 0,
+    "generated_artifacts": [
+      "reconcile.py",
+      "test_reconcile.py"
+    ],
+    "input_tokens": 22702,
+    "output_tokens": 28617,
+    "reasoning_tokens": 0,
+    "cache_read_tokens": 144401,
+    "api_call_count": 7,
+    "provider_decode_requests": 7,
+    "decode_tok_s": 100.078,
+    "gateway_startup_s": 18.25,
+    "actual_rendered_effort_counts": {
+      "high": 1,
+      "low": 6
+    },
+    "e2e_tok_s": 85.643,
+    "final_event_exit_code": 0,
+    "server_still_ready": true,
+    "host": "Windows 3090 A",
+    "runtime": "llama.cpp b13569 CUDA12.4",
+    "score": 15
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "coding",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+    "score": 15,
+    "status": "complete",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Parseable reconciliation function",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "py\", line 137, in coding_worker\n    if isinstance(n,ast.Import) and any(a.name not in approved for a in n.names):raise ValueError('unapproved import')\n                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: unapproved import\n",
+        "max_points": 75,
+        "name": "Hidden contract cases",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Input immutability",
+        "points": 0,
+        "verified": true
+      },
+      {
+        "detail": "18 test functions, 52 assertions; static inspection",
+        "max_points": 5,
+        "name": "Independent authored unit tests",
+        "points": 5,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 5939,
+        "file": "reconcile.py",
+        "sha256": "b7755a657f1fb6c174cc7050bd0c4a437fbaa6d43e4d1a907f8e780467840e42"
+      },
+      {
+        "bytes": 9825,
+        "file": "test_reconcile.py",
+        "sha256": "d34aa302dd1f587210862408170a165fa0c3afcbd3573ff6c8f70a9d4c3db755"
+      }
+    ]
+  }
+}

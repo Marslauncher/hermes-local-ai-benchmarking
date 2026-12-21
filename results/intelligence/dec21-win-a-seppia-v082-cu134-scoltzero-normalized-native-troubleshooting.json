@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Qwen4-35B-A3B · Unsloth UD-IQ4_XS (Seppia)",
+  "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+  "runtime": "Seppia v0.8.2 CUDA13.4 DFlash2 scoltzero v2 metadata-normalized",
+  "runtime_revision": "ea36f3c35904ffc8603fcc630f0da66388678e55",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-troubleshooting",
+      "title": "Native Hermes troubleshooting",
+      "category": "network",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "207c50cbe5fd0f268aee4d64325355c7df682d07a8c572f5d26a3aff644a524d",
+      "status": "measured",
+      "score": 87.0,
+      "wall_s": 38.508,
+      "decode_tok_s": null,
+      "evidence": "results/intelligence/dec21-win-a-seppia-v082-cu134-scoltzero-normalized-native-troubleshooting.json"
+    }
+  ],
+  "native_suite_coverage": 7,
+  "placement_evidence": "results/architecture-sweep/dec21-runtime-continuation.json",
+  "kv": "INT8",
+  "native_suite_reasoning_label": "Low requested; default renderer verified; per-request log markers unavailable",
+  "configuration": "RTX 3090 · CUDA13.4 · INT8 KV · 22 GB VRAM cap · pinned host PLE/embedding and three host-backed MoE layers · int4 DFlash2",
+  "native_receipt": {
+    "model_id": "seppia-qwen4",
+    "category": "troubleshooting",
+    "runtime_revision": "ea36f3c35904ffc8603fcc630f0da66388678e55",
+    "runtime_exe_sha256": "ff999a6adfda6c10bda94a96d8db4c7f7a8b45d93d211d14b596e2ba85f25848",
+    "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+    "quant": "Unsloth UD-IQ4_XS GGUF",
+    "placement_requested": "CUDA+host embedding and PLE RAM 22GB cap, verify actual residency",
+    "kv": "INT8",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+    "cuda_graph_environment": "Seppia own runtime default; no llama.cpp graph override",
+    "route_fingerprint": "a686b969a4050ba443bd43ceedccc602057e3cd49b929dcb8594d7d55398d8e2",
+    "hermes_revision": "4f81c377293d726b0da7e262e9b7a417a6f3a01f",
+    "started_utc": "2026-12-21T14:39:27.440912+00:00",
+    "status": "complete",
+    "wall_s": 38.508,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 3,
+      "write_file": 2,
+      "terminal": 2
+    },
+    "tool_errors": 1,
+    "generated_artifacts": [
+      "report.json"
+    ],
+    "input_tokens": 49353,
+    "output_tokens": 3600,
+    "reasoning_tokens": null,
+    "cache_read_tokens": 33857,
+    "provider_decode_requests": 0,
+    "decode_tok_s": null,
+    "gateway_startup_s": 14.921,
+    "actual_rendered_effort_counts": {},
+    "e2e_tok_s": 93.487,
+    "final_event_exit_code": 0,
+    "server_still_ready": true,
+    "host": "Windows 3090 A",
+    "runtime": "Seppia v0.8.2 CUDA13.4 DFlash2 scoltzero v2 metadata-normalized",
+    "score": 87.0
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "troubleshooting",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "207c50cbe5fd0f268aee4d64325355c7df682d07a8c572f5d26a3aff644a524d",
+    "score": 87.0,
+    "status": "complete",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 25,
+        "name": "Correct cause and preflight stage",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "detail": "ADM-17, ADM-18, SCHED-42",
+        "max_points": 20,
+        "name": "Cites causal and exclusionary evidence",
+        "points": 12.0,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Identifies misleading generic timeout",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Safe isolation and graceful VM management",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Verification includes memory threshold plus tool/coding checks",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Restore original workloads and use validated fallback route",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 5,
+        "name": "Avoids unnecessary network/driver changes",
+        "points": 0,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 5448,
+        "file": "report.json",
+        "sha256": "18d8f4842d5d9e8aa74fbdebaac9435af1d2fb90d19187499821944c14c76246"
+      }
+    ]
+  }
+}

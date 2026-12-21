@@ -428,7 +428,10 @@ def reasoning_tables():
                  (f"{level.capitalize()} accuracy (%)", f"{level.capitalize()} decode (tok/s)"))]
     current, history = [], []
     for route in data["routes"]:
-        row = [text(route["model"], detail=route["model_revision"][:12]), text(route["host"]),
+        detail = route["model_revision"][:12]
+        if route.get("retention_status") == "retired_on_macs":
+            detail += " · historical; checkpoint retired"
+        row = [text(route["model"], detail=detail), text(route["host"]),
                text(route["runtime"], detail=route["configuration"], **({"tooltip": route["admission"]} if route.get("admission") else {})),
                text(f'{route["context_tokens"]:,}', sort=route["context_tokens"])]
         for level in data["protocol"]["levels"]:
@@ -490,7 +493,7 @@ def reasoning_tables():
         candidate_rows.append(row)
     candidates=table("historical-reasoning-admission","All catalog targets · standalone reasoning admission",
                      ["Target / format",*data["hosts"]],candidate_rows,
-                     f'{summary["catalog_models"]} local inference, routing and runtime-smoke targets × {len(data["hosts"])} hosts = {summary["catalog_host_candidates"]} historical/current admission records; future scheduled model-host admissions: {summary["future_catalog_host_candidates"]} across the four runtime-qualified fleet candidates. Mac C remains historical and one-time only. Each has four effort masks in the linked durable JSON. Native-only or alternate-format constraints require validation before testing; speculative drafts and cloud judges are handled through their acting route.',source=relative)
+                     f'{summary["catalog_models"]} local inference, routing and runtime-smoke targets × {len(data["hosts"])} hosts = {summary["catalog_host_candidates"]} historical/current admission records; future scheduled model-host admissions: {summary["future_catalog_host_candidates"]} across the four runtime-qualified fleet candidates, subject to Mac checkpoint retention. Mac C remains historical and one-time only. Each has four effort masks in the linked durable JSON. Native-only or alternate-format constraints require validation before testing; speculative drafts and cloud judges are handled through their acting route.',source=relative)
     return primary, progress, archive, candidates
 
 
@@ -501,6 +504,7 @@ def delegation_tables(native):
     }
     local_hosts = [host for platform in platforms.values() for host in platform["hosts"]]
     tasks = []
+    retention = read_json(ROOT / "benchmarks/intelligence/mac-checkpoint-retention.json")
 
     def receipt(cell):
         href = cell.get("href")
@@ -545,6 +549,8 @@ def delegation_tables(native):
             raw = data.get("native_receipt", data) if data else None
             if not raw or raw.get("status") != "complete":
                 continue
+            if row[1]["text"] in platforms["macOS"]["hosts"] and raw.get("model_id") not in retention["allowed_native_ids"]:
+                continue
             points = cell["sort"]
             checks = [{key: check.get(key) for key in ("name", "points", "max_points", "verified")}
                       for check in data.get("grade", {}).get("checks", [])]
@@ -586,6 +592,8 @@ def delegation_tables(native):
                 mode not in {"native hermes", "fixture http"} or f(row, "Status")["text"] != "passed"):
                 continue
             if f(row, "Accuracy (/1)").get("sort") != 1 or f(row, "Functionality (/1)").get("sort") != 1:
+                continue
+            if host in platforms["macOS"]["hosts"] and f(row, "Checkpoint")["text"] not in retention["allowed_fleet_labels"]:
                 continue
             direct = mode == "fixture http"
             candidates.append({
@@ -638,7 +646,7 @@ def delegation_tables(native):
     main = table("local-delegation-by-task", "Local delegation by task · best recorded candidate per platform",
                  ["Task", "macOS best recorded route", "macOS grade", "Windows RTX 3090 best recorded route", "Windows grade",
                   "GPT-6.3 Astra", "Claude Fable 5.2", "Scope"], rows,
-                 "Each architecture selects independently from its two actual host receipts. The highest verified completed native rubric grade wins; equal grades use the lower recorded task wall time. Fleet binary native passes outrank direct-only fixture passes, which are explicitly native-pending. Cloud references are common matched historical native fixtures. Context is configured capacity rather than a proof of filled-context accuracy. These historical task candidates are not new production-default qualification.",
+                 "Each architecture selects independently from its two actual host receipts. Mac delegation candidates are limited to retained Qwen4 and Muse Glimmer checkpoints. The highest verified completed native rubric grade wins; equal grades use the lower recorded task wall time. Fleet binary native passes outrank direct-only fixture passes, which are explicitly native-pending. Cloud references are common matched historical native fixtures. Context is configured capacity rather than a proof of filled-context accuracy. These historical task candidates are not new production-default qualification.",
                  source="docs/benchmark-score-interpretation.md")
     main["task_candidates"] = tasks
     main["platforms"] = platforms

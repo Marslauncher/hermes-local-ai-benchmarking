@@ -57,6 +57,7 @@ def build():
                                     "reachable_idle_pool": ["Mac A", "Mac B"], "historical_only": ["Mac C"],
                                     "qualification": "Start on reachable idle hosts; replicate exact settings on unavailable counterparts after admission. Complete both host receipts before declaring a paired architecture qualification. Windows qualification proceeds independently of Mac availability."},
             "qualification_policy": "benchmarks/intelligence/daily-runtime-policy.json",
+            "mac_checkpoint_retention_policy": "benchmarks/intelligence/mac-checkpoint-retention.json",
             "grading_methodology": "docs/benchmark-score-interpretation.md", "tasks": tasks}
 
 

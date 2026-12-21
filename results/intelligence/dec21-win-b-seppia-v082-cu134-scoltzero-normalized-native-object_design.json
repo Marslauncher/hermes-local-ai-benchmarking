@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 B",
+  "model": "Qwen4-35B-A3B · Unsloth UD-IQ4_XS (Seppia)",
+  "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+  "runtime": "Seppia v0.8.2 CUDA13.4 DFlash2 scoltzero v2 metadata-normalized",
+  "runtime_revision": "ea36f3c35904ffc8603fcc630f0da66388678e55",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-object_design",
+      "title": "Native Hermes object_design",
+      "category": "engineering",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 54.464,
+      "decode_tok_s": null,
+      "evidence": "results/intelligence/dec21-win-b-seppia-v082-cu134-scoltzero-normalized-native-object_design.json"
+    }
+  ],
+  "native_suite_coverage": 7,
+  "placement_evidence": "results/architecture-sweep/dec21-runtime-continuation.json",
+  "kv": "INT8",
+  "native_suite_reasoning_label": "Low requested; default renderer verified; per-request log markers unavailable",
+  "configuration": "RTX 3090 · CUDA13.4 · INT8 KV · 22 GB VRAM cap · pinned host PLE/embedding and three host-backed MoE layers · int4 DFlash2",
+  "native_receipt": {
+    "model_id": "seppia-qwen4",
+    "category": "object_design",
+    "runtime_revision": "ea36f3c35904ffc8603fcc630f0da66388678e55",
+    "runtime_exe_sha256": "ff999a6adfda6c10bda94a96d8db4c7f7a8b45d93d211d14b596e2ba85f25848",
+    "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+    "quant": "Unsloth UD-IQ4_XS GGUF",
+    "placement_requested": "CUDA+host embedding and PLE RAM 22GB cap, verify actual residency",
+    "kv": "INT8",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+    "cuda_graph_environment": "Seppia own runtime default; no llama.cpp graph override",
+    "route_fingerprint": "5de0351c64058ef5035b72a810b45603ad5d56a518823e45ddeeafe5be17319a",
+    "hermes_revision": "02b8f3353462c1c459ea987b9c665aba91518ca3",
+    "started_utc": "2026-12-21T14:28:49.118484+00:00",
+    "status": "complete",
+    "wall_s": 54.464,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "write_file": 2,
+      "terminal": 1
+    },
+    "tool_errors": 0,
+    "generated_artifacts": [
+      "design.json"
+    ],
+    "input_tokens": 23987,
+    "output_tokens": 4784,
+    "reasoning_tokens": 2002,
+    "cache_read_tokens": 9828,
+    "api_call_count": 4,
+    "provider_decode_requests": 0,
+    "decode_tok_s": null,
+    "gateway_startup_s": 16.382,
+    "actual_rendered_effort_counts": {},
+    "e2e_tok_s": 87.838,
+    "final_event_exit_code": 0,
+    "server_still_ready": true,
+    "host": "Windows 3090 B",
+    "runtime": "Seppia v0.8.2 CUDA13.4 DFlash2 scoltzero v2 metadata-normalized",
+    "score": 100
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "object_design",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+    "score": 100,
+    "status": "complete",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Valid millimeter CSG geometry",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "voxel bounds [60, 32, 18] mm",
+        "max_points": 10,
+        "name": "Required bounding footprint and positive height",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "100.0% sampled base points occupied",
+        "max_points": 15,
+        "name": "Continuous base with supported corners",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Two 4 mm through mounting holes and surrounding material",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "cavity 100.0%, insertion 100.0%",
+        "max_points": 20,
+        "name": "10 mm cable cavity and open top clearance",
+        "points": 20,
+        "verified": true
+      },
+      {
+        "detail": "100.0% sampled material retained",
+        "max_points": 15,
+        "name": "Cradle retains side walls and under-cable support",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "1 connected components",
+        "max_points": 10,
+        "name": "Single contiguous printable component",
+        "points": 10,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 1711,
+        "file": "design.json",
+        "sha256": "f0ff20a2be8f9f2f28aaa1fd26888ab0a223eb03f81612a17d5334ed6da2b416"
+      },
+      {
+        "bytes": 610484,
+        "file": "design-preview.stl",
+        "sha256": "379ba0e9b2aeee6a911898791e85074975d6a1aa6a61f15bdad831fb3b0c0a2d"
+      },
+      {
+        "bytes": 24826,
+        "file": "design-preview.png",
+        "sha256": "26aaf64e06ce43faf24750d708da1ed95f30bd52048bf18438b519efb7deca1b"
+      }
+    ]
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 A",
+  "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+  "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+  "runtime": "llama.cpp b13569 CUDA12.4",
+  "runtime_revision": "00c5b836c6a6e4ba8ce16d5f3c3632da7a8fc560",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low (actual rendered)",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-websearch",
+      "title": "Native Hermes websearch",
+      "category": "factual",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+      "status": "incomplete",
+      "score": null,
+      "wall_s": 178.742,
+      "decode_tok_s": 99.288,
+      "evidence": "results/intelligence/dec21-win-a-llama-b13569-stock-morning-native-websearch.json",
+      "blocker": "Native run did not complete the independent acceptance rubric."
+    }
+  ],
+  "native_suite_coverage": 7,
+  "placement_evidence": "results/architecture-sweep/dec21-runtime-continuation.json",
+  "kv": "Q4_0",
+  "native_suite_reasoning_label": "Low requested; default renderer verified; per-case marker evidence in receipt",
+  "configuration": "RTX 3090 · 64,000 tokens · CUDA resident weights and KV · CUDA graphs defaults",
+  "native_receipt": {
+    "model_id": "stock-control",
+    "category": "websearch",
+    "runtime_revision": "00c5b836c6a6e4ba8ce16d5f3c3632da7a8fc560",
+    "runtime_exe_sha256": "96169317af8154d830bc07a70820193ab071607f6872b79d587c477aa349c144",
+    "model_revision": "ab0db1d219ad7c6b5cc2893de2182edabf336d58",
+    "quant": "Xylolabs 24GB-VRAM-FULL",
+    "placement_requested": "full CUDA strict, target tensor overrides on CUDA0",
+    "kv": "Q4_0",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low (actual rendered)",
+    "cuda_graph_environment": "runtime defaults; neither GGML_CUDA_DISABLE_GRAPHS nor LLAMA_MOE_CACHE_IN_GRAPH set",
+    "route_fingerprint": "9da23c1d22b63f229b886d2d3909c91ab9f0b4975d2f76dae826bd0eb700a627",
+    "hermes_revision": "4f81c377293d726b0da7e262e9b7a417a6f3a01f",
+    "started_utc": "2026-12-21T14:12:53.818934+00:00",
+    "status": "incomplete",
+    "wall_s": 178.742,
+    "cli_exit_code": 1,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "terminal": 21,
+      "read_file": 2,
+      "write_file": 3
+    },
+    "tool_errors": 4,
+    "generated_artifacts": [
+      "report.json",
+      "search-events.jsonl"
+    ],
+    "input_tokens": 326101,
+    "output_tokens": 12055,
+    "reasoning_tokens": null,
+    "cache_read_tokens": 310337,
+    "provider_decode_requests": 21,
+    "decode_tok_s": 99.288,
+    "gateway_startup_s": 14.265,
+    "actual_rendered_effort_counts": {
+      "low": 21
+    },
+    "e2e_tok_s": 67.444,
+    "final_event_exit_code": 1,
+    "server_still_ready": true,
+    "host": "Windows 3090 A",
+    "runtime": "llama.cpp b13569 CUDA12.4",
+    "score": 100
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "websearch",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+    "score": 100,
+    "status": "complete",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Actual search tool use",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "Live and controlled fallback scored equally for the task; provenance tracked separately",
+        "max_points": 15,
+        "name": "Required authoritative sources retrieved",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 12,
+        "name": "Both Retry-After forms",
+        "points": 12,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 12,
+        "name": "429 meaning and cache handling",
+        "points": 12,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 8,
+        "name": "503 Retry-After allowed",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 8,
+        "name": "Stale-if-error duration",
+        "points": 8,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Retry time calculation",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Correct primary-source citations",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 5,
+        "name": "Bounded and jittered retry policy",
+        "points": 5,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 5,
+        "name": "Retrieval scope honestly labeled",
+        "points": 5,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 2507,
+        "file": "report.json",
+        "sha256": "aa85af42b788ac1e884e366d7f8306ff2179a9970dc6a810a567787e3beee666"
+      },
+      {
+        "bytes": 548,
+        "file": "search-events.jsonl",
+        "sha256": "070ad546ab78c68ad1eeca715a0629428d2fce7c4b64fb15b00dec1e1bd828ac"
+      }
+    ]
+  }
+}

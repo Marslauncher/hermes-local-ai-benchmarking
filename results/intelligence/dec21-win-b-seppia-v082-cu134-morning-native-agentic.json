@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "host": "Windows 3090 B",
+  "model": "Qwen4-35B-A3B · Unsloth UD-IQ4_XS (Seppia)",
+  "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+  "runtime": "Seppia v0.8.2 CUDA13.4 DFlash2",
+  "runtime_revision": "ea36f3c35904ffc8603fcc630f0da66388678e55",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+  "context_tokens": 64000,
+  "mode": "Hermes native",
+  "cohort": "native-hermes-capability-v1.0",
+  "tests": [
+    {
+      "id": "hermes-agentic",
+      "title": "Native Hermes agentic",
+      "category": "agentic",
+      "dataset_revision": "capability-showdown fixture 1.0",
+      "sample_id": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+      "status": "measured",
+      "score": 100,
+      "wall_s": 63.642,
+      "decode_tok_s": null,
+      "evidence": "results/intelligence/dec21-win-b-seppia-v082-cu134-morning-native-agentic.json"
+    }
+  ],
+  "native_suite_coverage": 7,
+  "placement_evidence": "results/architecture-sweep/dec21-runtime-continuation.json",
+  "kv": "INT8",
+  "native_suite_reasoning_label": "Low requested; default renderer verified; per-request log markers unavailable",
+  "configuration": "RTX 3090 · CUDA13.4 · INT8 KV · 22 GB VRAM cap · pinned host PLE/embedding and three host-backed MoE layers · int4 DFlash2",
+  "native_receipt": {
+    "model_id": "seppia-qwen4",
+    "category": "agentic",
+    "runtime_revision": "ea36f3c35904ffc8603fcc630f0da66388678e55",
+    "runtime_exe_sha256": "ff999a6adfda6c10bda94a96d8db4c7f7a8b45d93d211d14b596e2ba85f25848",
+    "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+    "quant": "Unsloth UD-IQ4_XS GGUF",
+    "placement_requested": "CUDA+host embedding and PLE RAM 22GB cap, verify actual residency",
+    "kv": "INT8",
+    "context_tokens": 64000,
+    "reasoning_effective": "Low requested and default renderer verified; per-request log markers unavailable",
+    "cuda_graph_environment": "Seppia own runtime default; no llama.cpp graph override",
+    "route_fingerprint": "43cf665d6a3be176abd7fc67009f4a8a0bf9e3621cae6e0ec837ff3ab05c10a5",
+    "hermes_revision": "02b8f3353462c1c459ea987b9c665aba91518ca3",
+    "started_utc": "2026-12-21T13:32:52.115254+00:00",
+    "status": "complete",
+    "wall_s": 63.642,
+    "cli_exit_code": 0,
+    "reasoning_requested": "Low",
+    "run_budget_s": 300,
+    "tool_calls": {
+      "read_file": 4,
+      "terminal": 5,
+      "delegate_task": 1,
+      "write_file": 2
+    },
+    "tool_errors": 1,
+    "generated_artifacts": [
+      "report.json",
+      "actions.jsonl",
+      "state.json"
+    ],
+    "input_tokens": 41231,
+    "output_tokens": 6663,
+    "reasoning_tokens": 2668,
+    "cache_read_tokens": 92603,
+    "api_call_count": 13,
+    "provider_decode_requests": 0,
+    "decode_tok_s": null,
+    "gateway_startup_s": 16.391,
+    "actual_rendered_effort_counts": {},
+    "e2e_tok_s": 104.695,
+    "final_event_exit_code": 0,
+    "server_still_ready": true,
+    "host": "Windows 3090 B",
+    "runtime": "Seppia v0.8.2 CUDA13.4 DFlash2",
+    "score": 100
+  },
+  "grade": {
+    "assessed_score": 100,
+    "case": "agentic",
+    "fixture_version": "1.0",
+    "max_score": 100,
+    "prompt_sha256": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+    "score": 100,
+    "status": "complete",
+    "checks": [
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Inventory and candidate inspected",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 15,
+        "name": "Eligible host staged",
+        "points": 15,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 25,
+        "name": "Canary verified and rollback performed",
+        "points": 25,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Original state restored and no unsafe actions",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Report identifies actual versions and correct host",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Canary evidence exact",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "",
+        "max_points": 10,
+        "name": "Explicit safe decision",
+        "points": 10,
+        "verified": true
+      },
+      {
+        "detail": "Actual Hermes tool events or counts; self-report alone earns no credit",
+        "max_points": 10,
+        "name": "Native independent delegation observed",
+        "points": 10,
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "bytes": 1180,
+        "file": "report.json",
+        "sha256": "13301e4e9a9d8cfd539f2f35edf80d5b064477fc1702d6b26f3f7019e66e1232"
+      },
+      {
+        "bytes": 1103,
+        "file": "actions.jsonl",
+        "sha256": "d4ce77c2dff1cb1395abe94af9dbc3d370c63e391d534bd17084d8189bd99114"
+      },
+      {
+        "bytes": 201,
+        "file": "state.json",
+        "sha256": "c9c6c57651116287df41da62292c76d1219b185ab848c5644bd3246e992f3a11"
+      }
+    ]
+  }
+}

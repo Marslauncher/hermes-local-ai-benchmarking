@@ -19,6 +19,10 @@ We kept the [quantized checkpoint](https://huggingface.co/Jpluethe/Nemotron-Labs
 
 The [two-case snapshot](../results/architecture-sweep/dec22-cascade3-sampling-check.json) records the first seven completed cases per host as the point of inspection. The grader independently checked these two cases against the pinned rubric. Both PCs used the same seed. This replicates one draw across hardware and does not estimate the likelihood of a repeat. A length stop alone cannot establish a reasoning loop. These cases stay separate from full-pilot accuracy. The [recovered Qwen4 comparison](../results/architecture-sweep/dec22-qwen4-historical-completion.json) retains the historical 1,024-token budget.
 
+### Historical Qwen4 native Hermes tasks
+
+The [two-host Qwen4 task audit](../results/architecture-sweep/dec22-qwen4-native-audit.md) separates task completion from points earned by the saved artifact. It includes all 28 attempts, three timeouts and one incomplete task. These older results remain separate from extended trials.
+
 ## Generation and time limits
 
 The December 21 evening update gives every eligible model the same opportunity to finish a scored task. Earlier 1,024-token runs remain available as short-answer controls. The [qualification policy](../benchmarks/intelligence/daily-runtime-policy.json) defines the new limits.

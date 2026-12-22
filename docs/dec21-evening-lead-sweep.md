@@ -4,7 +4,7 @@ Source refresh completed across **292** canonical repositories and model stores:
 
 ## Scope and decisions
 
-Test each Mac independently with Qwen4-35B-A3B or Muse Glimmer 1.5 only. Windows uses Excalibur and Guinevere equivalent standalone RTX 3090 systems (24 GiB VRAM, differing host RAM capacities and memory generations). Preserve the existing Windows inventory. All other Mac checkpoint families remain historical; no new model testing on Mac C and no RDMA. This is a source-first qualification queue. Source claims remain prospective until measured on the fleet.
+Test each Mac independently with Qwen4-35B-A3B or Muse Glimmer 1.5 only. Windows uses two independent standalone RTX 3090 systems (24 GiB VRAM, differing host RAM capacities and memory generations). Preserve the existing Windows inventory. All other Mac checkpoint families remain historical; no new model testing on Mac C and no RDMA. This is a source-first qualification queue. Source claims remain prospective until measured on the fleet.
 
 ### Current matched local controls
 

@@ -1726,6 +1726,8 @@ def dec21_evening_rows():
     for key, model, label, detail in (
         ("mac_hosts", QWEN, "Qwen4 · Splash version comparison · 20 GiB cap",
          "12 GiB routed experts, INT8 KV, DFlash2, no disk prefix cache. Compare the same host across releases."),
+        ("glimmer_throughput", ("Muse Glimmer 1.5 30B · Official GGUF INT4 Q4_K", "muse-official-gguf-int4-q4-k"),
+         "Glimmer 1.5 · Splash 1.9.1 · 24 GiB cap", "Official GGUF and BF16 assistant. The same coding tasks tokenize differently on Glimmer and Qwen4."),
         ("windows_throughput", QWEN_XYLOLABS, "RTX 3090 · Qwen4 · QSA fallback",
          "llamAmpere 0.9.2 with the QSA pool update disabled, Q4 cache, no draft and default CUDA graphs. Host-mapped model buffers were present."),
     ):

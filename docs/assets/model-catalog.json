@@ -2412,7 +2412,7 @@
       "type": "DFlash2 assistant",
       "format": "safetensors",
       "quantization": "BF16",
-      "description": "Official assistant loaded by Splash 1.9.0 with the Atomic GGUF target. Separate from the target checkpoint.",
+      "description": "DFlash2 assistant used with Atomic GGUF on Splash 1.9.0 and official INT4 Q4_K GGUF on Splash 1.9.1.",
       "sizeBasis": "Model weights and config only.",
       "revision": "f8417c127ef82fd30337acd210ea2a89c9f9f65c",
       "diskBytes": 5544329597,
@@ -2571,6 +2571,39 @@
         {
           "label": "Completed 54-case direct intelligence pilot",
           "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/intelligence/dec20-mac-a-selfforge-gen6-pilot.json"
+        }
+      ]
+    },
+    {
+      "id": "muse-official-gguf-int4-q4-k",
+      "name": "Muse Glimmer 1.5 30B · Official GGUF INT4 Q4_K",
+      "role": "Inference target",
+      "type": "Dense text transformer with local and full attention",
+      "format": "GGUF",
+      "quantization": "INT4 Q4_K",
+      "description": "Official text target with a separate BF16 DFlash2 assistant. Both Mac hosts passed the native Hermes tool call, coding and delegation checks.",
+      "sizeBasis": "One GGUF target file. Assistant listed separately.",
+      "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+      "diskBytes": 15686273440,
+      "files": [
+        {
+          "label": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/blob/916bf4e6737f6e99751310a7d4c569f21da516aa/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+          "bytes": 15686273440
+        }
+      ],
+      "parameters": "30B model family",
+      "context": "65,536 configured tokens on Mac A and Mac B",
+      "sources": [
+        {
+          "label": "Pinned checkpoint",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/tree/916bf4e6737f6e99751310a7d4c569f21da516aa"
+        }
+      ],
+      "benchmarks": [
+        {
+          "label": "Coding, recall and native Hermes checks",
+          "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.md"
         }
       ]
     }

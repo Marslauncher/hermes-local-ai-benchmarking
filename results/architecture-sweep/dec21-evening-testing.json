@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "captured_utc": "2026-12-22T01:44:12+00:00",
+  "captured_utc": "2026-12-22T01:51:50+00:00",
   "mac_hosts": [
     {
       "host": "Mac A",
@@ -1974,7 +1974,79 @@
         "llama_kv_cache:      CUDA0 KV buffer size =   351.56 MiB",
         "llama_kv_cache:      CUDA0 KV buffer size =    87.89 MiB"
       ],
-      "placement": "Host-mapped buffers and CUDA"
+      "placement": "Host-mapped buffers and CUDA",
+      "route_id": "win-a-llamampere092-qsa-evening",
+      "panels": [
+        {
+          "effort": "off",
+          "selected": 54,
+          "graded": 54,
+          "passed": 41,
+          "strict_graded": 50,
+          "strict_passed": 29,
+          "weighted_intelligence_score": null,
+          "median_decode_tok_s": 109.7957243207554,
+          "verification": "54 matching provider markers in the panel log.",
+          "recorded_sliced_markers": {
+            "off": 54
+          },
+          "full_log_groups": [
+            {
+              "marker": "unmarked",
+              "count": 1
+            },
+            {
+              "marker": "off",
+              "count": 65
+            },
+            {
+              "marker": "low",
+              "count": 54
+            },
+            {
+              "marker": "high",
+              "count": 23
+            }
+          ],
+          "identical_answers": 54,
+          "previous_receipt": "results/intelligence/reasoning-win-a-xylolabs-stock-llamampere-v0912-qsa-fallback-off.json"
+        },
+        {
+          "effort": "low",
+          "selected": 54,
+          "graded": 54,
+          "passed": 45,
+          "strict_graded": 50,
+          "strict_passed": 36,
+          "weighted_intelligence_score": null,
+          "median_decode_tok_s": 109.94771706026233,
+          "verification": "54 consecutive matching markers in the full provider log. A delayed log line crossed the byte range used for the individual panel.",
+          "recorded_sliced_markers": {
+            "off": 1,
+            "low": 53
+          },
+          "full_log_groups": [
+            {
+              "marker": "unmarked",
+              "count": 1
+            },
+            {
+              "marker": "off",
+              "count": 65
+            },
+            {
+              "marker": "low",
+              "count": 54
+            },
+            {
+              "marker": "high",
+              "count": 23
+            }
+          ],
+          "identical_answers": 54,
+          "previous_receipt": "results/intelligence/reasoning-win-a-xylolabs-stock-llamampere-v0912-qsa-fallback-low.json"
+        }
+      ]
     },
     {
       "runtime": "llamAmpere v0.9.2 CUDA12 QSA SET_ROWS fallback",
@@ -2356,7 +2428,80 @@
         "llama_kv_cache:      CUDA0 KV buffer size =   351.56 MiB",
         "llama_kv_cache:      CUDA0 KV buffer size =    87.89 MiB"
       ],
-      "placement": "Host-mapped buffers and CUDA"
+      "placement": "Host-mapped buffers and CUDA",
+      "route_id": "win-b-llamampere092-qsa-evening",
+      "panels": [
+        {
+          "effort": "low",
+          "selected": 54,
+          "graded": 54,
+          "passed": 45,
+          "strict_graded": 50,
+          "strict_passed": 36,
+          "weighted_intelligence_score": null,
+          "median_decode_tok_s": 104.21604847558608,
+          "verification": "54 consecutive matching markers in the full provider log. A delayed log line crossed the byte range used for the individual panel.",
+          "recorded_sliced_markers": {
+            "off": 1,
+            "low": 53
+          },
+          "full_log_groups": [
+            {
+              "marker": "unmarked",
+              "count": 1
+            },
+            {
+              "marker": "off",
+              "count": 34
+            },
+            {
+              "marker": "low",
+              "count": 54
+            },
+            {
+              "marker": "high",
+              "count": 54
+            }
+          ],
+          "identical_answers": 54,
+          "previous_receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-llamampere-v0912-qsa-fallback-low.json"
+        },
+        {
+          "effort": "high",
+          "selected": 54,
+          "graded": 54,
+          "passed": 42,
+          "strict_graded": 50,
+          "strict_passed": 31,
+          "weighted_intelligence_score": null,
+          "median_decode_tok_s": 108.38878641862446,
+          "verification": "54 consecutive matching markers in the full provider log. A delayed log line crossed the byte range used for the individual panel.",
+          "recorded_sliced_markers": {
+            "low": 1,
+            "high": 53
+          },
+          "full_log_groups": [
+            {
+              "marker": "unmarked",
+              "count": 1
+            },
+            {
+              "marker": "off",
+              "count": 34
+            },
+            {
+              "marker": "low",
+              "count": 54
+            },
+            {
+              "marker": "high",
+              "count": 54
+            }
+          ],
+          "identical_answers": 54,
+          "previous_receipt": "results/intelligence/reasoning-win-b-xylolabs-stock-llamampere-v0912-qsa-fallback-high.json"
+        }
+      ]
     }
   ],
   "windows_startup_attempts": [
@@ -2400,7 +2545,7 @@
     }
   ],
   "notes": [
-    "This snapshot includes completed Mac Low panels and fully sampled Windows throughput tiers only. Additional trials have separate acceptance gates.",
+    "First measured controls. Glimmer coding and Hermes acceptance are separate from its ongoing pilot. Windows includes complete verified panels only.",
     "Qwen4 on each Mac used the same target and DFlash2 draft, INT8 KV, a 12 GiB expert budget, a 20 GiB runtime cap and no disk prefix cache. The serving window was 65,536 tokens.",
     "Both Windows stock llamAmpere v0.9.2 Q4 cache attempts stopped on a QSA assertion. The separate fallback uses LLAMA_QSA_POOL_UPDATE=0, keeping CUDA graph defaults."
   ],
@@ -2408,5 +2553,667 @@
     "Current": 272,
     "Updated": 17,
     "Check failed": 3
+  },
+  "glimmer_throughput": [
+    {
+      "host": "Mac A",
+      "runtime": "Splash 1.9.1 + DFlash2 + BF16 assistant + INT8 KV",
+      "context_tokens": 65536,
+      "model_revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+      "draft_revision": "f8417c127ef82fd30337acd210ea2a89c9f9f65c",
+      "runtime_revision": "4250b8664936b2cfb21d556bea517c9dfe1961a8",
+      "runtime_archive_sha256": "67166819ab453bf2ffa222d77ff50bfbe1e08e7b7c54a100a3606fe1c158df94",
+      "runtime_engine_sha256": "4b01b9e259726f3ba317e744fc5011b0c7e75bf283c9505ca11a1adfe7a2a8a0",
+      "files": [
+        {
+          "name": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+          "bytes": 15686273440,
+          "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91"
+        },
+        {
+          "name": "model.safetensors",
+          "bytes": 5544328424,
+          "sha256": "8efd4ed1bdafd9f0b606a58a5c6d7fe36ae56cc0b64989140a0c5f1a8cbeecfa"
+        }
+      ],
+      "memory_cap": "24G",
+      "route_id": "mac-a-muse-splash191-evening",
+      "shared_code": {
+        "workloads": {
+          "short": {
+            "samples": [
+              {
+                "prompt_tokens": 511,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 0.694,
+                "request_seconds": 1.97,
+                "prefill_tokens_per_second": 554.8,
+                "decode_tokens_per_second": 99.52,
+                "server_timings": {
+                  "prompt_n": 511,
+                  "prompt_ms": 690.336,
+                  "prompt_per_second": 554.8022991702591,
+                  "predicted_n": 128,
+                  "predicted_ms": 1275.805,
+                  "predicted_per_second": 99.54499316118059,
+                  "cache_n": 128,
+                  "draft_n": 214,
+                  "draft_n_accepted": 110
+                },
+                "reliable_decode_sample": true
+              },
+              {
+                "prompt_tokens": 508,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 0.71,
+                "request_seconds": 1.936,
+                "prefill_tokens_per_second": 537.19,
+                "decode_tokens_per_second": 103.64,
+                "server_timings": {
+                  "prompt_n": 508,
+                  "prompt_ms": 707.38,
+                  "prompt_per_second": 537.1935876049648,
+                  "predicted_n": 128,
+                  "predicted_ms": 1225.012,
+                  "predicted_per_second": 103.67245382086054,
+                  "cache_n": 128,
+                  "draft_n": 205,
+                  "draft_n_accepted": 111
+                },
+                "reliable_decode_sample": true
+              },
+              {
+                "prompt_tokens": 512,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 0.73,
+                "request_seconds": 1.97,
+                "prefill_tokens_per_second": 528.25,
+                "decode_tokens_per_second": 102.41,
+                "server_timings": {
+                  "prompt_n": 512,
+                  "prompt_ms": 726.931,
+                  "prompt_per_second": 528.2482106279688,
+                  "predicted_n": 128,
+                  "predicted_ms": 1239.761,
+                  "predicted_per_second": 102.43909914894887,
+                  "cache_n": 128,
+                  "draft_n": 203,
+                  "draft_n_accepted": 111
+                },
+                "reliable_decode_sample": true
+              }
+            ],
+            "medians": {
+              "prompt_tokens": 511,
+              "first_token_seconds": 0.71,
+              "request_seconds": 1.97,
+              "prefill_tokens_per_second": 537.19,
+              "decode_tokens_per_second": 102.41
+            }
+          },
+          "medium": {
+            "samples": [
+              {
+                "prompt_tokens": 2619,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 3.767,
+                "request_seconds": 5.003,
+                "prefill_tokens_per_second": 661.94,
+                "decode_tokens_per_second": 102.8,
+                "server_timings": {
+                  "prompt_n": 2619,
+                  "prompt_ms": 3763.208,
+                  "prompt_per_second": 661.9352424846036,
+                  "predicted_n": 128,
+                  "predicted_ms": 1235.116,
+                  "predicted_per_second": 102.82435010152892,
+                  "cache_n": 128,
+                  "draft_n": 198,
+                  "draft_n_accepted": 111
+                },
+                "reliable_decode_sample": true
+              },
+              {
+                "prompt_tokens": 2620,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 3.942,
+                "request_seconds": 5.042,
+                "prefill_tokens_per_second": 632.74,
+                "decode_tokens_per_second": 115.47,
+                "server_timings": {
+                  "prompt_n": 2620,
+                  "prompt_ms": 3938.447,
+                  "prompt_per_second": 632.7367106882484,
+                  "predicted_n": 128,
+                  "predicted_ms": 1099.294,
+                  "predicted_per_second": 115.52869387079343,
+                  "cache_n": 128,
+                  "draft_n": 176,
+                  "draft_n_accepted": 113
+                },
+                "reliable_decode_sample": true
+              },
+              {
+                "prompt_tokens": 2622,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 4.04,
+                "request_seconds": 5.193,
+                "prefill_tokens_per_second": 617.93,
+                "decode_tokens_per_second": 110.17,
+                "server_timings": {
+                  "prompt_n": 2622,
+                  "prompt_ms": 4036.036,
+                  "prompt_per_second": 617.933041231545,
+                  "predicted_n": 128,
+                  "predicted_ms": 1152.293,
+                  "predicted_per_second": 110.2150234358796,
+                  "cache_n": 128,
+                  "draft_n": 205,
+                  "draft_n_accepted": 112
+                },
+                "reliable_decode_sample": true
+              }
+            ],
+            "medians": {
+              "prompt_tokens": 2620,
+              "first_token_seconds": 3.942,
+              "request_seconds": 5.042,
+              "prefill_tokens_per_second": 632.74,
+              "decode_tokens_per_second": 110.17
+            }
+          },
+          "long": {
+            "samples": [
+              {
+                "prompt_tokens": 8723,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 13.553,
+                "request_seconds": 14.853,
+                "prefill_tokens_per_second": 634.54,
+                "decode_tokens_per_second": 97.7,
+                "server_timings": {
+                  "prompt_n": 8723,
+                  "prompt_ms": 13545.258,
+                  "prompt_per_second": 634.5394085516865,
+                  "predicted_n": 128,
+                  "predicted_ms": 1299.671,
+                  "predicted_per_second": 97.71703761952062,
+                  "cache_n": 128,
+                  "draft_n": 198,
+                  "draft_n_accepted": 111
+                },
+                "reliable_decode_sample": true
+              },
+              {
+                "prompt_tokens": 8726,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 13.299,
+                "request_seconds": 14.55,
+                "prefill_tokens_per_second": 646.84,
+                "decode_tokens_per_second": 101.55,
+                "server_timings": {
+                  "prompt_n": 8726,
+                  "prompt_ms": 13292.231,
+                  "prompt_per_second": 646.8440098580893,
+                  "predicted_n": 128,
+                  "predicted_ms": 1250.317,
+                  "predicted_per_second": 101.57424077254008,
+                  "cache_n": 128,
+                  "draft_n": 200,
+                  "draft_n_accepted": 111
+                },
+                "reliable_decode_sample": true
+              },
+              {
+                "prompt_tokens": 8731,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 12.988,
+                "request_seconds": 14.237,
+                "prefill_tokens_per_second": 662.73,
+                "decode_tokens_per_second": 101.71,
+                "server_timings": {
+                  "prompt_n": 8731,
+                  "prompt_ms": 12981.075,
+                  "prompt_per_second": 662.7340185616368,
+                  "predicted_n": 128,
+                  "predicted_ms": 1248.425,
+                  "predicted_per_second": 101.7281775036546,
+                  "cache_n": 128,
+                  "draft_n": 192,
+                  "draft_n_accepted": 111
+                },
+                "reliable_decode_sample": true
+              }
+            ],
+            "medians": {
+              "prompt_tokens": 8726,
+              "first_token_seconds": 13.299,
+              "request_seconds": 14.55,
+              "prefill_tokens_per_second": 646.84,
+              "decode_tokens_per_second": 101.55
+            }
+          }
+        },
+        "long_context_recall": {
+          "passed": true,
+          "prompt_tokens": 8697
+        }
+      },
+      "native": {
+        "native_harness_revision": "a6a705983d77be85fa50121eb5f7768f4f6c321d",
+        "reasoning_requested": "low",
+        "structured_tool_round_trip": true,
+        "trials": [
+          {
+            "case": "inventory",
+            "passed": true,
+            "wall_s": 24.181,
+            "timed_out": false,
+            "fixture_preserved": true,
+            "implementation_changed": true,
+            "independent_acceptance": true,
+            "delegation_verified": null,
+            "tool_calls": {
+              "read_file": 3,
+              "terminal": 1,
+              "write_file": 1
+            },
+            "successful_tool_results": {
+              "read_file": 3,
+              "terminal": 1,
+              "write_file": 1
+            }
+          },
+          {
+            "case": "dependency-stages",
+            "passed": true,
+            "wall_s": 37.363,
+            "timed_out": false,
+            "fixture_preserved": true,
+            "implementation_changed": true,
+            "independent_acceptance": true,
+            "delegation_verified": true,
+            "tool_calls": {
+              "delegate_task": 1,
+              "read_file": 2,
+              "terminal": 1,
+              "write_file": 1
+            },
+            "successful_tool_results": {
+              "delegate_task": 1,
+              "read_file": 2,
+              "terminal": 1,
+              "write_file": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "host": "Mac B",
+      "runtime": "Splash 1.9.1 + DFlash2 + BF16 assistant + INT8 KV",
+      "context_tokens": 65536,
+      "model_revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+      "draft_revision": "f8417c127ef82fd30337acd210ea2a89c9f9f65c",
+      "runtime_revision": "4250b8664936b2cfb21d556bea517c9dfe1961a8",
+      "runtime_archive_sha256": "67166819ab453bf2ffa222d77ff50bfbe1e08e7b7c54a100a3606fe1c158df94",
+      "runtime_engine_sha256": "4b01b9e259726f3ba317e744fc5011b0c7e75bf283c9505ca11a1adfe7a2a8a0",
+      "files": [
+        {
+          "name": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+          "bytes": 15686273440,
+          "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91"
+        },
+        {
+          "name": "model.safetensors",
+          "bytes": 5544328424,
+          "sha256": "8efd4ed1bdafd9f0b606a58a5c6d7fe36ae56cc0b64989140a0c5f1a8cbeecfa"
+        }
+      ],
+      "memory_cap": "24G",
+      "route_id": "mac-b-muse-splash191-evening",
+      "shared_code": {
+        "workloads": {
+          "short": {
+            "samples": [
+              {
+                "prompt_tokens": 511,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 0.665,
+                "request_seconds": 1.788,
+                "prefill_tokens_per_second": 580.78,
+                "decode_tokens_per_second": 113.07,
+                "server_timings": {
+                  "prompt_n": 511,
+                  "prompt_ms": 659.457,
+                  "prompt_per_second": 580.7808545515477,
+                  "predicted_n": 128,
+                  "predicted_ms": 1122.993,
+                  "predicted_per_second": 113.09064259527888,
+                  "cache_n": 128,
+                  "draft_n": 210,
+                  "draft_n_accepted": 111
+                },
+                "reliable_decode_sample": true
+              },
+              {
+                "prompt_tokens": 508,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 0.673,
+                "request_seconds": 1.787,
+                "prefill_tokens_per_second": 566.17,
+                "decode_tokens_per_second": 114.1,
+                "server_timings": {
+                  "prompt_n": 508,
+                  "prompt_ms": 671.173,
+                  "prompt_per_second": 566.1729539179913,
+                  "predicted_n": 128,
+                  "predicted_ms": 1112.843,
+                  "predicted_per_second": 114.12211785489956,
+                  "cache_n": 128,
+                  "draft_n": 210,
+                  "draft_n_accepted": 111
+                },
+                "reliable_decode_sample": true
+              },
+              {
+                "prompt_tokens": 512,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 0.684,
+                "request_seconds": 1.802,
+                "prefill_tokens_per_second": 563.27,
+                "decode_tokens_per_second": 113.57,
+                "server_timings": {
+                  "prompt_n": 512,
+                  "prompt_ms": 681.738,
+                  "prompt_per_second": 563.2662401098369,
+                  "predicted_n": 128,
+                  "predicted_ms": 1117.869,
+                  "predicted_per_second": 113.60901858804566,
+                  "cache_n": 128,
+                  "draft_n": 210,
+                  "draft_n_accepted": 111
+                },
+                "reliable_decode_sample": true
+              }
+            ],
+            "medians": {
+              "prompt_tokens": 511,
+              "first_token_seconds": 0.673,
+              "request_seconds": 1.788,
+              "prefill_tokens_per_second": 566.17,
+              "decode_tokens_per_second": 113.57
+            }
+          },
+          "medium": {
+            "samples": [
+              {
+                "prompt_tokens": 2619,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 3.484,
+                "request_seconds": 4.637,
+                "prefill_tokens_per_second": 715.61,
+                "decode_tokens_per_second": 110.19,
+                "server_timings": {
+                  "prompt_n": 2619,
+                  "prompt_ms": 3480.924,
+                  "prompt_per_second": 715.6145896894043,
+                  "predicted_n": 128,
+                  "predicted_ms": 1152.426,
+                  "predicted_per_second": 110.20230366201388,
+                  "cache_n": 128,
+                  "draft_n": 203,
+                  "draft_n_accepted": 111
+                },
+                "reliable_decode_sample": true
+              },
+              {
+                "prompt_tokens": 2620,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 3.509,
+                "request_seconds": 4.526,
+                "prefill_tokens_per_second": 710.81,
+                "decode_tokens_per_second": 124.91,
+                "server_timings": {
+                  "prompt_n": 2620,
+                  "prompt_ms": 3505.845,
+                  "prompt_per_second": 710.812942386215,
+                  "predicted_n": 128,
+                  "predicted_ms": 1016.36,
+                  "predicted_per_second": 124.9557243496399,
+                  "cache_n": 128,
+                  "draft_n": 179,
+                  "draft_n_accepted": 113
+                },
+                "reliable_decode_sample": true
+              },
+              {
+                "prompt_tokens": 2622,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 3.577,
+                "request_seconds": 4.668,
+                "prefill_tokens_per_second": 697.92,
+                "decode_tokens_per_second": 116.41,
+                "server_timings": {
+                  "prompt_n": 2622,
+                  "prompt_ms": 3573.464,
+                  "prompt_per_second": 697.9222401568898,
+                  "predicted_n": 128,
+                  "predicted_ms": 1090.574,
+                  "predicted_per_second": 116.45243697355704,
+                  "cache_n": 128,
+                  "draft_n": 202,
+                  "draft_n_accepted": 112
+                },
+                "reliable_decode_sample": true
+              }
+            ],
+            "medians": {
+              "prompt_tokens": 2620,
+              "first_token_seconds": 3.509,
+              "request_seconds": 4.637,
+              "prefill_tokens_per_second": 710.81,
+              "decode_tokens_per_second": 116.41
+            }
+          },
+          "long": {
+            "samples": [
+              {
+                "prompt_tokens": 8723,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 11.992,
+                "request_seconds": 13.238,
+                "prefill_tokens_per_second": 717.12,
+                "decode_tokens_per_second": 101.91,
+                "server_timings": {
+                  "prompt_n": 8723,
+                  "prompt_ms": 11985.468,
+                  "prompt_per_second": 717.1184304192376,
+                  "predicted_n": 128,
+                  "predicted_ms": 1245.787,
+                  "predicted_per_second": 101.9435906780212,
+                  "cache_n": 128,
+                  "draft_n": 226,
+                  "draft_n_accepted": 110
+                },
+                "reliable_decode_sample": true
+              },
+              {
+                "prompt_tokens": 8726,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 11.85,
+                "request_seconds": 13.038,
+                "prefill_tokens_per_second": 725.93,
+                "decode_tokens_per_second": 106.96,
+                "server_timings": {
+                  "prompt_n": 8726,
+                  "prompt_ms": 11844.15,
+                  "prompt_per_second": 725.9279897671003,
+                  "predicted_n": 128,
+                  "predicted_ms": 1187.189,
+                  "predicted_per_second": 106.97538471128017,
+                  "cache_n": 128,
+                  "draft_n": 211,
+                  "draft_n_accepted": 111
+                },
+                "reliable_decode_sample": true
+              },
+              {
+                "prompt_tokens": 8731,
+                "cached_prompt_tokens": 128,
+                "completion_tokens": 128,
+                "first_token_seconds": 11.667,
+                "request_seconds": 12.84,
+                "prefill_tokens_per_second": 737.79,
+                "decode_tokens_per_second": 108.25,
+                "server_timings": {
+                  "prompt_n": 8731,
+                  "prompt_ms": 11660.485,
+                  "prompt_per_second": 737.7909237909057,
+                  "predicted_n": 128,
+                  "predicted_ms": 1172.944,
+                  "predicted_per_second": 108.27456383254444,
+                  "cache_n": 128,
+                  "draft_n": 203,
+                  "draft_n_accepted": 111
+                },
+                "reliable_decode_sample": true
+              }
+            ],
+            "medians": {
+              "prompt_tokens": 8726,
+              "first_token_seconds": 11.85,
+              "request_seconds": 13.038,
+              "prefill_tokens_per_second": 725.93,
+              "decode_tokens_per_second": 106.96
+            }
+          }
+        },
+        "long_context_recall": {
+          "passed": true,
+          "prompt_tokens": 8697
+        }
+      },
+      "native": {
+        "native_harness_revision": "a6a705983d77be85fa50121eb5f7768f4f6c321d",
+        "reasoning_requested": "low",
+        "structured_tool_round_trip": true,
+        "trials": [
+          {
+            "case": "inventory",
+            "passed": true,
+            "wall_s": 20.783,
+            "timed_out": false,
+            "fixture_preserved": true,
+            "implementation_changed": true,
+            "independent_acceptance": true,
+            "delegation_verified": null,
+            "tool_calls": {
+              "read_file": 3,
+              "terminal": 1,
+              "write_file": 1
+            },
+            "successful_tool_results": {
+              "read_file": 3,
+              "terminal": 1,
+              "write_file": 1
+            }
+          },
+          {
+            "case": "dependency-stages",
+            "passed": true,
+            "wall_s": 34.21,
+            "timed_out": false,
+            "fixture_preserved": true,
+            "implementation_changed": true,
+            "independent_acceptance": true,
+            "delegation_verified": true,
+            "tool_calls": {
+              "delegate_task": 1,
+              "read_file": 3,
+              "terminal": 2,
+              "write_file": 1
+            },
+            "successful_tool_results": {
+              "delegate_task": 1,
+              "read_file": 3,
+              "terminal": 1,
+              "write_file": 1
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "grading_control": {
+    "case": "HumanEval/22",
+    "same_answer": true,
+    "answer_sha256": "975df41385b6cd66f16f8e322ac5e94c270202e34313cb303d87c9c168a555a0",
+    "original_reason": "independent_tests_failed",
+    "original_interpreter": "not recorded in raw receipt",
+    "repeated_offline_evaluations": [
+      {
+        "python": "3.15.3",
+        "trial": 1,
+        "passed": true,
+        "reason": "passed"
+      },
+      {
+        "python": "3.15.3",
+        "trial": 2,
+        "passed": true,
+        "reason": "passed"
+      },
+      {
+        "python": "3.15.3",
+        "trial": 3,
+        "passed": true,
+        "reason": "passed"
+      }
+    ],
+    "syntax_control": [
+      {
+        "python": "3.15.3",
+        "typing_import": false,
+        "loaded": true,
+        "error": null
+      },
+      {
+        "python": "3.15.3",
+        "typing_import": true,
+        "loaded": true,
+        "error": null
+      },
+      {
+        "python": "3.12.16",
+        "typing_import": false,
+        "loaded": false,
+        "error": "NameError: name 'List' is not defined. Did you mean: 'list'?"
+      },
+      {
+        "python": "3.12.16",
+        "typing_import": true,
+        "loaded": true,
+        "error": null
+      }
+    ],
+    "conclusion": "Three independent tests on Python 3.15.3 passed. A minimal annotation control without the typing import fails under Python 3.12. The original receipt states independent_tests_failed. Its interpreter was not recorded, so the exact historic cause remains unproven. There is no timeout evidence."
   }
 }

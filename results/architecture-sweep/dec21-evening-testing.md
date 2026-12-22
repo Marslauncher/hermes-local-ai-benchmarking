@@ -1,6 +1,6 @@
 # December 21 evening qualification results
 
-Snapshot taken 2026-12-22T01:44:12+00:00. These are the first tests from the [evening queue](../../benchmarks/architecture-sweep/dec21-evening-lead-queue.json). The [measurement file](dec21-evening-testing.json) includes sample timings, model and runtime revisions, hardware placement evidence and native checks.
+Snapshot taken 2026-12-22T01:51:50+00:00. These are the first tests from the [evening queue](../../benchmarks/architecture-sweep/dec21-evening-lead-queue.json). The [measurement file](dec21-evening-testing.json) includes sample timings, model and runtime revisions, hardware placement evidence and native checks.
 
 ## Qwen4 on two independent Macs
 
@@ -39,6 +39,34 @@ On Mac B, Splash 1.9.1 changed the geometric mean of the three coding rates by +
 Both Windows stock llamAmpere v0.9.2 Q4 cache attempts stopped on a QSA assertion. The separate fallback uses LLAMA_QSA_POOL_UPDATE=0, keeping CUDA graph defaults.
 
 The Windows controls use Xylolabs Qwen4 24GB-VRAM-FULL at revision ab0db1d219ad, 64,000 tokens, Q4 KV and no speculative draft. CPU-mapped weight buffers appear in the fallback logs. Layer counts alone do not establish full GPU residency. Only completed sets of three reliable repeats per tier enter the table. GPU qualification and scoring are separate.
+
+## Glimmer 1.5 on Splash 1.9.1
+
+Both Macs used the official INT4 Q4_K GGUF with the BF16 DFlash2 assistant, INT8 KV, 65,536 tokens and a 24 GiB cap. The same coding prompts measured 508–512, 2,619–2,622 and 8,723–8,731 input tokens on Glimmer. Each speed is the median of three 128-token generations. Recall used 8,697 input tokens. The Hermes coding and delegation columns include tool execution and require independent acceptance.
+
+| Host | Short (tok/s) | Medium (tok/s) | Long (tok/s) | Typed tool | Coding (s) | Delegation (s) | Recall |
+|---|---:|---:|---:|---|---:|---:|---|
+| Mac A | 102.41 | 110.17 | 101.55 | Pass | Pass 24.18 | Pass 37.36 | Pass |
+| Mac B | 113.57 | 116.41 | 106.96 | Pass | Pass 20.78 | Pass 34.21 | Pass |
+
+Glimmer finished the delegated dependency task in 37.36 s on Mac A and 34.21 s on Mac B. On the same Splash release, Qwen4 took 65.06 s and 51.05 s respectively. Both completed the acceptance checks. These are single task runs including tool calls. Repeat them before selecting a default.
+
+Low, Medium and High probes showed distinct reasoning strengths of 8, 32 and 256. Off prefills the answer with a Low template marker. Its separate check requires runtime confirmation and zero observed reasoning on every case. Glimmer accuracy is pending.
+
+## Windows reasoning pilots
+
+Each score counts correct answers out of the same 54 selected questions. Median decode includes reasoning. Compare only the same host, model, placement and reasoning effort. A missing row is pending or unverified. Windows task acceptance is tracked separately.
+
+| Host | Effort | Correct (/54) | Median decode (tok/s) | Identical answers vs 0.9.1.2 (/54) |
+|---|---|---:|---:|---:|
+| Windows 3090 A | Off | [41/54](../intelligence/reasoning-win-a-llamampere092-qsa-evening-off.json) | 109.80 | [54/54](../intelligence/reasoning-win-a-xylolabs-stock-llamampere-v0912-qsa-fallback-off.json) |
+| Windows 3090 A | Low | [45/54](../intelligence/reasoning-win-a-llamampere092-qsa-evening-low.json) | 109.95 | [54/54](../intelligence/reasoning-win-a-xylolabs-stock-llamampere-v0912-qsa-fallback-low.json) |
+| Windows 3090 B | Low | [45/54](../intelligence/reasoning-win-b-llamampere092-qsa-evening-low.json) | 104.22 | [54/54](../intelligence/reasoning-win-b-xylolabs-stock-llamampere-v0912-qsa-fallback-low.json) |
+| Windows 3090 B | High | [42/54](../intelligence/reasoning-win-b-llamampere092-qsa-evening-high.json) | 108.39 | [54/54](../intelligence/reasoning-win-b-xylolabs-stock-llamampere-v0912-qsa-fallback-high.json) |
+
+On Low, both 3090s matched the previous release on all 54 answers. A moved from 109.49 to 109.95 tok/s and B from 106.09 to 104.22 tok/s. A single pass cannot establish a small speed advantage. On both PCs, the runtime rendered Medium as High for this checkpoint.
+
+The earlier Windows 3090 A Off result stays at its published 40/54. The same answers scored 41/54 on regrading under Python 3.15.3. HumanEval/22 passed three repeats. The answer references an unimported type annotation, which fails to load in a minimal Python 3.12.16 check. The old receipt omits the interpreter version, so the original cause remains uncertain. No model improvement is inferred. See the [grading control](dec21-evening-testing.json) for the repeat checks.
 
 ## Reproduction
 

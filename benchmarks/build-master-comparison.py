@@ -1715,6 +1715,38 @@ def dec20_supplement_shared_rows():
     return rows, cohorts
 
 
+def dec21_evening_rows():
+    """Group the repeatable version and placement controls by compatible checkpoint."""
+    filename = "architecture-sweep/dec21-evening-testing.json"
+    method = "results/architecture-sweep/dec21-evening-testing.md"
+    if not (ROOT / "results" / filename).is_file():
+        return [], []
+    data = result_file(filename)
+    rows, cohorts = [], []
+    for key, model, label, detail in (
+        ("mac_hosts", QWEN, "Qwen4 · Splash version comparison · 20 GiB cap",
+         "12 GiB routed experts, INT8 KV, DFlash2, no disk prefix cache. Compare the same host across releases."),
+        ("windows_throughput", QWEN_XYLOLABS, "RTX 3090 · Qwen4 · QSA fallback",
+         "llamAmpere 0.9.2 with the QSA pool update disabled, Q4 cache, no draft and default CUDA graphs. Host-mapped model buffers were present."),
+    ):
+        group = "dec21-evening-" + key.replace("_", "-")
+        for record in data[key]:
+            if key == "windows_throughput" and record["trial"] != "amp-recovery-control":
+                continue
+            shared = record["shared_code"]
+            cells = standard_api_results(shared)
+            if any(value["samples"] != 3 for value in cells.values()):
+                raise ValueError("Evening control needs three sustained measurements per tier")
+            if not any(item[0] == group for item in cohorts):
+                cohorts.append((group, label, detail))
+            identifier = record.get("route_id") or record["trial"] + "-" + record["host"][-1].lower()
+            recall = shared.get("long_context_recall", {}).get("passed")
+            result = "passed" if recall is True else "failed" if recall is False else "pending"
+            rows.append(comparison_row("dec21-" + identifier, model, record["runtime"], record["host"],
+                                       group, cells, filename, method, note=f"Recall {result}. Three measured repeats per tier."))
+    return rows, cohorts
+
+
 def build():
     architecture_rows, architecture_cohorts = architecture_sweep_rows()
     repository = list(repository_rows())
@@ -1874,6 +1906,9 @@ def build():
     supplemental_rows, supplemental_cohorts = dec20_supplement_shared_rows()
     rows.extend(supplemental_rows)
     cohorts = (*cohorts, *supplemental_cohorts)
+    new_rows, new_cohorts = dec21_evening_rows()
+    rows.extend(new_rows)
+    cohorts = (*cohorts, *new_cohorts)
     used_tiers = {tier for row in rows for tier in row["results"]}
     return {
         "intro": INTRO,

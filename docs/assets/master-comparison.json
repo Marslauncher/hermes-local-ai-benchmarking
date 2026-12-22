@@ -692,6 +692,16 @@
       "id": "dec20-mac-b-swift-terminal-shared",
       "label": "Mac B · Swift Q4_K_M with Splash 1.9.0 · standalone shared-code",
       "description": "Three repeats per tier on exact Swift target and DFlash2 pins, 64K INT8, 12GiB expert budget, 22GiB cap, disk prefix cache disabled. Recall passed. Both native acceptance cases and all requested pilot levels are recorded separately; Medium aliases High."
+    },
+    {
+      "id": "dec21-evening-mac-hosts",
+      "label": "Qwen4 · Splash version comparison · 20 GiB cap",
+      "description": "12 GiB routed experts, INT8 KV, DFlash2, no disk prefix cache. Compare the same host across releases."
+    },
+    {
+      "id": "dec21-evening-windows-throughput",
+      "label": "RTX 3090 · Qwen4 · QSA fallback",
+      "description": "llamAmpere 0.9.2 with the QSA pool update disabled, Q4 cache, no draft and default CUDA graphs. Host-mapped model buffers were present."
     }
   ],
   "rows": [
@@ -11934,6 +11944,228 @@
         "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/dec20-matched-runtime-repeat.md#swift-on-mac-b"
       },
       "note": "Three repeats per tier, recall passed; four requested intelligence panels and native 2/2 measured."
+    },
+    {
+      "id": "dec21-mac-a-qwen4-splash191-evening",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.9.1 + DFlash2 + 12GiB experts + INT8 KV",
+      "host": "Mac A",
+      "cohort": "dec21-evening-mac-hosts",
+      "results": {
+        "1k": {
+          "decode": 184.0,
+          "input": "429–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 182.82,
+          "input": "2,822–2,827",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 192.98,
+          "input": "9,751–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.md"
+      },
+      "note": "Recall passed. Three measured repeats per tier."
+    },
+    {
+      "id": "dec21-mac-a-qwen4-splash190-evening",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.9.0 + DFlash2 + 12GiB experts + INT8 KV",
+      "host": "Mac A",
+      "cohort": "dec21-evening-mac-hosts",
+      "results": {
+        "1k": {
+          "decode": 165.22,
+          "input": "429–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 183.22,
+          "input": "2,822–2,827",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 184.46,
+          "input": "9,751–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.md"
+      },
+      "note": "Recall passed. Three measured repeats per tier."
+    },
+    {
+      "id": "dec21-mac-b-qwen4-splash191-evening",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.9.1 + DFlash2 + 12GiB experts + INT8 KV",
+      "host": "Mac B",
+      "cohort": "dec21-evening-mac-hosts",
+      "results": {
+        "1k": {
+          "decode": 176.38,
+          "input": "429–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 193.44,
+          "input": "2,822–2,827",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 195.37,
+          "input": "9,751–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.md"
+      },
+      "note": "Recall passed. Three measured repeats per tier."
+    },
+    {
+      "id": "dec21-mac-b-qwen4-splash190-evening",
+      "model": "Qwen4-35B-A3B · Unsloth GGUF",
+      "modelId": "qwen4-unsloth-gguf",
+      "run": "Splash 1.9.0 + DFlash2 + 12GiB experts + INT8 KV",
+      "host": "Mac B",
+      "cohort": "dec21-evening-mac-hosts",
+      "results": {
+        "1k": {
+          "decode": 168.28,
+          "input": "429–432",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 188.35,
+          "input": "2,822–2,827",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 186.74,
+          "input": "9,751–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.md"
+      },
+      "note": "Recall passed. Three measured repeats per tier."
+    },
+    {
+      "id": "dec21-amp-recovery-control-a",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llamAmpere v0.9.2 CUDA12 QSA SET_ROWS fallback",
+      "host": "Windows 3090 A",
+      "cohort": "dec21-evening-windows-throughput",
+      "results": {
+        "1k": {
+          "decode": 105.16,
+          "input": "427–431",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 105.51,
+          "input": "2,822–2,826",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 97.92,
+          "input": "9,754–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.md"
+      },
+      "note": "Recall passed. Three measured repeats per tier."
+    },
+    {
+      "id": "dec21-amp-recovery-control-b",
+      "model": "Qwen4-35B-A3B · Xylolabs 24GB-VRAM-FULL",
+      "modelId": "qwen4-xylolabs-24gb-vram",
+      "run": "llamAmpere v0.9.2 CUDA12 QSA SET_ROWS fallback",
+      "host": "Windows 3090 B",
+      "cohort": "dec21-evening-windows-throughput",
+      "results": {
+        "1k": {
+          "decode": 101.71,
+          "input": "427–431",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "3k": {
+          "decode": 100.7,
+          "input": "2,822–2,826",
+          "samples": 3,
+          "cache": "0 cached"
+        },
+        "10k": {
+          "decode": 95.91,
+          "input": "9,754–9,756",
+          "samples": 3,
+          "cache": "0 cached"
+        }
+      },
+      "source": {
+        "label": "Raw results",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.json"
+      },
+      "method": {
+        "label": "Methodology",
+        "url": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.md"
+      },
+      "note": "Recall passed. Three measured repeats per tier."
     }
   ]
 }

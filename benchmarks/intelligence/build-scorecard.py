@@ -143,7 +143,7 @@ def display_runtime(run):
 def route_key(run):
     return tuple(run.get(key) for key in (
         "host", "model", "model_revision", "runtime", "runtime_revision", "reasoning_requested",
-        "reasoning_effective", "context_tokens", "mode", "cohort", "panel_content_sha256", "panel_sha256", "temperature", "output_limit", "grading", "reasoning_route_id", "cuda_graph_environment",
+        "reasoning_effective", "context_tokens", "mode", "cohort", "panel_content_sha256", "panel_sha256", "temperature", "output_limit", "grading", "reasoning_route_id", "cuda_graph_environment", "eligible_for_effort_ranking",
     ))
 
 
@@ -212,6 +212,10 @@ def intelligence_tables():
                     numeric(test.get("decode_tok_s") if measured else None),
                     text("Receipt", href=url(test["evidence"])),
                 ])
+        # Keep audit-only trials in the evidence table and the reasoning matrix.
+        # The summary ranks independent efforts, so exclude explicitly flagged repeats.
+        if any(receipt.get("eligible_for_effort_ranking") is False for receipt in runs):
+            continue
         category_scores = defaultdict(list)
         category_notes = defaultdict(list)
         coverage_keys = []
@@ -261,7 +265,7 @@ def intelligence_tables():
         ["Model", "Host", "Runtime", "Reasoning", "Mode", "Context (tokens)", "Cohort / coverage ID", "Weighted score (/100)", "Categories measured", "Pilot aggregate (unweighted %)",
          *(f"{title}\n(/100 · {weight}% weight)" for _, title, weight in CATEGORIES),
          "Median generated decode (tok/s)", "Sum of measured case wall (s)"], rows,
-        "Category numbers are measured accuracy on a 0–100 scale. The weighted total is calculated only when all ten categories and all declared samples are measured. Identical cohort and coverage IDs identify comparable scores. Dashes are unmeasured or blocked, not zero. The unweighted pilot reports passed/graded selected cases only, not a weighted intelligence total. Coverage identity also includes reasoning, mode, context, temperature, response cap and grading, so differing protocols are not highlighted together. Direct decode median and summed per-case wall times display the actual measured response counts and timing source independently of quality. Historical aggregate-only records have no inferred per-case median.", groups=groups)
+        "Category numbers are measured accuracy on a 0–100 scale. The weighted total is calculated only when all ten categories and all declared samples are measured. Identical cohort and coverage IDs identify comparable scores. Audit-only repeat runs remain in the reasoning matrix and measurement details. Dashes are unmeasured or blocked, not zero. The unweighted pilot reports passed/graded selected cases only, not a weighted intelligence total. Coverage identity also includes reasoning, mode, context, temperature, response cap and grading, so differing protocols are not highlighted together. Direct decode median and summed per-case wall times display the actual measured response counts and timing source independently of quality. Historical aggregate-only records have no inferred per-case median.", groups=groups)
     details = table("intelligence-case-results", "Intelligence benchmark measurements and receipts",
         ["Model", "Host", "Runtime", "Reasoning", "Mode", "Context (tokens)", "Cohort", "Benchmark", "Category", "Normalized score (/100)", "Strict score (/100)", "Status", "Decode (tok/s)", "Raw evidence"], cases,
         "The original HumanEval and GSM8K samples are the measured direct qwen4_fast accuracy replay (148/164 and 196/200 on each host); the raw receipt does not provide the exact reasoning effort or slot for these accuracy samples. They are not HumanEval+ or complete GSM8K. New evaluation receipts retain immutable dataset/sample and exact model/runtime pins. The public pilot uses deterministic explicit answer extraction; strict-format scores are separately displayed when fully available. HumanEval+ uses the independent code grader and has no separate strict-format score.")

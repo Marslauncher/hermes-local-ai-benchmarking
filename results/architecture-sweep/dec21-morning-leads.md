@@ -11,7 +11,7 @@ This is a runtime-first cycle on four independent systems: two M5 Pro Macs and t
 | Mac A | Splash 1.9.1 + DFlash2 | 193.82 | 204.24 | 191.02 | Pass | 2/2 |
 | Mac B | Splash 1.9.1 + DFlash2 | 141.75 | 184.25 | 198.58 | Pass | 2/2 |
 
-Medians across three shared-code samples per workload at approximately 430, 2,800 and 9,700 input tokens, using a 65,536-token window, INT8 KV and a 12 GiB expert budget. Both native Hermes tool round trips passed. Full Off/Low/Medium/High panels are active; these initial decode readings do not yet establish an overall upgrade.
+Medians across three shared-code samples per workload at approximately 430, 2,800 and 9,700 input tokens, using a 65,536-token window, INT8 KV and a 12 GiB expert budget. Both native Hermes tool round trips passed. The [completed panels](dec21-morning-splash191.md) verify three distinct settings. Splash served Medium requests as High on both Macs.
 
 Both Windows PCs have verified the exact CUDA13.4 Seppia release artifact and matching target, entered the active queue, and will run the same model/draft control before substituting the v2 draft. The final queued stage uses llama.cpp b13569. Prior CUDA12.8 results are retained as the reference.
 

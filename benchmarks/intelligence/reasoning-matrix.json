@@ -2806,7 +2806,7 @@
       "context_tokens": 65536,
       "state": "current",
       "configuration": "Splash 1.9.1 · DFlash2 · INT8 KV · 12 GiB experts · 22 GiB cap · disk prefix cache disabled",
-      "admission": "Exact target and draft hashes verified; matched shared code, recall, and native Hermes fixtures passed. Four-effort direct panel; independently graded.",
+      "admission": "Verified target and draft. Both native Hermes fixtures, recall and shared code passed. Three distinct settings were verified. Splash served Medium requests as High.",
       "evidence": [
         "results/architecture-sweep/dec21-morning-splash191.json",
         "results/architecture-sweep/dec21-morning-splash191.md"
@@ -2853,10 +2853,10 @@
           "completed_utc": "2026-12-21T13:31:06.974904+00:00"
         },
         "medium": {
-          "status": "measured",
-          "reason": "Runtime logs verified medium across all requests; template SHA256 52562440befdeda58ed991fd5769975b4fbac228e9760d6aacd7299578216990.",
+          "status": "aliased",
+          "reason": "Splash warned at 07:31:06 local time that the template rejects Medium and serves High. The Medium and High probe digests match (SHA-256 52562440befdeda58ed991fd5769975b4fbac228e9760d6aacd7299578216990). Per-request logs label the requested setting. All 54 grades are retained for audit.",
           "requested": "medium",
-          "effective": "medium",
+          "effective": "high",
           "passed": 44,
           "graded": 54,
           "selected": 54,
@@ -2905,7 +2905,7 @@
       "context_tokens": 65536,
       "state": "current",
       "configuration": "Splash 1.9.1 · DFlash2 · INT8 KV · 12 GiB experts · 22 GiB cap · disk prefix cache disabled",
-      "admission": "Exact target and draft hashes verified; matched shared code, recall, and native Hermes fixtures passed. Four-effort direct panel; independently graded. Guard interruption recovered; all four levels completed and production independently restored.",
+      "admission": "Verified target and draft. Both native Hermes fixtures, recall and shared code passed. Three distinct settings were verified. Splash served Medium requests as High. Mac B resumed after the guard interruption and restored production.",
       "evidence": [
         "results/architecture-sweep/dec21-morning-splash191.json",
         "results/architecture-sweep/dec21-morning-splash191.md"
@@ -2952,10 +2952,10 @@
           "completed_utc": "2026-12-21T13:32:06.621403+00:00"
         },
         "medium": {
-          "status": "measured",
-          "reason": "Distinct Medium template/runtime probe; last 40 generation log entries were Medium before the guard stopped after 39 saved cases. The exact immutable continuation preserved those cases, matched the template digest, and verified Medium in its runtime log for all remaining requests.",
+          "status": "aliased",
+          "reason": "Splash warned at 07:32:06 and again at 07:45:58 after the 39-case interruption local time that the template rejects Medium and serves High. The Medium and High probe digests match (SHA-256 52562440befdeda58ed991fd5769975b4fbac228e9760d6aacd7299578216990). Per-request logs label the requested setting. All 54 grades are retained for audit.",
           "requested": "medium",
-          "effective": "medium",
+          "effective": "high",
           "passed": 42,
           "graded": 54,
           "selected": 54,
@@ -3706,16 +3706,224 @@
           "completed_utc": "2026-12-21T14:21:16.266481+00:00"
         }
       }
+    },
+    {
+      "id": "mac-a-qwen4-splash191-evening",
+      "model_id": "qwen4-unsloth-gguf",
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B · stock Unsloth GGUF",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "runtime": "Splash 1.9.1 + DFlash2 + 12GiB experts + INT8 KV",
+      "runtime_revision": "4250b8664936b2cfb21d556bea517c9dfe1961a8",
+      "context_tokens": 65536,
+      "state": "current",
+      "configuration": "Splash 1.9.1 · DFlash2 · INT8 KV · 12 GiB routed experts · 20 GiB cap · disk prefix cache disabled",
+      "admission": "Paired version test, independent hosts. Low selected for qualification. The other settings received renderer probes only.",
+      "evidence": [
+        "results/architecture-sweep/dec21-evening-testing.json",
+        "results/architecture-sweep/dec21-evening-testing.md"
+      ],
+      "levels": {
+        "off": {
+          "status": "pending",
+          "reason": "Exact receipt required."
+        },
+        "low": {
+          "status": "measured",
+          "reason": "Verified Low by the rendered prompt and runtime log across the panel. SHA-256 c7da48835deb0070803f65b127d1e2bba34270f2f9e17d7fdd56852dd3ba9ceb.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 45,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 38,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 128.22423179160222,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-mac-a-qwen4-splash191-evening-low.json",
+          "completed_utc": "2026-12-22T01:36:56.700897+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Medium selects High on the installed template. The full log and identical prompt digests confirm this mapping.",
+          "evidence": "results/architecture-sweep/dec21-evening-testing.json"
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Exact receipt required."
+        }
+      }
+    },
+    {
+      "id": "mac-a-qwen4-splash190-evening",
+      "model_id": "qwen4-unsloth-gguf",
+      "host": "Mac A",
+      "model": "Qwen4-35B-A3B · stock Unsloth GGUF",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "runtime": "Splash 1.9.0 + DFlash2 + 12GiB experts + INT8 KV",
+      "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
+      "context_tokens": 65536,
+      "state": "current",
+      "configuration": "Splash 1.9.0 · DFlash2 · INT8 KV · 12 GiB routed experts · 20 GiB cap · disk prefix cache disabled",
+      "admission": "Paired version test, independent hosts. Low selected for qualification. The other settings received renderer probes only.",
+      "evidence": [
+        "results/architecture-sweep/dec21-evening-testing.json",
+        "results/architecture-sweep/dec21-evening-testing.md"
+      ],
+      "levels": {
+        "off": {
+          "status": "pending",
+          "reason": "Exact receipt required."
+        },
+        "low": {
+          "status": "measured",
+          "reason": "Verified Low by the rendered prompt and runtime log across the panel. SHA-256 c7da48835deb0070803f65b127d1e2bba34270f2f9e17d7fdd56852dd3ba9ceb.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 45,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 37,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 120.70134976718595,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 5,
+          "at_output_cap_cases": 5,
+          "receipt": "results/intelligence/reasoning-mac-a-qwen4-splash190-evening-low.json",
+          "completed_utc": "2026-12-22T01:42:35.921087+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Medium selects High on the installed template. The full log and identical prompt digests confirm this mapping.",
+          "evidence": "results/architecture-sweep/dec21-evening-testing.json"
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Exact receipt required."
+        }
+      }
+    },
+    {
+      "id": "mac-b-qwen4-splash191-evening",
+      "model_id": "qwen4-unsloth-gguf",
+      "host": "Mac B",
+      "model": "Qwen4-35B-A3B · stock Unsloth GGUF",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "runtime": "Splash 1.9.1 + DFlash2 + 12GiB experts + INT8 KV",
+      "runtime_revision": "4250b8664936b2cfb21d556bea517c9dfe1961a8",
+      "context_tokens": 65536,
+      "state": "current",
+      "configuration": "Splash 1.9.1 · DFlash2 · INT8 KV · 12 GiB routed experts · 20 GiB cap · disk prefix cache disabled",
+      "admission": "Paired version test, independent hosts. Low selected for qualification. The other settings received renderer probes only.",
+      "evidence": [
+        "results/architecture-sweep/dec21-evening-testing.json",
+        "results/architecture-sweep/dec21-evening-testing.md"
+      ],
+      "levels": {
+        "off": {
+          "status": "pending",
+          "reason": "Exact receipt required."
+        },
+        "low": {
+          "status": "measured",
+          "reason": "Verified Low by the rendered prompt and runtime log across the panel. SHA-256 c7da48835deb0070803f65b127d1e2bba34270f2f9e17d7fdd56852dd3ba9ceb.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 42,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 35,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 118.47288683403491,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 7,
+          "at_output_cap_cases": 7,
+          "receipt": "results/intelligence/reasoning-mac-b-qwen4-splash191-evening-low.json",
+          "completed_utc": "2026-12-22T01:37:17.971064+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Medium selects High on the installed template. The full log and identical prompt digests confirm this mapping.",
+          "evidence": "results/architecture-sweep/dec21-evening-testing.json"
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Exact receipt required."
+        }
+      }
+    },
+    {
+      "id": "mac-b-qwen4-splash190-evening",
+      "model_id": "qwen4-unsloth-gguf",
+      "host": "Mac B",
+      "model": "Qwen4-35B-A3B · stock Unsloth GGUF",
+      "model_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "runtime": "Splash 1.9.0 + DFlash2 + 12GiB experts + INT8 KV",
+      "runtime_revision": "5ec5eb710e54bbb0e46b0c96bffb87dfad9258bd",
+      "context_tokens": 65536,
+      "state": "current",
+      "configuration": "Splash 1.9.0 · DFlash2 · INT8 KV · 12 GiB routed experts · 20 GiB cap · disk prefix cache disabled",
+      "admission": "Paired version test, independent hosts. Low selected for qualification. The other settings received renderer probes only.",
+      "evidence": [
+        "results/architecture-sweep/dec21-evening-testing.json",
+        "results/architecture-sweep/dec21-evening-testing.md"
+      ],
+      "levels": {
+        "off": {
+          "status": "pending",
+          "reason": "Exact receipt required."
+        },
+        "low": {
+          "status": "measured",
+          "reason": "Verified Low by the rendered prompt and runtime log across the panel. SHA-256 c7da48835deb0070803f65b127d1e2bba34270f2f9e17d7fdd56852dd3ba9ceb.",
+          "requested": "low",
+          "effective": "low",
+          "passed": 45,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 37,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 121.01397153231672,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-mac-b-qwen4-splash190-evening-low.json",
+          "completed_utc": "2026-12-22T01:43:07.975004+00:00"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Medium selects High on the installed template. The full log and identical prompt digests confirm this mapping.",
+          "evidence": "results/architecture-sweep/dec21-evening-testing.json"
+        },
+        "high": {
+          "status": "pending",
+          "reason": "Exact receipt required."
+        }
+      }
     }
   ],
   "summary": {
-    "current_routes": 45,
-    "current_cells": 180,
+    "current_routes": 49,
+    "current_cells": 196,
     "current_statuses": {
-      "measured": 104,
-      "aliased": 4,
-      "unsupported": 49,
-      "pending": 19,
+      "measured": 106,
+      "aliased": 6,
+      "unsupported": 53,
+      "pending": 27,
       "blocked": 4
     },
     "historical_statuses": {
@@ -3724,18 +3932,18 @@
     },
     "hosts": {
       "Mac A": {
-        "routes": 9,
-        "measured": 17,
-        "aliased": 2,
-        "unsupported": 11,
-        "pending": 6
+        "routes": 11,
+        "measured": 18,
+        "aliased": 3,
+        "unsupported": 13,
+        "pending": 10
       },
       "Mac B": {
-        "routes": 9,
-        "unsupported": 13,
-        "measured": 20,
-        "pending": 1,
-        "aliased": 2
+        "routes": 11,
+        "unsupported": 15,
+        "measured": 21,
+        "pending": 5,
+        "aliased": 3
       },
       "Mac C": {
         "routes": 1,
@@ -3781,7 +3989,9 @@
           "route_ids": [
             "mac-a-qwen4-stock-splash12",
             "mac-a-qwen4-pi-splash12",
-            "mac-a-qwen4-stock-splash191-morning"
+            "mac-a-qwen4-stock-splash191-morning",
+            "mac-a-qwen4-splash191-evening",
+            "mac-a-qwen4-splash190-evening"
           ],
           "historical_configurations": [
             {
@@ -3895,6 +4105,14 @@
             {
               "configuration": "Splash 1.9.0 · DFlash 2 · INT8 KV · 12 GiB experts · PI PEFT · Hermes Low",
               "result": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-mac-a-pi-splash-matched.json"
+            },
+            {
+              "configuration": "Splash 1.9.1 + DFlash2 + 12GiB experts + INT8 KV",
+              "result": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.json"
+            },
+            {
+              "configuration": "Splash 1.9.0 + DFlash2 + 12GiB experts + INT8 KV",
+              "result": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.json"
             }
           ],
           "levels": {
@@ -3903,7 +4121,9 @@
               "route_ids": [
                 "mac-a-qwen4-stock-splash12",
                 "mac-a-qwen4-pi-splash12",
-                "mac-a-qwen4-stock-splash191-morning"
+                "mac-a-qwen4-stock-splash191-morning",
+                "mac-a-qwen4-splash191-evening",
+                "mac-a-qwen4-splash190-evening"
               ]
             },
             "low": {
@@ -3911,7 +4131,9 @@
               "route_ids": [
                 "mac-a-qwen4-stock-splash12",
                 "mac-a-qwen4-pi-splash12",
-                "mac-a-qwen4-stock-splash191-morning"
+                "mac-a-qwen4-stock-splash191-morning",
+                "mac-a-qwen4-splash191-evening",
+                "mac-a-qwen4-splash190-evening"
               ]
             },
             "medium": {
@@ -3919,7 +4141,9 @@
               "route_ids": [
                 "mac-a-qwen4-stock-splash12",
                 "mac-a-qwen4-pi-splash12",
-                "mac-a-qwen4-stock-splash191-morning"
+                "mac-a-qwen4-stock-splash191-morning",
+                "mac-a-qwen4-splash191-evening",
+                "mac-a-qwen4-splash190-evening"
               ]
             },
             "high": {
@@ -3927,7 +4151,9 @@
               "route_ids": [
                 "mac-a-qwen4-stock-splash12",
                 "mac-a-qwen4-pi-splash12",
-                "mac-a-qwen4-stock-splash191-morning"
+                "mac-a-qwen4-stock-splash191-morning",
+                "mac-a-qwen4-splash191-evening",
+                "mac-a-qwen4-splash190-evening"
               ]
             }
           }
@@ -3937,7 +4163,9 @@
           "reason": "See linked exact current route(s), including unsupported efforts and outstanding cells.",
           "route_ids": [
             "mac-b-qwen4-stock-splash",
-            "mac-b-qwen4-stock-splash191-morning"
+            "mac-b-qwen4-stock-splash191-morning",
+            "mac-b-qwen4-splash191-evening",
+            "mac-b-qwen4-splash190-evening"
           ],
           "historical_configurations": [
             {
@@ -4051,6 +4279,14 @@
             {
               "configuration": "Splash DFlash 2 · INT8 KV · Hermes Low",
               "result": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/swift/worker-coding.json"
+            },
+            {
+              "configuration": "Splash 1.9.1 + DFlash2 + 12GiB experts + INT8 KV",
+              "result": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.json"
+            },
+            {
+              "configuration": "Splash 1.9.0 + DFlash2 + 12GiB experts + INT8 KV",
+              "result": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.json"
             }
           ],
           "levels": {
@@ -4058,28 +4294,36 @@
               "status": "see_route",
               "route_ids": [
                 "mac-b-qwen4-stock-splash",
-                "mac-b-qwen4-stock-splash191-morning"
+                "mac-b-qwen4-stock-splash191-morning",
+                "mac-b-qwen4-splash191-evening",
+                "mac-b-qwen4-splash190-evening"
               ]
             },
             "low": {
               "status": "see_route",
               "route_ids": [
                 "mac-b-qwen4-stock-splash",
-                "mac-b-qwen4-stock-splash191-morning"
+                "mac-b-qwen4-stock-splash191-morning",
+                "mac-b-qwen4-splash191-evening",
+                "mac-b-qwen4-splash190-evening"
               ]
             },
             "medium": {
               "status": "see_route",
               "route_ids": [
                 "mac-b-qwen4-stock-splash",
-                "mac-b-qwen4-stock-splash191-morning"
+                "mac-b-qwen4-stock-splash191-morning",
+                "mac-b-qwen4-splash191-evening",
+                "mac-b-qwen4-splash190-evening"
               ]
             },
             "high": {
               "status": "see_route",
               "route_ids": [
                 "mac-b-qwen4-stock-splash",
-                "mac-b-qwen4-stock-splash191-morning"
+                "mac-b-qwen4-stock-splash191-morning",
+                "mac-b-qwen4-splash191-evening",
+                "mac-b-qwen4-splash190-evening"
               ]
             }
           }
@@ -6922,6 +7166,10 @@
             {
               "configuration": "Unsloth b13171 · repaired CUDA12.4 dependencies · Off · Q4 KV · verified full CUDA",
               "result": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-windows-unsloth-b13535-matched-shared-final.json"
+            },
+            {
+              "configuration": "llamAmpere v0.9.2 CUDA12 QSA SET_ROWS fallback",
+              "result": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.json"
             }
           ],
           "levels": {
@@ -7039,6 +7287,10 @@
             {
               "configuration": "Unsloth b13171 · repaired CUDA12.4 dependencies · Off · Q4 KV · verified full CUDA",
               "result": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec20-windows-unsloth-b13535-matched-shared-final.json"
+            },
+            {
+              "configuration": "llamAmpere v0.9.2 CUDA12 QSA SET_ROWS fallback",
+              "result": "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/results/architecture-sweep/dec21-evening-testing.json"
             }
           ],
           "levels": {

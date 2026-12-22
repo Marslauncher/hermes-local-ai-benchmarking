@@ -55,21 +55,30 @@
         },
         "medium": {
           "proof": {
-            "status": "verified",
+            "status": "aliased",
             "requested": "medium",
-            "effective": "medium",
+            "effective": "high",
             "template_sha256": "52562440befdeda58ed991fd5769975b4fbac228e9760d6aacd7299578216990",
-            "runtime_log_efforts": [
-              "medium"
+            "generation_tokens": 18,
+            "matches_high_template": true,
+            "alias_warning": "Reasoning effort \u00b7 medium is served as high: the chat template of unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL rejects medium",
+            "warning_times_local": [
+              "07:31:06"
             ],
-            "generation_tokens": 18
+            "runtime_log_requested_efforts": [
+              "medium"
+            ]
           },
           "status": "complete",
           "panel_cases": 54,
-          "request_log_effective_efforts": [
+          "effective_consistent": true,
+          "request_log_requested_efforts": [
             "medium"
           ],
-          "effective_consistent": true
+          "eligible_for_effort_ranking": false,
+          "effective_efforts": [
+            "high"
+          ]
         },
         "high": {
           "proof": {
@@ -428,21 +437,31 @@
         },
         "medium": {
           "proof": {
-            "status": "verified",
+            "status": "aliased",
             "requested": "medium",
-            "effective": "medium",
+            "effective": "high",
             "template_sha256": "52562440befdeda58ed991fd5769975b4fbac228e9760d6aacd7299578216990",
-            "runtime_log_efforts": [
-              "medium"
+            "generation_tokens": 18,
+            "matches_high_template": true,
+            "alias_warning": "Reasoning effort \u00b7 medium is served as high: the chat template of unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL rejects medium",
+            "warning_times_local": [
+              "07:32:06",
+              "07:45:58"
             ],
-            "generation_tokens": 18
+            "runtime_log_requested_efforts": [
+              "medium"
+            ]
           },
           "status": "complete",
           "panel_cases": 54,
-          "request_log_effective_efforts": [
+          "effective_consistent": true,
+          "request_log_requested_efforts": [
             "medium"
           ],
-          "effective_consistent": true
+          "eligible_for_effort_ranking": false,
+          "effective_efforts": [
+            "high"
+          ]
         },
         "high": {
           "proof": {
@@ -752,7 +771,6 @@
       "interruption": {
         "reason": "Could not verify guard state; fail-closed stop",
         "medium_cases_preserved": 39,
-        "runtime_log_medium_last_40": 40,
         "recovery": "Same immutable runtime and checkpoint continuation with explicit guard-read diagnostics and independent restoration supervisor",
         "completed_recovery": {
           "prior_finished_utc": "2026-12-21T13:34:19.417676+00:00",
@@ -771,7 +789,8 @@
             "memory_pressure": "normal",
             "weights_released": true
           }
-        }
+        },
+        "runtime_log_requested_medium_last_40": 40
       }
     }
   ],
@@ -807,7 +826,11 @@
       "strict_graded": 50,
       "strict_passed": 27,
       "weighted_intelligence_score": null,
-      "median_decode_tok_s": 131.0213295759829
+      "median_decode_tok_s": 131.0213295759829,
+      "reasoning_requested": "medium",
+      "reasoning_effective": "high",
+      "status": "aliased",
+      "eligible_for_effort_ranking": false
     },
     {
       "host": "Mac A",
@@ -851,7 +874,11 @@
       "strict_graded": 50,
       "strict_passed": 27,
       "weighted_intelligence_score": null,
-      "median_decode_tok_s": 125.94779506512339
+      "median_decode_tok_s": 125.94779506512339,
+      "reasoning_requested": "medium",
+      "reasoning_effective": "high",
+      "status": "aliased",
+      "eligible_for_effort_ranking": false
     },
     {
       "host": "Mac B",
@@ -865,5 +892,20 @@
       "median_decode_tok_s": 127.58773174570233
     }
   ],
-  "grading": "Known-good HumanEval+ calibration passed with the isolated NumPy-enabled Python 3.15 evaluator; answer text, dataset question text and tests are private."
+  "grading": "Known-good HumanEval+ calibration passed with the isolated NumPy-enabled Python 3.15 evaluator; answer text, dataset question text and tests are private.",
+  "effort_correction": {
+    "requested_levels": [
+      "off",
+      "low",
+      "medium",
+      "high"
+    ],
+    "independent_levels": [
+      "off",
+      "low",
+      "high"
+    ],
+    "reason": "The initial parser read requested labels after the template probe. The server reported the Medium to High mapping during that probe. Medium and High rendered identical prompts on each Mac. Retain each Medium request for audit and rank only the explicit High run.",
+    "effort_field": "The effort column retains the requested level. Both Medium rows ran at High and are excluded from rankings."
+  }
 }

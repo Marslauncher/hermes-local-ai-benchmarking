@@ -806,6 +806,7 @@ function renderIntelligenceLanding(suite) {
   const links = element("nav", "intelligence-discovery-links");
   links.setAttribute("aria-label", "Intelligence benchmark evidence");
   links.append(evidenceLink("Matched reasoning table", "#intelligence/matched-reasoning-pilot"),
+    evidenceLink("54 cases · 32K output", "#intelligence/extended-pilot"),
     evidenceLink("Cascade-3 answer limits", "#intelligence/cascade-completion"),
     evidenceLink("Native Hermes grades", "#intelligence/native-hermes-intelligence"),
     evidenceLink("Scoring and interpretation", `${repository}/blob/main/docs/benchmark-score-interpretation.md`, true),

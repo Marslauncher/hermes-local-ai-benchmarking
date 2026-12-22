@@ -2,6 +2,25 @@
 
 The intelligence scorecard records measured quality, coverage, exact model and runtime revisions, and requested/effective reasoning. It places measured accuracy ahead of raw generation speed in the dashboard. Historical public accuracy samples and native Hermes first-pass capability grades are retained in separate cohorts. Their test protocols differ and their numbers cannot be mixed into one weighted result.
 
+## Extended comparison of Qwen4 and Cascade-3
+
+[Compare the 12 runs](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/extended-pilot) · [Timing and retry estimates](../results/architecture-sweep/dec22-extended-routes.json) · [Paired Mac receipts](../results/architecture-sweep/dec22-mac-qwen4-32768.json) · [Sampling comparison](../results/architecture-sweep/dec22-cascade3-sampling-final.json)
+
+Each run used 54 direct API cases. Every correct answer earns one point. All misses and blanks remain in the denominator. These small panels assess specific tasks. They cannot establish general model ability, human equivalence or a production Hermes qualification. Compare interventions within each host. The Mac and Windows runs differ in model, engine, placement and context size.
+
+* **Qwen4** completed 45 and 44 cases correctly with reasoning Off. Neither Mac returned a blank. Low scored 46 on both. High scored 47 and 46. The renderer maps Medium to High. Off took under three minutes per panel, while Low and High took over thirteen. For short, independently checkable work, Off is a useful starting point.
+* **Cascade-3** with thinking enabled improved from 33 to 39 correct using the sampled settings. Eleven misses became correct and five correct responses regressed. Blanks fell from 16 to five. Median request time increased on each GPU, yet total request time fell by 27% and 24% because fewer long generations exhausted the allowance. Both PCs used the same seed. Their matching answers represent one seeded trial replicated on two hosts.
+* **Code quality** needs separate attention. Cascade-3 passed four of four HumanEval+ checks with greedy thinking and three with sampling. The restricted evaluator originally admitted 53 sampled items, of which 39 passed. For the paired comparison, a second pass excluded an inactive trailing example from the code when it could verify the original function and imports were unchanged. The previously blocked function then failed its independent checks. Both grading outcomes are retained.
+* **Blank retry simulation** substitutes the saved, same-host Off response only if the original response was blank. It never checks correctness to select a retry. On sampled Cascade-3, the five retries added roughly five minutes and recovered one correct answer. They also change sampling to greedy. On Qwen4 they added no correct answers. No automatic retry was enabled in Hermes.
+
+### Checking the questions
+
+The pinned [MMLU-Pro dataset](https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro/tree/b189ec765aa7ed75c8acfea42df31fdae71f97be) and assembled pilot contain the same question text, choice order and key for both flagged cases. The source for 7462 contains ambiguous number spacing. For 11910, an independent [CoolProp R12](https://coolprop.org/fluid_properties/fluids/R12.html) 8.1.0 calculation puts the starting state above saturation. Matching saturated vapor density to the initial density in a rigid vessel requires cooling. The source describes heating. The nearest option to the computed heat transfer also differs from the key. Property tables and interpolation can differ. The published benchmark retains the original labels.
+
+Across [155 completed runs](../results/architecture-sweep/dec22-item-sensitivity.json), 11910 was blank 87 times and correct 25 times. These runs include repeated hosts, different budgets and correlated checkpoints. Excluding both flagged items symmetrically for a sensitivity check gives 33/52 greedy and 38/52 sampled on Cascade-3 with thinking enabled. The direction of the difference survives. The diagnostic wording variants stay outside the official pilot.
+
+Four additional items had zero correct responses. The [assembly checks](../results/architecture-sweep/dec22-item-checks.json) found no mismatch in the selected text, option order or key index. The [regrading check](../results/architecture-sweep/dec22-item-recheck.json) reproduced every available archived grade for those items. This does not establish that each source label is correct.
+
 ## Cascade-3 on two RTX 3090s
 
 The [answer budget comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/cascade-completion) uses 54 fixed cases per host and setting. One correct response earns one point. Blank answers stay in the denominator. The [control records](../results/architecture-sweep/dec22-cascade3-32768.json) include model and runtime digests, placement and grading totals. These direct API tests measure the model independently of Hermes. The first native Hermes attempt stopped before any inference request, so it earned no task grade.
@@ -17,7 +36,7 @@ We kept the [quantized checkpoint](https://huggingface.co/Jpluethe/Nemotron-Labs
 | 7462 | Blank at limit | Correct, strict format | 5,708 | 36.73 | 39.27 | Incorrect |
 | 11910 | Blank at limit | Blank at limit | 32,768 | 229.29 | 245.93 | Correct |
 
-The [two-case snapshot](../results/architecture-sweep/dec22-cascade3-sampling-check.json) records the first seven completed cases per host as the point of inspection. The grader independently checked these two cases against the pinned rubric. Both PCs used the same seed. This replicates one draw across hardware and does not estimate the likelihood of a repeat. A length stop alone cannot establish a reasoning loop. These cases stay separate from full-pilot accuracy. The [recovered Qwen4 comparison](../results/architecture-sweep/dec22-qwen4-historical-completion.json) retains the historical 1,024-token budget.
+The [two-case snapshot](../results/architecture-sweep/dec22-cascade3-sampling-check.json) records the first seven completed cases per host as the point of inspection. The grader independently checked these two cases against the pinned rubric. Both PCs used the same seed. This replicates one draw across hardware and does not estimate the likelihood of a repeat. A length stop alone cannot establish a reasoning loop. The final 54-case run now includes both cases. The earlier snapshot is preserved for provenance. The [recovered Qwen4 comparison](../results/architecture-sweep/dec22-qwen4-historical-completion.json) retains the historical 1,024-token budget.
 
 ### Historical Qwen4 native Hermes tasks
 

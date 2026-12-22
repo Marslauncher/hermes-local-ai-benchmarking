@@ -764,7 +764,53 @@ def cascade_completion_table():
                  "Sixteen questions still ended without a visible answer. With reasoning off, every question produced text, but accuracy was lower. "
                  "These are the same 54 direct requests at temperature 0. Each correct answer counts once. "
                  "Length stops can include visible text. Decode includes reasoning. Total time sums requests and excludes setup. "
-                 "Select a system for individual records. With NVIDIA sampling, case 7462 recovered and 11910 still hit the cap on both PCs. The sampling check covers these two cases only.", source=source)
+                 "Select a system for individual records. With NVIDIA sampling, case 7462 recovered and 11910 still hit the cap on both PCs. The full 54-question sampling results are in the extended pilot table.", source=source)
+
+
+
+def extended_pilot_table():
+    report = "results/architecture-sweep/dec22-extended-routes.json"
+    rows = []
+    for record in read_json(ROOT / report)["routes"]:
+        path = record["receipt"]
+        run = read_json(ROOT / path)
+        cases = {(case["test_id"], case["case_id"]): case for case in run["cases"]}
+        if (len(cases) != 54 or len(run["cases"]) != 54 or run["output_limit"] != 32768 or
+            run["timeout_s"] != 3600 or run["host"] != record["host"] or
+            any(type(c.get("passed")) is not bool or c["status"] != "measured" for c in cases.values())):
+            raise ValueError(f"Unexpected extended pilot in {path}")
+        hits = sum(c["passed"] for c in cases.values())
+        blanks = [k for k, c in cases.items() if not c["visible_answer"]]
+        stops = sum(c["hit_output_limit"] for c in cases.values())
+        code = [c["passed"] for k, c in cases.items() if k[0] == "humaneval-plus"]
+        wall = sum(c["wall_s"] for c in cases.values())
+        if (hits, len(blanks), stops, len(code), sum(code)) != (
+            record["passed"], record["blank"], record["cap"], 4, record["code_passed"]):
+            raise ValueError(f"Totals differ from the extended report for {path}")
+        replay = record.get("simulation")
+        if replay:
+            ctrl = read_json(ROOT / replay["fallback_receipt"])
+            if ctrl["reasoning_requested"] != "off" or any(ctrl[k] != run[k] for k in (
+                    "host", "model_revision", "runtime_revision", "output_limit", "timeout_s", "panel_sha256", "context_tokens")):
+                raise ValueError(f"Mismatch for the blank retry in {path}")
+            control = {(x["test_id"], x["case_id"]): x for x in ctrl["cases"]}
+            if cases.keys() != control.keys() or sum((control[k] if k in blanks else c)["passed"]
+                    for k, c in cases.items()) != replay["correct"]:
+                raise ValueError(f"Unexpected retry outcome in {path}")
+        rows.append([text(run["host"]), text(record["route"], href=url(path), detail=run["runtime"]),
+                     numeric(100 * hits / 54, detail=f"{hits}/54 correct"),
+                     text(f"{sum(code)}/4", sort=sum(code)), text(len(blanks), sort=len(blanks)), text(stops, sort=stops),
+                     numeric(median(c["decode_tok_s"] for c in cases.values())),
+                     numeric(median(c["wall_s"] for c in cases.values())), numeric(wall / 60),
+                     text(f'{replay["correct"]}/54', sort=replay["correct"],
+                          detail=f'+{replay["extra_s"]:.1f} s for {len(blanks)} retries') if replay else text("—", sort=None)])
+    return table("extended-pilot", "54 questions · Accuracy, time and unanswered cases",
+                 ["System", "Model and reasoning", "Accuracy (%)", "HumanEval+ (passed / 4)", "Blanks (count)",
+                  "At limit (count)", "Median decode (tok/s)", "Median request (s)", "Full pilot (min)", "Simulated Off retry (correct / 54)"],
+                 rows, "One point per correct answer. Each request allowed 32,768 generated tokens and 3,600 seconds. "
+                 "Generation includes reasoning. Total time sums request durations. Compare settings on the same system. "
+                 "The final column estimates a retry with reasoning Off only when the first answer was blank. "
+                 "It uses saved responses and excludes switching time. Select a model for the evidence and grading notes.", source=report)
 
 
 
@@ -786,7 +832,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, extended_pilot_table(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

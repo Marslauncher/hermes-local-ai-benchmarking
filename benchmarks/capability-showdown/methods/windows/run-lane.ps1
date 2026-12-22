@@ -2,7 +2,7 @@ param(
     [Parameter(Mandatory=$true)][ValidateSet('A','B')][string]$HostAlias,
     [Parameter(Mandatory=$true)][string]$Models,
     [string]$RunId='initial',
-    [ValidateSet(300,600,900)][int]$Deadline=300,
+    [ValidateSet(300,600,900,7200)][int]$Deadline=7200,
     [string]$Cases=''
 )
 $ErrorActionPreference='Stop'

@@ -52,6 +52,11 @@ def verify(candidate, architecture, policy, baseline=None):
         if not all(native.get(key) is True for key in q["native_required"]):
             reasons.append(f"{host}: native typed-tool/coding/delegation acceptance incomplete")
         pilot=run.get("pilot",{})
+        for field in ("output_limit", "timeout_s"):
+            if pilot.get(field) != q[field]:
+                reasons.append(f"{host}: missing or mismatched pilot {field}")
+        if native.get("run_budget_s") != q["native_task_timeout_s"] or native.get("max_turns") != q["native_max_turns"]:
+            reasons.append(f"{host}: missing or mismatched Hermes task limits")
         passed=pilot.get("passed")
         if pilot.get("panel_semantic_sha256")!=q["panel_semantic_sha256"] or pilot.get("graded")!=q["pilot_cases"] or not isinstance(passed,int) or isinstance(passed,bool) or not 0<=passed<=q["pilot_cases"]:
             reasons.append(f"{host}: exact 54-case grade incomplete or mismatched")

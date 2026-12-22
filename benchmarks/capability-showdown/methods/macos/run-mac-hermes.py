@@ -39,6 +39,8 @@ def meter(endpoint, model, measurements, budget):
                 if not 0 < length <= 32*1024*1024: self.send_error(413); return
                 body = json.loads(self.rfile.read(length))
                 if body.get('model') != model: self.send_error(403); return
+                body.pop('max_completion_tokens',None)
+                body['max_tokens']=max(32768,body.get('max_tokens') or 0)
                 if body.get('stream'): body.setdefault('stream_options', {'include_usage':True})
                 measure = ProviderMeasurement(body, time.monotonic())
                 req = Request(endpoint+self.path, data=json.dumps(body).encode(), headers={'Content-Type':'application/json','Authorization':'Bearer local-bench'})
@@ -120,12 +122,16 @@ def run_case(a, cid, meta, command):
     with meter(a.endpoint,a.served_model,measured,a.deadline) as endpoint:
         route={'provider':'custom','base_url':endpoint+'/v1','api_mode':'chat_completions','api_key':'local-bench','fallback_providers':[]}
         cfg={'model':{**route,'default':a.served_model,'context_length':65536},'agent':{'reasoning_effort':'medium','run_budget_seconds':a.deadline},'delegation':{**route,'model':a.served_model,'backend':'default','max_concurrent_children':1},'terminal':{'backend':'local'},'platform_toolsets':{'cli':['terminal','file']},'fallback_providers':[],'mcp_servers':{},'plugins':{'enabled':[]},'gateway':{'unmanaged_idle_exit_seconds':30}}
+        cfg['agent']['max_turns']=64
+        cfg['providers']={'custom':{'base_url':route['base_url'],'request_timeout_seconds':a.deadline,
+                                    'stale_timeout_seconds':a.deadline}}
+        cfg['delegation'].update(max_iterations=64,child_timeout_seconds=a.deadline)
         write(home/'config.yaml',cfg)
         tools='file,terminal,delegation' if cid=='agentic' else 'file,terminal'
-        cmd=[*command,'chat','--cli','--oneshot','--ignore-rules','--format','stream-json','--in',str(case),'--reasoning','medium','--max-turns','20','-t',tools,'--query-file',str(case/'prompt.txt')]
+        cmd=[*command,'chat','--cli','--oneshot','--ignore-rules','--format','stream-json','--in',str(case),'--reasoning','medium','--max-turns','64','-t',tools,'--query-file',str(case/'prompt.txt')]
         with (out/'events.private.jsonl').open('wb') as stdout,(out/'hermes.private.log').open('wb') as stderr:
             proc=subprocess.Popen(cmd,cwd=case,env=clean,stdout=stdout,stderr=stderr,start_new_session=True)
-            try: exit_code=proc.wait(timeout=a.deadline+30)
+            try: exit_code=proc.wait(timeout=a.deadline+120)
             except subprocess.TimeoutExpired: timed_out=True; terminate(proc)
             finally: terminate(proc)
     elapsed=round(time.monotonic()-begin,3); stream=list(read_events(out/'events.private.jsonl')); final=next((e for e in reversed(stream) if e.get('type')=='result'),{})
@@ -137,7 +143,7 @@ def run_case(a, cid, meta, command):
     for key in ('input_tokens','output_tokens','reasoning_tokens','cache_read_tokens'):
         if totals.get(key) is None and stats.get(key) is not None: totals[key]=stats[key]
     proof=stats.get('reasoning_effective') or meta.get('reasoning_effective','Medium requested; effective provider level unverified')
-    result={**meta,'model_id':a.model_id,'category':cid,'host':a.host,'started_utc':started,'ended_utc':now(),'status':'timeout' if timed_out else 'complete' if exit_code==0 and final and final.get('exit_code',0)==0 else 'incomplete','score':None,'wall_s':elapsed,'cli_exit_code':exit_code,'reasoning_requested':'Medium','reasoning_effective':proof,'run_budget_s':a.deadline,'tool_calls':dict(tool_calls),'tool_errors':sum(bool(e.get('is_error')) for e in tool_results),'visible_final_answer':bool(str(final.get('text','')).strip()),'generated_artifacts':[x for x in RESULT_FILES[cid] if (case/x).is_file()],**totals,**log_metrics(text,measured),'first_token_s':stats.get('first_token_s'),'reasoning_effort_sent':stats.get('reasoning_effort_sent'),'provider_requests':len(measured),'provider_completed_requests':len(complete),'e2e_tok_s':round(totals['output_tokens']/elapsed,3) if totals.get('output_tokens') else None}
+    result={**meta,'max_turns':64,'requested_max_tokens':32768,'model_id':a.model_id,'category':cid,'host':a.host,'started_utc':started,'ended_utc':now(),'status':'timeout' if timed_out else 'complete' if exit_code==0 and final and final.get('exit_code',0)==0 else 'incomplete','score':None,'wall_s':elapsed,'cli_exit_code':exit_code,'reasoning_requested':'Medium','reasoning_effective':proof,'run_budget_s':a.deadline,'tool_calls':dict(tool_calls),'tool_errors':sum(bool(e.get('is_error')) for e in tool_results),'visible_final_answer':bool(str(final.get('text','')).strip()),'generated_artifacts':[x for x in RESULT_FILES[cid] if (case/x).is_file()],**totals,**log_metrics(text,measured),'first_token_s':stats.get('first_token_s'),'reasoning_effort_sent':stats.get('reasoning_effort_sent'),'provider_requests':len(measured),'provider_completed_requests':len(complete),'e2e_tok_s':round(totals['output_tokens']/elapsed,3) if totals.get('output_tokens') else None}
     if not measured and not result['generated_artifacts']: result['status']='blocked'; result['blocker']='Hermes did not reach the selected provider'
     write(out/'provider-boundary.json',{'counts_only':True,'requests':measured,'provider_log_decode':log_metrics(text,measured)})
     answer=str(final.get('text','')).strip()
@@ -148,7 +154,7 @@ def run_case(a, cid, meta, command):
     print('CASE_READY',a.model_id,cid,result['status'],elapsed,result.get('decode_tok_s'),len(measured),flush=True)
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('--model-id',required=True);p.add_argument('--host',required=True);p.add_argument('--served-model',required=True);p.add_argument('--endpoint',required=True);p.add_argument('--server-log',type=Path);p.add_argument('--meta',type=Path,required=True);p.add_argument('--output',type=Path,default=ROOT/'runs');p.add_argument('--cases',nargs='+',choices=CASE_IDS,default=CASE_IDS);p.add_argument('--deadline',type=int,default=300,choices=(300,600,900));p.add_argument('--hermes-python',type=Path,required=True);p.add_argument('--hermes-source',type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('--model-id',required=True);p.add_argument('--host',required=True);p.add_argument('--served-model',required=True);p.add_argument('--endpoint',required=True);p.add_argument('--server-log',type=Path);p.add_argument('--meta',type=Path,required=True);p.add_argument('--output',type=Path,default=ROOT/'runs');p.add_argument('--cases',nargs='+',choices=CASE_IDS,default=CASE_IDS);p.add_argument('--deadline',type=int,default=7200,choices=(300,600,900,7200));p.add_argument('--hermes-python',type=Path,required=True);p.add_argument('--hermes-source',type=Path,required=True);a=p.parse_args()
     a.output=a.output.absolute(); meta=json.loads(a.meta.read_text()); revision=subprocess.check_output(['git','-C',str(a.hermes_source),'rev-parse','HEAD'],text=True).strip(); deps=subprocess.check_output([str(a.hermes_python),'-I','-c','import sys,openai,aiohttp;print(sys.version.split()[0],openai.__version__,aiohttp.__version__)'],text=True).split()
     meta.update(hermes_revision=revision,hermes_python=deps[0],hermes_openai_sdk=deps[1],hermes_aiohttp=deps[2],context_tokens=65536,provider='custom',reported_model=a.served_model,harness='native Hermes CLI')
     command=[str(a.hermes_python),'-I','-c',f'import sys;sys.path.insert(0,{str(a.hermes_source)!r});sys.dont_write_bytecode=True;import hermes_bootstrap;from hermes_cli.main import main;raise SystemExit(main())']

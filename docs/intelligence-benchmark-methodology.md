@@ -2,6 +2,28 @@
 
 The intelligence scorecard records measured quality, coverage, exact model and runtime revisions, and requested/effective reasoning. It places measured accuracy ahead of raw generation speed in the dashboard. Historical public accuracy samples and native Hermes first-pass capability grades are retained in separate cohorts. Their test protocols differ and their numbers cannot be mixed into one weighted result.
 
+## Generation and time limits
+
+The December 21 evening update gives every eligible model the same opportunity to finish a scored task. Earlier 1,024-token runs remain available as short-answer controls. The [qualification policy](../benchmarks/intelligence/daily-runtime-policy.json) defines the new limits.
+
+| Workload | Generated tokens per call | Time limit | Agent turns per task |
+| --- | ---: | ---: | ---: |
+| Direct intelligence question | 32,768 | 3,600 s per question | — |
+| Fleet task with tools | 32,768 | 7,200 s per task | 64 |
+| Native Hermes capability task | 32,768 requested | 7,200 s per task | 64 |
+
+These are ceilings. Models can stop early. Reasoning and final text share the generation allowance. The context window also holds input, tool results and history. Verify that each request fits. Document smaller provider limits and compare them separately. Existing longer tests keep their own settings. Fixed-length speed samples measure throughput separately from graded tasks.
+
+Use fresh receipt paths for each combination of model, runtime, effort, context and limits. Keep the same questions and grading rules. Direct receipts record `output_limit`, `timeout_s`, finish reason, visible answer and whether the limit was reached. Native records include the task deadline, turn allowance and observed completion status. Verify provider settings before claiming equivalence. Keep timeouts, agent errors and incomplete results visible. A blank response at the generation limit earns no credit. Show how often a final answer arrived alongside the score across all selected cases. Do not replace only the misses with longer retries.
+
+### Why Cascade-3 prompted a second comparison
+
+On each RTX 3090, with thinking enabled, the pilot recorded 22 passes across 54 questions. All 20 normal stops passed. Of the 34 length stops, 31 had no visible answer, two passed and one failed. The missing responses include all four HumanEval+ cases. With thinking disabled all 54 produced visible output and 23 passed. The short run measures performance under its original constraint. It cannot tell us how many unfinished questions would pass with more time.
+
+[Windows A with thinking](../results/intelligence/reasoning-win-a-cascade3-b13589-on.json) · [Windows B with thinking](../results/intelligence/reasoning-win-b-cascade3-b13589-on.json) · [Windows A without thinking](../results/intelligence/reasoning-win-a-cascade3-b13589-off.json) · [Windows B without thinking](../results/intelligence/reasoning-win-b-cascade3-b13589-off.json)
+
+An [independent RTX 3090 run](https://github.com/alexderz/agentic-model-testing/blob/7ee0693ad04dec8edcfeef4dfe6ff747e719a4b2/data-src/curation.json#L1486-L1501) completed short Rust tasks and exhausted 32,000 tokens on a page-building task. [WumboLabs](https://github.com/WumboLabs/evaluations/blob/dc30d5c379bf606b7fd4cb479fee4a32f7951d4d/models/nemotron-labs-cascade-3-30b-a3b/events/cascade-3-30b-a3b-r9700-vulkan-ordinary/REPORT.md) passed three coding tasks using 1,274 to 1,996 tokens. [Dino Vitale's report](https://x.com/cha0tik/status/2134257539080765588) includes [results with length stops at 12,000 and 16,000 tokens](https://github.com/randomchaos7800-hub/inference-research/blob/master/gtx1080ti-nvdriver/cascade3-quality-20261218/README.md). These workloads and model files differ from this pilot. NVIDIA also uses [different sampling settings for agentic benchmarks](https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B#evaluation-setup). Keep sampling fixed for the initial budget comparison.
+
 ## Standardized evaluation plan
 
 | Capability | Weight | Selected benchmark families |

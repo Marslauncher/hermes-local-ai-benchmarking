@@ -14,7 +14,15 @@ WIRE_OPTIONS=None
 def stamp(): return datetime.now(timezone.utc).isoformat()
 
 def save(path, report):
-    tmp=path.with_suffix('.tmp'); tmp.write_text(json.dumps(report,indent=2)+'\n'); tmp.replace(path)
+    tmp=path.with_suffix('.tmp'); tmp.write_text(json.dumps(report,indent=2)+'\n')
+    # Windows readers can hold the destination briefly during collection.
+    for attempt in range(25):
+        try:
+            tmp.replace(path)
+            return
+        except PermissionError:
+            if attempt == 24: raise
+            time.sleep(0.2)
 
 def chat(base, model, prompt, reasoning, max_tokens, timeout):
     payload={'model':model,'messages':[{'role':'user','content':prompt}], 'temperature':0, 'max_tokens':max_tokens,'stream':True,'stream_options':{'include_usage':True}}
@@ -112,15 +120,34 @@ def main():
     global WIRE_OPTIONS
     a=argparse.ArgumentParser(description=__doc__)
     for k in ('endpoint','model','model-revision','host','runtime','runtime-revision'):a.add_argument('--'+k,required=True)
-    a.add_argument('--panel',type=Path,required=True); a.add_argument('--output',type=Path,required=True); a.add_argument('--context',type=int,required=True);a.add_argument('--reasoning',choices=('default','off','low','medium','high','xhigh'),default='off');a.add_argument('--effective-reasoning');a.add_argument('--max-output',type=int,default=1024); a.add_argument('--timeout',type=int,default=120); a.add_argument('--test',action='append');a.add_argument('--resume',action='store_true');a.add_argument('--retry-blocked',action='store_true');a.add_argument('--max-new-cases',type=int);a.add_argument('--wire-options');a.add_argument('--route-fingerprint');o=a.parse_args()
+    a.add_argument('--panel',type=Path,required=True); a.add_argument('--output',type=Path,required=True); a.add_argument('--context',type=int,required=True);a.add_argument('--reasoning',choices=('default','off','low','medium','high','xhigh'),default='off');a.add_argument('--effective-reasoning');
+    a.add_argument('--max-output', type=int, help='Generated tokens, including reasoning. Defaults to 32768 with prompt headroom.')
+    a.add_argument('--timeout', type=int, default=3600, help='Seconds per case, including prefill and reasoning.')
+    a.add_argument('--test',action='append');a.add_argument('--resume',action='store_true');a.add_argument('--retry-blocked',action='store_true');a.add_argument('--max-new-cases',type=int);a.add_argument('--wire-options');a.add_argument('--route-fingerprint');o=a.parse_args()
     if o.wire_options is not None:
         WIRE_OPTIONS=json.loads(o.wire_options)
         assert isinstance(WIRE_OPTIONS,dict) and set(WIRE_OPTIONS)<= {'reasoning_effort','chat_template_kwargs'}, 'Only reasoning wire options may differ.'
+    if o.context < 2 or o.timeout <= 0:
+        a.error('A positive timeout and room for both prompt and reply are required.')
+    if o.max_output is None:
+        o.max_output = min(32768, o.context // 2 if o.context < 40960 else o.context - 8192)
+    if not 0 < o.max_output < o.context:
+        a.error('The completion limit must leave room for the prompt.')
     if o.max_new_cases is not None and o.max_new_cases<=0:a.error('--max-new-cases must be positive')
     u=urlparse(o.endpoint); assert u.scheme=='http' and u.hostname in ('127.0.0.1','localhost','::1') and u.port and u.path in ('','/'), 'A private local HTTP endpoint is required.'
     panel=json.loads(o.panel.read_text()); digest=hashlib.sha256(o.panel.read_bytes()).hexdigest(); meta={'schema_version':1,'host':o.host,'model':o.model,'model_revision':o.model_revision,'runtime':o.runtime,'runtime_revision':o.runtime_revision,'reasoning_requested':o.reasoning,'reasoning_effective':o.effective_reasoning,'context_tokens':o.context,'mode':'direct API','cohort':panel['cohort'],'panel_sha256':digest,'output_limit':o.max_output,'temperature':0,'started_utc':stamp(),'cases':[],'tests':[],'reasoning_wire_options':WIRE_OPTIONS,'route_fingerprint':o.route_fingerprint}
+    meta['timeout_s'] = o.timeout
+    # The dataset ID stays fixed. Budget, model, sampler and rendering all
+    # participate in the run identity, including when the case set is split.
     if o.output.exists():
-        assert o.resume; prev=json.loads(o.output.read_text()); assert all(prev[k]==meta[k] for k in ('host','model','model_revision','runtime_revision','reasoning_requested','context_tokens','panel_sha256','output_limit','reasoning_wire_options','route_fingerprint'));meta=prev
+        if not o.resume:
+            a.error('Receipt exists. Use a new path or explicitly resume a matching run.')
+        prev = json.loads(o.output.read_text())
+        keys = set(meta) - {'cases', 'tests', 'started_utc', 'schema_version'}
+        changed = sorted(k for k in keys if k not in prev or prev[k] != meta[k])
+        if changed:
+            a.error('Different or unrecorded settings: ' + ', '.join(changed) + '. Use a new receipt or the original pinned runner.')
+        meta=prev
     if o.retry_blocked:meta['cases']=[r for r in meta['cases'] if r.get('status')!='blocked']
     done={(r['test_id'],r['case_id']) for r in meta['cases']};o.output.parent.mkdir(parents=True,exist_ok=True);new_count=0
     for case in panel['cases']:
@@ -129,9 +156,13 @@ def main():
         if (case['test_id'],case['case_id']) in done:continue
         row={k:case[k] for k in ('test_id','case_id','grader')}
         try:
-            row.update(chat(o.endpoint.rstrip('/'),o.model,case['prompt'],o.reasoning,o.max_output,o.timeout)); row['strict_passed']=strict_grade(case,row['answer']);row['passed']=grade(case,row['answer']);row['status']='pending_code_grade' if row['passed'] is None else 'measured'
+            row.update(chat(o.endpoint.rstrip('/'),o.model,case['prompt'],o.reasoning,o.max_output,o.timeout))
+            row['visible_answer'] = bool(row['answer'].strip())
+            row['hit_output_limit'] = row['finish_reason'] == 'length' or row['output_tokens'] == o.max_output
+            row['strict_passed']=strict_grade(case,row['answer']);row['passed']=grade(case,row['answer']);row['status']='pending_code_grade' if row['passed'] is None else 'measured'
         except (OSError,ValueError,TimeoutError,RuntimeError) as error:
             row.update(status='blocked',passed=None,blocker=type(error).__name__+(' HTTP '+str(error.code) if isinstance(error,HTTPError) else ''))
+        meta.pop('completed_utc', None)
         meta['cases'].append(row);new_count+=1;meta['tests']=aggregate(panel,meta['cases']);save(o.output,meta);print(case['test_id'],case['case_id'],row['status'],row.get('passed'),round(row.get('wall_s',0),3),flush=True)
     meta['updated_utc']=stamp()
     if len(meta['cases'])==len(panel['cases']):meta['completed_utc']=stamp()

@@ -133,7 +133,10 @@ def trial(options, case_name, fixture, identifier, request, summarize):
                  "api_key": "fixture-loopback", "fallback_providers": []}
         config = {
             "model": {**route, "default": options.model, "context_length": options.resolved_context},
-            "agent": {"run_budget_seconds": int(options.timeout)}, "fallback_providers": [],
+            "agent": {"run_budget_seconds": int(options.timeout), "max_turns": options.max_turns},
+            "providers": {"custom": {"base_url": route["base_url"], "request_timeout_seconds": options.timeout,
+                                     "stale_timeout_seconds": options.timeout}},
+            "fallback_providers": [],
             "tools": {"tool_search": {"enabled": "off"}},
             "mcp_servers": {"fleet_fixture": {"command": sys.executable,
                                              "args": [str(Path(__file__).with_name("serve-fixture.py")),
@@ -149,7 +152,7 @@ def trial(options, case_name, fixture, identifier, request, summarize):
             command.extend(("--reasoning", "none" if options.reasoning == "off" else options.reasoning))
         try:
             result = subprocess.run(command, cwd=directory, env=env, text=True, encoding="utf-8", errors="replace",
-                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=options.timeout + 5)
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=options.timeout + 120)
         except subprocess.TimeoutExpired as error:
             error.measured = summarize(measurements)
             raise

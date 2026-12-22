@@ -25,8 +25,9 @@ BROOT = Path(os.environ.get("CAPABILITY_WINDOWS_SECONDARY", str(BASE)))
 ROOT = Path(__file__).resolve().parent
 SUITE = ROOT / "suite"
 CONTEXT = 65536
-DEADLINE = 300
-OUTER = 330
+MAX_TURNS = 64
+DEADLINE = 7200
+OUTER = DEADLINE + 120
 ALIAS = "local-capability-showdown"
 WEB = build_opener(ProxyHandler({}))
 ARCH = {
@@ -300,8 +301,12 @@ def run_case(model, host, case_id, model_dir, endpoint, log_path, meta, launcher
     home = output / "hermes"
     home.mkdir()
     route = {"provider": "custom", "base_url": endpoint + "/v1", "api_mode": "chat_completions", "api_key": "local-bench", "fallback_providers": []}
-    cfg = {"model": {**route, "default": ALIAS, "context_length": CONTEXT}, "agent": {"reasoning_effort": "medium", "run_budget_seconds": DEADLINE},
-           "delegation": {**route, "model": ALIAS, "backend": "default", "max_concurrent_children": 1},
+    completion = {"max_tokens": 32768}
+    cfg = {"providers": {"custom": {"base_url": route["base_url"], "extra_body": completion,
+                                  "request_timeout_seconds": DEADLINE, "stale_timeout_seconds": DEADLINE}},
+           "model": {**route, "default": ALIAS, "context_length": CONTEXT}, "agent": {"reasoning_effort": "medium", "run_budget_seconds": DEADLINE, "max_turns": MAX_TURNS},
+           "delegation": {**route, "model": ALIAS, "backend": "default", "max_concurrent_children": 1, "max_iterations": MAX_TURNS,
+                          "child_timeout_seconds": DEADLINE, "request_overrides": {"extra_body": completion}},
            "terminal": {"backend": "local"}, "platform_toolsets": {"cli": ["terminal", "file"]}, "fallback_providers": [], "mcp_servers": {}, "plugins": {"enabled": []}, "gateway": {"unmanaged_idle_exit_seconds": 30}}
     write(home / "config.yaml", cfg)
     keys = ("PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "COMSPEC", "WINDIR", "USERPROFILE", "TEMP", "TMP",
@@ -312,7 +317,7 @@ def run_case(model, host, case_id, model_dir, endpoint, log_path, meta, launcher
                PATH=str(Path(sys.executable).parent)+os.pathsep+env["PATH"])
     tools = "file,terminal,delegation" if case_id == "agentic" else "file,terminal"
     cmd = [*launcher, "chat", "--cli", "--oneshot", "--ignore-rules", "--format", "stream-json", "--in", str(case),
-           "--reasoning", "medium", "--max-turns", "20", "-t", tools, "--query-file", str(case / "prompt.txt")]
+           "--reasoning", "medium", "--max-turns", str(MAX_TURNS), "-t", tools, "--query-file", str(case / "prompt.txt")]
     offset = log_path.stat().st_size
     started_utc = now()
     started = time.monotonic()
@@ -336,7 +341,7 @@ def run_case(model, host, case_id, model_dir, endpoint, log_path, meta, launcher
         server_text = handle.read().decode("utf-8", errors="replace")
     result = {"model_id": model, "category": case_id, "host": "Windows 3090 "+host, **meta, "hermes_revision": revision,
               "started_utc": started_utc, "status": "timeout" if timed_out else "complete" if exit_code == 0 and bool(final) and final.get("exit_code", 0) == 0 else "incomplete",
-              "score": None, "wall_s": elapsed, "cli_exit_code": exit_code, "reasoning_requested": "Medium", "run_budget_s": DEADLINE,
+              "score": None, "wall_s": elapsed, "cli_exit_code": exit_code, "reasoning_requested": "Medium", "run_budget_s": DEADLINE, "max_turns": MAX_TURNS, "requested_max_tokens": 32768,
               "tool_calls": dict(counts), "tool_errors": sum(bool(e.get("is_error")) for e in tool_results),
               "visible_final_answer": bool(str(final.get("text", "")).strip()), "generated_artifacts": [x for x in RESULT_FILES[case_id] if (case/x).is_file()],
               **totals, **provider_metrics(server_text, model)}
@@ -448,10 +453,10 @@ def main():
     parser.add_argument("--models", nargs="+", required=True)
     parser.add_argument("--cases", nargs="+", choices=tuple(RESULT_FILES), default=list(RESULT_FILES))
     parser.add_argument("--run-id", default="initial")
-    parser.add_argument("--deadline", type=int, choices=(300,600,900), default=300)
+    parser.add_argument("--deadline", type=int, choices=(300,600,900,7200), default=7200)
     args = parser.parse_args()
     DEADLINE = args.deadline
-    OUTER = DEADLINE + 30
+    OUTER = DEADLINE + 120
     run_dir = ROOT / args.run_id
     run_dir.mkdir(exist_ok=True)
     lock_path = BASE / "cuda-dec14/runner.lock"

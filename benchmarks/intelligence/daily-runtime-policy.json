@@ -25,7 +25,7 @@
     "pilot_cases": 54,
     "reasoning_effective": "low",
     "temperature": 0,
-    "output_limit": 1024,
+    "output_limit": 32768,
     "shared_tiers": [
       "short",
       "medium",
@@ -39,14 +39,17 @@
     ],
     "minimum_quality_retention": 0.9,
     "preferred_quality_retention": 0.95,
-    "top_runtimes_per_architecture": 2
+    "top_runtimes_per_architecture": 2,
+    "timeout_s": 3600,
+    "native_task_timeout_s": 7200,
+    "native_max_turns": 64
   },
   "ordering": [
     "Refresh all tracked public source versions and blacklist before downloading.",
     "Select the current representative target and a matched baseline per architecture. Pin exact target files, runtime release and artifact, context, KV, sampler, reasoning, placement policy, draft and settings.",
     "Run the same independent qualification on both systems of each architecture. Do not swap settings or releases between hosts of one comparison.",
     "Verify quality retention per host, actual typed tool calls, independent coding and native delegation, shared-code completion, exact recall, safe lifecycle and placement.",
-    "Prefer candidates retaining at least 95% of each host baseline correctness; exclude any candidate below 90%. Rank eligible preferred candidates by geometric mean of the six matched shared-code median decode ratios; rank eligible 90\u201395% retention candidates after them. Tie-break by lower median first-token latency.",
+    "Prefer candidates retaining at least 95% of each host baseline correctness; exclude any candidate below 90%. Rank eligible preferred candidates by geometric mean of the six matched shared-code median decode ratios; rank eligible 90–95% retention candidates after them. Tie-break by lower median first-token latency.",
     "Select at most two eligible runtime/configuration routes per architecture. If fewer than two qualify, keep the missing route pending, rather than promote incomplete evidence.",
     "Test all compatible target/quant and draft combinations on the selected two exact runtime routes with identical per-architecture settings. Record unsupported artifact/effort or unsafe admission and retain historical results.",
     "Publish exact receipts and quality-speed comparisons, including losses or gains; preserve prior production defaults until full qualification and review."
@@ -68,5 +71,12 @@
       "Mac C"
     ],
     "rule": "Run on reachable idle hosts independently per architecture; reproduce exact settings after an unavailable counterpart is admitted. Final paired qualification still requires both actual receipts. Do not gate Windows on Mac availability."
+  },
+  "completion_policy": {
+    "version": "extended-v1",
+    "scope": "All eligible models and verified reasoning settings. Preserve larger existing limits and separate fixed-length speed probes.",
+    "history": "Compare the original 1024-token receipts only with their original cohort. Use fresh, matched runs for extended comparisons.",
+    "limits": "Include reasoning and answer in the total. Record provider restrictions separately. Reserve room for input, tools and accumulated history.",
+    "report": "Report visible answer, normal stop, length stop, timeout, incomplete agent exit and independently graded correctness separately. Preserve all attempts."
   }
 }

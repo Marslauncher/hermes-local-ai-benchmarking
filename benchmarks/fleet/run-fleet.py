@@ -242,6 +242,12 @@ def execute(options, replies=None):
         if caps := getattr(options, "route_reasoning", None):
             report["reasoning_advertised"] = caps
         options.resolved_context = report["context_tokens"]
+        context = options.resolved_context
+        if context and options.default_output and context < 40960:
+            options.max_output = max(1, context // 2)
+            report["max_output_tokens"] = options.max_output
+        if context and options.max_output >= context:
+            raise TrialBlocked("no_room_for_prompt")
     except (OSError, URLError, KeyError, TypeError, ValueError) as error:
         blocker = str(error) if isinstance(error, TrialBlocked) else type(error).__name__
         report.update({"status": "blocked", "blocker": blocker, "finished_utc": timestamp()})
@@ -294,15 +300,18 @@ def cli():
                         help="Optional provider thinking-token budget per request, separate from --max-output.")
     parser.add_argument("--context", type=int)
     parser.add_argument("--repeats", type=int, default=1)
-    parser.add_argument("--max-output", type=int, default=1024)
-    parser.add_argument("--timeout", type=float, default=120)
-    parser.add_argument("--max-turns", type=int, default=12)
+    parser.add_argument("--max-output", type=int, help="Generated tokens per call, up to 32768 by default.")
+    parser.add_argument("--timeout", type=float, default=7200)
+    parser.add_argument("--max-turns", type=int, default=64)
     parser.add_argument("--hermes", type=Path, help="Optional local Hermes CLI or interpreter executable.")
     parser.add_argument("--hermes-arg", action="append", default=[], help="Argument placed after the Hermes launcher.")
     parser.add_argument("--hermes-source", type=Path, help="Optional local source parent for a Python module launcher.")
     parser.add_argument("--include-replies", type=Path,
                         help="Optional private JSONL diagnostics outside this checkout, bounded per response.")
     options = parser.parse_args()
+    options.default_output = options.max_output is None
+    if options.default_output:
+        options.max_output = 32768
     if min(options.repeats, options.max_output, options.timeout, options.max_turns, options.context or 1) <= 0:
         parser.error("Timing, token and repeat controls must be positive.")
     if options.thinking_budget is not None and options.thinking_budget < 0:

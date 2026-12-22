@@ -133,6 +133,10 @@ def build():
         rid = receipt.get("reasoning_route_id")
         if not rid:
             continue
+        # This historical four-effort table has a single fixed budget.
+        # Extended runs are grouped by output and time limits on the scorecard.
+        if receipt.get("output_limit") != protocol["output_limit"] and receipt.get("timeout_s") is not None:
+            continue
         if rid not in indexed:
             raise ValueError(f"{path.name}: unknown route ID")
         level = receipt.get("reasoning_requested")

@@ -143,7 +143,7 @@ def display_runtime(run):
 def route_key(run):
     return tuple(run.get(key) for key in (
         "host", "model", "model_revision", "runtime", "runtime_revision", "reasoning_requested",
-        "reasoning_effective", "context_tokens", "mode", "cohort", "panel_content_sha256", "panel_sha256", "temperature", "output_limit", "grading", "reasoning_route_id", "cuda_graph_environment", "eligible_for_effort_ranking",
+        "reasoning_effective", "context_tokens", "mode", "cohort", "panel_content_sha256", "panel_sha256", "temperature", "output_limit", "timeout_s", "grading", "reasoning_route_id", "cuda_graph_environment", "eligible_for_effort_ranking",
     ))
 
 
@@ -232,8 +232,12 @@ def intelligence_tables():
         complete = coverage == len(CATEGORIES) and len(coverage_keys) == len(samples)
         weighted = sum(mean(category_scores[key]) * weight / 100 for key, _, weight in CATEGORIES) if complete else None
         coverage_pin = {"samples": coverage_keys, "panel_content_sha256": run.get("panel_content_sha256") or run.get("panel_sha256"), "grading":run.get("grading"), "temperature":run.get("temperature"), "output_limit":run.get("output_limit"), "requested_reasoning":run.get("reasoning_requested"), "effective_reasoning":run.get("reasoning_effective"), "mode":run.get("mode"), "context": run.get("context_tokens")}
+        if run.get("timeout_s") is not None:
+            coverage_pin["timeout_s"] = run["timeout_s"]
         coverage_hash = sha256(json.dumps(coverage_pin, separators=(",", ":"), sort_keys=True).encode()).hexdigest()[:12]
         cohort = f"{run['cohort']} · {coverage_hash}"
+        if run.get("timeout_s") is not None and run.get("output_limit") is not None:
+            cohort += f" · {run['output_limit']:,} generated tokens · {run['timeout_s']:,} s/case"
         pilot = [receipt.get("score_summary", {}) for receipt in runs if receipt.get("panel_sha256") and receipt.get("score_summary", {}).get("selected") == receipt.get("score_summary", {}).get("graded") and receipt.get("score_summary", {}).get("selected", 0) > 0]
         pilot_total = sum(item["selected"] for item in pilot)
         pilot_passed = sum(item["passed"] for item in pilot)

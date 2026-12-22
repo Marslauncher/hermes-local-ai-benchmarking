@@ -2,9 +2,9 @@ param(
     [Parameter(Mandatory=$true)][ValidateSet('A','B')][string]$HostAlias,
     [Parameter(Mandatory=$true)][string]$Models,
     [string]$RunId='muse-glimmer-primary',
-    [ValidateSet(300,600,900)][int]$Deadline=300,
+    [ValidateSet(300,600,900,7200)][int]$Deadline=7200,
     [string]$Cases='',
-    [ValidateSet(20,40,60)][int]$MaxTurns=40,
+    [ValidateSet(20,40,60,64)][int]$MaxTurns=64,
     [string]$ContinueFrom=''
 )
 $ErrorActionPreference='Stop'

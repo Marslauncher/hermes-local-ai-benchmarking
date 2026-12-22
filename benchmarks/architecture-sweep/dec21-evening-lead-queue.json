@@ -1,0 +1,2041 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-22T00:31:37.705716+00:00",
+  "source_inventory": {
+    "Current": 221,
+    "Updated": 36,
+    "Baseline": 31,
+    "Partial": 1,
+    "Check failed": 3
+  },
+  "source_count": 292,
+  "source_tracker": "docs/assets/source-watch.json",
+  "scope": "Standalone Mac A/B and Windows 3090 A/B only. Preserve all Windows checkpoints; Mac A/B limited to Qwen4 and Muse Glimmer selected routes. Mac C excluded. No RDMA or paired inference.",
+  "purpose": "Find accurate, usable local Hermes delegates. Rank candidates by independent workload acceptance and accuracy, then matched end-to-end latency and sustained decode. Claims are external pending measurements.",
+  "protocol": {
+    "panel": "benchmarks/intelligence/panel-manifest.json",
+    "suite": "benchmarks/capability-showdown/OVERVIEW.md",
+    "reasoning": [
+      "off",
+      "low",
+      "medium",
+      "high"
+    ],
+    "context_tiers_tokens": [
+      4096,
+      16384,
+      65536,
+      131072,
+      262144,
+      524288,
+      1048576
+    ],
+    "early_admission": "Exact runtime/checkpoint/draft pins and hashes, verified rendered effort, typed tools, coding/delegation, independent rubric and memory admission. Never launch a second active route on a host.",
+    "matched_controls": "Same host, hardware budget, exact input, workload, cache, sampling and output cap. Distinct format or placement gets own control. Three repeats for performance claim.",
+    "promotion": "Both members measured; native acceptance and at least 90% baseline accuracy each, preferably 95%. Select at most two runtimes per architecture. Use >10% measured, reproduced matched improvements for alerts."
+  },
+  "candidates": [
+    {
+      "id": "mac-glimmer-splash191",
+      "platform": "Apple Silicon",
+      "priority": 1,
+      "route": "Splash 1.9.1 · official Glimmer INT4 + DFlash2",
+      "runtime": {
+        "repository": "incoai/splash",
+        "url": "https://github.com/incoai/splash",
+        "version": "1.9.1",
+        "revision": "4250b8664936b2cfb21d556bea517c9dfe1961a8",
+        "build_type": "release",
+        "published_utc": "2026-12-21T09:17:53Z",
+        "release_url": "https://github.com/incoai/splash/releases/tag/1.9.1",
+        "assets": [
+          {
+            "name": "splash-1.9.1-arm64-macos26.tar.gz",
+            "bytes": 126209372,
+            "sha256": "67166819ab453bf2ffa222d77ff50bfbe1e08e7b7c54a100a3606fe1c158df94",
+            "url": "https://github.com/incoai/splash/releases/download/1.9.1/splash-1.9.1-arm64-macos26.tar.gz"
+          }
+        ]
+      },
+      "checkpoints": [
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+          "description": "Official INT4/Q4_K dense Glimmer 1.5 target",
+          "files": [
+            {
+              "name": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+              "bytes": 15686273440,
+              "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91"
+            }
+          ],
+          "bytes": 15686273440
+        },
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+          "description": "Official DFlash2 GGUF drafter",
+          "files": [
+            {
+              "name": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+              "bytes": 1883980192,
+              "sha256": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2"
+            }
+          ],
+          "bytes": 1883980192
+        }
+      ],
+      "external_evidence": "Developer measured 121 tok/s after a 300-token input and 105 tok/s at 128K on a 48 GB M5 Pro (Neural Engine enabled); previous build 105/92. Hardware match makes this the most direct lead.",
+      "evidence_urls": [
+        "https://github.com/incoai/splash/releases/tag/1.9.1"
+      ],
+      "first_qualification": "Use the retained official target and GGUF draft; compare 1.9.0 and 1.9.1 with the same actual cache setting and 64K/128K input, three repeats; verify 4-bit global KV and 256K/512K/1M recall separately.",
+      "admission_gate": "Explicit draft loader proof, isolated local serving, memory admission and actual Neural Engine status; no implicit model downloads.",
+      "status": "ready_for_guarded_admission",
+      "hosts": [
+        "Mac A",
+        "Mac B"
+      ]
+    },
+    {
+      "id": "mac-qwen-splash191",
+      "platform": "Apple Silicon",
+      "priority": 2,
+      "route": "Splash 1.9.1 · retained Qwen4 UD-Q4_K_XL",
+      "runtime": {
+        "repository": "incoai/splash",
+        "url": "https://github.com/incoai/splash",
+        "version": "1.9.1",
+        "revision": "4250b8664936b2cfb21d556bea517c9dfe1961a8",
+        "build_type": "release",
+        "published_utc": "2026-12-21T09:17:53Z",
+        "release_url": "https://github.com/incoai/splash/releases/tag/1.9.1",
+        "assets": [
+          {
+            "name": "splash-1.9.1-arm64-macos26.tar.gz",
+            "bytes": 126209372,
+            "sha256": "67166819ab453bf2ffa222d77ff50bfbe1e08e7b7c54a100a3606fe1c158df94",
+            "url": "https://github.com/incoai/splash/releases/download/1.9.1/splash-1.9.1-arm64-macos26.tar.gz"
+          }
+        ]
+      },
+      "checkpoints": [
+        {
+          "model_repo": "unsloth/Qwen4-35B-A3B-GGUF",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
+          "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+          "description": "Qwen4 35B-A3B sparse MoE; retained exact UD-Q4_K_XL target",
+          "files": [
+            {
+              "name": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+              "bytes": 24719106144,
+              "sha256": "df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6"
+            },
+            {
+              "name": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+              "bytes": 11520258240,
+              "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+            }
+          ],
+          "bytes": 36239364384
+        },
+        {
+          "model_repo": "incoai/Qwen4-35B-A3B-DFlash2",
+          "url": "https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2",
+          "revision": "c5a9152602aa9af9165e518f1df3aa09688217fe",
+          "description": "Retained Splash-compatible DFlash2 draft",
+          "files": [
+            {
+              "name": "model.safetensors",
+              "bytes": 790326328,
+              "sha256": "9b707b7f542bedc150929ccaa303f1d9a86214d9ea8dabdb24f09189373881a1"
+            }
+          ],
+          "bytes": 790326328
+        }
+      ],
+      "external_evidence": "Current local 54-case Low score is 46/54 and 44/54 with median 134.98 and 116.50 tok/s; compare same-cache 1.9.0. A separate Dec 18 author report reached 345 tok/s on a 64 GB M5 Max, peak only.",
+      "evidence_urls": [
+        "https://github.com/incoai/splash/releases/tag/1.9.1",
+        "https://www.petefinnigan.com/weblog/archives/00001651.htm"
+      ],
+      "first_qualification": "Same immutable stock weights and draft, fixed memory budget, cache disabled, prefill and steady decode at 4K/16K/64K, then 512K retained context.",
+      "admission_gate": "Model files already retained on both Macs; first matched same-cache reproduction only.",
+      "status": "ready_for_guarded_admission",
+      "hosts": [
+        "Mac A",
+        "Mac B"
+      ]
+    },
+    {
+      "id": "mac-qwen-strata237",
+      "platform": "Apple Silicon",
+      "priority": 3,
+      "route": "Strata 0.2.37 / engine 0.1.89 · Qwen4",
+      "runtime": {
+        "repository": "Niko1221/Strata",
+        "url": "https://github.com/Niko1221/Strata",
+        "version": "v0.2.37",
+        "revision": "7c98495a367b22cd968bb46f0a474058dbaf377b",
+        "build_type": "release",
+        "published_utc": "2026-12-21T18:16:16Z",
+        "release_url": "https://github.com/Niko1221/Strata/releases/tag/v0.2.37",
+        "assets": [
+          {
+            "name": "strata-q4-lite-0.1.89-macos-arm64-metal.tar.gz",
+            "bytes": 3648216,
+            "sha256": "51f48165dcb19be5db39127cf15486bead710b99afb013a9513683189ef89c42",
+            "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.37/strata-q4-lite-0.1.89-macos-arm64-metal.tar.gz"
+          }
+        ]
+      },
+      "checkpoints": [
+        {
+          "model_repo": "unsloth/Qwen4-35B-A3B-GGUF",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
+          "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+          "description": "Qwen4 35B-A3B sparse MoE; retained exact UD-Q4_K_XL target",
+          "files": [
+            {
+              "name": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+              "bytes": 24719106144,
+              "sha256": "df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6"
+            },
+            {
+              "name": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+              "bytes": 11520258240,
+              "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+            }
+          ],
+          "bytes": 36239364384
+        },
+        {
+          "model_repo": "incoai/Qwen4-35B-A3B-DFlash2",
+          "url": "https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2",
+          "revision": "c5a9152602aa9af9165e518f1df3aa09688217fe",
+          "description": "Retained Splash-compatible DFlash2 draft",
+          "files": [
+            {
+              "name": "model.safetensors",
+              "bytes": 790326328,
+              "sha256": "9b707b7f542bedc150929ccaa303f1d9a86214d9ea8dabdb24f09189373881a1"
+            }
+          ],
+          "bytes": 790326328
+        }
+      ],
+      "external_evidence": "Release reports structured/edited-code improvement of 46%/34% on M5 Max with GSQ-RCO Q4_K_S and BF16 PLE. Same-hardware M5 Pro result is missing.",
+      "evidence_urls": [
+        "https://github.com/Niko1221/Strata/releases/tag/v0.2.37"
+      ],
+      "first_qualification": "Test retained GGUF first if supported; compare DFlash off/on and 16K/64K prefill, normal task quality; only then consider isolated same-family native format.",
+      "admission_gate": "Loader and draft format checks; no acquisition of a second Qwen checkpoint until it is needed for a bounded trial.",
+      "status": "loader_check_required",
+      "hosts": [
+        "Mac A",
+        "Mac B"
+      ]
+    },
+    {
+      "id": "mac-glimmer-strata-metal",
+      "platform": "Apple Silicon",
+      "priority": 4,
+      "route": "Strata Metal 0.3.11-metal.1 · Glimmer",
+      "runtime": {
+        "repository": "RiccardoTOTI/strata-metal",
+        "url": "https://github.com/RiccardoTOTI/strata-metal",
+        "version": "v0.3.11-metal.1",
+        "revision": "8d6dfabea277484e32d96117ffd8b59da07ba676",
+        "build_type": "release",
+        "published_utc": "2026-12-21T14:25:39Z",
+        "release_url": "https://github.com/RiccardoTOTI/strata-metal/releases/tag/v0.3.11-metal.1",
+        "assets": [
+          {
+            "name": "strata-metal-v0.3.11-metal.1-macos-arm64-metal4.tar.gz",
+            "bytes": 3267810,
+            "sha256": "7c1e199331c8041dd29984fb487e8d0250b9e847612fd8cf2b152486dd3db040",
+            "url": "https://github.com/RiccardoTOTI/strata-metal/releases/download/v0.3.11-metal.1/strata-metal-v0.3.11-metal.1-macos-arm64-metal4.tar.gz"
+          }
+        ]
+      },
+      "checkpoints": [
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+          "description": "Official INT4/Q4_K dense Glimmer 1.5 target",
+          "files": [
+            {
+              "name": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+              "bytes": 15686273440,
+              "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91"
+            }
+          ],
+          "bytes": 15686273440
+        },
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+          "description": "Official DFlash2 GGUF drafter",
+          "files": [
+            {
+              "name": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+              "bytes": 1883980192,
+              "sha256": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2"
+            }
+          ],
+          "bytes": 1883980192
+        }
+      ],
+      "external_evidence": "Prebuilt standalone strata-muse engine with explicit Metal 4 and DFlash2 support.",
+      "evidence_urls": [
+        "https://github.com/RiccardoTOTI/strata-metal/releases/tag/v0.3.11-metal.1"
+      ],
+      "first_qualification": "Native standalone Glimmer 64K direct/agent workload on both Macs, then 128K/256K if accepted.",
+      "admission_gate": "Verify exact GGUF target and draft loader plus OpenAI tool round-trip; release asset checksum available.",
+      "status": "loader_check_required",
+      "hosts": [
+        "Mac A",
+        "Mac B"
+      ]
+    },
+    {
+      "id": "mac-glimmer-omlx088",
+      "platform": "Apple Silicon",
+      "priority": 5,
+      "route": "oMLX 0.8.8 · Glimmer MLX INT8 activation prefill",
+      "runtime": {
+        "repository": "jundot/omlx",
+        "url": "https://github.com/jundot/omlx",
+        "version": "v0.8.8",
+        "revision": "9e7ef0703f902d0bbcdd5e61f707aef590cc9359",
+        "build_type": "release",
+        "published_utc": "2026-12-21T15:28:01Z",
+        "release_url": "https://github.com/jundot/omlx/releases/tag/v0.8.8",
+        "assets": [
+          {
+            "name": "omlx-0.8.8-cp312-cp312-macosx_15_0_universal2.whl",
+            "bytes": 42123605,
+            "sha256": "93dad182762a12e8a756d4c28f3a04929bbc722c925b129d799f432b7f1b2d48",
+            "url": "https://github.com/jundot/omlx/releases/download/v0.8.8/omlx-0.8.8-cp312-cp312-macosx_15_0_universal2.whl"
+          }
+        ]
+      },
+      "checkpoints": [
+        {
+          "model_repo": "nativ-community/Muse-Glimmer-1.5-30B-4bit",
+          "url": "https://huggingface.co/nativ-community/Muse-Glimmer-1.5-30B-4bit",
+          "revision": "50d9c14a4559d7b034fa27a1a5eaf306c9e8adb8",
+          "description": "Community MLX 4-bit conversion; verify provenance, tokenizer and exact compatible drafter before acquisition",
+          "files": [
+            {
+              "name": "model-00001-of-00004.safetensors",
+              "bytes": 5310085129,
+              "sha256": "fc7400cc6fae6e04310444fce40e3b8d6b2e72553f695a82ea7976288aa530a7"
+            },
+            {
+              "name": "model-00002-of-00004.safetensors",
+              "bytes": 5366299665,
+              "sha256": "856bc35547515c8c5938febba62465940689a7f33ee2a318b90a1ff263774f43"
+            },
+            {
+              "name": "model-00003-of-00004.safetensors",
+              "bytes": 5343216475,
+              "sha256": "604c054e04dbcec2181de42a345daa21d77394d8e76cfcc71c47222921cab858"
+            },
+            {
+              "name": "model-00004-of-00004.safetensors",
+              "bytes": 3494685918,
+              "sha256": "68d2233d9999b4f20242c213b9e359a6d4ccaf2e1e312f38ece1d9ad6390b23d"
+            }
+          ],
+          "bytes": 19514287187
+        }
+      ],
+      "external_evidence": "PR #6672 reports 34–54% faster prefill on an M5 Max; release separately reports 45% faster code decode on M5 Ultra, only 7% chat.",
+      "evidence_urls": [
+        "https://github.com/jundot/omlx/releases/tag/v0.8.8",
+        "https://github.com/jundot/omlx/pull/6672"
+      ],
+      "first_qualification": "Check compatible MLX conversion then A8 off/on with unchanged weights and deterministic output; use no-draft control first; test supported DFlash2 separately.",
+      "admission_gate": "18.17 GiB third-party MLX target is only a candidate; verify model provenance/template and matching MLX DFlash2 assistant before downloading; remove rejected trial weights.",
+      "status": "conditional_checkpoint",
+      "hosts": [
+        "Mac A",
+        "Mac B"
+      ]
+    },
+    {
+      "id": "mac-glimmer-gmlx",
+      "platform": "Apple Silicon",
+      "priority": 6,
+      "route": "gmlx 0.5.14 · direct official Glimmer GGUF",
+      "runtime": {
+        "repository": "asher/gmlx",
+        "url": "https://github.com/asher/gmlx",
+        "version": "v0.5.14",
+        "revision": "59df94d889783e2f13f4b3ccda896d8ed726000c",
+        "build_type": "release",
+        "published_utc": "2026-12-20T08:19:43Z"
+      },
+      "checkpoints": [
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+          "description": "Official INT4/Q4_K dense Glimmer 1.5 target",
+          "files": [
+            {
+              "name": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+              "bytes": 15686273440,
+              "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91"
+            }
+          ],
+          "bytes": 15686273440
+        },
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+          "description": "Official DFlash2 GGUF drafter",
+          "files": [
+            {
+              "name": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+              "bytes": 1883980192,
+              "sha256": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2"
+            }
+          ],
+          "bytes": 1883980192
+        }
+      ],
+      "external_evidence": "Release added Glimmer 1.5 text/vision/video, NVFP4 and DFlash2 support. Sampled speculative verify and decode improvements are reported without matched M5 Pro data.",
+      "evidence_urls": [
+        "https://github.com/asher/gmlx/releases/tag/v0.5.14"
+      ],
+      "first_qualification": "Verify official GGUF and DFlash support, compare 64K and actual 128K workload with Splash; preserve strict verification.",
+      "admission_gate": "Review source/package lock and use isolated environment; check typed tools.",
+      "status": "loader_check_required",
+      "hosts": [
+        "Mac A",
+        "Mac B"
+      ]
+    },
+    {
+      "id": "mac-glimmer-llama13586",
+      "platform": "Apple Silicon",
+      "priority": 7,
+      "route": "llama.cpp b13586 · official Glimmer",
+      "runtime": {
+        "repository": "ggml-org/llama.cpp",
+        "url": "https://github.com/ggml-org/llama.cpp",
+        "version": "b13586",
+        "revision": "12e4ac331a5de4b905a9f07a0af6de7aa7d61666",
+        "build_type": "release",
+        "published_utc": "2026-12-22T00:05:45Z",
+        "release_url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13586",
+        "assets": [
+          {
+            "name": "llama-b13586-bin-macos-arm64.tar.gz",
+            "bytes": 17888312,
+            "sha256": "096500dad3e7f3f897131a6c5cae89fe1c0017d55b01f0b46a16ba36daeca62c",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13586/llama-b13586-bin-macos-arm64.tar.gz"
+          }
+        ]
+      },
+      "checkpoints": [
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+          "description": "Official INT4/Q4_K dense Glimmer 1.5 target",
+          "files": [
+            {
+              "name": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+              "bytes": 15686273440,
+              "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91"
+            }
+          ],
+          "bytes": 15686273440
+        },
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+          "description": "Official DFlash2 GGUF drafter",
+          "files": [
+            {
+              "name": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+              "bytes": 1883980192,
+              "sha256": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2"
+            }
+          ],
+          "bytes": 1883980192
+        }
+      ],
+      "external_evidence": "Current prerelease refactors reasoning effort capability parsing, with explicit Muse dialect tests; earlier Apple cache fix addresses spec-page accounting. Independent 4-bit/SWA cache PR #35154 remains open.",
+      "evidence_urls": [
+        "https://github.com/ggml-org/llama.cpp/releases/tag/b13586",
+        "https://github.com/ggml-org/llama.cpp/pull/35332",
+        "https://github.com/ggml-org/llama.cpp/pull/35154"
+      ],
+      "first_qualification": "Same target/DFlash, requested and rendered Off/Low/Medium/High support, memory and recall. Test merged build first; unmerged hybrid cache isolated later if reviewed.",
+      "admission_gate": "Publish prerelease status, no assumption of supported Medium; retain exact known previous baseline.",
+      "status": "ready_for_guarded_admission",
+      "hosts": [
+        "Mac A",
+        "Mac B"
+      ]
+    },
+    {
+      "id": "mac-qwen-omlx088",
+      "platform": "Apple Silicon",
+      "priority": 8,
+      "route": "oMLX 0.8.8 · Qwen4 oQ4e-MTP",
+      "runtime": {
+        "repository": "jundot/omlx",
+        "url": "https://github.com/jundot/omlx",
+        "version": "v0.8.8",
+        "revision": "9e7ef0703f902d0bbcdd5e61f707aef590cc9359",
+        "build_type": "release",
+        "published_utc": "2026-12-21T15:28:01Z",
+        "release_url": "https://github.com/jundot/omlx/releases/tag/v0.8.8",
+        "assets": [
+          {
+            "name": "omlx-0.8.8-cp312-cp312-macosx_15_0_universal2.whl",
+            "bytes": 42123605,
+            "sha256": "93dad182762a12e8a756d4c28f3a04929bbc722c925b129d799f432b7f1b2d48",
+            "url": "https://github.com/jundot/omlx/releases/download/v0.8.8/omlx-0.8.8-cp312-cp312-macosx_15_0_universal2.whl"
+          }
+        ]
+      },
+      "checkpoints": [
+        {
+          "model_repo": "mlx-community/Qwen4-35B-A3B-oQ4e-mtp",
+          "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp",
+          "revision": "b2ba2a33a33b9885ec2795ad418bcf54735499d1",
+          "description": "Previously catalogued Qwen4 oQ4e MTP MLX format; fresh bounded same-family trial only",
+          "files": [
+            {
+              "name": "model-00001-of-00007.safetensors",
+              "bytes": 5000135784,
+              "sha256": "d749c002f404a445dbd02fcdd0de66b3511291c625665106d76769b2c1ed881a"
+            },
+            {
+              "name": "model-00002-of-00007.safetensors",
+              "bytes": 5000135846,
+              "sha256": "9c2b2d23c48f885b2bb222a4fffdb5ccd239e52582b7fd2ec815a3d6c2d545ec"
+            },
+            {
+              "name": "model-00003-of-00007.safetensors",
+              "bytes": 5014005763,
+              "sha256": "0fda9faa3bcf485eb7c676294b5b88cf83dd4e8a2385f293c377e870e6d0d001"
+            },
+            {
+              "name": "model-00004-of-00007.safetensors",
+              "bytes": 5101663561,
+              "sha256": "6463c22d60f71386efdaefb2d4619db59d13aba891c55fa20a0ea5863f9c86e2"
+            },
+            {
+              "name": "model-00005-of-00007.safetensors",
+              "bytes": 5133842457,
+              "sha256": "398b835c63e2382fc350f63aa31cfd74da78064909a8f0e9187ea293cffae585"
+            },
+            {
+              "name": "model-00006-of-00007.safetensors",
+              "bytes": 5133842480,
+              "sha256": "cb1198bca2c9e9448fcef45f9d5b4efd3fc17fad81783276f65d007679830ed2"
+            },
+            {
+              "name": "model-00007-of-00007.safetensors",
+              "bytes": 4831851600,
+              "sha256": "29afb6d6f9b8b9bef04a12fd10824026c6adbbc14014b224c8fe2f6365de112d"
+            }
+          ],
+          "bytes": 35215477491
+        }
+      ],
+      "external_evidence": "Latest release reports reduced concurrent Qwen4 KV memory and faster affine8 long-context decoding. Prior public X-linked #6203 vectorizes batched speculative verification.",
+      "evidence_urls": [
+        "https://github.com/jundot/omlx/releases/tag/v0.8.8",
+        "https://github.com/jundot/omlx/pull/6203",
+        "https://x.com/bebuu_ai/status/2132377554426138797"
+      ],
+      "first_qualification": "Use exact reviewed MLX package, c=1 then c=2/4 separately, affine8 with MTP and compatible DFlash2, full quality panel.",
+      "admission_gate": "Only bounded same-family acquisition after memory and format verification. Batched rates never used as single-stream values.",
+      "status": "conditional_checkpoint",
+      "hosts": [
+        "Mac A",
+        "Mac B"
+      ]
+    },
+    {
+      "id": "mac-glimmer-mlxvlm086",
+      "platform": "Apple Silicon",
+      "priority": 9,
+      "route": "MLX-VLM 0.8.6 · Glimmer MLX",
+      "runtime": {
+        "repository": "Neywa-Labs/mlx-vlm",
+        "url": "https://github.com/Neywa-Labs/mlx-vlm",
+        "version": "v0.8.6",
+        "revision": "aaa362c09f285bf832a013a4991c9e93d0587f09",
+        "build_type": "release",
+        "published_utc": "2026-12-21T17:10:01Z"
+      },
+      "checkpoints": [
+        {
+          "model_repo": "nativ-community/Muse-Glimmer-1.5-30B-4bit",
+          "url": "https://huggingface.co/nativ-community/Muse-Glimmer-1.5-30B-4bit",
+          "revision": "50d9c14a4559d7b034fa27a1a5eaf306c9e8adb8",
+          "description": "Community MLX 4-bit conversion; verify provenance, tokenizer and exact compatible drafter before acquisition",
+          "files": [
+            {
+              "name": "model-00001-of-00004.safetensors",
+              "bytes": 5310085129,
+              "sha256": "fc7400cc6fae6e04310444fce40e3b8d6b2e72553f695a82ea7976288aa530a7"
+            },
+            {
+              "name": "model-00002-of-00004.safetensors",
+              "bytes": 5366299665,
+              "sha256": "856bc35547515c8c5938febba62465940689a7f33ee2a318b90a1ff263774f43"
+            },
+            {
+              "name": "model-00003-of-00004.safetensors",
+              "bytes": 5343216475,
+              "sha256": "604c054e04dbcec2181de42a345daa21d77394d8e76cfcc71c47222921cab858"
+            },
+            {
+              "name": "model-00004-of-00004.safetensors",
+              "bytes": 3494685918,
+              "sha256": "68d2233d9999b4f20242c213b9e359a6d4ccaf2e1e312f38ece1d9ad6390b23d"
+            }
+          ],
+          "bytes": 19514287187
+        }
+      ],
+      "external_evidence": "Merged PR #3022 implements Glimmer 1.5 images, video and DFlash2 assistant; #3026 fixes duplicate start token.",
+      "evidence_urls": [
+        "https://github.com/Neywa-Labs/mlx-vlm/releases/tag/v0.8.6",
+        "https://github.com/Neywa-Labs/mlx-vlm/pull/3022"
+      ],
+      "first_qualification": "Test native text tools/coding first then synthetic screenshot input and true multi-turn prompt rendering from retained family.",
+      "admission_gate": "Use identical MLX target as oMLX only after validating assistant and native template.",
+      "status": "conditional_checkpoint",
+      "hosts": [
+        "Mac A",
+        "Mac B"
+      ]
+    },
+    {
+      "id": "mac-glimmer-tq361",
+      "platform": "Apple Silicon",
+      "priority": 10,
+      "route": "tqLLM 3.6.1 · Glimmer TQ_L",
+      "runtime": {
+        "repository": "turbo-tan/tqllm",
+        "url": "https://github.com/turbo-tan/tqllm",
+        "version": "v3.6.1",
+        "revision": "550e9a14b89d1a854b63c304678fe4c427663683",
+        "build_type": "release",
+        "published_utc": "2026-12-21T20:38:09Z"
+      },
+      "checkpoints": [
+        {
+          "model_repo": "YTan2000/Muse-Glimmer-1.5-30B-TQ",
+          "url": "https://huggingface.co/YTan2000/Muse-Glimmer-1.5-30B-TQ",
+          "revision": "75d3cb97f547d0ef5c77f651de86edc5b1770e2f",
+          "description": "TQ_L rotated quant",
+          "files": [
+            {
+              "name": "Muse-Glimmer-1.5-30B-TQ_L.gguf",
+              "bytes": 15116100096,
+              "sha256": "4172dcf6d2e222597858faf91b02e810b207fbdb4f2e7fed702483075a2eaa3e"
+            }
+          ],
+          "bytes": 15116100096
+        },
+        {
+          "model_repo": "YTan2000/Muse-Glimmer-1.5-30B-TQ",
+          "url": "https://huggingface.co/YTan2000/Muse-Glimmer-1.5-30B-TQ",
+          "revision": "75d3cb97f547d0ef5c77f651de86edc5b1770e2f",
+          "description": "Matched TQ DFlash2 Q8_0 draft",
+          "files": [
+            {
+              "name": "Muse-Glimmer-1.5-30B-assistant-Q8_0.gguf",
+              "bytes": 2946445760,
+              "sha256": "d3d9f5415876a8ee89232022657555681907e2997a993e79f066d46686d812cf"
+            }
+          ],
+          "bytes": 2946445760
+        }
+      ],
+      "external_evidence": "New release corrects older Glimmer draft layer selection; prior release documents matching RTX 3090 results and Metal support.",
+      "evidence_urls": [
+        "https://github.com/turbo-tan/tqllm/releases/tag/v3.6.1",
+        "https://huggingface.co/YTan2000/Muse-Glimmer-1.5-30B-TQ"
+      ],
+      "first_qualification": "Compare same TQ_L on the two Macs only after runtime-only opportunities, verify quality against official INT4 and report effective reasoning.",
+      "admission_gate": "Build/format and matching draft verification; experimental target removed unless selected.",
+      "status": "conditional_checkpoint",
+      "hosts": [
+        "Mac A",
+        "Mac B"
+      ]
+    },
+    {
+      "id": "win-glimmer-turbo",
+      "platform": "RTX 3090",
+      "priority": 1,
+      "route": "glimmer-turbo · official Glimmer INT4 + DFlash2",
+      "runtime": {
+        "repository": "NevermindNilas/glimmer-turbo",
+        "url": "https://github.com/NevermindNilas/glimmer-turbo",
+        "version": null,
+        "revision": "b8068dfdd5e5b5d9472c22cc6a7c80244ca9a02d",
+        "build_type": "source-review-required",
+        "published_utc": null
+      },
+      "checkpoints": [
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+          "description": "Official INT4/Q4_K dense Glimmer 1.5 target",
+          "files": [
+            {
+              "name": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+              "bytes": 15686273440,
+              "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91"
+            }
+          ],
+          "bytes": 15686273440
+        },
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+          "description": "Official DFlash2 GGUF drafter",
+          "files": [
+            {
+              "name": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+              "bytes": 1883980192,
+              "sha256": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2"
+            }
+          ],
+          "bytes": 1883980192
+        }
+      ],
+      "external_evidence": "Dec 19 single RTX 3090 public fixture: 192 vs 113 tok/s pooled, 214 vs 128 median answer; public code edit 253, prose 133 tok/s. Linux tuned card, not stock Windows. Source also reports lower VRAM.",
+      "evidence_urls": [
+        "https://github.com/NevermindNilas/glimmer-turbo"
+      ],
+      "first_qualification": "Reproduce pinned upstream and patch on each PC, same official target/drafter, 64K and 256K context, plain and DFlash; run native tools and accuracy.",
+      "admission_gate": "Review patch; prove native Windows compilation or a clean WSL2 GPU path; no driver/power changes.",
+      "status": "source_review_required",
+      "hosts": [
+        "Windows 3090 A",
+        "Windows 3090 B"
+      ]
+    },
+    {
+      "id": "win-glimmer-vllm",
+      "platform": "RTX 3090",
+      "priority": 2,
+      "route": "vLLM Ampere W4A16 · official Glimmer QAD conversion",
+      "runtime": {
+        "repository": "Cesar7220/Muse-Glimmer-1.5-30B-RTX3090",
+        "url": "https://github.com/Cesar7220/Muse-Glimmer-1.5-30B-RTX3090",
+        "version": null,
+        "revision": "011fabf867b1f5254286716e60ad3ad565d832e5",
+        "build_type": "source-review-required",
+        "published_utc": null
+      },
+      "checkpoints": [
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4",
+          "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+          "description": "Official QAD INT4 source for isolated vLLM W4A16 conversion",
+          "files": [
+            {
+              "name": "model-00001-of-00004.safetensors",
+              "bytes": 5365367904,
+              "sha256": "86f1da0b23f94cb766313474d805bf10638b0e6fe5506bc3a3562404023b84c5"
+            },
+            {
+              "name": "model-00002-of-00004.safetensors",
+              "bytes": 5325425088,
+              "sha256": "2c2ada974242d0d6b67197770fcbe385422a58d6cd1aaa1277f98f2827b3d926"
+            },
+            {
+              "name": "model-00003-of-00004.safetensors",
+              "bytes": 3674087016,
+              "sha256": "f2e095e0014e501e72918e99f9c3dbd87198326778285f4b4df0ee9c051a0b03"
+            },
+            {
+              "name": "model-00004-of-00004.safetensors",
+              "bytes": 1655356584,
+              "sha256": "6508c18bc571cbda27c20d9108741641b9ac0cf4bc180efc1cf032512650acd5"
+            }
+          ],
+          "bytes": 16020236592
+        },
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-INT4-assistant",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4-assistant",
+          "revision": "1966a87abdb368b106ae19d1382667ecf6d0b928",
+          "description": "Official assistant INT4 source for vLLM",
+          "files": [
+            {
+              "name": "model.safetensors",
+              "bytes": 1750416504,
+              "sha256": "65247c973f2469b9766c89d3792a57f58977aef0231b0509dab86810ba5d962e"
+            }
+          ],
+          "bytes": 1750416504
+        }
+      ],
+      "external_evidence": "Independent single 3090 recipe reports median 395 tok/s short coding (9 runs), 340.4 on LRU coding and 131.5 at 129K. Lulakien separately reports 191/203 code tok/s and 103/100 prose with single GPU greedy/sampled.",
+      "evidence_urls": [
+        "https://github.com/Cesar7220/Muse-Glimmer-1.5-30B-RTX3090",
+        "https://github.com/lulakien/muse-glimmer-1.5-30b-rtx3090"
+      ],
+      "first_qualification": "Validate exact lossless conversion and pinned vLLM overlays, 1 GPU per system; replicate 128K and matched native suite, version both recipe commits.",
+      "admission_gate": "WSL2/Linux CUDA runtime isolation and exact dependencies; no multi-GPU, no GPU-unlock or firmware changes.",
+      "status": "source_review_required",
+      "hosts": [
+        "Windows 3090 A",
+        "Windows 3090 B"
+      ]
+    },
+    {
+      "id": "win-cascade3-llama",
+      "platform": "RTX 3090",
+      "priority": 3,
+      "route": "Nemotron Cascade-3 30B-A3B · llama.cpp b13586",
+      "runtime": {
+        "repository": "ggml-org/llama.cpp",
+        "url": "https://github.com/ggml-org/llama.cpp",
+        "version": "b13586",
+        "revision": "12e4ac331a5de4b905a9f07a0af6de7aa7d61666",
+        "build_type": "release",
+        "published_utc": "2026-12-22T00:05:45Z",
+        "release_url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13586",
+        "assets": [
+          {
+            "name": "llama-b13586-bin-win-cuda-12.4-x64.zip",
+            "bytes": 407686531,
+            "sha256": "ccf744b779a113ea88f2bc5fe2ddfd3bdf2bfdaf2693581e05163945515503c1",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13586/llama-b13586-bin-win-cuda-12.4-x64.zip"
+          },
+          {
+            "name": "cudart-llama-bin-win-cuda-12.4-x64.zip",
+            "bytes": 391443627,
+            "sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+            "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13586/cudart-llama-bin-win-cuda-12.4-x64.zip"
+          }
+        ]
+      },
+      "checkpoints": [
+        {
+          "model_repo": "Jpluethe/Nemotron-Labs-Cascade-3-30B-A3B-GGUF",
+          "url": "https://huggingface.co/Jpluethe/Nemotron-Labs-Cascade-3-30B-A3B-GGUF",
+          "revision": "9f05e941b64ea074ffef4bc4db71739ec5228a4d",
+          "description": "Cascade-3 mixed Q4 expert quant, 17.60 GiB",
+          "files": [
+            {
+              "name": "cascade-3-Q4_0-experts-Q8_0.gguf",
+              "bytes": 18898091424,
+              "sha256": "7c339b1f80e0087f77f35e75eaf4479d0970d4ee775e9390a2b93e7483548b48"
+            }
+          ],
+          "bytes": 18898091424
+        },
+        {
+          "model_repo": "Jpluethe/Nemotron-Labs-Cascade-3-30B-A3B-GGUF",
+          "url": "https://huggingface.co/Jpluethe/Nemotron-Labs-Cascade-3-30B-A3B-GGUF",
+          "revision": "9f05e941b64ea074ffef4bc4db71739ec5228a4d",
+          "description": "Cascade-3 high-residency control; 22.83 GiB weights, may require host offload",
+          "files": [
+            {
+              "name": "cascade-3-Q4_K_M.gguf",
+              "bytes": 24515129760,
+              "sha256": "bfd84c35ff27b8e539d92d7bc4af7541cf7aa506c1df13bf4ba03d75b930f7ec"
+            }
+          ],
+          "bytes": 24515129760
+        },
+        {
+          "model_repo": "PatriotOSS/Patriot-Nemotron-Cascade-3-30B-A3B-GGUF",
+          "url": "https://huggingface.co/PatriotOSS/Patriot-Nemotron-Cascade-3-30B-A3B-GGUF",
+          "revision": "9ef754b41df550f6d2c766ad7388b62e4aa642f4",
+          "description": "Alternate 17.60 GiB IQ4_NL; test quality independently",
+          "files": [
+            {
+              "name": "Patriot-Nemotron-Cascade-3-30B-A3B-IQ4_NL.gguf",
+              "bytes": 18898099456,
+              "sha256": "e83d1ba0665345735c4c39b1c863eca24d244080999f920a783cc7fb3c47926f"
+            }
+          ],
+          "bytes": 18898099456
+        }
+      ],
+      "external_evidence": "NVIDIA reports 75.7 SWE Verified, 85.3 Terminal-Bench 2.1, 55.6 NL2Repo; only six attention layers and 1M architecture context. Mixed 17.60 GiB quant may allow full residency; 22.83 GiB control leaves little headroom.",
+      "evidence_urls": [
+        "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+        "https://huggingface.co/Jpluethe/Nemotron-Labs-Cascade-3-30B-A3B-GGUF",
+        "https://huggingface.co/PatriotOSS/Patriot-Nemotron-Cascade-3-30B-A3B-GGUF"
+      ],
+      "first_qualification": "Start on mixed file and 64K basic native Hermes acceptance, compare 54 pilot and real-work tasks to Qwen4/Glimmer. Test Q4_K_M hybrid and alternate quant after first measured success.",
+      "admission_gate": "Verify Nemotron H MoE chat template, Mamba cache, and actual GPU placement; no Cascade downloads to Macs.",
+      "status": "candidate_model_admission",
+      "hosts": [
+        "Windows 3090 A",
+        "Windows 3090 B"
+      ]
+    },
+    {
+      "id": "win-qwen-strata237",
+      "platform": "RTX 3090",
+      "priority": 4,
+      "route": "Strata 0.2.37 / engine 0.1.89 · Qwen4",
+      "runtime": {
+        "repository": "Niko1221/Strata",
+        "url": "https://github.com/Niko1221/Strata",
+        "version": "v0.2.37",
+        "revision": "7c98495a367b22cd968bb46f0a474058dbaf377b",
+        "build_type": "release",
+        "published_utc": "2026-12-21T18:16:16Z",
+        "release_url": "https://github.com/Niko1221/Strata/releases/tag/v0.2.37",
+        "assets": [
+          {
+            "name": "strata-q4-lite-0.1.89-windows-x86_64-cuda-cuda12.tar.gz",
+            "bytes": 896489930,
+            "sha256": "e07c38a34eb8f332608ed5ef24ba06558d92ac091b3b9e9de17bf192807a246a",
+            "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.37/strata-q4-lite-0.1.89-windows-x86_64-cuda-cuda12.tar.gz"
+          }
+        ]
+      },
+      "checkpoints": [
+        {
+          "model_repo": "unsloth/Qwen4-35B-A3B-GGUF",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
+          "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+          "description": "Stock Unsloth UD-IQ4_XS; mixed residency on RTX 3090",
+          "files": [
+            {
+              "name": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+              "bytes": 20516282464,
+              "sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832"
+            },
+            {
+              "name": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+              "bytes": 11520258240,
+              "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+            }
+          ],
+          "bytes": 32036540704
+        },
+        {
+          "model_repo": "RadixArk/Qwen4-35B-A3B-Dflash2",
+          "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2",
+          "revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8",
+          "description": "Verified original DFlash2 control",
+          "files": [
+            {
+              "name": "model.safetensors",
+              "bytes": 790326352,
+              "sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d"
+            }
+          ],
+          "bytes": 790326352
+        }
+      ],
+      "external_evidence": "Release reports Ampere RTX A4000 16GB 4K prefill +46.8%, DFlash decode +21.7% on Compact-v3 (Linux); RTX 3060 prefill +30.5%. Exact 3090 Windows proof still pending.",
+      "evidence_urls": [
+        "https://github.com/Niko1221/Strata/releases/tag/v0.2.37"
+      ],
+      "first_qualification": "Use existing Qwen4 stock IQ4_XS control and matching draft if accepted; compare 16K/64K prompt cost and placement with Seppia then Compact-v3 separately.",
+      "admission_gate": "Verify Ampere build and actual PLE/draft/expert placement; CUDA12 release archive checksum verified by metadata.",
+      "status": "loader_check_required",
+      "hosts": [
+        "Windows 3090 A",
+        "Windows 3090 B"
+      ]
+    },
+    {
+      "id": "win-glimmer-seppia-next",
+      "platform": "RTX 3090",
+      "priority": 5,
+      "route": "Seppia latest source · Glimmer Tree-DFlash2",
+      "runtime": {
+        "repository": "sfumato-ai/seppia",
+        "url": "https://github.com/sfumato-ai/seppia",
+        "version": null,
+        "revision": "6fe78f89d2f45df1e74f08a31f51b43e338d5961",
+        "build_type": "source-review-required",
+        "published_utc": null
+      },
+      "checkpoints": [
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+          "description": "Official INT4/Q4_K dense Glimmer 1.5 target",
+          "files": [
+            {
+              "name": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+              "bytes": 15686273440,
+              "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91"
+            }
+          ],
+          "bytes": 15686273440
+        },
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+          "description": "Official DFlash2 GGUF drafter",
+          "files": [
+            {
+              "name": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+              "bytes": 1883980192,
+              "sha256": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2"
+            }
+          ],
+          "bytes": 1883980192
+        }
+      ],
+      "external_evidence": "Merged PR #511 adds native Glimmer architecture and sliding-window attention; preceding tree change allows 64-node DFlash2. Existing released v0.8.2 does not include this merged commit.",
+      "evidence_urls": [
+        "https://github.com/sfumato-ai/seppia/pull/511",
+        "https://github.com/sfumato-ai/seppia/releases/tag/v0.8.2"
+      ],
+      "first_qualification": "Isolated reviewed Windows build or verified release containing PR; same GGUF target, no draft and Tree-DFlash2, then native quality and context sweep.",
+      "admission_gate": "No presumption that v0.8.2 supports it; keep current Qwen4 Seppia baseline intact.",
+      "status": "source_review_required",
+      "hosts": [
+        "Windows 3090 A",
+        "Windows 3090 B"
+      ]
+    },
+    {
+      "id": "win-qwen-llamampere092",
+      "platform": "RTX 3090",
+      "priority": 6,
+      "route": "llamAmpere 0.9.2 · Qwen4 matched CUDA graphs",
+      "runtime": {
+        "repository": "JakeATX/llamAmpere",
+        "url": "https://github.com/JakeATX/llamAmpere",
+        "version": "v0.9.2",
+        "revision": "cf55b6db8d7fcbb550f5380e997877f1cf8ceb1e",
+        "build_type": "release",
+        "published_utc": "2026-12-21T14:16:27Z",
+        "release_url": "https://github.com/JakeATX/llamAmpere/releases/tag/v0.9.2",
+        "assets": [
+          {
+            "name": "llamampere-v0.9.2-windows-x86_64-cuda12-server.zip",
+            "bytes": 1291039884,
+            "sha256": "cb676f5e7d93d7d77c894d87f632db7981854232bbf702cb39b5da04f85ef8cb",
+            "url": "https://github.com/JakeATX/llamAmpere/releases/download/v0.9.2/llamampere-v0.9.2-windows-x86_64-cuda12-server.zip"
+          }
+        ]
+      },
+      "checkpoints": [
+        {
+          "model_repo": "Xylolabs/Qwen4-35B-A3B-GGUF",
+          "url": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF",
+          "revision": "55298193ff22cfdd3f769f7be14fe8fdb1f5446b",
+          "description": "Current full-VRAM mixed quant; verify actual placement and compare earlier exact weights",
+          "files": [
+            {
+              "name": "Qwen4-35B-A3B-24GB-VRAM-FULL.gguf",
+              "bytes": 22013585952,
+              "sha256": "d3d3542c2d2246c0429f08ac99b1cc936aee6b781912e793cacf17e19f9f4b5d"
+            }
+          ],
+          "bytes": 22013585952
+        }
+      ],
+      "external_evidence": "Release specifically targets sm_86 with cross-model lossless kernel defaults, host-offload prefetch and layer-major long prefill. Claimed improvement is up to 190% for particular offloaded prefill, not general decode.",
+      "evidence_urls": [
+        "https://github.com/JakeATX/llamAmpere/releases/tag/v0.9.2",
+        "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF"
+      ],
+      "first_qualification": "Test former pinned Xylolabs FULL control unchanged for runtime A/B, then latest 20.50 GiB file separately; full GPU and hybrid at 64K and larger.",
+      "admission_gate": "Verify full residency of PLE, weights and KV; compare prior working build + CUDA runtime defaults.",
+      "status": "ready_for_guarded_admission",
+      "hosts": [
+        "Windows 3090 A",
+        "Windows 3090 B"
+      ]
+    },
+    {
+      "id": "win-glimmer-ninfer",
+      "platform": "RTX 3090",
+      "priority": 7,
+      "route": "NInfer · Glimmer packed native target",
+      "runtime": {
+        "repository": "ashalliants/ninfer-3090",
+        "url": "https://github.com/ashalliants/ninfer-3090",
+        "version": null,
+        "revision": "5301ba81f67d37e0b29a045e20676a9b59031bf4",
+        "build_type": "source-review-required",
+        "published_utc": null
+      },
+      "checkpoints": [
+        {
+          "model_repo": "WarlaxZ/Muse-Glimmer-1.5-30B-NInfer-3090",
+          "url": "https://huggingface.co/WarlaxZ/Muse-Glimmer-1.5-30B-NInfer-3090",
+          "revision": "2ad5eb18337e89e8c040477a2befa406fdc64278",
+          "description": "NInfer native packed target and quantized draft artifact",
+          "files": [
+            {
+              "name": "glimmer15.ninfer",
+              "bytes": 19597438208,
+              "sha256": "1408fa3c9137d109b5d5c0a1d20fbef17f425ff62ba4b95355990bbacaece44a"
+            }
+          ],
+          "bytes": 19597438208
+        }
+      ],
+      "external_evidence": "Merged Dec 20 PR #804 reports 48 tok/s plain on 3090 and 0.0008 KLD vs FP32. New 18.25 GiB .ninfer artifact includes native converted drafter.",
+      "evidence_urls": [
+        "https://github.com/ashalliants/ninfer-3090/pull/804",
+        "https://huggingface.co/WarlaxZ/Muse-Glimmer-1.5-30B-NInfer-3090"
+      ],
+      "first_qualification": "Build reviewed exact source including Glimmer + draft, validate target and all parser controls, compare no-draft and DFlash2.",
+      "admission_gate": "Latest published v0.27.0 predates the Glimmer merge; wait for compatible prebuilt or isolated source build.",
+      "status": "source_review_required",
+      "hosts": [
+        "Windows 3090 A",
+        "Windows 3090 B"
+      ]
+    },
+    {
+      "id": "win-glimmer-flyx041",
+      "platform": "RTX 3090",
+      "priority": 8,
+      "route": "FLYX 0.4.1 · Glimmer / FP8 KV",
+      "runtime": {
+        "repository": "enwove/flyx",
+        "url": "https://github.com/enwove/flyx",
+        "version": "v0.4.1",
+        "revision": "5f2266d29316ce86ed19c608d5c25b17d78ec998",
+        "build_type": "release",
+        "published_utc": "2026-12-20T03:39:49Z",
+        "release_url": "https://github.com/enwove/flyx/releases/tag/v0.4.1",
+        "assets": [
+          {
+            "name": "flyx-0.4.1-windows-x86_64-cuda13.zip",
+            "bytes": 69107276,
+            "sha256": "78af461b4302ff85ddfad3c8a187cc0d697fcb763fa658d6d3614d781953f93d",
+            "url": "https://github.com/enwove/flyx/releases/download/v0.4.1/flyx-0.4.1-windows-x86_64-cuda13.zip"
+          }
+        ]
+      },
+      "checkpoints": [
+        {
+          "model_repo": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
+          "url": "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF",
+          "revision": "3fd47b689ebdc2e160b537717cae869a85e1811a",
+          "description": "Unsloth conversion of official QAT; separate exact checkpoint",
+          "files": [
+            {
+              "name": "Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
+              "bytes": 15686273120,
+              "sha256": "638bff03d01a73b9a6efb869f8044e629f42664e947d1fc41956cdc192d584fa"
+            }
+          ],
+          "bytes": 15686273120
+        },
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+          "description": "Official DFlash2 GGUF drafter",
+          "files": [
+            {
+              "name": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+              "bytes": 1883980192,
+              "sha256": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2"
+            }
+          ],
+          "bytes": 1883980192
+        }
+      ],
+      "external_evidence": "Native Windows CUDA13 release includes Glimmer DFlash2, pre-sm90 kernels and host-capable drafter buffers. Measured A100 (not GeForce 3090) official INT4 62.6→176.5 code tok/s.",
+      "evidence_urls": [
+        "https://github.com/enwove/flyx/releases/tag/v0.4.1"
+      ],
+      "first_qualification": "Check supported sm_86 native loader and official target first; isolate DFlash and FP8 KV with quality parity before compressed KV.",
+      "admission_gate": "Use portable ZIP, verify CUDA driver and actual graph/weight placement; no global installation.",
+      "status": "loader_check_required",
+      "hosts": [
+        "Windows 3090 A",
+        "Windows 3090 B"
+      ]
+    },
+    {
+      "id": "win-glimmer-tq361",
+      "platform": "RTX 3090",
+      "priority": 9,
+      "route": "tqLLM 3.6.1 · Glimmer TQ_L + Q8 drafter",
+      "runtime": {
+        "repository": "turbo-tan/tqllm",
+        "url": "https://github.com/turbo-tan/tqllm",
+        "version": "v3.6.1",
+        "revision": "550e9a14b89d1a854b63c304678fe4c427663683",
+        "build_type": "release",
+        "published_utc": "2026-12-21T20:38:09Z"
+      },
+      "checkpoints": [
+        {
+          "model_repo": "YTan2000/Muse-Glimmer-1.5-30B-TQ",
+          "url": "https://huggingface.co/YTan2000/Muse-Glimmer-1.5-30B-TQ",
+          "revision": "75d3cb97f547d0ef5c77f651de86edc5b1770e2f",
+          "description": "TQ_L rotated quant",
+          "files": [
+            {
+              "name": "Muse-Glimmer-1.5-30B-TQ_L.gguf",
+              "bytes": 15116100096,
+              "sha256": "4172dcf6d2e222597858faf91b02e810b207fbdb4f2e7fed702483075a2eaa3e"
+            }
+          ],
+          "bytes": 15116100096
+        },
+        {
+          "model_repo": "YTan2000/Muse-Glimmer-1.5-30B-TQ",
+          "url": "https://huggingface.co/YTan2000/Muse-Glimmer-1.5-30B-TQ",
+          "revision": "75d3cb97f547d0ef5c77f651de86edc5b1770e2f",
+          "description": "Matched TQ DFlash2 Q8_0 draft",
+          "files": [
+            {
+              "name": "Muse-Glimmer-1.5-30B-assistant-Q8_0.gguf",
+              "bytes": 2946445760,
+              "sha256": "d3d9f5415876a8ee89232022657555681907e2997a993e79f066d46686d812cf"
+            }
+          ],
+          "bytes": 2946445760
+        }
+      ],
+      "external_evidence": "3.5.0 author claim on a single 3090: 273.88 short-code tok/s and 202.85 reasoning tok/s, 19,865 MiB peak for 32K; newer 3.6.1 fixes draft layers. Prior 1M allocation does not establish 1M recall.",
+      "evidence_urls": [
+        "https://github.com/turbo-tan/tqllm/releases/tag/v3.5.0",
+        "https://github.com/turbo-tan/tqllm/releases/tag/v3.6.1",
+        "https://huggingface.co/YTan2000/Muse-Glimmer-1.5-30B-TQ"
+      ],
+      "first_qualification": "Run three matched code/prose/agent repetitions; compare actual effective reasoning and full 54-pilot quality to official INT4.",
+      "admission_gate": "TQ engine-specific format and source/wheel review; fixed same runtime and quant on both systems.",
+      "status": "conditional_checkpoint",
+      "hosts": [
+        "Windows 3090 A",
+        "Windows 3090 B"
+      ]
+    },
+    {
+      "id": "win-cascade3-sluice",
+      "platform": "RTX 3090",
+      "priority": 10,
+      "route": "Sluice · Cascade-3 sm_86 custom engine",
+      "runtime": {
+        "repository": "thehun927/cascade-sm86",
+        "url": "https://github.com/thehun927/cascade-sm86",
+        "version": null,
+        "revision": "92d7fa47affb3ccae1b0cce60d3a81575583eb41",
+        "build_type": "source-review-required",
+        "published_utc": null
+      },
+      "checkpoints": [
+        {
+          "model_repo": "Jpluethe/Nemotron-Labs-Cascade-3-30B-A3B-GGUF",
+          "url": "https://huggingface.co/Jpluethe/Nemotron-Labs-Cascade-3-30B-A3B-GGUF",
+          "revision": "9f05e941b64ea074ffef4bc4db71739ec5228a4d",
+          "description": "Cascade-3 mixed Q4 expert quant, 17.60 GiB",
+          "files": [
+            {
+              "name": "cascade-3-Q4_0-experts-Q8_0.gguf",
+              "bytes": 18898091424,
+              "sha256": "7c339b1f80e0087f77f35e75eaf4479d0970d4ee775e9390a2b93e7483548b48"
+            }
+          ],
+          "bytes": 18898091424
+        }
+      ],
+      "external_evidence": "RTX 3070 8GB author measures 103.86 tok/s at 4K vs 68.58 stock, 89.27 vs 59.22 at 128K; original Phase 3 speed gate failed before newer optimization slices.",
+      "evidence_urls": [
+        "https://github.com/thehun927/cascade-sm86"
+      ],
+      "first_qualification": "Only after stock Cascade baseline. Validate exact required checkpoint/format and default decode; test n-gram and INT8 KV as separate modes.",
+      "admission_gate": "Experimental source, Linux/Ampere setup and exact artifacts must be reviewed; no inferred 3090 throughput.",
+      "status": "source_review_required",
+      "hosts": [
+        "Windows 3090 A",
+        "Windows 3090 B"
+      ]
+    },
+    {
+      "id": "win-nano-atomic-r11",
+      "platform": "RTX 3090",
+      "priority": 11,
+      "route": "Atomic engine r11 · NemoChonk Nano 95B-A7B",
+      "runtime": {
+        "repository": "AtomicBot-ai/atomic-engine",
+        "url": "https://github.com/AtomicBot-ai/atomic-engine",
+        "version": "atomic-v0.1.66-r11",
+        "revision": "0ea12dae8ec1d503aa03b1a3e2053987e5db88da",
+        "build_type": "release",
+        "published_utc": "2026-12-21T22:33:32Z",
+        "release_url": "https://github.com/AtomicBot-ai/atomic-engine/releases/tag/atomic-v0.1.66-r11",
+        "assets": [
+          {
+            "name": "atomic-engine-0.1.66-windows-x86_64-cuda13.zip",
+            "bytes": 648749069,
+            "sha256": "a7fe038b484b419bb35375613e8df92518e7a1035a887c1f8550fed694cde2c4",
+            "url": "https://github.com/AtomicBot-ai/atomic-engine/releases/download/atomic-v0.1.66-r11/atomic-engine-0.1.66-windows-x86_64-cuda13.zip"
+          }
+        ]
+      },
+      "checkpoints": [
+        {
+          "model_repo": "AtomicChat/NemoChonk-Nano-95B-A7B-GGUF",
+          "url": "https://huggingface.co/AtomicChat/NemoChonk-Nano-95B-A7B-GGUF",
+          "revision": "2c976a2ae843a4847bb681f62ece2e378c495f6e",
+          "description": "Atomic Nano compatible IQ2_M 32.33 GiB weights",
+          "files": [
+            {
+              "name": "NemoChonk-Nano-95B-A7B-Preview-IQ2_M/NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",
+              "bytes": 34709497440,
+              "sha256": "c2dd934ffc6a39a110ba631eacce42eba028d86d7238b731d33153f4380ebd02"
+            }
+          ],
+          "bytes": 34709497440
+        },
+        {
+          "model_repo": "Me-Daniel/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+          "url": "https://huggingface.co/Me-Daniel/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+          "revision": "ae9edce8531f4e5d086a6a738e76035883ab0d46",
+          "description": "New changed 36.3G mixed quant; hybrid GPU/host RAM only",
+          "files": [
+            {
+              "name": "NemoChonk-Nano-95B-A7B-Preview-36.3G-DMix-IQ3_XXS.gguf",
+              "bytes": 35708566048,
+              "sha256": "d1531af87ea04f857a877f483716d890a4107997903e77e423be4c90c1a265fa"
+            }
+          ],
+          "bytes": 35708566048
+        }
+      ],
+      "external_evidence": "New experimental CUDA Nano worker supports IQ2_M, MXFP4 and Q4_K_M, max 32K; Me-Daniel 36.3G DMix GGUF actually changed bytes. No native 64K claim.",
+      "evidence_urls": [
+        "https://github.com/AtomicBot-ai/atomic-engine/releases/tag/atomic-v0.1.66-r11",
+        "https://huggingface.co/Me-Daniel/NemoChonk-Nano-95B-A7B-Preview-GGUF"
+      ],
+      "first_qualification": "Compare documented IQ2_M format first on both RTX 3090s, with GPU/host RAM and 32K fixed context; only admit DMix if the loader explicitly supports its tensors.",
+      "admission_gate": "Memory capacity differs by host; require actual measured placement and distinct unsupported modes.",
+      "status": "conditional_checkpoint",
+      "hosts": [
+        "Windows 3090 A",
+        "Windows 3090 B"
+      ]
+    },
+    {
+      "id": "win-nano-flashbang",
+      "platform": "RTX 3090",
+      "priority": 12,
+      "route": "Flashbang 0.17.0 · Nano hybrid prefill",
+      "runtime": {
+        "repository": "StuartRiffle/Flashbang",
+        "url": "https://github.com/StuartRiffle/Flashbang",
+        "version": "v0.17.0",
+        "revision": "28892c16ab8776afc113141da5c0cd99d78b0dd8",
+        "build_type": "release",
+        "published_utc": "2026-12-20T22:19:33Z"
+      },
+      "checkpoints": [],
+      "external_evidence": "Maintainer reports RTX 3090 31.9K prompt prefill 66→12 s and one-stream decode 47→64 tok/s with hybrid expert promotion at Q4. Independent exact same quant control is required.",
+      "evidence_urls": [
+        "https://github.com/StuartRiffle/Flashbang/releases/tag/v0.17.0"
+      ],
+      "first_qualification": "Discover and pin the documented engine-compatible Q4 retained Windows Nano package first, then higher precision only if fit and exact format verified. Compare same 32K and 64K context and real task.",
+      "admission_gate": "No broad installer unless necessary; 50 GiB-class Q6 model may be disallowed by 64 GiB PC headroom.",
+      "status": "conditional_checkpoint",
+      "hosts": [
+        "Windows 3090 A",
+        "Windows 3090 B"
+      ]
+    },
+    {
+      "id": "win-nano-abyss",
+      "platform": "RTX 3090",
+      "priority": 13,
+      "route": "Abyss 1.3.287 · Nano imatrix Q6/MXFP4",
+      "runtime": {
+        "repository": "zephel01/Abyss",
+        "url": "https://github.com/zephel01/Abyss",
+        "version": "v1.3.287",
+        "revision": "2a42edb56004b244afb748247a83fecf30eb5319",
+        "build_type": "release",
+        "published_utc": "2026-12-21T19:12:36Z"
+      },
+      "checkpoints": [
+        {
+          "model_repo": "zephel01/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+          "url": "https://huggingface.co/zephel01/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+          "revision": "c2e03b4b32e5abfb926410e0c8f0521dc0de7cf8",
+          "description": "Revised imatrix Q6_K/MXFP4; 50.44 GiB weights",
+          "files": [
+            {
+              "name": "Q6_K-MXFP4/NemoChonk-Nano-95B-A7B-Preview-Q6_K-MXFP4-imat-54G-00001-of-00002.gguf",
+              "bytes": 47676783712,
+              "sha256": "8c0490a00218754a400295dbbe22200dd174ef092eb2ae3f492536a397e6c5b9"
+            },
+            {
+              "name": "Q6_K-MXFP4/NemoChonk-Nano-95B-A7B-Preview-Q6_K-MXFP4-imat-54G-00002-of-00002.gguf",
+              "bytes": 6482822752,
+              "sha256": "e595343380bdbf7cd69850db70cb3747aedaaaf1edea1b2817fed6963483610c"
+            }
+          ],
+          "bytes": 54159606464
+        }
+      ],
+      "external_evidence": "New Q6_K imatrix revision retains native MXFP4 experts and improved fidelity; maintainer tested RTX 5090 with large host RAM. Q4 reduces fidelity for modest speed.",
+      "evidence_urls": [
+        "https://github.com/zephel01/Abyss/releases/tag/v1.3.287",
+        "https://huggingface.co/zephel01/NemoChonk-Nano-95B-A7B-Preview-GGUF"
+      ],
+      "first_qualification": "Evaluate Q6 on GPU+RAM or GPU+RAM+SSD where supported; compare both PCs with same model/context and physical reads.",
+      "admission_gate": "Verify compatible Windows/WSL path and placement; 64 GiB DDR5 may require SSD tier, 128 GiB DDR4 allows resident controls.",
+      "status": "conditional_checkpoint",
+      "hosts": [
+        "Windows 3090 A",
+        "Windows 3090 B"
+      ]
+    },
+    {
+      "id": "win-glimmer-nefon",
+      "platform": "RTX 3090",
+      "priority": 14,
+      "route": "nefon 0.5.1 · Glimmer EXL3 4bpw or official GGUF",
+      "runtime": {
+        "repository": "catonooka/nefon",
+        "url": "https://github.com/catonooka/nefon",
+        "version": "v0.5.1",
+        "revision": "3d22d1bd0be1a977eb8b4d46ab7a934bc19bb8a4",
+        "build_type": "release",
+        "published_utc": "2026-12-21T17:03:17Z"
+      },
+      "checkpoints": [
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+          "description": "Official INT4/Q4_K dense Glimmer 1.5 target",
+          "files": [
+            {
+              "name": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+              "bytes": 15686273440,
+              "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91"
+            }
+          ],
+          "bytes": 15686273440
+        },
+        {
+          "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+          "description": "Official DFlash2 GGUF drafter",
+          "files": [
+            {
+              "name": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+              "bytes": 1883980192,
+              "sha256": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2"
+            }
+          ],
+          "bytes": 1883980192
+        },
+        {
+          "model_repo": "Honkware/Muse-Glimmer-1.5-30B-exl3-4.0bpw",
+          "url": "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-4.0bpw",
+          "revision": "046a98ce51fd992cd4de7a667da1ae1d8f6cb1fb",
+          "description": "EXL3 4.0bpw; loader support is a dependency",
+          "files": [
+            {
+              "name": "model-00001-of-00003.safetensors",
+              "bytes": 8525599496,
+              "sha256": "345bde443f9012cae0f68a5f65be09b41cc1990888bd9008d11a445428ffaec7"
+            },
+            {
+              "name": "model-00002-of-00003.safetensors",
+              "bytes": 8587716612,
+              "sha256": "0139ed5c69f1485991dd395644da3c5d9732f6c3968fb112fa9fb7ebfc8520df"
+            },
+            {
+              "name": "model-00003-of-00003.safetensors",
+              "bytes": 970616270,
+              "sha256": "5d044193b58180bd0caecfac622f2313dcd06a2b8347d0f6294b7a15bd04e4ca"
+            }
+          ],
+          "bytes": 18083932378
+        }
+      ],
+      "external_evidence": "Release introduced native Glimmer engine, DFlash2, 4-bit global KV and EXL3 loads. Release validation is primarily ROCm/gfx1100.",
+      "evidence_urls": [
+        "https://github.com/catonooka/nefon/releases/tag/v0.5.1",
+        "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-4.0bpw"
+      ],
+      "first_qualification": "Try official GGUF before EXL3; compare separate model formats with verified CUDA backend, 32K/64K and native tool parsing.",
+      "admission_gate": "CUDA compile/loader verification required; AMD results cannot be treated as 3090 performance.",
+      "status": "source_review_required",
+      "hosts": [
+        "Windows 3090 A",
+        "Windows 3090 B"
+      ]
+    }
+  ],
+  "alternate_quants_after_runtime_selection": [
+    {
+      "model": {
+        "model_repo": "InterpreticAI/Muse-Glimmer-1.5-30B-imatrix-GGUF",
+        "url": "https://huggingface.co/InterpreticAI/Muse-Glimmer-1.5-30B-imatrix-GGUF",
+        "revision": "3c44bffc762352cd2a44f628ea14641d807c8f32",
+        "description": "Third-party IQ3_M quant; compare to official QAT target using same draft",
+        "files": [
+          {
+            "name": "Muse-Glimmer-1.5-30B-imatrix-IQ3_M.gguf",
+            "bytes": 12818297184,
+            "sha256": "7a6ae71b1f785c4abf08570318115b01bfeb7dfd82712a79898b2f63a74614ca"
+          }
+        ],
+        "bytes": 12818297184
+      },
+      "draft": {
+        "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+        "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+        "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+        "description": "Official DFlash2 GGUF drafter",
+        "files": [
+          {
+            "name": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+            "bytes": 1883980192,
+            "sha256": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2"
+          }
+        ],
+        "bytes": 1883980192
+      },
+      "platforms": [
+        "Apple Silicon",
+        "RTX 3090"
+      ],
+      "reason": "Converter reports held-out PPL 3.99 versus 4.18 reference; 11.93 GiB target. Does it preserve task correctness against official QAT while improving context headroom?"
+    },
+    {
+      "model": {
+        "model_repo": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
+        "url": "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF",
+        "revision": "3fd47b689ebdc2e160b537717cae869a85e1811a",
+        "description": "Unsloth conversion of official QAT; separate exact checkpoint",
+        "files": [
+          {
+            "name": "Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
+            "bytes": 15686273120,
+            "sha256": "638bff03d01a73b9a6efb869f8044e629f42664e947d1fc41956cdc192d584fa"
+          }
+        ],
+        "bytes": 15686273120
+      },
+      "draft": {
+        "model_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+        "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+        "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+        "description": "Official DFlash2 GGUF drafter",
+        "files": [
+          {
+            "name": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+            "bytes": 1883980192,
+            "sha256": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2"
+          }
+        ],
+        "bytes": 1883980192
+      },
+      "platforms": [
+        "Apple Silicon",
+        "RTX 3090"
+      ],
+      "reason": "Unsloth describes near-lossless QAT conversion. Compare as alternate exact checkpoint, not a weight-identical assumption."
+    },
+    {
+      "model": {
+        "model_repo": "nanashix74/Qwen4-35B-A3B-UD-IQ3_XXS-Kquant-experts-GGUF",
+        "url": "https://huggingface.co/nanashix74/Qwen4-35B-A3B-UD-IQ3_XXS-Kquant-experts-GGUF",
+        "revision": "259da92b91d66075d671bb608587088f08485a08",
+        "description": "27.51 GiB experimental expert re-quant; independent accuracy qualification",
+        "files": [
+          {
+            "name": "Qwen4-35B-A3B-UD-IQ3_XXS-q3k-q4k.gguf",
+            "bytes": 29540528192,
+            "sha256": "cb46dd7d916898c5d3a236b4e9ab9d1aff399b26761c9ec3a65578fa801b8c86"
+          }
+        ],
+        "bytes": 29540528192
+      },
+      "platforms": [
+        "Apple Silicon",
+        "RTX 3090"
+      ],
+      "reason": "27.51 GiB target claims mixed K-quant expert layout. Investigate read bandwidth and quality only after runtime qualification."
+    },
+    {
+      "model": {
+        "model_repo": "Xylolabs/Qwen4-35B-A3B-GGUF",
+        "url": "https://huggingface.co/Xylolabs/Qwen4-35B-A3B-GGUF",
+        "revision": "55298193ff22cfdd3f769f7be14fe8fdb1f5446b",
+        "description": "Current full-VRAM mixed quant; verify actual placement and compare earlier exact weights",
+        "files": [
+          {
+            "name": "Qwen4-35B-A3B-24GB-VRAM-FULL.gguf",
+            "bytes": 22013585952,
+            "sha256": "d3d3542c2d2246c0429f08ac99b1cc936aee6b781912e793cacf17e19f9f4b5d"
+          }
+        ],
+        "bytes": 22013585952
+      },
+      "platforms": [
+        "RTX 3090"
+      ],
+      "reason": "Latest 22,013,585,952-byte file differs from earlier 21,424,199,264-byte full-residency control. Reverify actual GPU/host placement."
+    },
+    {
+      "model": {
+        "model_repo": "PatriotOSS/Patriot-Nemotron-Cascade-3-30B-A3B-GGUF",
+        "url": "https://huggingface.co/PatriotOSS/Patriot-Nemotron-Cascade-3-30B-A3B-GGUF",
+        "revision": "9ef754b41df550f6d2c766ad7388b62e4aa642f4",
+        "description": "Alternate 17.60 GiB IQ4_NL; test quality independently",
+        "files": [
+          {
+            "name": "Patriot-Nemotron-Cascade-3-30B-A3B-IQ4_NL.gguf",
+            "bytes": 18898099456,
+            "sha256": "e83d1ba0665345735c4c39b1c863eca24d244080999f920a783cc7fb3c47926f"
+          }
+        ],
+        "bytes": 18898099456
+      },
+      "platforms": [
+        "RTX 3090"
+      ],
+      "reason": "Same new Cascade-3 family alternative 17.60 GiB quant; compare to mixed expert and 22.83 GiB Q4_K_M controls."
+    },
+    {
+      "model": {
+        "model_repo": "Me-Daniel/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+        "url": "https://huggingface.co/Me-Daniel/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+        "revision": "ae9edce8531f4e5d086a6a738e76035883ab0d46",
+        "description": "New changed 36.3G mixed quant; hybrid GPU/host RAM only",
+        "files": [
+          {
+            "name": "NemoChonk-Nano-95B-A7B-Preview-36.3G-DMix-IQ3_XXS.gguf",
+            "bytes": 35708566048,
+            "sha256": "d1531af87ea04f857a877f483716d890a4107997903e77e423be4c90c1a265fa"
+          }
+        ],
+        "bytes": 35708566048
+      },
+      "platforms": [
+        "RTX 3090"
+      ],
+      "reason": "Changed one actual 36.3G DMix checkpoint; needs compatibility and independent model quality checks."
+    }
+  ],
+  "additional_recipe_pins": [
+    {
+      "repository": "lulakien/muse-glimmer-1.5-30b-rtx3090",
+      "url": "https://github.com/lulakien/muse-glimmer-1.5-30b-rtx3090",
+      "version": null,
+      "revision": "e3e26fd8eae6a920f77ea10eb5de5157c9ed8edf",
+      "build_type": "source-review-required",
+      "published_utc": null
+    }
+  ],
+  "model_revision_comparison": [
+    {
+      "repository": "AtomicChat/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF",
+      "previous_revision": "b2a70d8f89091a067b597504f0c937904c83813a",
+      "current_revision": "9186e7a54f02a25b8853b21ce8af438806eaf36f",
+      "changed_files": [
+        {
+          "file": "README.md",
+          "previous": {
+            "size": 12234,
+            "git_blob": "94f78c3ff4fb9215658f4aeb66e50f7620f82bd8",
+            "sha256": null
+          },
+          "current": {
+            "size": 12087,
+            "git_blob": "27dd17ca81d12b027e58af18f7b0c3fc2ee28991",
+            "sha256": null
+          }
+        }
+      ],
+      "changed_weight_count": 0,
+      "classification": "README_only"
+    },
+    {
+      "repository": "AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF",
+      "previous_revision": "e16033bb865f15aa492b7ab4a8d97c23ed5d88a3",
+      "current_revision": "53ad6e0c5b747e9e882e6855289c1d16af5b6812",
+      "changed_files": [
+        {
+          "file": "README.md",
+          "previous": {
+            "size": 5707,
+            "git_blob": "82047db331b29ff4cf04af72cbabeca52cc21ef9",
+            "sha256": null
+          },
+          "current": {
+            "size": 5548,
+            "git_blob": "22a7e820d3f50218d3abd6f20bd87a7a56f42b19",
+            "sha256": null
+          }
+        }
+      ],
+      "changed_weight_count": 0,
+      "classification": "README_only"
+    },
+    {
+      "repository": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
+      "previous_revision": "619390072127e77440c743b493326064e7d00146",
+      "current_revision": "3ec0864baaf8e239f13e7801732d3edd099e5726",
+      "changed_files": [
+        {
+          "file": "README.md",
+          "previous": {
+            "size": 17519,
+            "git_blob": "6055060becce31ae5b5404ff6708a30e2deaa5d4",
+            "sha256": null
+          },
+          "current": {
+            "size": 17367,
+            "git_blob": "97ef6517817a68848e1773ff8d7554875c618166",
+            "sha256": null
+          }
+        }
+      ],
+      "changed_weight_count": 0,
+      "classification": "README_only"
+    },
+    {
+      "repository": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
+      "previous_revision": "f20fac75066605b274f66f86defa22bc4533fe5f",
+      "current_revision": "e7a89419e5ef0e888720dd2eca9c7e76fdbfb9a2",
+      "changed_files": [
+        {
+          "file": "README.md",
+          "previous": {
+            "size": 19227,
+            "git_blob": "bcfb71b7d0becad754c5b734dc60904246b622f1",
+            "sha256": null
+          },
+          "current": {
+            "size": 19064,
+            "git_blob": "161ba60767c60b9ded782a8c1df8d23caecb7a97",
+            "sha256": null
+          }
+        }
+      ],
+      "changed_weight_count": 0,
+      "classification": "README_only"
+    },
+    {
+      "repository": "Me-Daniel/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+      "previous_revision": "60c33e2941a0570a38324542a58a012cf2ab403a",
+      "current_revision": "ae9edce8531f4e5d086a6a738e76035883ab0d46",
+      "changed_files": [
+        {
+          "file": "NemoChonk-Nano-95B-A7B-Preview-36.3G-DMix-IQ3_XXS.gguf",
+          "previous": {
+            "size": 36278388992,
+            "git_blob": "979c6857a52ee382a964f4ba4b0bca5c9f390489",
+            "sha256": "c7f89bc0654ccc6e87aee524d765b84c87b95b2aeb061fcb2dc0c098b0db806c"
+          },
+          "current": {
+            "size": 35708566048,
+            "git_blob": "981cab1d3c3dee575f3f26c2cb2f6b76d7c003cc",
+            "sha256": "d1531af87ea04f857a877f483716d890a4107997903e77e423be4c90c1a265fa"
+          }
+        },
+        {
+          "file": "README.md",
+          "previous": {
+            "size": 21485,
+            "git_blob": "a01b18c244c51815f345848e5a946567c3d648ec",
+            "sha256": null
+          },
+          "current": {
+            "size": 22141,
+            "git_blob": "581403374505625182ec2debc4327a2f4ba1add6",
+            "sha256": null
+          }
+        },
+        {
+          "file": "eval/recipe-36.3G.txt",
+          "previous": {
+            "size": 20632,
+            "git_blob": "9840fb810c67c8a2a5a3d1f9711460581bb08321",
+            "sha256": null
+          },
+          "current": {
+            "size": 742,
+            "git_blob": "32e1ec524ab4a4f6e95fe0aa777eb462d8aab55e",
+            "sha256": null
+          }
+        },
+        {
+          "file": "eval/results/bench.tsv",
+          "previous": {
+            "size": 1326,
+            "git_blob": "0444a5419a92695dabab9c9f55f13d6e5289fb90",
+            "sha256": null
+          },
+          "current": {
+            "size": 1373,
+            "git_blob": "b4c1a9c54dacb43f93ba1711a9029a5ed92cdb46",
+            "sha256": null
+          }
+        },
+        {
+          "file": "eval/results/bfcl-multi-turn-36.3G.md",
+          "previous": null,
+          "current": {
+            "size": 628,
+            "git_blob": "ed2c85f88c639daf6f5acf94dc4db08af94dbc99",
+            "sha256": null
+          }
+        },
+        {
+          "file": "eval/results/kl-M-fresh3-test.tsv",
+          "previous": {
+            "size": 461,
+            "git_blob": "9a740d8a747a7ef3bea2ffc5a293bbcc18a24b65",
+            "sha256": null
+          },
+          "current": {
+            "size": 727,
+            "git_blob": "be583a719e8eb0d2be8342d2f7d9df54a5ec04a8",
+            "sha256": null
+          }
+        },
+        {
+          "file": "eval/results/kl-M-sel.tsv",
+          "previous": {
+            "size": 5402,
+            "git_blob": "7702405a5655108acc9dc12c571b59e97afee41c",
+            "sha256": null
+          },
+          "current": {
+            "size": 6495,
+            "git_blob": "f9e0ce2a8d8f3bc2a44f9012eb946cbd14c1e06c",
+            "sha256": null
+          }
+        },
+        {
+          "file": "eval/results/kl-M-test.tsv",
+          "previous": {
+            "size": 2775,
+            "git_blob": "95789f39c194f9a9df7bd748dd023cb53d3c64ce",
+            "sha256": null
+          },
+          "current": {
+            "size": 2898,
+            "git_blob": "bbc85ad476bf2c92c2acc7ef81bec55e99b34550",
+            "sha256": null
+          }
+        },
+        {
+          "file": "eval/results/kl-code-test.tsv",
+          "previous": {
+            "size": 1535,
+            "git_blob": "4beb3c400c7333b3e2594564498bd5028caba026",
+            "sha256": null
+          },
+          "current": {
+            "size": 1594,
+            "git_blob": "68efecfec24a44b2c09997b988ef15817343c780",
+            "sha256": null
+          }
+        },
+        {
+          "file": "eval/results/kl-en-wiki-test.tsv",
+          "previous": {
+            "size": 1535,
+            "git_blob": "7ac753e1d0f4e1cc807b2bdfe7fc9568f611be43",
+            "sha256": null
+          },
+          "current": {
+            "size": 1594,
+            "git_blob": "6923dcaecbbdbd7ec48b9b9f61233ada3e9b69c1",
+            "sha256": null
+          }
+        },
+        {
+          "file": "eval/results/kl-prose-test.tsv",
+          "previous": {
+            "size": 1535,
+            "git_blob": "bb5dc0a830cbb249aca5a8faf396564335f54ebc",
+            "sha256": null
+          },
+          "current": {
+            "size": 1594,
+            "git_blob": "f13f88e95c82be236da3779f1975247f2bc4e3dc",
+            "sha256": null
+          }
+        },
+        {
+          "file": "eval/results/kl-tool-test.tsv",
+          "previous": {
+            "size": 1535,
+            "git_blob": "ad253ba487a9d53710ad7b7dd7b91b0a34f19436",
+            "sha256": null
+          },
+          "current": {
+            "size": 1594,
+            "git_blob": "f434c9cc6e8a2a358c7450e4d4721e4fc9a041d8",
+            "sha256": null
+          }
+        },
+        {
+          "file": "eval/results/kl-zh-test.tsv",
+          "previous": {
+            "size": 1535,
+            "git_blob": "78b6abf719295dcbe933be6d74e1882cd127f7ee",
+            "sha256": null
+          },
+          "current": {
+            "size": 1594,
+            "git_blob": "8b040390a608de07c8208e0d3b1b00af4eab9cba",
+            "sha256": null
+          }
+        },
+        {
+          "file": "eval/results/mem.tsv",
+          "previous": {
+            "size": 433,
+            "git_blob": "914239647dd32d0a3707d243f8afaf36af389e63",
+            "sha256": null
+          },
+          "current": {
+            "size": 433,
+            "git_blob": "2ffdc34386b563e53f2cced9a8674f6c4200620b",
+            "sha256": null
+          }
+        },
+        {
+          "file": "eval/results/price-round12.txt",
+          "previous": null,
+          "current": {
+            "size": 1407,
+            "git_blob": "c68f277cde07ed62cefbcf5911aa502e8ff513e2",
+            "sha256": null
+          }
+        },
+        {
+          "file": "eval/results/tasks.tsv",
+          "previous": {
+            "size": 717,
+            "git_blob": "388e50d1bcdd7b4476c921f3187f4ba93d949675",
+            "sha256": null
+          },
+          "current": {
+            "size": 777,
+            "git_blob": "41fab5eb5924837853c74606729b2bd91d76f17e",
+            "sha256": null
+          }
+        },
+        {
+          "file": "figs/bench.png",
+          "previous": {
+            "size": 119514,
+            "git_blob": "2df37d21c785c94e5254117b2d0ff67e35a617af",
+            "sha256": "9338cca996272ed5f74b14d236029534a3d4c3a3cef082b3e5dfa8243d42d74c"
+          },
+          "current": {
+            "size": 119720,
+            "git_blob": "48cbf0472b9dfc6932dd8fdfe8bcc6e022445118",
+            "sha256": "f7596a83b9a526dff502b6b9d3f15dd3d66eb95b85c37c7e8c9f257043c03652"
+          }
+        },
+        {
+          "file": "figs/hero.png",
+          "previous": {
+            "size": 278787,
+            "git_blob": "7c15c77b334e65ea2fc0d25a50c135553b9d6103",
+            "sha256": "a45e03af848a7ddc0fb77c1a679ef2461fb1c6f5f99ebdfbf308d97b05edd760"
+          },
+          "current": {
+            "size": 269275,
+            "git_blob": "5e554af5355a826ebea66adeea327f7389399dda",
+            "sha256": "7bbc9281e65b89f8a73a10594103a52b8502cdc426afe7d8750153c71b43d59c"
+          }
+        },
+        {
+          "file": "figs/kl-frontier.png",
+          "previous": {
+            "size": 126140,
+            "git_blob": "45202b8d508254fc7a9658d67dc8a4090f508532",
+            "sha256": "b2770e177154ccbfc27fe88e65d7e818f947341de5ce9d7d5744351b32df3cc5"
+          },
+          "current": {
+            "size": 124904,
+            "git_blob": "731a549923dbe41bc877a27fc07791ccb147db12",
+            "sha256": "dca61a19fedc33f431cb76d3701c51443a556e7501a4e3e6685baac939d6951a"
+          }
+        }
+      ],
+      "changed_weight_count": 1,
+      "classification": "checkpoint_changed"
+    }
+  ],
+  "supplemental_sources": [
+    "https://github.com/lifeidle/muse-glimmer-1.5-30b-benchmarks",
+    "https://github.com/lifeidle/llm-quant-benchmarks",
+    "https://github.com/ggml-org/llama.cpp/discussions/35333",
+    "https://github.com/andrewfallan-alt/sovereign-bench",
+    "https://github.com/bonellisystems/Qwen4-35B-A3B-1x-RTX3090",
+    "https://github.com/lingster/decodrs",
+    "https://github.com/sayomiyori/qwen4-35b-a3b-lab",
+    "https://github.com/jesdga95/basalt/issues/3851"
+  ],
+  "deferred": [
+    {
+      "name": "QEngine 2.6.1",
+      "reason": "New long-context figures use three GPUs on Linux; single-GPU Windows improvement remains unmeasured."
+    },
+    {
+      "name": "Magnitude 0.3.48",
+      "reason": "Latest patch highlights Vulkan/Adreno work; previously measured Nano was retired on Macs."
+    },
+    {
+      "name": "Rapid-MLX 1.2.3 / source disk cache",
+      "reason": "Stable release primarily Flash 1214; Mac retention excludes it. New prefix disk tier can be reviewed separately."
+    },
+    {
+      "name": "TensorFold 1.4.8",
+      "reason": "Latest performance highlights are DeepSeek/NemoChonk Flash and Blackwell; retain tracked security/compatibility release, avoid speculative promotion."
+    },
+    {
+      "name": "VQ64 experimental Qwen4 GGUF",
+      "reason": "Newly accessible alternative repository with custom format; verify exact loader and artifact provenance before testing."
+    }
+  ],
+  "x_discovery": {
+    "searched_utc": "2026-12-22T00:31:37Z",
+    "method": "Public web and indexed X results; matched primary-source corroboration required.",
+    "original_status_urls": [
+      "https://x.com/bebuu_ai/status/2132377554426138797",
+      "https://x.com/CerebralCoding_/status/2132458253413937347",
+      "https://x.com/AIFlow_ML/status/2133786343184441710"
+    ],
+    "notes": "First two posts are December 14 and describe oMLX batched verify changes; the third is December 18 DGX Spark REXL3, different hardware. A December 20 TechMDAI indexed profile showed M5 Ultra comparisons but no exact original status ID was recovered; retained as a search clue only. Primary repositories and native hardware receipts control the queue."
+  }
+}

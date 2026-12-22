@@ -731,6 +731,43 @@ def runtime_refresh_table():
                  f'Authenticated check of {len(rows)} referenced GitHub repositories (runtime and supporting projects) found {release_count} changed releases and {head_count} branch updates. The linked audit includes six current speculative draft references. Release discovery is separate from actual installed and benchmark-qualified versions; active matched pilots finish on their existing immutable runtime, then newer releases receive distinct cohorts.',source=relative)
 
 
+def cascade_completion_table():
+    source = "results/architecture-sweep/dec22-cascade3-32768.json"
+    rows = []
+    for host in read_json(ROOT / source)["hosts"]:
+        for effort, evidence in host["levels"].items():
+            for receipt_key in ("control_receipt", "receipt"):
+                path = evidence[receipt_key]
+                panel = read_json(ROOT / path)
+                cases = panel["cases"]
+                limit = panel["output_limit"]
+                if (len(cases) != 54 or len({(c["test_id"], c["case_id"]) for c in cases}) != 54
+                        or not all(c["status"] == "measured" and isinstance(c["passed"], bool) for c in cases)):
+                    raise ValueError(f"Incomplete Cascade-3 pilot in {path}")
+                score = sum(c["passed"] for c in cases)
+                blanks = sum(not c["visible_answer"] for c in cases)
+                hits = sum(c["finish_reason"] == "length" for c in cases)
+                checks = evidence["comparison"]["extended" if receipt_key == "receipt" else "old_matched"]
+                if (score, blanks, hits) != (checks["correct"], checks["blank"], checks["finish_length"]):
+                    raise ValueError(f"Case totals differ from the recorded comparison in {path}")
+                rows.append([text(panel["host"], href=url(path)), text(effort.capitalize()),
+                             text(f"{limit:,}", sort=limit),
+                             numeric(100 * score / len(cases), detail=f"{score}/{len(cases)} correct"),
+                             text(blanks, sort=blanks), text(hits, sort=hits),
+                             numeric(median(c["decode_tok_s"] for c in cases)),
+                             numeric(median(c["wall_s"] for c in cases)),
+                             numeric(sum(c["wall_s"] for c in cases) / 60)])
+    return table("cascade-completion", "Cascade-3 · Does a longer answer budget help?",
+                 ["System", "Reasoning", "Output cap (tokens)", "Accuracy (%)", "Blank answers (count)",
+                  "Length stops (count)", "Median decode (tok/s)", "Median request (s)", "Total request time (min)"],
+                 rows, "With reasoning on, each RTX 3090 recovered 13 previously missed answers and lost two correct answers. "
+                 "Sixteen questions still ended without a visible answer. With reasoning off, every question produced text, but accuracy was lower. "
+                 "These are the same 54 direct requests at temperature 0. Each correct answer counts once. "
+                 "Length stops can include visible text. Decode includes reasoning. Total time sums requests and excludes setup. "
+                 "Select a system for individual records. With NVIDIA sampling, case 7462 recovered and 11910 still hit the cap on both PCs. The sampling check covers these two cases only.", source=source)
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -749,7 +786,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

@@ -2,6 +2,23 @@
 
 The intelligence scorecard records measured quality, coverage, exact model and runtime revisions, and requested/effective reasoning. It places measured accuracy ahead of raw generation speed in the dashboard. Historical public accuracy samples and native Hermes first-pass capability grades are retained in separate cohorts. Their test protocols differ and their numbers cannot be mixed into one weighted result.
 
+## Cascade-3 on two RTX 3090s
+
+The [answer budget comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/cascade-completion) uses 54 fixed cases per host and setting. One correct response earns one point. Blank answers stay in the denominator. The [control records](../results/architecture-sweep/dec22-cascade3-32768.json) include model and runtime digests, placement and grading totals. These direct API tests measure the model independently of Hermes. The first native Hermes attempt stopped before any inference request, so it earned no task grade.
+
+Both machines produced the same accuracy at temperature zero. With reasoning enabled, the longer allowance raised accuracy from 22/54 to 33/54. Thirteen earlier misses became correct and two correct answers were lost. On the extended runs, disabling reasoning eliminated all blanks but reduced accuracy to 25/54. The extended run allowed 3,600 seconds per case as well as a larger output cap. Provider decode counts all generated tokens, including those spent reasoning. A fast rate can coincide with no visible answer.
+
+### Sampling check on two previously blank cases
+
+We kept the [quantized checkpoint](https://huggingface.co/Jpluethe/Nemotron-Labs-Cascade-3-30B-A3B-GGUF/tree/9f05e941b64ea074ffef4bc4db71739ec5228a4d), [llama.cpp b13589](https://github.com/ggml-org/llama.cpp/releases/tag/b13589), 64,000-token context, prompts and 32,768-token output cap fixed. With reasoning enabled, the second run used [NVIDIA’s temperature 1.0 and top-p 0.95](https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B/blob/23c98627bbd8895ab66fa8fc4d489e54a0999ffa/README.md). Top-k and min-p were disabled. We chose seed 20261222 on both hosts.
+
+| MMLU-Pro case | Greedy, reasoning on | Sampled, reasoning on | Sampled output (tokens per host) | Windows A time (s) | Windows B time (s) | Greedy, reasoning off |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| 7462 | Blank at limit | Correct, strict format | 5,708 | 36.73 | 39.27 | Incorrect |
+| 11910 | Blank at limit | Blank at limit | 32,768 | 229.29 | 245.93 | Correct |
+
+The [two-case snapshot](../results/architecture-sweep/dec22-cascade3-sampling-check.json) records the first seven completed cases per host as the point of inspection. The grader independently checked these two cases against the pinned rubric. Both PCs used the same seed. This replicates one draw across hardware and does not estimate the likelihood of a repeat. A length stop alone cannot establish a reasoning loop. These cases stay separate from full-pilot accuracy. The [recovered Qwen4 comparison](../results/architecture-sweep/dec22-qwen4-historical-completion.json) retains the historical 1,024-token budget.
+
 ## Generation and time limits
 
 The December 21 evening update gives every eligible model the same opportunity to finish a scored task. Earlier 1,024-token runs remain available as short-answer controls. The [qualification policy](../benchmarks/intelligence/daily-runtime-policy.json) defines the new limits.

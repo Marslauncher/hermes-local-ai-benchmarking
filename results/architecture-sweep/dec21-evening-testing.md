@@ -1,6 +1,6 @@
 # December 21 evening qualification results
 
-Snapshot taken 2026-12-22T01:51:50+00:00. These are the first tests from the [evening queue](../../benchmarks/architecture-sweep/dec21-evening-lead-queue.json). The [measurement file](dec21-evening-testing.json) includes sample timings, model and runtime revisions, hardware placement evidence and native checks.
+Snapshot taken 2026-12-22T01:53:25+00:00. These are the first tests from the [evening queue](../../benchmarks/architecture-sweep/dec21-evening-lead-queue.json). The [measurement file](dec21-evening-testing.json) includes sample timings, model and runtime revisions, hardware placement evidence and native checks.
 
 ## Qwen4 on two independent Macs
 
@@ -51,7 +51,12 @@ Both Macs used the official INT4 Q4_K GGUF with the BF16 DFlash2 assistant, INT8
 
 Glimmer finished the delegated dependency task in 37.36 s on Mac A and 34.21 s on Mac B. On the same Splash release, Qwen4 took 65.06 s and 51.05 s respectively. Both completed the acceptance checks. These are single task runs including tool calls. Repeat them before selecting a default.
 
-Low, Medium and High probes showed distinct reasoning strengths of 8, 32 and 256. Off prefills the answer with a Low template marker. Its separate check requires runtime confirmation and zero observed reasoning on every case. Glimmer accuracy is pending.
+Low, Medium and High probes showed distinct reasoning strengths of 8, 32 and 256. Off prefills the answer with a Low template marker. Its separate check requires runtime confirmation and zero observed reasoning on every case. Low results below use the same 54 cases and independent grading as Qwen4. A one-case difference in this pilot does not establish an overall winner.
+
+| Host | Low correct (/54) | Low pilot median (tok/s) |
+|---|---:|---:|
+| Mac A | [44/54](../intelligence/reasoning-mac-a-muse-splash191-evening-low.json) | 80.20 |
+| Mac B | [46/54](../intelligence/reasoning-mac-b-muse-splash191-evening-low.json) | 84.77 |
 
 ## Windows reasoning pilots
 

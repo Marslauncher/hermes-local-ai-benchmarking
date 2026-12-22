@@ -764,7 +764,7 @@ def cascade_completion_table():
                  "Sixteen questions still ended without a visible answer. With reasoning off, every question produced text, but accuracy was lower. "
                  "These are the same 54 direct requests at temperature 0. Each correct answer counts once. "
                  "Length stops can include visible text. Decode includes reasoning. Total time sums requests and excludes setup. "
-                 "Select a system for individual records. With NVIDIA sampling, case 7462 recovered and 11910 still hit the cap on both PCs. The full 54-question sampling results are in the extended pilot table.", source=source)
+                 "Select a system for individual records. The first sampled seed recovered 7462. See the repeats table for the effect of a different seed and larger budgets.", source=source)
 
 
 
@@ -802,13 +802,15 @@ def extended_pilot_table():
                      text(f"{sum(code)}/4", sort=sum(code)), text(len(blanks), sort=len(blanks)), text(stops, sort=stops),
                      numeric(median(c["decode_tok_s"] for c in cases.values())),
                      numeric(median(c["wall_s"] for c in cases.values())), numeric(wall / 60),
+                     text(f'{sum(c["output_tokens"] for c in cases.values()):,}', sort=sum(c["output_tokens"] for c in cases.values())),
+                     numeric(median(c["first_visible_s"] for c in cases.values() if c["visible_answer"]) if len(blanks) < 54 else None),
                      text(f'{replay["correct"]}/54', sort=replay["correct"],
                           detail=f'+{replay["extra_s"]:.1f} s for {len(blanks)} retries') if replay else text("—", sort=None)])
     return table("extended-pilot", "54 questions · Accuracy, time and unanswered cases",
                  ["System", "Model and reasoning", "Accuracy (%)", "HumanEval+ (passed / 4)", "Blanks (count)",
-                  "At limit (count)", "Median decode (tok/s)", "Median request (s)", "Full pilot (min)", "Simulated Off retry (correct / 54)"],
+                  "At limit (count)", "Median decode (tok/s)", "Median request (s)", "Full pilot (min)", "Total generated (tokens)", "Median first visible (s)", "Simulated Off retry (correct / 54)"],
                  rows, "One point per correct answer. Each request allowed 32,768 generated tokens and 3,600 seconds. "
-                 "Generation includes reasoning. Total time sums request durations. Compare settings on the same system. "
+                 "Generation includes reasoning. First visible timing excludes blanks. Total time sums request durations. Compare settings on the same system. "
                  "The final column estimates a retry with reasoning Off only when the first answer was blank. "
                  "It uses saved responses and excludes switching time. Select a model for the evidence and grading notes.", source=report)
 
@@ -904,6 +906,65 @@ def qwen4_speed_probes():
 
 
 
+def windows_qwen4_workflows():
+    report = "results/architecture-sweep/dec22-qwen4-extended-native.json"
+    data = read_json(ROOT / report)
+    rows = []
+    labels = {"coding": "Coding", "agentic": "Agentic work", "websearch": "Search fixtures",
+              "troubleshooting": "Troubleshooting", "image_generation": "SVG illustration",
+              "dashboards": "Dashboards", "object_design": "Object design"}
+    for route in data["routes"]:
+        tasks, summary = route["tasks"], route["summary"]
+        if (not route["service_restored"] or not route["listener_closed"]
+                or len(tasks) != 7 or set(labels) != {task["category"] for task in tasks}
+                or sum(t["grade"]["score"] for t in tasks) != summary["rubric_points"]):
+            raise ValueError("Incomplete Windows Qwen4 workflow evidence")
+        for task in tasks:
+            grade, wire = task["grade"], task["wire"]
+            if grade["assessed_score"] != 100 or wire["low_markers"] != wire["requests"]:
+                raise ValueError("Unverified workflow grade or reasoning")
+            rows.append([text(route["host"]), text(labels[task["category"]], href=url(report)),
+                         numeric(grade["score"]), text(task["status"].capitalize()), numeric(task["decode_tok_s"]),
+                         numeric(task["wall_s"]), text(wire["child_requests"]), text(task["tool_errors"]),
+                         text(wire["full_output_stops"]), text(wire["context_stops"])])
+    return table("qwen4-windows-workflows", "Qwen4 Low · Seven Hermes tasks on both RTX 3090s",
+                 ["System", "Task", "Rubric (points / 100)", "Hermes exit", "Decode (tok/s)", "Wall time (s)",
+                  "Child requests (count)", "Tool errors (count)", "Output stops (count)", "Context stops (count)"],
+                 rows, "Both systems finished all seven tasks. Windows A earned 669.5/700 points and B earned 676/700. "
+                 "Each artifact was scored against task-specific requirements. Click a task for the checks and points. "
+                 "Both agents delegated work. The search used fixture tools and the image test scored SVG output. "
+                 "These are single runs. The 54-question pilot is scored separately.", source=report.replace(".json", ".md"))
+
+
+def cascade_retry_table():
+    report = "results/architecture-sweep/dec22-cascade3-repeats.json"
+    rows = []
+    for run in read_json(ROOT / report)["runs"]:
+        panel = run["cases"]
+        pilot = run["scope"] == "pilot"
+        if len(panel) != (54 if pilot else 5) or any(type(r["passed"]) is not bool for r in panel):
+            raise ValueError("Incomplete Cascade-3 trials")
+        for item in panel:
+            item_id = item["case_id"]
+            if item_id.split("-")[0] not in ("7462", "11910"):
+                continue
+            status = "Blank" if not item["visible_answer"] else "Matched key" if item["passed"] else "Missed key"
+            rows.append([text(run["host"], href=url(report)), text("Pilot" if pilot else "Diagnostic"),
+                         text(run["sampling"]["seed"]), text(item_id.split("-")[0]),
+                         text({"raw": "Original", "cooled": "Cooling", "spacing": "Spacing",
+                               "neutral": "Neutral"}.get(item_id.split("-")[-1], "Original")),
+                         text(run["output_limit"]), text(item["output_tokens"]), text(status),
+                         numeric(item["decode_tok_s"]), numeric(item["wall_s"])])
+    return table("cascade-repeats", "Cascade-3 · How often did the two flagged questions get answers?",
+                 ["System", "Run", "Seed", "Case ID", "Wording", "Limit (tokens)", "Generated (tokens)",
+                  "Result", "Decode (tok/s)", "Wall time (s)"], rows,
+                 "Thinking enabled, temperature 1.0, top-p 0.95. The first seed solved 7462 using the original wording. "
+                 "Correcting its spacing changed the answer. All twelve attempts at 11910 ended blank in the matched budget checks. "
+                 "Variant responses are compared to the original key only as diagnostics and never change the pilot. "
+                 "Only completed panels appear here. Repeating one seed on two hosts does not provide two independent samples.", source=report)
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -922,7 +983,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, extended_pilot_table(), native_qwen4_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, extended_pilot_table(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

@@ -2,9 +2,25 @@
 
 The intelligence scorecard records measured quality, coverage, exact model and runtime revisions, and requested/effective reasoning. It places measured accuracy ahead of raw generation speed in the dashboard. Historical public accuracy samples and native Hermes first-pass capability grades are retained in separate cohorts. Their test protocols differ and their numbers cannot be mixed into one weighted result.
 
+## Which settings worked for local delegation?
+
+[Compare the direct pilot](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/extended-pilot) · [Seven Windows workflows](../results/architecture-sweep/dec22-qwen4-extended-native.md) · [Glimmer efforts](../results/architecture-sweep/dec22-mac-muse-32768.json) · [Cascade-3 repeats](../results/architecture-sweep/dec22-cascade3-repeats.json)
+
+**Qwen4 Low completed all seven Hermes workflows on each RTX 3090.** Windows A earned 669.5/700 and Windows B earned 676/700. Each submitted artifact was scored against the same task-specific checks, up to 100 points per task. Both agents used native delegation. The biggest difference was the dashboard, where the browser checks scored A at 77/100 and B at 100/100. A single run per host establishes what the agents delivered on these fixtures. It cannot isolate a host memory effect.
+
+**Muse Glimmer 1.5 Low was the quickest Glimmer setting on both Macs.** With Splash 1.9.1, INT8 KV and the BF16 DFlash2 assistant, Low answered 48/54 correctly in 4.81 and 4.90 minutes. Medium took 12.60 and 11.82 minutes to reach 51/54 and 49/54. High took over 31 minutes per host and left two answers blank on each. All eight runs passed the four isolated HumanEval+ checks. Each effort had 54 verified requests, a 65,536-token context and the same 32,768-token generation limit. The pilot counts one point per correct answer, including code tests. Blanks count as misses. The direct runs do not test native delegation.
+
+**Why can a slower decoder finish first?** On Mac A, Glimmer Low produced 18,972 tokens across the pilot. Qwen4 Low generated 112,251 tokens, including three unanswered cases. Glimmer took 4.81 minutes versus 14.38 for Qwen4 despite decoding at 83.95 versus 124.56 tok/s. Qwen4 was quicker to show the first visible text on answered questions, with a median of 1.20 seconds versus 2.00. Check the full time, unanswered cases and output length alongside the decode rate.
+
+**Where did the best settings still miss?** Three of the four questions missed by Qwen4 Low on the PCs were also missed by Glimmer Medium on both Macs. All three were MMLU-Pro cases. A second local model may share the first model’s error. For consequential decisions, verify with an independent source or an executable check. The 54 questions are a small pilot, and each run on the second machine repeats those questions.
+
+**Cascade-3’s first recovery was sensitive to sampling.** With thinking enabled, temperature 1.0, top-p 0.95, top-k 0 and min-p 0, seed 20261222 matched the original key for case 7462 after 5,708 tokens. Adjusting its spacing produced a different, incorrect answer. The original, neutral and cooling versions of 11910 all used the full allowance without a visible answer on both RTX 3090s, at both 32,768 and 49,152 tokens. These 20 diagnostic requests are separate from the pilot. Variants are checked against the original key only to measure sensitivity. See the source ambiguity discussion below.
+
+Changing only the sampling seed to 20261223 left both original questions blank. Both PCs scored 40/54 each with seven blanks on that repeat, compared with 39/54 and five blanks on the first seed. Five misses became correct and four previously correct answers failed on each host. The two hosts repeated the same seeds. Only fully graded runs are included in the repeat data. The agent workflow trials are separate.
+
 ## How well did Qwen4 work at a 32,768-token output limit?
 
-[Compare the 18 direct runs](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/extended-pilot) · [Windows timing and placement](../results/architecture-sweep/dec22-qwen4-3090-32768.json) · [Mac coding and delegation](../results/architecture-sweep/dec22-qwen4-mac-native.json)
+[Compare the 28 direct runs](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/extended-pilot) · [Windows timing and placement](../results/architecture-sweep/dec22-qwen4-3090-32768.json) · [Mac coding and delegation](../results/architecture-sweep/dec22-qwen4-mac-native.json)
 
 **Low scored 50/54 on both RTX 3090 systems.** Each correct answer earned one point. Off scored 43/54, and High scored 47/54. Low passed all four independent HumanEval+ tests while High passed three. Low matched the strict format on 42/50 non-code items. Every Windows Qwen4 request produced a visible answer. These are fixed pilot questions. The two GPUs replicated the same settings and do not count as 108 different questions.
 

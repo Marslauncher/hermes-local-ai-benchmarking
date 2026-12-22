@@ -807,6 +807,8 @@ function renderIntelligenceLanding(suite) {
   links.setAttribute("aria-label", "Intelligence benchmark evidence");
   links.append(evidenceLink("Matched reasoning table", "#intelligence/matched-reasoning-pilot"),
     evidenceLink("54 cases · 32K output", "#intelligence/extended-pilot"),
+    evidenceLink("Qwen4 on RTX 3090", "#intelligence/qwen4-windows-workflows"),
+    evidenceLink("Cascade-3 repeat trials", "#intelligence/cascade-repeats"),
     evidenceLink("Qwen4 coding and delegation", "#intelligence/qwen4-native-32k"),
     evidenceLink("Cascade-3 workflows", "#intelligence/cascade-native-32k"),
     evidenceLink("Question diagnostics", "#intelligence/qwen4-wording"),

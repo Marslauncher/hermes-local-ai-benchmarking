@@ -3929,7 +3929,9 @@
       "admission": "Verified panels on the fallback path only. Host-mapped buffers are present.",
       "evidence": [
         "results/architecture-sweep/dec21-evening-testing.json",
-        "results/architecture-sweep/dec21-evening-testing.md"
+        "results/architecture-sweep/dec21-evening-testing.md",
+        "results/architecture-sweep/dec21-continuation.json",
+        "results/architecture-sweep/dec21-continuation.md"
       ],
       "levels": {
         "off": {
@@ -3978,8 +3980,24 @@
           "evidence": "results/architecture-sweep/dec21-evening-testing.json"
         },
         "high": {
-          "status": "pending",
-          "reason": "Exact receipt required."
+          "status": "measured",
+          "reason": "54 contiguous High starts confirmed in the complete server log. Delayed output at slice boundaries was reconciled.",
+          "requested": "high",
+          "effective": "high",
+          "passed": 42,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 31,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 112.06017788740164,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 3,
+          "at_output_cap_cases": 3,
+          "receipt": "results/intelligence/reasoning-win-a-llamampere092-qsa-evening-high.json",
+          "completed_utc": "2026-12-22T01:54:08.277354+00:00"
         }
       }
     },
@@ -3997,7 +4015,9 @@
       "admission": "Verified panels on the fallback path only. Host-mapped buffers are present.",
       "evidence": [
         "results/architecture-sweep/dec21-evening-testing.json",
-        "results/architecture-sweep/dec21-evening-testing.md"
+        "results/architecture-sweep/dec21-evening-testing.md",
+        "results/architecture-sweep/dec21-continuation.json",
+        "results/architecture-sweep/dec21-continuation.md"
       ],
       "levels": {
         "off": {
@@ -4116,12 +4136,30 @@
       "admission": "Verified 8, 32 and 256 strength probes. Off requires separate answer-prefill checks.",
       "evidence": [
         "results/architecture-sweep/dec21-evening-testing.json",
-        "results/architecture-sweep/dec21-evening-testing.md"
+        "results/architecture-sweep/dec21-evening-testing.md",
+        "results/architecture-sweep/dec21-continuation.json",
+        "results/architecture-sweep/dec21-continuation.md"
       ],
       "levels": {
         "off": {
-          "status": "pending",
-          "reason": "Exact receipt required."
+          "status": "measured",
+          "reason": "Answer prefill with runtime none, no reasoning text on all 54 requests. The template marker alone says Low.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 39,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 35,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 71.09806018271891,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 4,
+          "at_output_cap_cases": 4,
+          "receipt": "results/intelligence/reasoning-mac-b-muse-splash191-evening-off.json",
+          "completed_utc": "2026-12-22T02:46:13.729375+00:00"
         },
         "low": {
           "status": "measured",
@@ -4144,24 +4182,148 @@
           "completed_utc": "2026-12-22T01:52:23.404610+00:00"
         },
         "medium": {
-          "status": "pending",
-          "reason": "Exact receipt required."
+          "status": "measured",
+          "reason": "Strength 32 and Medium request logs verified before and after the restart. Timing includes two cache starts.",
+          "requested": "medium",
+          "effective": "medium",
+          "passed": 42,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 38,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 82.36118924672425,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 8,
+          "at_output_cap_cases": 8,
+          "receipt": "results/intelligence/reasoning-mac-b-muse-splash191-evening-medium.json",
+          "completed_utc": "2026-12-22T02:44:16.666225+00:00"
         },
         "high": {
           "status": "pending",
           "reason": "Exact receipt required."
         }
       }
+    },
+    {
+      "id": "win-a-cascade3-b13589",
+      "model_id": "cascade3-mixed-q4-0-q8-0",
+      "host": "Windows 3090 A",
+      "model": "Nemotron Cascade-3 30B-A3B · mixed Q4_0 experts / Q8_0",
+      "model_revision": "9f05e941b64ea074ffef4bc4db71739ec5228a4d",
+      "runtime": "llama.cpp b13589 CUDA12.4",
+      "runtime_revision": "8fc9d4a59cb34042b2dcd8ed89fc00b50dad55a3",
+      "context_tokens": 64000,
+      "state": "current",
+      "configuration": "Full CUDA weights, KV and recurrent state · Q4_0 KV · no draft · 64,000 tokens",
+      "admission": "The binary On receipt is separate from the four-effort grid. Shared-code preflight blocked.",
+      "evidence": [
+        "results/architecture-sweep/dec21-continuation.json",
+        "results/architecture-sweep/dec21-continuation.md"
+      ],
+      "levels": {
+        "off": {
+          "status": "measured",
+          "reason": "Verified with rendered template and reasoning-channel presence for all 54 calls. The server exposes no per-request numeric reasoning counts.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 23,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 18,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 184.1503464701292,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 8,
+          "at_output_cap_cases": 8,
+          "receipt": "results/intelligence/reasoning-win-a-cascade3-b13589-off.json",
+          "completed_utc": "2026-12-22T02:27:56.192839+00:00"
+        },
+        "low": {
+          "status": "unsupported",
+          "reason": "Identical to binary On. No separate named strength is implemented by this template.",
+          "evidence": "results/architecture-sweep/dec21-continuation.json"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Identical to binary On. No separate named strength is implemented by this template.",
+          "evidence": "results/architecture-sweep/dec21-continuation.json"
+        },
+        "high": {
+          "status": "unsupported",
+          "reason": "Identical to binary On. No separate named strength is implemented by this template.",
+          "evidence": "results/architecture-sweep/dec21-continuation.json"
+        }
+      }
+    },
+    {
+      "id": "win-b-cascade3-b13589",
+      "model_id": "cascade3-mixed-q4-0-q8-0",
+      "host": "Windows 3090 B",
+      "model": "Nemotron Cascade-3 30B-A3B · mixed Q4_0 experts / Q8_0",
+      "model_revision": "9f05e941b64ea074ffef4bc4db71739ec5228a4d",
+      "runtime": "llama.cpp b13589 CUDA12.4",
+      "runtime_revision": "8fc9d4a59cb34042b2dcd8ed89fc00b50dad55a3",
+      "context_tokens": 64000,
+      "state": "current",
+      "configuration": "Full CUDA weights, KV and recurrent state · Q4_0 KV · no draft · 64,000 tokens",
+      "admission": "The binary On receipt is separate from the four-effort grid. Shared-code preflight blocked.",
+      "evidence": [
+        "results/architecture-sweep/dec21-continuation.json",
+        "results/architecture-sweep/dec21-continuation.md"
+      ],
+      "levels": {
+        "off": {
+          "status": "measured",
+          "reason": "Verified with rendered template and reasoning-channel presence for all 54 calls. The server exposes no per-request numeric reasoning counts.",
+          "requested": "off",
+          "effective": "off",
+          "passed": 23,
+          "graded": 54,
+          "selected": 54,
+          "strict_passed": 18,
+          "strict_graded": 50,
+          "median_generated_decode_tok_s": 179.78007562895084,
+          "decode_case_count": 54,
+          "decode_sources": [
+            "provider_timing"
+          ],
+          "length_terminated_cases": 8,
+          "at_output_cap_cases": 8,
+          "receipt": "results/intelligence/reasoning-win-b-cascade3-b13589-off.json",
+          "completed_utc": "2026-12-22T02:18:54.834607+00:00"
+        },
+        "low": {
+          "status": "unsupported",
+          "reason": "Identical to binary On. No separate named strength is implemented by this template.",
+          "evidence": "results/architecture-sweep/dec21-continuation.json"
+        },
+        "medium": {
+          "status": "unsupported",
+          "reason": "Identical to binary On. No separate named strength is implemented by this template.",
+          "evidence": "results/architecture-sweep/dec21-continuation.json"
+        },
+        "high": {
+          "status": "unsupported",
+          "reason": "Identical to binary On. No separate named strength is implemented by this template.",
+          "evidence": "results/architecture-sweep/dec21-continuation.json"
+        }
+      }
     }
   ],
   "summary": {
-    "current_routes": 53,
-    "current_cells": 212,
+    "current_routes": 55,
+    "current_cells": 220,
     "current_statuses": {
-      "measured": 112,
+      "measured": 117,
       "aliased": 6,
-      "unsupported": 55,
-      "pending": 35,
+      "unsupported": 61,
+      "pending": 32,
       "blocked": 4
     },
     "historical_statuses": {
@@ -4179,8 +4341,8 @@
       "Mac B": {
         "routes": 12,
         "unsupported": 15,
-        "measured": 22,
-        "pending": 8,
+        "measured": 24,
+        "pending": 6,
         "aliased": 3
       },
       "Mac C": {
@@ -4188,25 +4350,25 @@
         "blocked": 4
       },
       "Windows 3090 A": {
-        "routes": 14,
-        "unsupported": 13,
-        "pending": 9,
-        "measured": 34
+        "routes": 15,
+        "unsupported": 16,
+        "pending": 8,
+        "measured": 36
       },
       "Windows 3090 B": {
-        "routes": 14,
-        "unsupported": 14,
+        "routes": 15,
+        "unsupported": 17,
         "pending": 5,
-        "measured": 37
+        "measured": 38
       }
     },
-    "catalog_models": 34,
-    "catalog_host_candidates": 170,
-    "future_catalog_host_candidates": 74,
+    "catalog_models": 35,
+    "catalog_host_candidates": 175,
+    "future_catalog_host_candidates": 76,
     "catalog_states": {
-      "exact_route": 15,
-      "historical_only": 33,
-      "retired_mac_checkpoint": 62,
+      "exact_route": 17,
+      "historical_only": 34,
+      "retired_mac_checkpoint": 64,
       "one_time_route": 1,
       "route_selection_pending": 41,
       "alternate_route_required": 18
@@ -9942,6 +10104,156 @@
             "high": {
               "status": "pending",
               "route_ids": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "cascade3-mixed-q4-0-q8-0",
+      "name": "Nemotron Cascade-3 30B-A3B · mixed Q4_0 experts / Q8_0",
+      "role": "Inference target",
+      "format": "GGUF",
+      "quantization": "Cascade-3 mixed Q4_0 expert Q8_0",
+      "diskBytes": 18898091424,
+      "hosts": {
+        "Mac A": {
+          "status": "retired_mac_checkpoint",
+          "reason": "Historical comparisons remain visible. This checkpoint is excluded from automatic Mac dispatch by the current retention policy.",
+          "route_ids": [],
+          "historical_configurations": [],
+          "levels": {
+            "off": {
+              "status": "retired_mac_checkpoint",
+              "route_ids": []
+            },
+            "low": {
+              "status": "retired_mac_checkpoint",
+              "route_ids": []
+            },
+            "medium": {
+              "status": "retired_mac_checkpoint",
+              "route_ids": []
+            },
+            "high": {
+              "status": "retired_mac_checkpoint",
+              "route_ids": []
+            }
+          }
+        },
+        "Mac B": {
+          "status": "retired_mac_checkpoint",
+          "reason": "Historical comparisons remain visible. This checkpoint is excluded from automatic Mac dispatch by the current retention policy.",
+          "route_ids": [],
+          "historical_configurations": [],
+          "levels": {
+            "off": {
+              "status": "retired_mac_checkpoint",
+              "route_ids": []
+            },
+            "low": {
+              "status": "retired_mac_checkpoint",
+              "route_ids": []
+            },
+            "medium": {
+              "status": "retired_mac_checkpoint",
+              "route_ids": []
+            },
+            "high": {
+              "status": "retired_mac_checkpoint",
+              "route_ids": []
+            }
+          }
+        },
+        "Mac C": {
+          "status": "historical_only",
+          "reason": "Historical evidence retained; this host is excluded from future scheduled sweeps. Exact previously requested one-time route is shown when applicable.",
+          "route_ids": [],
+          "historical_configurations": [],
+          "levels": {
+            "off": {
+              "status": "historical_only",
+              "route_ids": []
+            },
+            "low": {
+              "status": "historical_only",
+              "route_ids": []
+            },
+            "medium": {
+              "status": "historical_only",
+              "route_ids": []
+            },
+            "high": {
+              "status": "historical_only",
+              "route_ids": []
+            }
+          }
+        },
+        "Windows 3090 A": {
+          "status": "exact_route",
+          "reason": "See linked exact current route(s), including unsupported efforts and outstanding cells.",
+          "route_ids": [
+            "win-a-cascade3-b13589"
+          ],
+          "historical_configurations": [],
+          "levels": {
+            "off": {
+              "status": "see_route",
+              "route_ids": [
+                "win-a-cascade3-b13589"
+              ]
+            },
+            "low": {
+              "status": "see_route",
+              "route_ids": [
+                "win-a-cascade3-b13589"
+              ]
+            },
+            "medium": {
+              "status": "see_route",
+              "route_ids": [
+                "win-a-cascade3-b13589"
+              ]
+            },
+            "high": {
+              "status": "see_route",
+              "route_ids": [
+                "win-a-cascade3-b13589"
+              ]
+            }
+          }
+        },
+        "Windows 3090 B": {
+          "status": "exact_route",
+          "reason": "See linked exact current route(s), including unsupported efforts and outstanding cells.",
+          "route_ids": [
+            "win-b-cascade3-b13589"
+          ],
+          "historical_configurations": [],
+          "levels": {
+            "off": {
+              "status": "see_route",
+              "route_ids": [
+                "win-b-cascade3-b13589"
+              ]
+            },
+            "low": {
+              "status": "see_route",
+              "route_ids": [
+                "win-b-cascade3-b13589"
+              ]
+            },
+            "medium": {
+              "status": "see_route",
+              "route_ids": [
+                "win-b-cascade3-b13589"
+              ]
+            },
+            "high": {
+              "status": "see_route",
+              "route_ids": [
+                "win-b-cascade3-b13589"
+              ]
             }
           }
         }

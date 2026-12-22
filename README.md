@@ -1,6 +1,6 @@
 # Local coding models for Hermes on Apple Silicon
 
-[Evening test results](results/architecture-sweep/dec21-evening-testing.md) · [December 21 evening source sweep and ranked test leads](docs/dec21-evening-lead-sweep.md) · [Pinned qualification queue](benchmarks/architecture-sweep/dec21-evening-lead-queue.json). External claims await local measurement.
+[Evening test results](results/architecture-sweep/dec21-evening-testing.md) · [Standalone continuation and RTX 3090 results](results/architecture-sweep/dec21-continuation.md) · [December 21 evening source sweep and ranked test leads](docs/dec21-evening-lead-sweep.md) · [Pinned qualification queue](benchmarks/architecture-sweep/dec21-evening-lead-queue.json). External claims await local measurement.
 
 [19 Dec 2026 · Paired adapter and fleet controls](https://marslauncher.github.io/hermes-local-ai-benchmarking/paired-controls/) · [Method, pins and offline replay](docs/paired-controls/README.md). Partial coverage; separate from the seven-category comparison.
 

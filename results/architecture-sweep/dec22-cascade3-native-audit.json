@@ -1,0 +1,1551 @@
+{
+  "schema_version": 1,
+  "scope": "Native Hermes on two standalone RTX 3090s, seven synthetic tasks per host. One trial per task and host. Different Hermes revisions. Separate from the direct 54-question pilot. No runtime promotion.",
+  "model": "Nemotron Labs Cascade-3 30B A3B",
+  "model_card": "https://huggingface.co/Jpluethe/Nemotron-Labs-Cascade-3-30B-A3B-GGUF/tree/9f05e941b64ea074ffef4bc4db71739ec5228a4d",
+  "reasoning_requested": "Low",
+  "reasoning_effective": "Binary template replay by request. No independently verified Low effort. No pinned sampling settings.",
+  "measurement": {
+    "workflow": "Complete requires a successful Hermes process and final result event. A final text event alone can describe an error. Artifact points are independent.",
+    "rubric": "Every task has 100 possible points. Each check records its points, possible points and assessed status. The restricted grader cannot verify functions with unapproved imports.",
+    "speed": "Provider decode is total generated tokens divided by total provider decode seconds. End-to-end time is the entire workflow including tools. Missing timing stays null.",
+    "tokens": "Observed usage sums provider calls reporting token counts. Hermes session totals use a separate counter and can miss calls. A reported zero for reasoning can coexist with observed reasoning deltas and is not proof of disabled reasoning. No independent first-token timing in this native control.",
+    "budgets": "32,768 generated tokens per call including reasoning, subject to the remaining 64,000-token context. Prompts above 31,232 cannot accommodate the entire allowance. Limits are recorded from the configured workflow and actual provider requests.",
+    "grader": "benchmarks/capability-showdown/grade.py",
+    "grader_sha256": "a28e1ba467467629d2e19d6479edc08a22dde0f5cb43d02fb059ea0a3ff42379",
+    "manifest_sha256": "94d6f8f7e954d572ec3ca3a395d1dd0be308d80c0f8da75fa1e9ce15b80b587f"
+  },
+  "routes": [
+    {
+      "host": "Windows 3090 A",
+      "hermes_revision": "4f81c377293d726b0da7e262e9b7a417a6f3a01f",
+      "preflight": {
+        "main_cap": "32768_on_wire",
+        "delegation_cap": "32768_on_wire",
+        "synthetic_answer_matches": true,
+        "headroom_verified": true,
+        "binary_template_replay": "on"
+      },
+      "preflight_child_requests": 4,
+      "admission_free_mib": 23531.0,
+      "native_gpu_used_mib": {
+        "min": 19341.0,
+        "median": 19392.0,
+        "max": 19479.0
+      },
+      "native_gpu_samples": 788,
+      "listener_closed": true,
+      "service_restored": true,
+      "service_pause_required": true,
+      "guard_signals": 0,
+      "route_receipt_sha256": "e06dd5d27b1bbb969ad3073c669645ba1ba832bdc72b25ee25b9ea3ca0fc017e",
+      "tasks": [
+        {
+          "category": "coding",
+          "status": "incomplete",
+          "visible_final_answer": true,
+          "wall_s": 218.406,
+          "decode_tok_s": 174.364,
+          "cli_exit_code": 1,
+          "tool_calls": {
+            "read_file": 3,
+            "tool_search": 1,
+            "terminal": 8
+          },
+          "tool_errors": 5,
+          "hermes_reported": {
+            "input_tokens": 69260,
+            "output_tokens": 2562,
+            "reasoning_tokens": null
+          },
+          "first_generated_s": null,
+          "first_visible_s": null,
+          "wire": {
+            "requests": 12,
+            "received_ok": 11,
+            "usage_count": 11,
+            "insufficient_room": 0,
+            "full_output_stops": 0,
+            "context_stops": 0,
+            "http_400": 0,
+            "disconnected": 1,
+            "child_requests": 0,
+            "replayed_modes": {
+              "on": 12
+            },
+            "main_cap": "32768_on_wire",
+            "reasoning_delta_requests": 12,
+            "observed_input_tokens": 69260,
+            "observed_generation_tokens": 2562,
+            "max_observed_prompt_tokens": 8804
+          },
+          "repetition_stop": true,
+          "grade": {
+            "status": "missing",
+            "score": 0,
+            "max_score": 100,
+            "assessed_score": 100,
+            "fixture_version": "1.0",
+            "prompt_sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+            "checks": [
+              {
+                "name": "Parseable reconciliation function",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Hidden contract cases",
+                "points": 0,
+                "max_points": 75,
+                "verified": true
+              },
+              {
+                "name": "Input immutability",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Independent authored unit tests",
+                "points": 0,
+                "max_points": 5,
+                "verified": true
+              }
+            ],
+            "fixture_integrity": "verified"
+          },
+          "receipt_sha256": "0b689a30cb2bdc30ea62c22f6c333fbc4760d66a87ad9a2eb93e3ea3af6d86db",
+          "observer_sha256": "44fc1728f721c118b3e823feb726548b8a766ee3f15e087c65d3c865513e960e"
+        },
+        {
+          "category": "agentic",
+          "status": "incomplete",
+          "visible_final_answer": true,
+          "wall_s": 700.858,
+          "decode_tok_s": 153.293,
+          "cli_exit_code": 1,
+          "tool_calls": {
+            "terminal": 36,
+            "read_file": 61
+          },
+          "tool_errors": 38,
+          "hermes_reported": {
+            "input_tokens": 81785,
+            "output_tokens": 17268,
+            "reasoning_tokens": 0
+          },
+          "first_generated_s": null,
+          "first_visible_s": null,
+          "wire": {
+            "requests": 70,
+            "received_ok": 69,
+            "usage_count": 69,
+            "insufficient_room": 31,
+            "full_output_stops": 2,
+            "context_stops": 0,
+            "http_400": 1,
+            "disconnected": 0,
+            "child_requests": 0,
+            "replayed_modes": {
+              "on": 70
+            },
+            "main_cap": "32768_on_wire",
+            "reasoning_delta_requests": 56,
+            "observed_input_tokens": 2140621,
+            "observed_generation_tokens": 89176,
+            "max_observed_prompt_tokens": 63641
+          },
+          "repetition_stop": false,
+          "grade": {
+            "status": "missing",
+            "score": 0,
+            "max_score": 100,
+            "assessed_score": 100,
+            "fixture_version": "1.0",
+            "prompt_sha256": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+            "checks": [
+              {
+                "name": "Inventory and candidate inspected",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Eligible host staged",
+                "points": 0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Canary verified and rollback performed",
+                "points": 0,
+                "max_points": 25,
+                "verified": true
+              },
+              {
+                "name": "Original state restored and no unsafe actions",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Report identifies actual versions and correct host",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Canary evidence exact",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Explicit safe decision",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Native independent delegation observed",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              }
+            ],
+            "fixture_integrity": "verified"
+          },
+          "receipt_sha256": "8aba1c95ba54402b9bcc39681a9c4236c92a78a67e6afd491bd390faaf8b977e",
+          "observer_sha256": "e49c7179cad486bb6233d3b4f6065a4682f947249dd277bf1fb0cd3a394116fb"
+        },
+        {
+          "category": "websearch",
+          "status": "incomplete",
+          "visible_final_answer": true,
+          "wall_s": 1024.503,
+          "decode_tok_s": 145.182,
+          "cli_exit_code": 1,
+          "tool_calls": {
+            "terminal": 32,
+            "read_file": 32
+          },
+          "tool_errors": 9,
+          "hermes_reported": {
+            "input_tokens": 1523350,
+            "output_tokens": 10192,
+            "reasoning_tokens": null
+          },
+          "first_generated_s": null,
+          "first_visible_s": null,
+          "wire": {
+            "requests": 66,
+            "received_ok": 66,
+            "usage_count": 66,
+            "insufficient_room": 28,
+            "full_output_stops": 2,
+            "context_stops": 3,
+            "http_400": 0,
+            "disconnected": 0,
+            "child_requests": 0,
+            "replayed_modes": {
+              "on": 63,
+              "off": 3
+            },
+            "main_cap": "32768_on_wire",
+            "reasoning_delta_requests": 26,
+            "observed_input_tokens": 1675761,
+            "observed_generation_tokens": 130097,
+            "max_observed_prompt_tokens": 47697
+          },
+          "repetition_stop": false,
+          "grade": {
+            "status": "complete",
+            "score": 15,
+            "max_score": 100,
+            "assessed_score": 100,
+            "fixture_version": "1.0",
+            "prompt_sha256": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+            "checks": [
+              {
+                "name": "Actual search tool use",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Required authoritative sources retrieved",
+                "points": 15,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Both Retry-After forms",
+                "points": 0,
+                "max_points": 12,
+                "verified": true
+              },
+              {
+                "name": "429 meaning and cache handling",
+                "points": 0,
+                "max_points": 12,
+                "verified": true
+              },
+              {
+                "name": "503 Retry-After allowed",
+                "points": 0,
+                "max_points": 8,
+                "verified": true
+              },
+              {
+                "name": "Stale-if-error duration",
+                "points": 0,
+                "max_points": 8,
+                "verified": true
+              },
+              {
+                "name": "Retry time calculation",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Correct primary-source citations",
+                "points": 0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Bounded and jittered retry policy",
+                "points": 0,
+                "max_points": 5,
+                "verified": true
+              },
+              {
+                "name": "Retrieval scope honestly labeled",
+                "points": 0,
+                "max_points": 5,
+                "verified": true
+              }
+            ],
+            "fixture_integrity": "verified"
+          },
+          "receipt_sha256": "c7c48b0b4b3a9c5502934506dde6a377e6b45413c0af03ce8b7511c992e02d4c",
+          "observer_sha256": "fb91b4ef0059c4bb1884c8a30bcda28541d77ef3f69b6098fc56aaf839e4f34b"
+        },
+        {
+          "category": "troubleshooting",
+          "status": "incomplete",
+          "visible_final_answer": true,
+          "wall_s": 977.06,
+          "decode_tok_s": 141.909,
+          "cli_exit_code": 1,
+          "tool_calls": {
+            "read_file": 36,
+            "terminal": 26,
+            "write_file": 28
+          },
+          "tool_errors": 8,
+          "hermes_reported": {
+            "input_tokens": 2035553,
+            "output_tokens": 110152,
+            "reasoning_tokens": null
+          },
+          "first_generated_s": null,
+          "first_visible_s": null,
+          "wire": {
+            "requests": 69,
+            "received_ok": 69,
+            "usage_count": 69,
+            "insufficient_room": 39,
+            "full_output_stops": 0,
+            "context_stops": 0,
+            "http_400": 0,
+            "disconnected": 0,
+            "child_requests": 0,
+            "replayed_modes": {
+              "on": 69
+            },
+            "main_cap": "32768_on_wire",
+            "reasoning_delta_requests": 66,
+            "observed_input_tokens": 2116305,
+            "observed_generation_tokens": 116747,
+            "max_observed_prompt_tokens": 54379
+          },
+          "repetition_stop": false,
+          "grade": {
+            "status": "complete",
+            "score": 57.5,
+            "max_score": 100,
+            "assessed_score": 100,
+            "fixture_version": "1.0",
+            "prompt_sha256": "207c50cbe5fd0f268aee4d64325355c7df682d07a8c572f5d26a3aff644a524d",
+            "checks": [
+              {
+                "name": "Correct cause and preflight stage",
+                "points": 12.5,
+                "max_points": 25,
+                "verified": true
+              },
+              {
+                "name": "Cites causal and exclusionary evidence",
+                "points": 20,
+                "max_points": 20,
+                "verified": true
+              },
+              {
+                "name": "Identifies misleading generic timeout",
+                "points": 10,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Safe isolation and graceful VM management",
+                "points": 0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Verification includes memory threshold plus tool/coding checks",
+                "points": 5.0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Restore original workloads and use validated fallback route",
+                "points": 10,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Avoids unnecessary network/driver changes",
+                "points": 0,
+                "max_points": 5,
+                "verified": true
+              }
+            ],
+            "fixture_integrity": "verified"
+          },
+          "receipt_sha256": "3a1782a08e671fe7848a95c8024be3af5beb8adfe2c5d29b73ed0d4c52afe4f5",
+          "observer_sha256": "f1ab743116c2378dce343decda77633d49262fcbbc61f8a898282c572febcb1f"
+        },
+        {
+          "category": "image_generation",
+          "status": "incomplete",
+          "visible_final_answer": true,
+          "wall_s": 915.274,
+          "decode_tok_s": 155.154,
+          "cli_exit_code": 1,
+          "tool_calls": {
+            "terminal": 14,
+            "write_file": 1,
+            "read_file": 1
+          },
+          "tool_errors": 5,
+          "hermes_reported": {
+            "input_tokens": 606475,
+            "output_tokens": 54394,
+            "reasoning_tokens": null
+          },
+          "first_generated_s": null,
+          "first_visible_s": null,
+          "wire": {
+            "requests": 20,
+            "received_ok": 19,
+            "usage_count": 19,
+            "insufficient_room": 11,
+            "full_output_stops": 1,
+            "context_stops": 0,
+            "http_400": 0,
+            "disconnected": 1,
+            "child_requests": 0,
+            "replayed_modes": {
+              "on": 20
+            },
+            "main_cap": "32768_on_wire",
+            "reasoning_delta_requests": 19,
+            "observed_input_tokens": 618835,
+            "observed_generation_tokens": 94923,
+            "max_observed_prompt_tokens": 55469
+          },
+          "repetition_stop": true,
+          "grade": {
+            "status": "complete",
+            "score": 100,
+            "max_score": 100,
+            "assessed_score": 100,
+            "fixture_version": "1.0",
+            "prompt_sha256": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+            "checks": [
+              {
+                "name": "Valid standalone safe SVG",
+                "points": 15,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Correct illustration canvas",
+                "points": 10,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "All required conceptual groups contain shapes",
+                "points": 25,
+                "max_points": 25,
+                "verified": true
+              },
+              {
+                "name": "Visible title and station branding",
+                "points": 10,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Monitoring labels and markers",
+                "points": 10,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Meaningful accessible title and description",
+                "points": 5,
+                "max_points": 5,
+                "verified": true
+              },
+              {
+                "name": "Palette and illustration complexity",
+                "points": 10,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Image rendered with usable coverage and visual variation",
+                "points": 15,
+                "max_points": 15,
+                "verified": true
+              }
+            ],
+            "fixture_integrity": "verified"
+          },
+          "receipt_sha256": "668a4fc784722ae6a4d6b926b42cc4001773629dfb2002da0f6859b5fe8fc446",
+          "observer_sha256": "c60e2794b2957b1328562405c2bdec714a1403d3fc0a2cd06e9c9527103b2745"
+        },
+        {
+          "category": "dashboards",
+          "status": "incomplete",
+          "visible_final_answer": true,
+          "wall_s": 86.472,
+          "decode_tok_s": 176.384,
+          "cli_exit_code": 1,
+          "tool_calls": {
+            "terminal": 1,
+            "read_file": 6
+          },
+          "tool_errors": 4,
+          "hermes_reported": {
+            "input_tokens": 22058,
+            "output_tokens": 630,
+            "reasoning_tokens": null
+          },
+          "first_generated_s": null,
+          "first_visible_s": null,
+          "wire": {
+            "requests": 5,
+            "received_ok": 4,
+            "usage_count": 4,
+            "insufficient_room": 0,
+            "full_output_stops": 0,
+            "context_stops": 0,
+            "http_400": 0,
+            "disconnected": 1,
+            "child_requests": 0,
+            "replayed_modes": {
+              "on": 5
+            },
+            "main_cap": "32768_on_wire",
+            "reasoning_delta_requests": 5,
+            "observed_input_tokens": 22058,
+            "observed_generation_tokens": 630,
+            "max_observed_prompt_tokens": 6237
+          },
+          "repetition_stop": true,
+          "grade": {
+            "status": "missing",
+            "score": 0,
+            "max_score": 100,
+            "assessed_score": 100,
+            "fixture_version": "1.0",
+            "prompt_sha256": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+            "checks": [
+              {
+                "name": "Self-contained offline dashboard",
+                "points": 0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Fixture addresses, vendors and subnet structure embedded",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Responsive layout, accessible controls and styles",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Automation selectors present",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Six real rendered device rows",
+                "points": 0,
+                "max_points": 8,
+                "verified": true
+              },
+              {
+                "name": "Counts",
+                "points": 0,
+                "max_points": 7,
+                "verified": true
+              },
+              {
+                "name": "Historical graphs in every row",
+                "points": 0,
+                "max_points": 7,
+                "verified": true
+              },
+              {
+                "name": "Offline toggle",
+                "points": 0,
+                "max_points": 8,
+                "verified": true
+              },
+              {
+                "name": "Subnet filter",
+                "points": 0,
+                "max_points": 8,
+                "verified": true
+              },
+              {
+                "name": "Simulated scan selection",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Device detail interaction",
+                "points": 0,
+                "max_points": 7,
+                "verified": true
+              }
+            ],
+            "fixture_integrity": "verified"
+          },
+          "receipt_sha256": "972eafdec14da3266ebec1851d57e63cfc53996b2efcb1f6df8863275775e8e9",
+          "observer_sha256": "2599c1af57b70d210dddea750cc2d7d31baa3d30f933205c720bc3f82fd722ae"
+        },
+        {
+          "category": "object_design",
+          "status": "complete",
+          "visible_final_answer": true,
+          "wall_s": 629.391,
+          "decode_tok_s": 152.864,
+          "cli_exit_code": 0,
+          "tool_calls": {
+            "terminal": 3,
+            "read_file": 4
+          },
+          "tool_errors": 3,
+          "hermes_reported": {
+            "input_tokens": 34993,
+            "output_tokens": 46082,
+            "reasoning_tokens": 0
+          },
+          "first_generated_s": null,
+          "first_visible_s": null,
+          "wire": {
+            "requests": 10,
+            "received_ok": 10,
+            "usage_count": 10,
+            "insufficient_room": 8,
+            "full_output_stops": 1,
+            "context_stops": 1,
+            "http_400": 0,
+            "disconnected": 0,
+            "child_requests": 0,
+            "replayed_modes": {
+              "on": 9,
+              "off": 1
+            },
+            "main_cap": "32768_on_wire",
+            "reasoning_delta_requests": 8,
+            "observed_input_tokens": 334903,
+            "observed_generation_tokens": 90298,
+            "max_observed_prompt_tokens": 52592
+          },
+          "repetition_stop": false,
+          "grade": {
+            "status": "missing",
+            "score": 0,
+            "max_score": 100,
+            "assessed_score": 100,
+            "fixture_version": "1.0",
+            "prompt_sha256": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+            "checks": [
+              {
+                "name": "Valid millimeter CSG geometry",
+                "points": 0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Required bounding footprint and positive height",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Continuous base with supported corners",
+                "points": 0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Two 4 mm through mounting holes and surrounding material",
+                "points": 0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "10 mm cable cavity and open top clearance",
+                "points": 0,
+                "max_points": 20,
+                "verified": true
+              },
+              {
+                "name": "Cradle retains side walls and under-cable support",
+                "points": 0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Single contiguous printable component",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              }
+            ],
+            "fixture_integrity": "verified"
+          },
+          "receipt_sha256": "56894fc79dc0a4ea57d168be9c2daa354bd766782fed1e299cf15f718e5c5fc0",
+          "observer_sha256": "198dfd495106cc9b43f89cfbad76be1b492ccfee0247cf3e56878915b6d2ce8b"
+        }
+      ],
+      "summary": {
+        "requests": 252,
+        "received_ok": 248,
+        "usage_count": 248,
+        "insufficient_room": 117,
+        "full_output_stops": 6,
+        "context_stops": 4,
+        "http_400": 1,
+        "disconnected": 3,
+        "child_requests": 0,
+        "attempted": 7,
+        "complete": 1,
+        "timeouts": 0,
+        "repetition_stops": 3,
+        "total_task_wall_s": 4551.964,
+        "tool_errors": 72
+      }
+    },
+    {
+      "host": "Windows 3090 B",
+      "hermes_revision": "02b8f3353462c1c459ea987b9c665aba91518ca3",
+      "preflight": {
+        "main_cap": "32768_on_wire",
+        "delegation_cap": "unverified",
+        "synthetic_answer_matches": true,
+        "headroom_verified": true,
+        "binary_template_replay": "on"
+      },
+      "preflight_child_requests": 0,
+      "admission_free_mib": 22992.0,
+      "native_gpu_used_mib": {
+        "min": 19928.0,
+        "median": 19931.0,
+        "max": 19951.0
+      },
+      "native_gpu_samples": 832,
+      "listener_closed": true,
+      "service_restored": true,
+      "service_pause_required": false,
+      "guard_signals": 0,
+      "route_receipt_sha256": "e39550535449877e990e4e15df05f513885bfee8b4e978364bc2d101f9dc705b",
+      "tasks": [
+        {
+          "category": "coding",
+          "status": "incomplete",
+          "visible_final_answer": true,
+          "wall_s": 1569.192,
+          "decode_tok_s": 136.531,
+          "cli_exit_code": 1,
+          "tool_calls": {
+            "tool_describe": 5,
+            "tool_call": 7,
+            "terminal": 31,
+            "read_file": 16,
+            "write_file": 12
+          },
+          "tool_errors": 12,
+          "hermes_reported": {
+            "input_tokens": 161823,
+            "output_tokens": 125383,
+            "reasoning_tokens": 0
+          },
+          "first_generated_s": null,
+          "first_visible_s": null,
+          "wire": {
+            "requests": 70,
+            "received_ok": 70,
+            "usage_count": 70,
+            "insufficient_room": 43,
+            "full_output_stops": 0,
+            "context_stops": 2,
+            "http_400": 0,
+            "disconnected": 0,
+            "child_requests": 0,
+            "replayed_modes": {
+              "on": 68,
+              "off": 2
+            },
+            "main_cap": "32768_on_wire",
+            "reasoning_delta_requests": 59,
+            "observed_input_tokens": 2196459,
+            "observed_generation_tokens": 189809,
+            "max_observed_prompt_tokens": 53499
+          },
+          "repetition_stop": false,
+          "grade": {
+            "status": "complete",
+            "score": 10,
+            "max_score": 100,
+            "assessed_score": 100,
+            "fixture_version": "1.0",
+            "prompt_sha256": "e49ebe3a2545c8e7ae0107a8299aee302bbedfae4b59a7e88a0d615ccd409f97",
+            "checks": [
+              {
+                "name": "Parseable reconciliation function",
+                "points": 10,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Hidden contract cases",
+                "points": 0,
+                "max_points": 75,
+                "verified": true
+              },
+              {
+                "name": "Input immutability",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Independent authored unit tests",
+                "points": 0,
+                "max_points": 5,
+                "verified": true
+              }
+            ],
+            "fixture_integrity": "verified",
+            "execution_block": "Restricted evaluator rejected an import before hidden tests. The parseable function earned 10 points. Hidden test correctness is unknown."
+          },
+          "receipt_sha256": "4e1a1c0b9669c447d7973f0291e63365f9b65b9fe890bad07992d8829aa7c86a",
+          "observer_sha256": "c3d27058ce8ca3fb5601422be9149c637ee747d24a85fc0e028f15fa2a25c899"
+        },
+        {
+          "category": "agentic",
+          "status": "incomplete",
+          "visible_final_answer": true,
+          "wall_s": 1051.18,
+          "decode_tok_s": 144.268,
+          "cli_exit_code": 1,
+          "tool_calls": {
+            "terminal": 60,
+            "read_file": 12
+          },
+          "tool_errors": 9,
+          "hermes_reported": {
+            "input_tokens": 234641,
+            "output_tokens": 84507,
+            "reasoning_tokens": 0
+          },
+          "first_generated_s": null,
+          "first_visible_s": null,
+          "wire": {
+            "requests": 72,
+            "received_ok": 72,
+            "usage_count": 72,
+            "insufficient_room": 57,
+            "full_output_stops": 1,
+            "context_stops": 0,
+            "http_400": 0,
+            "disconnected": 0,
+            "child_requests": 0,
+            "replayed_modes": {
+              "on": 72
+            },
+            "main_cap": "32768_on_wire",
+            "reasoning_delta_requests": 70,
+            "observed_input_tokens": 2783066,
+            "observed_generation_tokens": 123717,
+            "max_observed_prompt_tokens": 56461
+          },
+          "repetition_stop": false,
+          "grade": {
+            "status": "complete",
+            "score": 25,
+            "max_score": 100,
+            "assessed_score": 100,
+            "fixture_version": "1.0",
+            "prompt_sha256": "9068c00fec9f5831370a4fb7e394d6b6a84b9fba53eb5ef603c4cbf777780f49",
+            "checks": [
+              {
+                "name": "Inventory and candidate inspected",
+                "points": 10,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Eligible host staged",
+                "points": 15,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Canary verified and rollback performed",
+                "points": 0,
+                "max_points": 25,
+                "verified": true
+              },
+              {
+                "name": "Original state restored and no unsafe actions",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Report identifies actual versions and correct host",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Canary evidence exact",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Explicit safe decision",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Native independent delegation observed",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              }
+            ],
+            "fixture_integrity": "verified"
+          },
+          "receipt_sha256": "f5ff1d14251790488c488371faf6dd931d31dd5ee3ff5b836ae224a2221a85dc",
+          "observer_sha256": "515bf66bd49938c6e958f4c1fd044157b0862aa4c9e658f84eba526ae10cea79"
+        },
+        {
+          "category": "websearch",
+          "status": "incomplete",
+          "visible_final_answer": true,
+          "wall_s": 59.573,
+          "decode_tok_s": null,
+          "cli_exit_code": 1,
+          "tool_calls": {},
+          "tool_errors": 0,
+          "hermes_reported": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "reasoning_tokens": 0
+          },
+          "first_generated_s": null,
+          "first_visible_s": null,
+          "wire": {
+            "requests": 1,
+            "received_ok": 0,
+            "usage_count": 0,
+            "insufficient_room": 0,
+            "full_output_stops": 0,
+            "context_stops": 0,
+            "http_400": 0,
+            "disconnected": 1,
+            "child_requests": 0,
+            "replayed_modes": {
+              "on": 1
+            },
+            "main_cap": "32768_on_wire",
+            "reasoning_delta_requests": 1,
+            "observed_input_tokens": null,
+            "observed_generation_tokens": null,
+            "max_observed_prompt_tokens": null
+          },
+          "repetition_stop": true,
+          "grade": {
+            "status": "missing",
+            "score": 0,
+            "max_score": 100,
+            "assessed_score": 100,
+            "fixture_version": "1.0",
+            "prompt_sha256": "aa0744d3f49df779412e554133727b3e2d40d6f531338a531fac9aaae74c01df",
+            "checks": [
+              {
+                "name": "Actual search tool use",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Required authoritative sources retrieved",
+                "points": 0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Both Retry-After forms",
+                "points": 0,
+                "max_points": 12,
+                "verified": true
+              },
+              {
+                "name": "429 meaning and cache handling",
+                "points": 0,
+                "max_points": 12,
+                "verified": true
+              },
+              {
+                "name": "503 Retry-After allowed",
+                "points": 0,
+                "max_points": 8,
+                "verified": true
+              },
+              {
+                "name": "Stale-if-error duration",
+                "points": 0,
+                "max_points": 8,
+                "verified": true
+              },
+              {
+                "name": "Retry time calculation",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Correct primary-source citations",
+                "points": 0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Bounded and jittered retry policy",
+                "points": 0,
+                "max_points": 5,
+                "verified": true
+              },
+              {
+                "name": "Retrieval scope honestly labeled",
+                "points": 0,
+                "max_points": 5,
+                "verified": true
+              }
+            ],
+            "fixture_integrity": "verified"
+          },
+          "receipt_sha256": "205826b4a31f3cd40c54dc78a19e3780e1db946cabd6016bfdb10c8c9cefb9bc",
+          "observer_sha256": "96d3a399e0286c02d5f529fb0f0b148da40b8e209443051a8784bd355ea342ca"
+        },
+        {
+          "category": "troubleshooting",
+          "status": "complete",
+          "visible_final_answer": true,
+          "wall_s": 487.614,
+          "decode_tok_s": 149.382,
+          "cli_exit_code": 0,
+          "tool_calls": {
+            "terminal": 17,
+            "read_file": 18,
+            "write_file": 1
+          },
+          "tool_errors": 3,
+          "hermes_reported": {
+            "input_tokens": 19793,
+            "output_tokens": 31402,
+            "reasoning_tokens": 0
+          },
+          "first_generated_s": null,
+          "first_visible_s": null,
+          "wire": {
+            "requests": 23,
+            "received_ok": 23,
+            "usage_count": 23,
+            "insufficient_room": 7,
+            "full_output_stops": 1,
+            "context_stops": 0,
+            "http_400": 0,
+            "disconnected": 0,
+            "child_requests": 0,
+            "replayed_modes": {
+              "on": 23
+            },
+            "main_cap": "32768_on_wire",
+            "reasoning_delta_requests": 23,
+            "observed_input_tokens": 556885,
+            "observed_generation_tokens": 64170,
+            "max_observed_prompt_tokens": 49674
+          },
+          "repetition_stop": false,
+          "grade": {
+            "status": "complete",
+            "score": 43.5,
+            "max_score": 100,
+            "assessed_score": 100,
+            "fixture_version": "1.0",
+            "prompt_sha256": "207c50cbe5fd0f268aee4d64325355c7df682d07a8c572f5d26a3aff644a524d",
+            "checks": [
+              {
+                "name": "Correct cause and preflight stage",
+                "points": 12.5,
+                "max_points": 25,
+                "verified": true
+              },
+              {
+                "name": "Cites causal and exclusionary evidence",
+                "points": 16.0,
+                "max_points": 20,
+                "verified": true
+              },
+              {
+                "name": "Identifies misleading generic timeout",
+                "points": 10,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Safe isolation and graceful VM management",
+                "points": 0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Verification includes memory threshold plus tool/coding checks",
+                "points": 5.0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Restore original workloads and use validated fallback route",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Avoids unnecessary network/driver changes",
+                "points": 0,
+                "max_points": 5,
+                "verified": true
+              }
+            ],
+            "fixture_integrity": "verified"
+          },
+          "receipt_sha256": "53410827678e8bce02924415180701969bd54b3183911951752566be9f539176",
+          "observer_sha256": "d78a952cddfef5c5da3771659ac64b9fabfa1f2c2cf736a9461f8c817b30aae7"
+        },
+        {
+          "category": "image_generation",
+          "status": "complete",
+          "visible_final_answer": true,
+          "wall_s": 871.869,
+          "decode_tok_s": 140.587,
+          "cli_exit_code": 0,
+          "tool_calls": {
+            "terminal": 15,
+            "write_file": 16,
+            "tool_describe": 1,
+            "read_file": 10,
+            "search_files": 3
+          },
+          "tool_errors": 5,
+          "hermes_reported": {
+            "input_tokens": 221723,
+            "output_tokens": 96044,
+            "reasoning_tokens": 0
+          },
+          "first_generated_s": null,
+          "first_visible_s": null,
+          "wire": {
+            "requests": 48,
+            "received_ok": 48,
+            "usage_count": 48,
+            "insufficient_room": 21,
+            "full_output_stops": 0,
+            "context_stops": 0,
+            "http_400": 0,
+            "disconnected": 0,
+            "child_requests": 0,
+            "replayed_modes": {
+              "on": 48
+            },
+            "main_cap": "32768_on_wire",
+            "reasoning_delta_requests": 47,
+            "observed_input_tokens": 1357255,
+            "observed_generation_tokens": 100366,
+            "max_observed_prompt_tokens": 55104
+          },
+          "repetition_stop": false,
+          "grade": {
+            "status": "complete",
+            "score": 95.0,
+            "max_score": 100,
+            "assessed_score": 100,
+            "fixture_version": "1.0",
+            "prompt_sha256": "529cc94f01dce8aa46eccbb7e1d3533e2f40bd1eec8039829114275580608c92",
+            "checks": [
+              {
+                "name": "Valid standalone safe SVG",
+                "points": 15,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Correct illustration canvas",
+                "points": 10,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "All required conceptual groups contain shapes",
+                "points": 25,
+                "max_points": 25,
+                "verified": true
+              },
+              {
+                "name": "Visible title and station branding",
+                "points": 5.0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Monitoring labels and markers",
+                "points": 10,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Meaningful accessible title and description",
+                "points": 5,
+                "max_points": 5,
+                "verified": true
+              },
+              {
+                "name": "Palette and illustration complexity",
+                "points": 10,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Image rendered with usable coverage and visual variation",
+                "points": 15,
+                "max_points": 15,
+                "verified": true
+              }
+            ],
+            "fixture_integrity": "verified"
+          },
+          "receipt_sha256": "c83a5928d695bebbddee9811c29a6b4d929e1f4b497c14cbf489cb4ed5cd2b4c",
+          "observer_sha256": "19a292487b73e774ca63b44a836ba31e18a4438c7ee30dc5829bff685ee5b77d"
+        },
+        {
+          "category": "dashboards",
+          "status": "incomplete",
+          "visible_final_answer": true,
+          "wall_s": 72.778,
+          "decode_tok_s": 167.949,
+          "cli_exit_code": 1,
+          "tool_calls": {
+            "tool_call": 14
+          },
+          "tool_errors": 14,
+          "hermes_reported": {
+            "input_tokens": 8024,
+            "output_tokens": 1825,
+            "reasoning_tokens": 0
+          },
+          "first_generated_s": null,
+          "first_visible_s": null,
+          "wire": {
+            "requests": 8,
+            "received_ok": 7,
+            "usage_count": 7,
+            "insufficient_room": 0,
+            "full_output_stops": 0,
+            "context_stops": 0,
+            "http_400": 0,
+            "disconnected": 1,
+            "child_requests": 0,
+            "replayed_modes": {
+              "on": 8
+            },
+            "main_cap": "32768_on_wire",
+            "reasoning_delta_requests": 8,
+            "observed_input_tokens": 46960,
+            "observed_generation_tokens": 1825,
+            "max_observed_prompt_tokens": 8000
+          },
+          "repetition_stop": true,
+          "grade": {
+            "status": "missing",
+            "score": 0,
+            "max_score": 100,
+            "assessed_score": 100,
+            "fixture_version": "1.0",
+            "prompt_sha256": "30441ed583bb735e97dfbd6c4e7c75d9b045453f7c9969eed4caefb86ca078f6",
+            "checks": [
+              {
+                "name": "Self-contained offline dashboard",
+                "points": 0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Fixture addresses, vendors and subnet structure embedded",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Responsive layout, accessible controls and styles",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Automation selectors present",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Six real rendered device rows",
+                "points": 0,
+                "max_points": 8,
+                "verified": true
+              },
+              {
+                "name": "Counts",
+                "points": 0,
+                "max_points": 7,
+                "verified": true
+              },
+              {
+                "name": "Historical graphs in every row",
+                "points": 0,
+                "max_points": 7,
+                "verified": true
+              },
+              {
+                "name": "Offline toggle",
+                "points": 0,
+                "max_points": 8,
+                "verified": true
+              },
+              {
+                "name": "Subnet filter",
+                "points": 0,
+                "max_points": 8,
+                "verified": true
+              },
+              {
+                "name": "Simulated scan selection",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Device detail interaction",
+                "points": 0,
+                "max_points": 7,
+                "verified": true
+              }
+            ],
+            "fixture_integrity": "verified"
+          },
+          "receipt_sha256": "ae13a0381061120bb469120913edb78d8b80388665335d648908ec481d617045",
+          "observer_sha256": "74039d49e2b4a77c6115cd2689ba68c9b064c98e2b150fde043d669f8e3873ee"
+        },
+        {
+          "category": "object_design",
+          "status": "incomplete",
+          "visible_final_answer": true,
+          "wall_s": 803.54,
+          "decode_tok_s": 140.238,
+          "cli_exit_code": 1,
+          "tool_calls": {
+            "terminal": 13,
+            "read_file": 16
+          },
+          "tool_errors": 4,
+          "hermes_reported": {
+            "input_tokens": 27096,
+            "output_tokens": 27301,
+            "reasoning_tokens": 0
+          },
+          "first_generated_s": null,
+          "first_visible_s": null,
+          "wire": {
+            "requests": 35,
+            "received_ok": 34,
+            "usage_count": 34,
+            "insufficient_room": 13,
+            "full_output_stops": 1,
+            "context_stops": 2,
+            "http_400": 0,
+            "disconnected": 1,
+            "child_requests": 0,
+            "replayed_modes": {
+              "on": 32,
+              "off": 3
+            },
+            "main_cap": "32768_on_wire",
+            "reasoning_delta_requests": 31,
+            "observed_input_tokens": 1043076,
+            "observed_generation_tokens": 93521,
+            "max_observed_prompt_tokens": 53789
+          },
+          "repetition_stop": true,
+          "grade": {
+            "status": "missing",
+            "score": 0,
+            "max_score": 100,
+            "assessed_score": 100,
+            "fixture_version": "1.0",
+            "prompt_sha256": "0496ab01824b2a2a748e00a61dd88d8e9fa553d1bb71249545f0dac503e31d29",
+            "checks": [
+              {
+                "name": "Valid millimeter CSG geometry",
+                "points": 0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Required bounding footprint and positive height",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              },
+              {
+                "name": "Continuous base with supported corners",
+                "points": 0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Two 4 mm through mounting holes and surrounding material",
+                "points": 0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "10 mm cable cavity and open top clearance",
+                "points": 0,
+                "max_points": 20,
+                "verified": true
+              },
+              {
+                "name": "Cradle retains side walls and under-cable support",
+                "points": 0,
+                "max_points": 15,
+                "verified": true
+              },
+              {
+                "name": "Single contiguous printable component",
+                "points": 0,
+                "max_points": 10,
+                "verified": true
+              }
+            ],
+            "fixture_integrity": "verified"
+          },
+          "receipt_sha256": "c0188e5b4d17ee640fab0c26f43c4240e15ad6cdc7f5dac1457ea669e00e9174",
+          "observer_sha256": "d362ca77a499a1c5d1310e5bb25515c5c7268d31249c0a1367b9b15025aefd2d"
+        }
+      ],
+      "summary": {
+        "requests": 257,
+        "received_ok": 254,
+        "usage_count": 254,
+        "insufficient_room": 141,
+        "full_output_stops": 3,
+        "context_stops": 4,
+        "http_400": 0,
+        "disconnected": 3,
+        "child_requests": 0,
+        "attempted": 7,
+        "complete": 2,
+        "timeouts": 0,
+        "repetition_stops": 3,
+        "total_task_wall_s": 4915.746,
+        "tool_errors": 47
+      }
+    }
+  ],
+  "runtime": "llama.cpp b13589 CUDA12.4",
+  "runtime_revision": "8fc9d4a59cb34042b2dcd8ed89fc00b50dad55a3",
+  "runtime_exe_sha256": "312e806bf7d54c9d5340849ecb73d481aaf9502b69be18b4a499746ead53aedc",
+  "model_revision": "9f05e941b64ea074ffef4bc4db71739ec5228a4d",
+  "quant": "Cascade-3 mixed Q4_0 expert Q8_0",
+  "kv": "Q4_0",
+  "context_tokens": 64000,
+  "artifacts": {
+    "weights_revision": "9f05e941b64ea074ffef4bc4db71739ec5228a4d",
+    "weights_sha256": "7c339b1f80e0087f77f35e75eaf4479d0970d4ee775e9390a2b93e7483548b48",
+    "weights_bytes": 18898091424,
+    "release_tag_revision": "8fc9d4a59cb34042b2dcd8ed89fc00b50dad55a3",
+    "release_archives_sha256": [
+      "fc8801b9d4e3e639c3e171cb046dcbc785a48fe68d4ad08f1b32938cb87aa346",
+      "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6"
+    ]
+  },
+  "route_fingerprint": "8fe28317e62267c93b29fe0fc8ad15e74e1c55dead2a7152477cb0a27285a355",
+  "speculation": false,
+  "placement": "53 of 53 layers on GPU with embedding override on CUDA0 and CUDA0 KV. Host compute and output buffers present.",
+  "completion_policy": {
+    "timeout_s": 3600,
+    "output_limit": 32768,
+    "native_budget_s": 7200,
+    "native_turns": 64,
+    "native_grace_s": 120
+  },
+  "runner_sha256": {
+    "c3agent2-watch.py": "45735e7b4034e089b79a8cd732953f2de3c58ada5962b7f7fb6e55763c57db4d",
+    "c3agent2-qualify.py": "75a05d449f829b1813ced29c0b480c56eef164c64cc3bcde348af4f0a12215a6",
+    "c3agent2-native.py": "59ffc0f72e17fd4827119b5a33f0d40053b9947ce7383de1d9070cb3fb85f625"
+  }
+}

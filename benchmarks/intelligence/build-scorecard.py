@@ -814,6 +814,96 @@ def extended_pilot_table():
 
 
 
+def native_qwen4_checks():
+    report = "results/architecture-sweep/dec22-qwen4-mac-native.json"
+    rows = []
+    for host in read_json(ROOT / report)["hosts"]:
+        for trial in host["trials"]:
+            if trial["case"] not in ("inventory", "dependency-stages"):
+                continue
+            calls = trial["calls"]
+            if not host["production_restored"] or any(
+                    call["available_output"] != 32768 or call["rendered_effort"] != "low" for call in calls):
+                raise ValueError("Invalid native context or effort")
+            rows.append([text(host["host"], href=url(report)), text("Inventory" if trial["case"] == "inventory" else "Dependency stages"),
+                         text("Pass" if host["structured_tool_round_trip"] else "Fail"),
+                         text("Pass" if trial["independent_acceptance"] else "Fail"),
+                         text({True: "Verified", False: "Failed", None: "Not required"}[trial["delegation_verified"]]),
+                         text(trial["counts"]["parent"]), text(trial["counts"]["child"]),
+                         text(trial["output_tokens"]), text(trial["reasoning_tokens"]),
+                         numeric(trial["median_decode_tok_s"]), numeric(trial["wall_s"])])
+    return table("qwen4-native-32k", "Qwen4 · Coding and delegation with Hermes",
+                 ["System", "Coding task", "Tool check", "Independent tests", "Delegation", "Parent calls (count)",
+                  "Child calls (count)", "Generated (tokens)", "Reasoning (tokens)", "Median decode (tok/s)", "Task time (s)"],
+                 rows, "Both Macs used Splash 1.9.1, DFlash 2 and Low reasoning. Each request had room for 32,768 generated tokens. "
+                 "A separate tool round trip preceded both tasks on each host. Dependency stages required a verified child call. "
+                 "Passing required a clean exit, unchanged test files, and passing visible and independent tests. "
+                 "Median decode covers the task’s provider calls. Task time includes tool use. These two tasks differ from the seven-workflow suite.", source=report)
+
+
+def cascade_native_checks():
+    report = "results/architecture-sweep/dec22-cascade3-native-audit.json"
+    rows = []
+    names = {"coding": "Coding", "agentic": "Agentic", "websearch": "Web search", "troubleshooting": "Troubleshooting",
+             "image_generation": "Image generation (SVG)", "dashboards": "Dashboards", "object_design": "Object design"}
+    for route in read_json(ROOT / report)["routes"]:
+        for task in route["tasks"]:
+            grade = task["grade"]
+            wire = task["wire"]
+            modes = wire["replayed_modes"]
+            rows.append([text(route["host"]), text(names[task["category"]], href=url(report)), text(task["status"].title()),
+                         numeric(grade["score"], detail="Missing artifact" if grade["status"] == "missing" else "Task rubric"),
+                         text(f'{modes.get("on", 0)} / {modes.get("off", 0)}'), numeric(task["decode_tok_s"]),
+                         numeric(task["wall_s"]), text(wire["full_output_stops"]), text(wire["context_stops"]),
+                         text("Yes" if task["repetition_stop"] else "No")])
+    return table("cascade-native-32k", "Cascade-3 · Did Hermes finish the work?",
+                 ["System", "Workflow", "Hermes exit", "Artifact (points / 100)", "Thinking on / off (calls)",
+                  "Decode (tok/s)", "Task time (s)", "Output stops (count)", "Context stops (count)", "Repetition stop"],
+                 rows, "Hermes finished 3 of 14 workflows. A saved file can pass tests even if the agent later stops. "
+                 "The task-specific checks award up to 100 points for the artifact. Missing files earn zero. Select a workflow for individual checks. "
+                 "Low was requested. Actual templates used binary thinking. These runs used different Hermes revisions and did not pin a sampler. "
+                 "The separate sampled 54-question pilot cannot predict tool success.", source=report.replace(".json", ".md"))
+
+
+def wording_diagnostics():
+    report = "results/architecture-sweep/dec22-mac-wording.json"
+    rows = []
+    for block in read_json(ROOT / report)["blocks"]:
+        for case in block["cases"]:
+            outcome = "Blank" if not case["visible_answer"] else ("Matched key" if case["passed"] else "Different answer")
+            rows.append([text(block["host"]), text(case["case_id"].replace("-", " · "), href=url(report)),
+                         text(block["output_limit"]), text(outcome), text(case["output_tokens"]),
+                         text(case["reported_reasoning_tokens"]), numeric(case["first_visible_s"]),
+                         numeric(case["decode_tok_s"]), numeric(case["wall_s"])])
+    return table("qwen4-wording", "Qwen4 · Does more reasoning resolve the two disputed items?",
+                 ["System", "Question and wording", "Limit (tokens)", "Outcome", "Generated (tokens)", "Reasoning (tokens)",
+                  "First visible text (s)", "Decode (tok/s)", "Request time (s)"],
+                 rows, "Unscored diagnostics, one request per setting. Low reasoning on Splash 1.9.1. Raw uses the published wording. "
+                 "Spacing separates a fraction. Neutral removes the direction of heat transfer. Cooled reverses it. "
+                 "A match only means agreement with the original key. The 50% larger output limit recovered no answers. "
+                 "Blank responses spent their entire allowance on reasoning. A dash means no visible text.", source=report)
+
+
+def qwen4_speed_probes():
+    report = "results/architecture-sweep/dec22-qwen4-3090-32768.json"
+    rows = []
+    for host in read_json(ROOT / report)["hosts"]:
+        for tier, samples in host["speed_probe"]["workloads"].items():
+            rows.append([text(host["host"], href=url(report)), text(tier.title()),
+                         text(f'{min(x["prompt_tokens"] for x in samples):,}–{max(x["prompt_tokens"] for x in samples):,}'),
+                         text(", ".join(str(x["cached_prompt_tokens"]) for x in samples)), text(len(samples)),
+                         numeric(median(x["first_token_seconds"] for x in samples)),
+                         numeric(median(x["decode_tokens_per_second"] for x in samples)),
+                         numeric(median(x["request_seconds"] for x in samples))])
+    return table("qwen4-3090-speed", "RTX 3090 · Qwen4 fixed-length coding speed",
+                 ["System", "Prompt", "Input (tokens)", "Cached per repeat (tokens)", "Repeats (count)",
+                  "Median first token (s)", "Median decode (tok/s)", "Median request (s)"],
+                 rows, "Each probe generated 128 tokens after a common warmup. Both PCs used the Xylolabs quant, llamAmpere v0.9.2, Q4 KV and reasoning Off. "
+                 "Both passed a separate recall check at 9,721 input tokens. CPU-mapped buffers were present despite 41 of 41 layers reporting GPU offload. "
+                 "These are short speed probes. The 54-question evaluation uses a different workload and output limit.", source=report)
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -832,7 +922,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, extended_pilot_table(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, extended_pilot_table(), native_qwen4_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

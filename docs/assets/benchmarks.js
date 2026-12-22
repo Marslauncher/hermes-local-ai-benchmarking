@@ -807,6 +807,10 @@ function renderIntelligenceLanding(suite) {
   links.setAttribute("aria-label", "Intelligence benchmark evidence");
   links.append(evidenceLink("Matched reasoning table", "#intelligence/matched-reasoning-pilot"),
     evidenceLink("54 cases · 32K output", "#intelligence/extended-pilot"),
+    evidenceLink("Qwen4 coding and delegation", "#intelligence/qwen4-native-32k"),
+    evidenceLink("Cascade-3 workflows", "#intelligence/cascade-native-32k"),
+    evidenceLink("Question diagnostics", "#intelligence/qwen4-wording"),
+    evidenceLink("RTX 3090 coding speed", "#intelligence/qwen4-3090-speed"),
     evidenceLink("Cascade-3 answer limits", "#intelligence/cascade-completion"),
     evidenceLink("Native Hermes grades", "#intelligence/native-hermes-intelligence"),
     evidenceLink("Scoring and interpretation", `${repository}/blob/main/docs/benchmark-score-interpretation.md`, true),

@@ -2,13 +2,39 @@
 
 The intelligence scorecard records measured quality, coverage, exact model and runtime revisions, and requested/effective reasoning. It places measured accuracy ahead of raw generation speed in the dashboard. Historical public accuracy samples and native Hermes first-pass capability grades are retained in separate cohorts. Their test protocols differ and their numbers cannot be mixed into one weighted result.
 
+## How well did Qwen4 work at a 32,768-token output limit?
+
+[Compare the 18 direct runs](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/extended-pilot) · [Windows timing and placement](../results/architecture-sweep/dec22-qwen4-3090-32768.json) · [Mac coding and delegation](../results/architecture-sweep/dec22-qwen4-mac-native.json)
+
+**Low scored 50/54 on both RTX 3090 systems.** Each correct answer earned one point. Off scored 43/54, and High scored 47/54. Low passed all four independent HumanEval+ tests while High passed three. Low matched the strict format on 42/50 non-code items. Every Windows Qwen4 request produced a visible answer. These are fixed pilot questions. The two GPUs replicated the same settings and do not count as 108 different questions.
+
+| Windows Qwen4 setting | Correct at 1,024 output tokens (count / 54) | Correct at 32,768 output tokens (count / 54) | Windows A median decode (tok/s) | Windows B median decode (tok/s) | Windows A total (min) | Windows B total (min) |
+|---|---:|---:|---:|---:|---:|---:|
+| Off | 41 | 43 | 108.66 | 105.36 | 5.78 | 5.76 |
+| Low | 45 | **50** | 108.88 | 104.10 | 15.79 | 16.02 |
+| High | 42 | 47 | 111.85 | 107.10 | 17.88 | 19.12 |
+
+The extended runs used Xylolabs 24GB-VRAM-FULL with llamAmpere v0.9.2, Q4 KV, the QSA pool update disabled, no draft, temperature zero, a 64,000-token context and up to 3,600 seconds per question. The same target and runtime revisions as the short controls isolate the budget comparison. All 54 renderer records per setting matched the requested mode. Three ways of requesting Medium rendered High, so there is no independent Medium result. The old Windows B Off control had 31 explicit renderer markers for its final 32 resumed requests. Compare that control with care.
+
+The GPU held both embedding tables and the KV cache. Logs reported 41 of 41 layers offloaded and also showed CPU-mapped buffers. This evidence cannot establish full VRAM residency or active SSD reads. Separate speed probes used one warmup and three 128-token generations per input tier. Record actual input and cache counts when comparing throughput.
+
+**Two different agent tests answer different questions.** On both Macs, the Qwen4 Low probe and two coding tasks ran through Hermes at commit `a6a70598`. Both Macs passed the structured tool round trip, both sets of independent coding tests and the required delegation. The observer verified the 32,768-token allowance for each parent and child call within a 65,536-token context. Tool failures can precede a correct recovery. The task result requires correct output, independent tests, preserved fixtures, a clean exit and evidence of any required delegation.
+
+The [Cascade-3 native audit](../results/architecture-sweep/dec22-cascade3-native-audit.md) covers seven different workflows on each PC. Only three of 14 reached a successful Hermes exit. No scored workflow recorded a child request. The audit separates artifact points, completion, repetition stops and context exhaustion. The native control did not pin sampling. A separate native comparison is needed to evaluate the sampled settings. Direct scores alone cannot qualify production routing.
+
+### What happened to the two flagged questions?
+
+[Unscored Mac diagnostics](../results/architecture-sweep/dec22-mac-wording.json) · [Per-case Windows measurements](../results/intelligence/reasoning-win-a-llamampere092-qsa-32768-low.json)
+
+On both PCs, Qwen4 Low matched the original key for 7462 in 40 tokens and for 11910 in 30,724 tokens. On both Macs, the original and neutral versions of 11910 returned blanks at both limits. Across 20 diagnostic requests, 11 blanks consumed the full allowance in reasoning. Changing to cooling matched the original key once in 23,767 tokens on Mac B. It failed to repeat at 49,152. A 50% increase in generation allowance recovered no answers. A key match does not settle the disputed physics. Keep all variants outside the official pilot, and avoid attributing differences to the GPU alone because the quant, runtime and draft also differed.
+
 ## Extended comparison of Qwen4 and Cascade-3
 
-[Compare the 12 runs](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/extended-pilot) · [Timing and retry estimates](../results/architecture-sweep/dec22-extended-routes.json) · [Paired Mac receipts](../results/architecture-sweep/dec22-mac-qwen4-32768.json) · [Sampling comparison](../results/architecture-sweep/dec22-cascade3-sampling-final.json)
+[Compare the full set of runs](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/extended-pilot) · [Timing and retry estimates](../results/architecture-sweep/dec22-extended-routes.json) · [Paired Mac receipts](../results/architecture-sweep/dec22-mac-qwen4-32768.json) · [Sampling comparison](../results/architecture-sweep/dec22-cascade3-sampling-final.json)
 
 Each run used 54 direct API cases. Every correct answer earns one point. All misses and blanks remain in the denominator. These small panels assess specific tasks. They cannot establish general model ability, human equivalence or a production Hermes qualification. Compare interventions within each host. The Mac and Windows runs differ in model, engine, placement and context size.
 
-* **Qwen4** completed 45 and 44 cases correctly with reasoning Off. Neither Mac returned a blank. Low scored 46 on both. High scored 47 and 46. The renderer maps Medium to High. Off took under three minutes per panel, while Low and High took over thirteen. For short, independently checkable work, Off is a useful starting point.
+* **Qwen4 on the Macs** completed 45 and 44 cases correctly with reasoning Off. Neither Mac returned a blank. Low scored 46 on both. High scored 47 and 46. The renderer maps Medium to High. Off took under three minutes per panel, while Low and High took over thirteen. For short, independently checkable work, Off is a useful starting point.
 * **Cascade-3** with thinking enabled improved from 33 to 39 correct using the sampled settings. Eleven misses became correct and five correct responses regressed. Blanks fell from 16 to five. Median request time increased on each GPU, yet total request time fell by 27% and 24% because fewer long generations exhausted the allowance. Both PCs used the same seed. Their matching answers represent one seeded trial replicated on two hosts.
 * **Code quality** needs separate attention. Cascade-3 passed four of four HumanEval+ checks with greedy thinking and three with sampling. The restricted evaluator originally admitted 53 sampled items, of which 39 passed. For the paired comparison, a second pass excluded an inactive trailing example from the code when it could verify the original function and imports were unchanged. The previously blocked function then failed its independent checks. Both grading outcomes are retained.
 * **Blank retry simulation** substitutes the saved, same-host Off response only if the original response was blank. It never checks correctness to select a retry. On sampled Cascade-3, the five retries added roughly five minutes and recovered one correct answer. They also change sampling to greedy. On Qwen4 they added no correct answers. No automatic retry was enabled in Hermes.

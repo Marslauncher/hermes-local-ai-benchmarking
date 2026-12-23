@@ -843,6 +843,93 @@ def native_qwen4_checks():
                  "Median decode covers the task’s provider calls. Task time includes tool use. These two tasks differ from the seven-workflow suite.", source=report)
 
 
+def pinned_qwen4_tables():
+    direct_file = "results/architecture-sweep/dec23-qwen4-direct.json"
+    native_file = "results/architecture-sweep/dec23-qwen4-pinned-native.json"
+    pilot = read_json(ROOT / direct_file)
+    native = read_json(ROOT / native_file)
+    labels = dict(coding="Coding", agentic="Delegation and rollback", websearch="Offline search",
+                  troubleshooting="Troubleshooting", image_generation="SVG illustration",
+                  dashboards="Dashboard", object_design="Object design")
+    hosts = {"Windows 3090 A", "Windows 3090 B"}
+    levels = {"off", "low", "high"}
+    if {(p["host"], p["effort"].lower()) for p in pilot["panels"]} != {(h, e) for h in hosts for e in levels}:
+        raise ValueError("Missing RTX 3090 pilot")
+    if {r["host"] for r in native["routes"]} != hosts:
+        raise ValueError("Missing Hermes tasks")
+    rows, tasks, probes = [], [], []
+    for p in pilot["panels"]:
+        old, new, n = p["before"], p["after"], p["paired_n"]
+        if not (0 < n <= 54 and old["n"] == n == new["n"]):
+            raise ValueError("Unpaired responses")
+        full = p["after_full"]
+        rows.append([text(p["host"], href=url(direct_file)), text(p["effort"].capitalize()),
+                     text(f'{old["correct"]}/{n}', sort=old["accuracy_pct"]),
+                     text(f'{new["correct"]}/{n}', sort=new["accuracy_pct"]),
+                     text(f'{full["correct"]}/{full["n"]}', sort=full["accuracy_pct"],
+                          detail=f'{54-full["n"]} ungraded' if full["n"] < 54 else 'All 54 graded'),
+                     numeric(old["median_decode_tok_s"]), numeric(new["median_decode_tok_s"]),
+                     numeric(p["median_decode_tok_s_change_pct"]),
+                     numeric(old["summed_requests_s"] / 60), numeric(new["summed_requests_s"] / 60)])
+    for route in native["routes"]:
+        if (not route["listener_closed"] or not route["service_restored"] or route["hermes_revision"] != native["hermes_revision"]
+                or {t["category"] for t in route["tasks"]} != set(labels)):
+            raise ValueError("Incomplete Hermes evidence")
+        for task in route["tasks"]:
+            grade, wire = task["grade"], task["wire"]
+            missed = [c["name"] for c in grade["checks"] if c.get("verified") and c["points"] < c["max_points"]]
+            note = (missed or ["Passed assessed checks" if grade["score"] == grade["assessed_score"] else "See checks"])[0]
+            tasks.append([text(labels[task["category"]], href=url(native_file)), text(route["host"]),
+                          text("Low" if wire["low_verified"] else "Low requested"),
+                          text(f'{grade["score"]:g} / {grade["assessed_score"]:g}', sort=grade["score"],
+                               detail=f'{100-grade["assessed_score"]:g} unassessed' if grade["assessed_score"] < 100 else None),
+                          text(note), text(task["status"].capitalize()),
+                          numeric(task["decode_tok_s"]), numeric(task["wall_s"]),
+                          text(task["tool_errors"], sort=task["tool_errors"]),
+                          text(wire["child_received_ok"], sort=wire["child_received_ok"])])
+    tasks.sort(key=lambda r: (list(labels.values()).index(r[0]["text"]),r[1]["text"]))
+    chosen = {}
+    for group, kind in (("probes", "Initial"), ("supplemental_probes", "Fresh cache")):
+        for p in pilot.get(group, []):
+            if p["paired_n"] == 3:
+                key = (p["host"], p["tier"].lower())
+                if key in chosen:
+                    raise ValueError("Duplicate matched speed probe")
+                chosen[key] = (p, kind)
+    for host in sorted(hosts):
+        for tier in ("short", "medium", "long"):
+            p, kind = chosen[host, tier]
+            old, new = p["before"], p["after"]
+            probes.append([text(host, href=url(direct_file)), text(f'{new["prompt_tokens"]:,}', sort=new["prompt_tokens"]),
+                           text(kind), numeric(old["decode_tokens_per_second"]), numeric(new["decode_tokens_per_second"]),
+                           numeric(p["decode_tokens_per_second_change_pct"]), numeric(old["first_token_seconds"]),
+                           numeric(new["first_token_seconds"]), numeric(old["request_seconds"]), numeric(new["request_seconds"])])
+    if [len(t) for t in (rows,tasks,probes)] != [6,14,6]:
+        raise ValueError("Missing matched Qwen4 results")
+    return [
+        table("qwen4-pinned", "Qwen4 · Did freeing memory improve RTX 3090 performance?",
+              ["System", "Reasoning", "Prior matched (correct)", "Rerun matched (correct)", "Rerun overall (correct)",
+               "Prior decode (tok/s)", "Rerun decode (tok/s)", "Decode change (%)", "Prior time (min)", "Rerun time (min)"],
+              rows, "Only questions graded in both runs contribute to the matched columns. Scores count correct answers. "
+              "Decode is the median generation rate. Time sums full request durations and can reflect prefix reuse. "
+              "Medium rendered as High. The prior run already freed the GPU before loading. These changes cannot be attributed to an individual service.",
+              source=direct_file),
+        table("qwen4-pinned-tasks", "Qwen4 · Same Hermes version on both RTX 3090s",
+              ["Task", "System", "Reasoning", "Earned / assessed (points)", "First deduction or outcome", "Hermes exit",
+               "Decode (tok/s)", "Wall time (s)", "Tool errors (count)", "Child replies (count)"],
+              tasks, "Each task offers 100 points for independently checked actions and deliverables. "
+              "An exit alone earns zero points. The search fixture is offline. Image work measures SVG output. "
+              "Select a task for the full rubric breakdown. Each PC ran seven workflows once.",
+              source=native_file),
+        table("qwen4-pinned-speed", "Qwen4 · Coding speed with uncached prompts",
+              ["System", "Input (tokens)", "Rerun sample", "Prior decode (tok/s)", "Rerun decode (tok/s)", "Change (%)",
+               "Prior first token (s)", "Rerun first token (s)", "Prior total (s)", "Rerun total (s)"],
+              probes, "Medians of three matched prompts per size, each generating 128 tokens with reasoning Off. "
+              "Windows 3090 B reused earlier prompts on its first pass. Only the separate fresh-cache trials enter its comparison.",
+              source=direct_file),
+    ]
+
+
 def glimmer_native_checks():
     report = "results/architecture-sweep/dec22-glimmer-mac-native-20g.json"
     rows = []
@@ -1096,7 +1183,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

@@ -2,6 +2,36 @@
 
 The intelligence scorecard records measured quality, coverage, exact model and runtime revisions, and requested/effective reasoning. It places measured accuracy ahead of raw generation speed in the dashboard. Historical public accuracy samples and native Hermes first-pass capability grades are retained in separate cohorts. Their test protocols differ and their numbers cannot be mixed into one weighted result.
 
+## Did the RTX 3090s benefit from more available memory?
+
+**Low reasoning gave the best direct results on both PCs.** Each scored 50/54 (92.59%) and passed all four HumanEval+ exercises. High scored 47/54, missed one coding case and two additional math questions, and generated about 14% more tokens than Low. Off scored 43/54 with a shorter wait for visible output. These are scores on a selected pilot. The 54 questions span MMLU-Pro, ARC Challenge, AIME 2024, MATH-500 integer answers, GSM8K, IFEval, HumanEval+ and GPQA Diamond. One point means a correct response to one selected question. The results do not measure IQ or a full leaderboard score.
+
+The previous run and this rerun used the same Qwen4-35B-A3B Xylolabs 24GB-VRAM-FULL weights, llamAmpere 0.9.2 CUDA 12 build, Q4_0 KV, one 64,000-token slot and no speculative decoding. The loader reported 42/42 layers offloaded and also used mapped host buffers. Each direct request allowed 32,768 generated tokens and up to one hour. All three ways of requesting Medium rendered High on both PCs, so there is no independent Medium score.
+
+**More free RAM made it easier to run the tests. The change in generation speed was small.** Immediately before loading the model, free RAM rose from 24.7 to 37.8 GiB on A and from 56.4 to 70.6 GiB on B. The earlier benchmark had already cleared GPU contention before loading the model. Available VRAM at that point changed by less than 0.1 GiB per PC. Across matched questions, median decode changes ranged from −1.20% to +2.51%. One repeat per setting cannot establish causation.
+
+All 324 requests returned visible, gradable answers without reaching the output limit. All 323 previously graded questions kept their original pass or fail result. The previously unanswered AIME question on B was correct on the rerun. Its Low comparison uses 53 matched questions. Across all 54 new Low answers on B, median decode was 104.54 tok/s. The matched median was 103.66 tok/s.
+
+**Prompt reuse affects waiting time.** The direct pilot reports observed request times, including cache effects. On B with reasoning Off, 31 of 54 prompts reused tokens on the rerun versus five previously. For the 23 prompts uncached on both runs, total time fell from 276.61 to 272.09 seconds. Use the separate coding probes for speed under consistent conditions. Those use three repetitions at each length, reasoning Off, a common warmup and exactly 128 output tokens. The first nine probes on B reused cached tokens. Their timings are preserved separately and excluded from the comparison. A fresh disk-cache directory isolated the replacement run. All 18 matched comparisons had zero cached input tokens. Both PCs passed the 9,721-token recall check.
+
+On the 430-token coding input, B improved from 90.00 to 98.90 tok/s (+9.89%). At 9,755 input tokens its gain fell to 2.67%. A varied from −1.14% to +3.10% across input lengths. These three-repeat measurements describe short, fixed outputs. For delegation, also check full task time and the delivered work.
+
+[Compare the matched pilot](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/qwen4-pinned) · [Compare uncached coding prompts](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/qwen4-pinned-speed) · [Review direct measurements](../results/architecture-sweep/dec23-qwen4-direct.json)
+
+### What did Hermes deliver?
+
+Both PCs used isolated copies of [Hermes c080d349](https://github.com/NousResearch/hermes-agent/commit/c080d3496615cbee89c848b52b0157eb52354ed4), CPython 3.14.7 and 98 matching locked packages. The prior run stopped before these workflows when its installed Hermes source changed. The rerun therefore has no matched before-and-after Hermes speed claim.
+
+Each PC completed seven tasks at Low with a 64-turn, two-hour task budget. Each task offers 100 points for specific actions, tests and deliverables. Offline search uses a fixed source collection. The illustration task evaluates an SVG. Dashboard checks include browser interactions. Delegation requires observable child calls. Provider decode measures generation, while task wall time includes startup, reasoning and tools.
+
+**Both PCs earned 680/700 points.** A had a higher median task decode rate (108.38 versus 104.85 tok/s), yet the seven tasks took 54.86 minutes on A and 27.52 minutes on B. Object design alone took 30.66 minutes on A versus 2.30 minutes on B. The A agent made 30 tool calls for that task and the B agent made seven. Excluding object design, A finished the other six tasks about a minute sooner. One attempt per workflow cannot establish a hardware winner.
+
+Both designs scored 85/100 for different reasons. A missed the required height and lost some cradle support. B omitted two mounting holes. Both agents lost five troubleshooting points for failing the explicit precaution check. Both earned full points for coding, delegation and rollback, offline search, the SVG and the interactive dashboard. Child agents returned seven successful replies across the two runs. Tool errors occurred during execution, 15 on A and nine on B, and both agents still completed every workflow.
+
+The runtime recorded Low on all 185 provider calls. Five object-design calls on A omitted an explicit effort. The scorecard flags that workflow because the strict check requires an explicit setting on every request. Forty calls on A and nine on B had less than the full 32,768 tokens left in context. None stopped at a length limit.
+
+[Inspect task scores and deductions](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/qwen4-pinned-tasks) · [Review task checks and timings](../results/architecture-sweep/dec23-qwen4-pinned-native.json)
+
 ## Which settings worked for local delegation?
 
 **Qwen4 Low delivered the most usable work in the RTX 3090 comparison.** On each PC, Qwen4 answered 50 of 54 questions correctly. Cascade-3 answered 39, 40 and 33 correctly across three seeds. The third seed left nine answers blank. Cascade-3 produced tokens faster but generated over four times as many per pilot. Qwen4 finished each pilot in about 16 minutes, compared with 47–51 minutes for Cascade-3.

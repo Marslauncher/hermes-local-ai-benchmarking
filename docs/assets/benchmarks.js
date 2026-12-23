@@ -806,6 +806,9 @@ function renderIntelligenceLanding(suite) {
   const links = element("nav", "intelligence-discovery-links");
   links.setAttribute("aria-label", "Intelligence benchmark evidence");
   links.append(evidenceLink("Matched reasoning table", "#intelligence/matched-reasoning-pilot"),
+    evidenceLink("RTX 3090 rerun", "#intelligence/qwen4-pinned"),
+    evidenceLink("Qwen4 Hermes grades", "#intelligence/qwen4-pinned-tasks"),
+    evidenceLink("Uncached coding speed", "#intelligence/qwen4-pinned-speed"),
     evidenceLink("54 cases · 32K output", "#intelligence/extended-pilot"),
     evidenceLink("RTX 3090 accuracy and time", "#intelligence/windows-final-pilot"),
     evidenceLink("Hermes completion and grades", "#intelligence/windows-final-workflows"),

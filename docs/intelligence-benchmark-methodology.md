@@ -4,6 +4,10 @@ The intelligence scorecard records measured quality, coverage, exact model and r
 
 ## Which settings worked for local delegation?
 
+**Qwen4 Low delivered the most usable work in the RTX 3090 comparison.** On each PC, Qwen4 answered 50 of 54 questions correctly. Cascade-3 answered 39, 40 and 33 correctly across three seeds. The third seed left nine answers blank. Cascade-3 produced tokens faster but generated over four times as many per pilot. Qwen4 finished each pilot in about 16 minutes, compared with 47–51 minutes for Cascade-3.
+
+Both Cascade-3 compaction settings finished only three of 14 Hermes tasks cleanly. The agents failed to deliver the required code, SVG and printable object files. The standard run on the second PC has 55 dashboard points unassessed. [Compare the settings, timings and rubric scores](dec22-cascade3-final.md) or [see the interactive breakdown](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/windows-final-tasks).
+
 [Compare the direct pilot](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/extended-pilot) · [Seven Windows workflows](../results/architecture-sweep/dec22-qwen4-extended-native.md) · [Glimmer efforts](../results/architecture-sweep/dec22-mac-muse-32768.json) · [Cascade-3 repeats](../results/architecture-sweep/dec22-cascade3-repeats.json)
 
 **Qwen4 Low completed all seven Hermes workflows on each RTX 3090.** Windows A earned 669.5/700 and Windows B earned 676/700. Each submitted artifact was scored against the same task-specific checks, up to 100 points per task. Both agents used native delegation. The biggest difference was the dashboard, where the browser checks scored A at 77/100 and B at 100/100. A single run per host establishes what the agents delivered on these fixtures. It cannot isolate a host memory effect.
@@ -16,11 +20,11 @@ The intelligence scorecard records measured quality, coverage, exact model and r
 
 **Cascade-3’s first recovery was sensitive to sampling.** With thinking enabled, temperature 1.0, top-p 0.95, top-k 0 and min-p 0, seed 20261222 matched the original key for case 7462 after 5,708 tokens. Adjusting its spacing produced a different, incorrect answer. The original, neutral and cooling versions of 11910 all used the full allowance without a visible answer on both RTX 3090s, at both 32,768 and 49,152 tokens. These 20 diagnostic requests are separate from the pilot. Variants are checked against the original key only to measure sensitivity. See the source ambiguity discussion below.
 
-Changing only the sampling seed to 20261223 left both original questions blank. Both PCs scored 40/54 each with seven blanks on that repeat, compared with 39/54 and five blanks on the first seed. Five misses became correct and four previously correct answers failed on each host. The two hosts repeated the same seeds. Only fully graded runs are included in the repeat data. The agent workflow trials are separate.
+Changing only the sampling seed to 20261223 left both original questions blank. Both PCs scored 40/54 each with seven blanks on that repeat, compared with 39/54 and five blanks on the first seed. Five misses became correct and four previously correct answers failed on each host. Seed 20261224 scored 33/54 on each PC. Case 7462 was incorrect and 11910 again went unanswered. The two hosts repeated the same seeds. Only fully graded runs are included in the repeat data. The agent workflow trials are separate.
 
 ## How well did Qwen4 work at a 32,768-token output limit?
 
-[Compare the 28 direct runs](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/extended-pilot) · [Windows timing and placement](../results/architecture-sweep/dec22-qwen4-3090-32768.json) · [Mac coding and delegation](../results/architecture-sweep/dec22-qwen4-mac-native.json)
+[Compare the 30 direct runs](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/extended-pilot) · [Windows timing and placement](../results/architecture-sweep/dec22-qwen4-3090-32768.json) · [Mac coding and delegation](../results/architecture-sweep/dec22-qwen4-mac-native.json)
 
 **Low scored 50/54 on both RTX 3090 systems.** Each correct answer earned one point. Off scored 43/54, and High scored 47/54. Low passed all four independent HumanEval+ tests while High passed three. Low matched the strict format on 42/50 non-code items. Every Windows Qwen4 request produced a visible answer. These are fixed pilot questions. The two GPUs replicated the same settings and do not count as 108 different questions.
 

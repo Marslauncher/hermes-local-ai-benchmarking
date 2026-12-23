@@ -958,11 +958,87 @@ def cascade_retry_table():
     return table("cascade-repeats", "Cascade-3 · How often did the two flagged questions get answers?",
                  ["System", "Run", "Seed", "Case ID", "Wording", "Limit (tokens)", "Generated (tokens)",
                   "Result", "Decode (tok/s)", "Wall time (s)"], rows,
-                 "Thinking enabled, temperature 1.0, top-p 0.95. The first seed solved 7462 using the original wording. "
-                 "Correcting its spacing changed the answer. All twelve attempts at 11910 ended blank in the matched budget checks. "
+                 "Thinking enabled, temperature 1.0, top-p 0.95. Case 7462 was correct, blank and incorrect across the three pilot seeds. "
+                 "Correcting its spacing changed the answer. Case 11910 was blank on all three pilot seeds and all twelve separate budget checks. "
                  "Variant responses are compared to the original key only as diagnostics and never change the pilot. "
                  "Only completed panels appear here. Repeating one seed on two hosts does not provide two independent samples.", source=report)
 
+
+
+def windows_final_comparison():
+    """Keep direct panels, agent exits and partial artifact grades distinct."""
+    report = "results/architecture-sweep/dec22-cascade3-final.json"
+    doc = "docs/dec22-cascade3-final.md"
+    data = read_json(ROOT / report)
+    panels, workflows, results = [], [], []
+    labels = {"coding": "Coding", "agentic": "Agentic work", "websearch": "Search fixtures",
+              "troubleshooting": "Troubleshooting", "image_generation": "SVG illustration",
+              "dashboards": "Dashboards", "object_design": "Object design"}
+    for panel in data["direct"]:
+        counts, runs = panel["pooled"], panel["runs"]
+        n = 54 * len(runs)
+        if (not runs or counts["cases"] != n or any(r["cases"] != 54 for r in runs)
+                or any(sum(r[key] for r in runs) != counts[key] for key in ("correct", "blank", "output_tokens"))
+                or panel["accuracy_pct"] != round(100 * counts["correct"] / n, 2)):
+            raise ValueError("Inconsistent direct panel")
+        panels.append([text(panel["host"]), text(panel["model"], href=url(report)),
+                       text(panel["reasoning"]), text(len(runs), sort=len(runs)),
+                       numeric(panel["accuracy_pct"], detail=f'{counts["correct"]}/{n} correct'),
+                       text(counts["blank"], sort=counts["blank"]), numeric(counts["median_decode_tok_s"]),
+                       numeric(counts["median_first_token_s"]), numeric(counts["median_first_visible_s"]),
+                       numeric(panel["mean_summed_request_s"] / 60)])
+    qwen = data["qwen4_native_receipt"]
+    arms = [(r, report, "Cascade-3", "Low → binary template", r["arm"]) for r in data["cascade_native"]["routes"]]
+    arms.extend((r, qwen, "Qwen4", "Low → Low", "Control") for r in read_json(ROOT / qwen)["routes"])
+    for route, receipt, model, effort, arm in sorted(arms, key=lambda a: (a[0]["host"], a[2], a[4])):
+        host, summary, tasks = route["host"], route["summary"], route["tasks"]
+        if (not route["listener_closed"] or not route["service_restored"] or len(tasks) != 7
+                or {t["category"] for t in tasks} != set(labels)
+                or sum(t["status"] == "complete" for t in tasks) != summary["complete"]
+                or sum(t["grade"]["score"] for t in tasks) != summary["rubric_points"]
+                or sum(t["grade"]["assessed_score"] for t in tasks) != summary["assessed_points"]):
+            raise ValueError("Invalid final native task summary")
+        lead = [text(host), text(model, href=url(receipt)), text(effort), text(arm)]
+        caveat = "Preflight mismatch" if route.get("preflight_answer_matches") is False else None
+        workflows.append(lead + [text(f'{summary["complete"]}/7', sort=summary["complete"]),
+            text(f'{summary["rubric_points"]:g} / {summary["assessed_points"]}', sort=summary["rubric_points"],
+                 detail=caveat or "Seven tasks"), text(700 - summary["assessed_points"]),
+            numeric(median(t["decode_tok_s"] for t in tasks if t["decode_tok_s"] is not None)),
+            numeric(summary["total_task_wall_s"] / 60), text(summary["tool_errors"]), text(summary["child_requests"])])
+        for t in tasks:
+            g = t["grade"]
+            checks = g["checks"]
+            deductions = [c["name"] for c in checks if c.get("verified") and c["points"] < c["max_points"]]
+            note = (deductions or ["All assessed checks passed" if g["score"] == g["assessed_score"] else "See rubric"])[0]
+            results.append(lead + [text(labels[t["category"]], href=url(receipt)),
+                text(f'{g["score"]:g} / {g["assessed_score"]}', sort=g["score"],
+                     detail="55 points unassessed" if g["assessed_score"] != 100 else g["status"].capitalize()),
+                text(note), text(t["status"].capitalize()), numeric(t["decode_tok_s"]), numeric(t["wall_s"]),
+                text(t["tool_errors"]), text(t["wire"]["child_requests"])])
+    if len(panels) != 4 or len(workflows) != 6 or len(results) != 42:
+        raise ValueError("Missing host, workflow or pilot")
+    common = ["System", "Model", "Reasoning", "Compaction"]
+    return [
+        table("windows-final-pilot", "Qwen4 and Cascade-3 · Accuracy and time to answer",
+              ["System", "Model", "Reasoning", "Runs (count)", "Accuracy (%)", "Blanks (count)",
+               "Decode (tok/s)", "First generated (s)", "First visible (s)", "Mean time per 54 cases (min)"], panels,
+              "Each run uses the same 54 questions. A correct answer earns one point. Blanks count as misses. "
+              "Rates and latencies are medians across requests. First-visible timing excludes blanks. "
+              "Cascade-3 used three seeds. Qwen4 used one control. Different runtimes and sampling affect these results.", source=doc),
+        table("windows-final-workflows", "Native Hermes · Completed work on RTX 3090",
+              common + ["Clean exits (/7)", "Earned / assessed (points)", "Unassessed (points)",
+                        "Median decode (tok/s)", "Seven tasks (min)", "Tool errors (count)", "Child requests (count)"],
+              workflows, "Each task offers 100 points for independently checked actions and deliverables. "
+              "Qwen4 finished all 14 workflows cleanly. Cascade-3 finished 3 of 14 with each compaction setting. "
+              "Earlier requested compression at 24,576 tokens. Actual compression varied. "
+              "One dashboard left 55 interaction points unassessed. A clean exit alone earns no credit.", source=doc),
+        table("windows-final-tasks", "Native Hermes · Evidence by task and compaction setting",
+              common + ["Task", "Earned / assessed (points)", "First recorded deduction", "Hermes exit",
+                        "Decode (tok/s)", "Wall time (s)", "Tool errors (count)", "Child requests (count)"],
+              results, "Select a task for all rubric checks and point values. Search uses synthetic fixtures and image generation uses SVG. "
+              "The standard Cascade-3 run on B missed its preflight check and returned a malformed dashboard. "
+              "Only its 45 static points could be assessed. Rates include generated reasoning where reported.", source=doc)
+    ]
 
 
 def main():
@@ -983,7 +1059,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, extended_pilot_table(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

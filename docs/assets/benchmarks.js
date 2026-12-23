@@ -793,6 +793,75 @@ function renderRecommendation(suite) {
   );
 }
 
+function glimmerWaitComparison(timing, pilot) {
+  const region = element("section", "chart-card");
+  region.id = "glimmer-first-answer";
+  const head = element("div", "chart-card-head");
+  head.append(element("h3", "", "Glimmer on Mac · How soon can you read the first answer?"),
+    evidenceLink("See the three builds and raw measurements", timing.source, true));
+  const controls = element("div", "chart-controls");
+  const grid = element("div", "dashboard-primary");
+  grid.setAttribute("aria-live", "polite");
+  const select = (caption, choices, initial) => {
+    const label = element("label", "chart-select");
+    const input = document.createElement("select");
+    for (const [name, value] of choices) input.add(new Option(name, value, false, value === initial));
+    label.append(element("span", "", caption), input);
+    controls.append(label);
+    return input;
+  };
+  const sizes = [...new Set(timing.rows.map(r => r[1].sort))].sort((a,b) => a-b);
+  const size = select("Input tokens", sizes.map(n => [n.toLocaleString("en-US"), String(n)]),
+    String(sizes.find(n => n >= 16000) ?? sizes[0]));
+  const cycle = select("Prompt", [["Fresh","Fresh"],["Immediate repeat","Repeat"]], "Fresh");
+  function metric(value, ceiling, label) {
+    const box = element("div", "chart-meter");
+    if (value == null) {
+      box.append(element("span", "reasoning-bar-unmeasured", "Pending"));
+      return box;
+    }
+    const track = element("div", "chart-meter-track");
+    track.setAttribute("aria-hidden","true");
+    const fill = element("span", "chart-meter-fill");
+    fill.style.width = (100 * value / ceiling) + "%";
+    track.append(fill);
+    box.append(element("strong","",label), track);
+    return box;
+  }
+  function update() {
+    grid.replaceChildren();
+    const rows = timing.rows.filter(row => String(row[1].sort) === size.value && row[2].text === cycle.value);
+    const ceiling = Math.max(1,Math.ceil(Math.max(...rows.flatMap(row => row.slice(3,6).map(c => c.sort || 0)))));
+    for (const row of rows) {
+      const bars = element("div", "reasoning-bars");
+      const title = element("div", "reasoning-bar-head");
+      title.append(element("strong","",row[0].text), element("span","","First visible (s)"), element("span","","Pilot (/54)"));
+      bars.append(title);
+      for (const [i, name] of ["1.9.1","PR disabled","PR enabled"].entries()) {
+        const item = element("div", "reasoning-bar-row");
+        const score = pilot.rows.find(p => p[0].text === row[0].text && p[1].text === name)?.[2];
+        const t = row[i+3];
+        item.append(element("strong","",name), metric(t.sort,ceiling,t.text),
+          metric(score?.sort,1,score?.text));
+        bars.append(item);
+      }
+      const diff = row[6].sort;
+      const info = element("div","chart-point-summary");
+      info.append(element("strong","",diff == null ? "Waiting for both PR runs" :
+        Math.abs(diff).toFixed(1) + "% " + (diff >= 0 ? "less" : "more") + " time with INT8 prefill"),
+        element("span","","Wait scale 0–" + ceiling + " s · shorter is faster"));
+      bars.append(info);
+      grid.append(bars);
+    }
+  }
+  for (const input of [size,cycle]) input.addEventListener("change", update);
+  region.append(head,element("p","chart-explanation",
+    "With a fresh 16K prompt, INT8 prefill saved about 10 seconds on both Macs. Repeating the same prompt saved little. Compare the two PR settings to isolate the change."),controls,grid,
+    element("p","chart-explanation","Wait is the median of three exact retrievals at Low reasoning. The separate 54-question pilot awards one point per correct answer. Pilot scores stay fixed when you change the prompt length."));
+  update();
+  return region;
+}
+
 function reasoningComparison(table) {
   const region = element("section", "chart-card");
   region.id = "qwen4-reasoning-comparison";
@@ -862,6 +931,10 @@ function renderIntelligenceLanding(suite) {
   const links = element("nav", "intelligence-discovery-links");
   links.setAttribute("aria-label", "Intelligence benchmark evidence");
   links.append(evidenceLink("Matched reasoning table", "#intelligence/matched-reasoning-pilot"),
+    evidenceLink("Glimmer · first answer", "#intelligence/glimmer-wait"),
+    evidenceLink("Glimmer · scores and coding", "#intelligence/glimmer-compact"),
+    evidenceLink("RTX 3090 · new runtimes", "#intelligence/qwen4-cuda-update"),
+    evidenceLink("Qwen4 · conversation reuse", "#intelligence/qwen4-turn-reuse"),
     evidenceLink("Mac · Glimmer in Hermes", "#intelligence/glimmer-hermes-effort"),
     evidenceLink("RTX 3090 · reasoning and speed", "#intelligence/qwen4-fast-reasoning"),
     evidenceLink("Qwen4 Low · speed and accuracy", "#intelligence/qwen4-fast-low"),
@@ -889,6 +962,9 @@ function renderIntelligenceLanding(suite) {
   intelligenceLanding.append(heading, links);
   if (suite === "overview") {
     intelligenceLanding.append(element("p", "intelligence-landing-description", "Compare exact test accuracy, sustained generated-token speed and objective task results across the standalone fleet."));
+    const wait = data.tables.find(t => t.id === "glimmer-wait");
+    const pilot = data.tables.find(t => t.id === "glimmer-compact");
+    if (wait && pilot) intelligenceLanding.append(glimmerWaitComparison(wait, pilot));
     const reasoning = data.tables.find(t => t.id === "qwen4-fast-reasoning");
     if (reasoning) intelligenceLanding.append(reasoningComparison(reasoning));
     window.renderBenchmarkDashboard(intelligenceLanding, data, suites.get("overview"));

@@ -843,6 +843,94 @@ def native_qwen4_checks():
                  "Median decode covers the task’s provider calls. Task time includes tool use. These two tasks differ from the seven-workflow suite.", source=report)
 
 
+def december_runtime_tables():
+    folder = "results/architecture-sweep/dec23-standalone/"
+    splash = folder + "splash-1375.json"
+    win = folder + "windows.json"
+    glimmer = read_json(ROOT / splash)
+    win_data = read_json(ROOT / win)
+    cases = read_json(ROOT / folder / "windows-cases.json")["panels"]
+    windows, apple, timing, reuse = [], [], [], []
+    labels = {"hybrid-512": "qwen4_fast · 512 reserve", "unsloth-mix": "Unsloth b13559-mix",
+              "llamAmpere-0.9.2.4": "llamAmpere 0.9.2.4"}
+    case_map = {p["receipt_sha256"]: p for p in cases}
+    if len(case_map) != len(win_data["panels"]) or len(cases) != len(case_map):
+        raise ValueError("Missing or duplicate 3090 panel")
+    for p in win_data["panels"]:
+        s = p["summary"]
+        item = case_map[p["receipt_sha256"]]
+        q = item["questions"]
+        if (not all(p[k] == item[k] for k in ("configuration", "host", "effort"))
+                or p["effort"] != p["verified_effort"] or s["n"] != 54 or len(q) != 54
+                or sum(r["passed"] for r in q) != s["correct"] or s["code_scored"] != 4
+                or s["provider_blocked"] or s["grader_unresolved"]):
+            raise ValueError("Inconsistent 3090 trial")
+        windows.append([text(p["host"], href=url(folder+"windows-cases.json")), text(labels[p["configuration"]]),
+                        text(p["effort"].title()), text(f'{s["correct"]}/54', sort=s["correct"],
+                        detail=f'Strict {s["strict_correct"]}/54 · Code {s["code_correct"]}/4'),
+                        numeric(s["sustained_decode_tok_s"]), numeric(s["median_decode_tok_s"]),
+                        numeric(s["median_first_visible_s"]), numeric(s["summed_requests_s"]/60),
+                        text(s["blank"], sort=s["blank"]), text(s["limit"], sort=s["limit"])])
+    build = {"stable":"1.9.1", "off":"PR disabled", "on":"PR enabled"}
+    for h in glimmer["hosts"]:
+        for p in h["pilot"]:
+            rate = p["medians"]
+            native = {r["case"]: r for r in h["native"] if r["arm"] == p["arm"]}
+            if (len(native) != 4 or p["responses"] != 54 or p["correct"] > p["graded"]
+                    or not all(r["verified"] and r["passed"] for r in native.values())):
+                raise ValueError("Glimmer evidence changed")
+            apple.append([text(h["host"], href=url(folder+"splash-1375-samples.json")), text(build[p["arm"]]),
+                          text(f'{p["correct"]}/{p["graded"]}', sort=p["correct"]/p["graded"]),
+                          text(f'{p["visible"]}/54', sort=p["visible"]), numeric(rate["decode_tok_s"]),
+                          numeric(rate["first_visible_s"]), numeric(native["inventory"]["wall_s"]),
+                          numeric(native["dependency-stages"]["wall_s"])])
+        for tier in sorted({r["tier"] for r in h["speed"]}):
+            for cycle in ("fresh", "repeat"):
+                arms = {r["arm"]: r for r in h["speed"] if (r["tier"],r["cycle"]) == (tier,cycle)}
+                if not arms:
+                    continue
+                if any(r["n"] != 3 or r["exact"] != 3 or r["hits"] != 18 for r in arms.values()):
+                    raise ValueError("Recheck prompt matching and six-code retrieval")
+                if len({r["median"]["input_tokens"] for r in arms.values()}) != 1:
+                    raise ValueError("Different median inputs")
+                def value(arm, key):
+                    return arms[arm]["median"][key] if arm in arms else None
+                off, on = (value(k,"first_visible_s") for k in ("off","on"))
+                size = next(iter(arms.values()))["median"]["input_tokens"]
+                timing.append([text(h["host"], href=url(folder+"splash-1375-samples.json")),
+                               text(f"{size:,}",sort=size),text(cycle.title()),
+                               numeric(value("stable","first_visible_s")),numeric(off),numeric(on),
+                               numeric(100*(1-on/off) if off and on else None),
+                               numeric(value("off","server_decode_tok_s")),numeric(value("on","server_decode_tok_s"))])
+    for suffix in ("a","b"):
+        path = folder + "tqllm-438-mac-" + suffix + ".json"
+        d = read_json(ROOT / path)
+        for key,arm in d["speed"]["matched_only"].items():
+            if arm["requests"] != sum(r["n"] for r in arm["tiers"].values()):
+                raise ValueError("Unmatched request totals")
+            for stage,r in arm["tiers"].items():
+                reuse.append([text(d["host"],href=url(path)), text("Parent" if key=="base" else "PR 438"),
+                              text(stage.title()),text(f'{r["passed"]}/{r["n"]}',sort=r["passed"]/r["n"]),
+                              numeric(r["median_ttft_s"]),numeric(r["median_wall_s"]),numeric(r["median_decode_tok_s"]),
+                              text(f'{r["median_input_tokens"]:,}',sort=r["median_input_tokens"]),
+                              text(f'{r["median_cached"]:,}',sort=r["median_cached"])])
+    return [
+        table("glimmer-wait","Glimmer · Time to first visible answer",
+              ["System","Input (tokens)","Prompt","Stable (s)","PR disabled (s)","PR enabled (s)","Time saved vs disabled (%)",
+               "Disabled decode (tok/s)","Enabled decode (tok/s)"],timing,
+              "Low reasoning. Median of three loaded-server prompts per cell. Fresh starts without a cached prefix. Repeat immediately reuses the prompt. All three replies in each reported cell returned six ordered codes. A dash means no complete measurement. Compare PR enabled against disabled to isolate INT8 prefill. Negative savings mean a longer wait.",source=splash),
+        table("glimmer-compact","Glimmer · Pilot scores and Hermes tasks",
+              ["System","Splash build","Correct / graded","Visible / trials","Median decode (tok/s)","First visible (s)","Hermes coding (s)","Hermes delegation (s)"],apple,
+              "Glimmer 1.5 30B with DFlash2 at Low, 65,536 tokens. Each accepted answer earns one point. The denominator counts graded cases only. Pilot times are medians. Each native task ran once and passed independent checks, so its duration is illustrative. The PR setting changes prefill, not reasoning.",source=splash),
+        table("qwen4-cuda-update","Qwen4 · RTX 3090 runtime checks",
+              ["System","Runtime","Reasoning","Correct (/54)","Sustained decode (tok/s)","Median decode (tok/s)",
+               "First visible (s)","Total time (min)","Blanks (count)","Cutoffs (count)"], windows,
+              "Each accepted direct answer earns one point, including four isolated code checks. Strict scores require the requested format. Sustained decode divides total output tokens by estimated decode time. Median first visible excludes empty answers. Hybrid uses a different quant and placement. Medium maps to High on llamAmpere. Unsloth rejected Medium on A. B stopped during Off. Only complete panels appear here. See source for blocked runs.",source=win),
+        table("qwen4-turn-reuse","Qwen4 · Reusing a conversation prefix",
+              ["System","tqLLM","Prompt","Passed / trials","First token (s)","Wall time (s)","Decode (tok/s)","Input (tokens)","Cached (tokens)"],reuse,
+              "Matched synthetic conversation turns with fixed history, reasoning Off and 512 generated tokens. Each response must parse and match all requested records. Times and token counts are medians. First token measures generation onset. An edited prompt changes an earlier message. The separate 54-question Low pilot uses a larger output allowance.",source=folder+"tqllm-438-mac-a.json")]
+
+
 def fast_reasoning_table():
     path = "results/architecture-sweep/dec23-qwen4-fast-reasoning.json"
     data = read_json(ROOT / path)
@@ -1406,7 +1494,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *december_runtime_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

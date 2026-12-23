@@ -2,6 +2,30 @@
 
 The intelligence scorecard records measured quality, coverage, exact model and runtime revisions, and requested/effective reasoning. It places measured accuracy ahead of raw generation speed in the dashboard. Historical public accuracy samples and native Hermes first-pass capability grades are retained in separate cohorts. Their test protocols differ and their numbers cannot be mixed into one weighted result.
 
+## December 23 standalone update
+
+The four machines ran independently. Each complete pilot has 54 selected cases. A correct final answer earns one point. Malformed responses count against the strict score. Normalized scoring accepts an otherwise clear answer in the supported forms. The four HumanEval+ answers must pass independent tests in an isolated evaluator. Blank responses score zero. These results measure performance on this sample. They do not establish a human proficiency level.
+
+### When time to first answer matters
+
+The [Glimmer prefill results](../results/architecture-sweep/dec23-standalone/splash-1375.md) compare released Splash 1.9.1 with two settings of the same PR build and runtime Metal compiler adaptation. Only the INT8 prefill switch differs across the PR measurements. On fresh 16,271-token prompts it reduced the median wait for visible text from 30.26 to 20.34 seconds on Mac A and from 28.82 to 19.18 seconds on Mac B. Immediate repeats already took under two seconds. Code generation speed alone would miss the improvement in reading a large new input.
+
+The [direct task measurements](../results/architecture-sweep/dec23-standalone/splash-1375-samples.json) include unsuccessful attempts. At Low reasoning the enabled build scored 47/54 and 48/54, versus 47/54 and 45/54 for stable. All six native runs across the two hosts passed native Hermes checks. With 32,656 fresh input tokens, the median wait fell from 67.88 to 44.54 seconds on Mac A and from 58.66 to 37.79 seconds on Mac B relative to stable. All 144 fresh and cached retrievals returned all six codes in order.
+
+### Repeated conversation turns
+
+With Qwen4 DFlash2 and tqLLM PR 438, median first-token latency across 27 follow-ups dropped from 12.86 to 0.38 seconds on [Mac A](../results/architecture-sweep/dec23-standalone/tqllm-438-mac-a.json) and 13.44 to 0.39 seconds on [Mac B](../results/architecture-sweep/dec23-standalone/tqllm-438-mac-b.json). This measures cache reuse on a fixed conversation history with reasoning Off and a 512-token response limit. Both builds passed all follow-ups. On both Macs the new build passed 28 of 33 strict checks overall versus 29 for its parent. All three edited prompts failed the new build's JSON checks. Validate structured output after changing older messages.
+
+The separate Low pilot on Mac A used a 32,768-token allowance. The two builds gave identical visible answers and scored 45/54. Case 33 reached the limit on both. The later test of the repeated-passage guard is excluded from both scores. Mac B had completed its 33 matched speed pairs at collection. Its 54-case quality result is pending.
+
+### Choosing a Windows runtime
+
+[Eleven completed direct panels](../results/architecture-sweep/dec23-standalone/windows.json) cover [594 case measurements](../results/architecture-sweep/dec23-standalone/windows-cases.json). Unsloth Low scored 48/54 on both RTX 3090s, one answer ahead of the new llamAmpere version. The earlier control below scored 50/54. Each tested effort ran once. Neither update displaces that reference on these scores.
+
+On Windows 3090 B the new qwen4_fast bridge reserved 512 tokens for a final answer. It eliminated two blank answers and kept 47/54. Sustained decode rose from 453.67 to 461.87 tok/s, while total request time increased from 237.20 to 242.61 seconds. The hybrid route uses different weights and placement. Cache state was not matched across revisions. Native Hermes task completion requires separate verification.
+
+A CUDA launch failure interrupted Unsloth Off on B. A separate Seppia Low run stopped below its free-VRAM floor. Partial runs remain visible in the source file and do not receive a full score. Scheduling priority changed during this batch. Do not attribute a performance change to scheduling without an independent control. Temperature, memory and request safeguards remained active. The reference configurations are unchanged.
+
 ## Qwen4 on RTX 3090 by reasoning effort
 
 [The paired comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/qwen4-fast-reasoning) uses 54 distinct questions on each independent PC. **The highest score was 50/54 with llamAmpere Low. The fastest complete batch was qwen4_fast hybrid Off with 46/54 in about one minute.** Among the faster configurations, Low earned one extra point. Both Low and High used over two minutes on two questions that exhausted their output budgets without returning visible answers.

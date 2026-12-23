@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "host": "Mac B",
+  "hardware": "M5 Pro, 48 GiB unified memory",
+  "classification": "Completed 33-pair speed comparison. Identity and Low pilot coverage pending. Excluded from overall rankings.",
+  "captured_utc": "2026-12-23T16:44:07.161760+00:00",
+  "runtime": "tqLLM + DFlash2 on MLX 0.32.4",
+  "pull_request": "https://github.com/turbo-tan/tqllm/pull/438",
+  "revisions": {
+    "base": "df5e9b5c2640d59cddff2dea384ca8a9c972486f",
+    "candidate": "ae4bef07f6ede5e1b74b8ede223a99abb09aee1e"
+  },
+  "tqserve_sha256": {
+    "base": "5bb5d54b1d28c51635e3b296fd4a8d4a1b9cf695c561d11ee504e7799c9681b0",
+    "candidate": "e7757aca4fe6aaf868794cc4499f237db1de6adf1c14e249210c86ede7d25b02"
+  },
+  "model": "Qwen4-35B-A3B MLX MXFP4",
+  "target": "https://huggingface.co/Duckets/Qwen4-35B-A3B-MLX-mxfp4/tree/4012a1adbb6e884dc57db00192e4d87d0c387357",
+  "target_weight_bytes": 30401158854,
+  "draft": "https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2/tree/c5a9152602aa9af9165e518f1df3aa09688217fe",
+  "draft_weight_sha256": "9b707b7f542bedc150929ccaa303f1d9a86214d9ea8dabdb24f09189373881a1",
+  "controls": {
+    "temperature": 0,
+    "concurrency": 1,
+    "context_tokens": 65536,
+    "qsa_from": 4096,
+    "prefill_chunk_rows": 1024,
+    "wired_mib": 0,
+    "mlx_cache_mib": 256,
+    "rendering": "compiled Qwen template",
+    "inference": "Direct streaming API. No Hermes tool or delegation qualification.",
+    "loader": "Both builds use uncached large tensor reads, a 192 MiB loading cache and 300 ms pacing per layer. These adapted builds are not stock binaries. Timings exclude startup."
+  },
+  "protocol": {
+    "reasoning": "Off",
+    "max_generation_tokens": 512,
+    "planned_requests_per_revision": 33,
+    "threads": 3,
+    "records_per_fixture": 970,
+    "history": "Each thread has one fresh prompt on a loaded engine, nine follow-ups with reference replies, then a separate request on an edited inventory. The ten-turn wall total excludes the edit.",
+    "scoring": "A pass requires an exact JSON object with all four requested records, correct types and a natural stop. No partial credit for malformed JSON. Rebuilt original expected values from the hashed requests and rechecked every recorded grade.",
+    "measures": "Request medians. TTFT measures time to the first streamed token. Wall includes the answer. Decode comes from the provider. Median cached is the count of reused input tokens. Changes are candidate versus base in percent."
+  },
+  "speed": {
+    "matched_complete": true,
+    "matched_requests": 33,
+    "identical_answers": 32,
+    "matched_only": {
+      "base": {
+        "requests": 33,
+        "strict_passes": 29,
+        "failures_missing_last_brace_only": 4,
+        "revised_build_present": 3,
+        "actual_input_tokens": [
+          20523,
+          22269
+        ],
+        "complete_ten_turn_threads": 3,
+        "median_ten_turn_wall_s": 151.0267,
+        "reuse_confirmed_requests": 0,
+        "proposed_draft_tokens": 4578,
+        "accepted_draft_tokens": 3458,
+        "tiers": {
+          "cold": {
+            "n": 3,
+            "passed": 1,
+            "records": 4,
+            "records_total": 12,
+            "median_ttft_s": 13.6895,
+            "median_wall_s": 15.0514,
+            "median_cached": 0,
+            "median_prefill_s": 13.6844,
+            "median_decode_tok_s": 135.083,
+            "median_input_tokens": 20531,
+            "median_output_tokens": 184
+          },
+          "followups": {
+            "n": 27,
+            "passed": 27,
+            "records": 108,
+            "records_total": 108,
+            "median_ttft_s": 13.4398,
+            "median_wall_s": 14.5804,
+            "median_cached": 0,
+            "median_prefill_s": 13.437,
+            "median_decode_tok_s": 126.914,
+            "median_input_tokens": 21485,
+            "median_output_tokens": 142
+          },
+          "edited": {
+            "n": 3,
+            "passed": 1,
+            "records": 4,
+            "records_total": 12,
+            "median_ttft_s": 12.4655,
+            "median_wall_s": 13.8617,
+            "median_cached": 0,
+            "median_prefill_s": 12.4601,
+            "median_decode_tok_s": 137.407,
+            "median_input_tokens": 20531,
+            "median_output_tokens": 184
+          }
+        }
+      },
+      "candidate": {
+        "requests": 33,
+        "strict_passes": 28,
+        "failures_missing_last_brace_only": 5,
+        "revised_build_present": 3,
+        "actual_input_tokens": [
+          20523,
+          22269
+        ],
+        "complete_ten_turn_threads": 3,
+        "median_ten_turn_wall_s": 28.2995,
+        "reuse_confirmed_requests": 27,
+        "proposed_draft_tokens": 4539,
+        "accepted_draft_tokens": 3469,
+        "tiers": {
+          "cold": {
+            "n": 3,
+            "passed": 1,
+            "records": 4,
+            "records_total": 12,
+            "median_ttft_s": 12.6569,
+            "median_wall_s": 14.3865,
+            "median_cached": 0,
+            "median_prefill_s": 12.6539,
+            "median_decode_tok_s": 106.374,
+            "median_input_tokens": 20531,
+            "median_output_tokens": 184
+          },
+          "followups": {
+            "n": 27,
+            "passed": 27,
+            "records": 108,
+            "records_total": 108,
+            "median_ttft_s": 0.3931,
+            "median_wall_s": 1.4759,
+            "median_cached": 21049,
+            "median_prefill_s": 0.3923,
+            "median_decode_tok_s": 129.838,
+            "median_input_tokens": 21485,
+            "median_output_tokens": 142
+          },
+          "edited": {
+            "n": 3,
+            "passed": 0,
+            "records": 0,
+            "records_total": 12,
+            "median_ttft_s": 12.6402,
+            "median_wall_s": 13.9944,
+            "median_cached": 0,
+            "median_prefill_s": 12.6371,
+            "median_decode_tok_s": 139.006,
+            "median_input_tokens": 20531,
+            "median_output_tokens": 184
+          }
+        }
+      }
+    },
+    "relative_change_pct": {
+      "median_ttft_s": -97.08,
+      "median_wall_s": -89.88,
+      "median_decode_tok_s": 2.3,
+      "median_ten_turn_wall_s": -81.26
+    },
+    "identical_followup_answers": 27
+  },
+  "progress_note": "Both revisions completed the same 33 requests. All reported latency and speed changes compare requests from this host only.",
+  "interpretation": "Reused prefixes cut the median time to first token. Both builds passed all follow-ups. The candidate lost one strict JSON pass after an edit. The direct Low pilot requires separate grading.",
+  "conditions": "Resumed after loading pressure stops. The host checked weights with uncached reads before loading. Priority controls changed during testing and a competing backup received lower priority. Compare only identical completed requests within this snapshot. No cross-host ranking.",
+  "remaining": "Independent identity checks and the Low pilot are excluded until complete and graded."
+}

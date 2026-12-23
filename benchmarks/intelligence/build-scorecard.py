@@ -843,6 +843,136 @@ def native_qwen4_checks():
                  "Median decode covers the task’s provider calls. Task time includes tool use. These two tasks differ from the seven-workflow suite.", source=report)
 
 
+def fast_reasoning_table():
+    path = "results/architecture-sweep/dec23-qwen4-fast-reasoning.json"
+    data = read_json(ROOT / path)
+    panels = {(p["host"], p["effort"], p["configuration"]): p for p in data["panels"]}
+    if len(panels) != 12 or len(data["panels"]) != 12 or (data["context_tokens"], data["output_limit"],
+            data["temperature"], data["timeout_s"]) != (64000, 32768, 0, 3600):
+        raise ValueError("Incomplete two-host Qwen4 reasoning comparison")
+    rows = []
+    paired = {(p["host"], p["effort"]): p for p in data["comparisons"]}
+    if len(paired) != 6 or len(data["comparisons"]) != 6:
+        raise ValueError("Incomplete pairs")
+    def score_cell(s):
+        return text(f'{s["correct"]}/54', sort=s["correct"], detail=f'{s["accuracy_pct"]:.2f}% · Code {s["code_correct"]}/4')
+    def speed_cell(s):
+        return numeric(s["sustained_decode_tok_s"], detail=f'Median {s["median_decode_tok_s"]:.2f} tok/s')
+    for h in ("Windows 3090 A", "Windows 3090 B"):
+        for e in ("off", "low", "high"):
+            pair = paired[h, e]
+            if pair["paired_n"] != 54:
+                raise ValueError("Incomplete paired evidence")
+            measured = []
+            for config in ("control", "hybrid"):
+                p = panels[h, e, config]
+                v, q = p["summary"], p["questions"]
+                if (len(q) != 54 or v["n"] != 54 or sum(r["passed"] for r in q) != v["correct"]
+                        or abs(100 * v["correct"] / 54 - v["accuracy_pct"]) > .006
+                        or not valid_number(v["sustained_decode_tok_s"]) or v["sustained_decode_tok_s"] <= 0):
+                    raise ValueError("Invalid Qwen4 reasoning evidence")
+                measured.append(v)
+            control, hybrid = measured
+            if hybrid["correct"] - control["correct"] != pair["gained"] - pair["lost"]:
+                raise ValueError("Score and paired outcomes disagree")
+            row = [text(h, href=url(path)), text(e.title(), sort={"off": 0, "low": 1, "high": 2}[e]),
+                   score_cell(control), score_cell(hybrid),
+                   numeric(100 * hybrid["correct"] / control["correct"],
+                           detail=f'{pair["gained"]} gained · {pair["lost"]} lost'),
+                   speed_cell(control), speed_cell(hybrid),
+                   numeric(control["summed_requests_s"] / 60), numeric(hybrid["summed_requests_s"] / 60),
+                   numeric(control["median_first_visible_s"]), numeric(hybrid["median_first_visible_s"]),
+                   text(f'{control["blank"]} / {hybrid["blank"]}'), text(f'{control["limit"]} / {hybrid["limit"]}')]
+            for left, right in ((2, 3), (5, 6)):
+                a, b = row[left]["sort"], row[right]["sort"]
+                if a != b:
+                    row[left if a > b else right]["rateMarker"] = "Higher in pair"
+            rows.append(row)
+    return table("qwen4-fast-reasoning", "Qwen4 on RTX 3090 · Accuracy and speed by reasoning effort",
+                 ["System", "Reasoning", "Control (/54)", "Hybrid (/54)", "Score retained (%)",
+                  "Control decode (tok/s)", "Hybrid decode (tok/s)", "Control time (min)", "Hybrid time (min)",
+                  "Control first visible (s)", "Hybrid first visible (s)", "Blanks (control / hybrid)",
+                  "Output limits (control / hybrid)"],
+                 rows, "Each correct answer earns one point on the same 54 questions. Score retained divides the hybrid score by the control score. "
+                 "Gains and losses count questions where only one route was right. Medium rendered as High. "
+                 "Control uses llamAmpere with Xylolabs. Hybrid uses qwen4_fast with DFlash2. Quantization, cache and runtime differ. "
+                 "Decode uses all output tokens divided by estimated decode seconds, including reasoning and unsuccessful attempts. "
+                 "Time sums the requests. First visible is the median delay for replies with visible text. These direct tests complement the separate Low Hermes trials.",
+                 source=path)
+
+
+
+def glimmer_native_pair():
+    path = "results/architecture-sweep/dec23-daily-qualification.json"
+    entries = read_json(ROOT / path)["native_glimmer"]["hosts"]
+    data = {(p["host"], p["reasoning_requested"]): p for p in entries}
+    pins = ("model_revision", "draft_revision", "runtime_revision", "runtime_engine_sha256", "native_harness_revision")
+    if len(data) != len(entries) or len({tuple(p[k] for k in pins) for p in entries}) != 1:
+        raise ValueError("Check Glimmer pins and unique conditions")
+    rows = []
+    for host in ("Mac A", "Mac B"):
+        group = []
+        for i, mode in enumerate(("off", "off_zero", "low", "medium", "high")):
+            receipt = data.get((host, mode))
+            row = [text(host, href=url(path)), text("Off · zero budget" if mode == "off_zero" else mode.title(), sort=i)]
+            group.append(row)
+            if not receipt:
+                row.extend([text("Pending"), text("Untested")] + [numeric(None) for _ in range(6)])
+                continue
+            if (not receipt["production_restored"] or receipt["context_tokens"] != 65536 or receipt["memory_cap"] != "20G"
+                    or receipt["turn_limit"] != 64 or receipt["run_budget_s"] != 7200 or receipt["max_tokens_requested"] != 32768):
+                raise ValueError("Glimmer settings or restoration inconsistent")
+            tasks = {t["case"]: t for t in receipt["trials"]}
+            pre = tasks["wire_preflight"]
+            if receipt["status"] == "blocked":
+                if len(tasks) != 1 or pre["wire_verified"] or receipt["reasoning_effective"] is not None:
+                    raise ValueError("Check blocked Glimmer preflight")
+                if mode == "off_zero":
+                    if (not pre["zero_reasoning_reported"] or not pre["parent_zero_budget_verified"]
+                            or pre["visible_text_calls"] or pre["tool_output_calls"] or pre["child_request_observed"]):
+                        raise ValueError("Review Glimmer zero-budget diagnostics")
+                    row.extend([text("Parent only", detail="0 reasoning tokens"),
+                                text("Unscored", detail="No text or tool call")])
+                else:
+                    row.extend([text("Unverified", detail=f'Preflight reported {pre["reasoning_tokens"]} reasoning tokens'),
+                                text("Unscored", detail="Preflight only")])
+                row.extend(numeric(None) for _ in range(6))
+                continue
+            zero = mode == "off_zero"
+            if zero and (receipt.get("thinking_token_budget") != 0 or any(t["reasoning_tokens"] != 0 for t in tasks.values())):
+                raise ValueError("Strict Off requires a zero budget and zero reported usage")
+            if (receipt["reasoning_effective"] != ("off" if zero else mode)
+                    or receipt["rendered_effort"] != ("none" if zero else mode)
+                    or not pre["wire_verified"] or not receipt["structured_tool_round_trip"]
+                    or not tasks["structured_tool"]["passed"]):
+                raise ValueError("Unexpected Glimmer effort or tool result")
+            inventory, stages = tasks["inventory"], tasks["dependency-stages"]
+            passed = sum(t["passed"] for t in (inventory, stages))
+            if not stages["counts"]["child"] or not all(t["wire_verified"] for t in (inventory, stages)):
+                raise ValueError("Check child and request evidence")
+            row.extend([text("Off", detail="0 thinking tokens") if zero else text(mode.title(), detail=f'Strength {receipt["reasoning_strength"]}'),
+                        text(f"{passed}/2", sort=passed, detail="Tool passed"),
+                        numeric(inventory["wall_s"]), numeric(inventory["median_decode_tok_s"]),
+                        numeric(stages["wall_s"]), numeric(stages["median_decode_tok_s"]),
+                        numeric(inventory["wall_s"] + stages["wall_s"]),
+                        text(inventory["reasoning_tokens"] + stages["reasoning_tokens"],
+                             sort=inventory["reasoning_tokens"] + stages["reasoning_tokens"])])
+        times = [row[8]["sort"] for row in group if row[3].get("sort") == 2]
+        for row in group:
+            if len(times) > 1 and row[8].get("sort") == min(times) and row[3].get("sort") == 2:
+                row[8]["rateMarker"] = "Fastest passing"
+        rows.extend(group)
+    return table("glimmer-hermes-effort", "Muse Glimmer 1.5 · Reasoning in native Hermes on both Macs",
+                 ["System", "Requested", "Verified", "Accepted (/2)", "Inventory (s)", "Inventory (tok/s)",
+                  "Delegated coding (s)", "Delegated coding (tok/s)", "Total time (s)", "Reasoning (tokens)"],
+                 rows, "Splash 1.9.1 with DFlash2, 20 GiB engine cap and Hermes 1.0.8. Each task earns one point for a clean exit, "
+                 "unchanged fixtures and passing visible and independent tests. Dependency stages also needs a verified child agent. "
+                 "Time includes tools. Speed is median decode across provider calls per task. Totals include both scored tasks, "
+                 "excluding the warmup and tool check. Ordinary Off can hide reasoning when tools are available. The zero-budget control requires zero provider-reported reasoning. One run per setting.",
+                 source=path)
+
+
+
 def fast_low_tables():
     direct_path = "results/architecture-sweep/dec23-qwen4-fast-low.json"
     task_path = "results/architecture-sweep/dec23-qwen4-fast-low-native.json"
@@ -1276,7 +1406,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

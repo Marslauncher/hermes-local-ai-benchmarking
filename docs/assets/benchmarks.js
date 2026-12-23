@@ -793,6 +793,62 @@ function renderRecommendation(suite) {
   );
 }
 
+function reasoningComparison(table) {
+  const region = element("section", "chart-card");
+  region.id = "qwen4-reasoning-comparison";
+  const head = element("div", "chart-card-head");
+  head.append(element("h3", "", "Qwen4 on RTX 3090 · What does faster decoding cost in accuracy?"),
+    evidenceLink("See all 54 cases per run", table.source, true));
+  const controls = element("div", "chart-controls");
+  const picker = element("label", "chart-select");
+  const select = document.createElement("select");
+  for (const name of ["Off", "Low", "High"]) select.add(new Option(name, name, false, name === "Low"));
+  picker.append(element("span", "", "Reasoning effort"), select);
+  controls.append(picker);
+  const grid = element("div", "dashboard-primary");
+  grid.setAttribute("aria-live", "polite");
+  const ceiling = Math.ceil(Math.max(...table.rows.flatMap(row => [row[5].sort, row[6].sort])) / 100) * 100;
+  function meter(cell, max, speed) {
+    const el = element("div", speed ? "chart-meter speed-meter" : "chart-meter");
+    const track = element("div", "chart-meter-track");
+    track.setAttribute("aria-hidden", "true");
+    const fill = element("span", "chart-meter-fill");
+    fill.style.width = (100 * cell.sort / max) + "%";
+    track.append(fill);
+    el.append(element("strong", "", cell.text), track);
+    return el;
+  }
+  function update() {
+    grid.replaceChildren();
+    for (const row of table.rows.filter(r => r[1].text === select.value)) {
+      const bars = element("div", "reasoning-bars");
+      const header = element("div", "reasoning-bar-head");
+      header.append(element("strong", "", row[0].text), element("span", "", "Correct (/54)"),
+        element("span", "", "Sustained decode (tok/s)"));
+      bars.append(header);
+      for (const [i, name] of ["Control", "Hybrid"].entries()) {
+        const bar = element("div", "reasoning-bar-row");
+        bar.append(element("strong", "", name), meter(row[2+i], 54, false), meter(row[5+i], ceiling, true));
+        bars.append(bar);
+      }
+      const change = row[3].sort - row[2].sort;
+      const score = change === 0 ? "the same score" : Math.abs(change) + (change > 0 ? " more" : " fewer") + " correct";
+      const summary = element("div", "chart-point-summary");
+      summary.append(element("strong", "", "Hybrid · " + score + " · " + (row[6].sort / row[5].sort).toFixed(2) + "× decode speed"),
+        element("span", "", "All 54 requests · " + row[7].text + " min control · " + row[8].text + " min hybrid"));
+      bars.append(summary);
+      grid.append(bars);
+    }
+  }
+  select.addEventListener("change", update);
+  update();
+  region.append(head, element("p", "chart-explanation",
+    "Control runs llamAmpere with Xylolabs. Hybrid runs qwen4_fast with DFlash2. Each correct answer earns one point. These are direct model calls. Medium rendered as High."), controls, grid,
+    element("p", "chart-explanation", "Both PCs repeated the same questions. Speed bars share a 0–" + ceiling + " tok/s scale and include reasoning and unsuccessful attempts."));
+  return region;
+}
+
+
 function renderIntelligenceLanding(suite) {
   const data = suites.get("intelligence");
   intelligenceLanding.hidden = !data || !["overview", "master-comparison"].includes(suite) || Boolean(query.trim());
@@ -806,6 +862,8 @@ function renderIntelligenceLanding(suite) {
   const links = element("nav", "intelligence-discovery-links");
   links.setAttribute("aria-label", "Intelligence benchmark evidence");
   links.append(evidenceLink("Matched reasoning table", "#intelligence/matched-reasoning-pilot"),
+    evidenceLink("Mac · Glimmer in Hermes", "#intelligence/glimmer-hermes-effort"),
+    evidenceLink("RTX 3090 · reasoning and speed", "#intelligence/qwen4-fast-reasoning"),
     evidenceLink("Qwen4 Low · speed and accuracy", "#intelligence/qwen4-fast-low"),
     evidenceLink("Hybrid vs control in Hermes", "#intelligence/qwen4-fast-low-tasks"),
     evidenceLink("400–500 tok/s replay", "#intelligence/qwen4-fast-low-speed"),
@@ -831,6 +889,8 @@ function renderIntelligenceLanding(suite) {
   intelligenceLanding.append(heading, links);
   if (suite === "overview") {
     intelligenceLanding.append(element("p", "intelligence-landing-description", "Compare exact test accuracy, sustained generated-token speed and objective task results across the standalone fleet."));
+    const reasoning = data.tables.find(t => t.id === "qwen4-fast-reasoning");
+    if (reasoning) intelligenceLanding.append(reasoningComparison(reasoning));
     window.renderBenchmarkDashboard(intelligenceLanding, data, suites.get("overview"));
   } else {
     const coverage = data.tables.find(table => table.id === "matched-reasoning-pilot")?.coverage;

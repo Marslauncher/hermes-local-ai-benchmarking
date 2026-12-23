@@ -2,6 +2,49 @@
 
 The intelligence scorecard records measured quality, coverage, exact model and runtime revisions, and requested/effective reasoning. It places measured accuracy ahead of raw generation speed in the dashboard. Historical public accuracy samples and native Hermes first-pass capability grades are retained in separate cohorts. Their test protocols differ and their numbers cannot be mixed into one weighted result.
 
+## Qwen4 on RTX 3090 by reasoning effort
+
+[The paired comparison](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/qwen4-fast-reasoning) uses 54 distinct questions on each independent PC. **The highest score was 50/54 with llamAmpere Low. The fastest complete batch was qwen4_fast hybrid Off with 46/54 in about one minute.** Among the faster configurations, Low earned one extra point. Both Low and High used over two minutes on two questions that exhausted their output budgets without returning visible answers.
+
+| Effort | Control correct (/54) | Hybrid correct (/54) | Hybrid code (/4) | Hybrid blanks (count) | A hybrid sustained (tok/s) | B hybrid sustained (tok/s) |
+|---|---:|---:|---:|---:|---:|---:|
+| Off | 43 | 46 | 3 | 0 | 479.88 | 472.22 |
+| Low | 50 | 47 | 3 | 2 | 469.25 | 453.67 |
+| High | 47 | 46 | 4 | 2 | 475.12 | 467.05 |
+
+The answer counts in this table held separately on each PC. In the Off comparison, hybrid fixed six answers and lost three. At Low it lost three and gained none. At High it fixed two and lost three. Only High passed all four hybrid coding exercises, a small sample that still needs separate Hermes workflow checks. The [Low agent tests](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/qwen4-fast-low-tasks) remain the relevant comparison for delegation.
+
+### What the comparison measures
+
+- Each task earns one point for a correct final answer or successful independent code tests. Wrong or blank replies earn zero. The seven subsets and exact extraction rules are the same as in the Low study below.
+- Both PCs completed 54 direct requests per route and distinct effort. Medium produced the same rendered input as High in the hybrid preflight. The control also mapped Medium to High. Scoring it again would duplicate a setting.
+- Off and High add 216 new direct trials. We reused the verified greedy [hybrid Low](../results/architecture-sweep/dec23-qwen4-fast-low.json) and [control](../results/architecture-sweep/dec23-qwen4-direct.json) receipts. Each request had 64,000 context tokens, a 32,768-token output allowance, a one-hour deadline and temperature zero. Every prompt had the same token count as its paired control. The providers did not report a separate reasoning token total.
+- Each scored hybrid panel started in a fresh process. Warmup probes ran separately for Off and High. The control shared process state across earlier work. The runtime, quant, cache treatment, memory placement and speculation differ. Comparing complete configurations helps choose a route. It cannot isolate the effects of DFlash2, host memory or a particular CUDA optimization.
+- The sustained rate includes failed attempts and uses the provider timing formula below. All servers closed after testing. These single passes cannot establish repeatability, so production choices stay unchanged.
+
+[Question-level grades, timings, artifact pins and paired differences](../results/architecture-sweep/dec23-qwen4-fast-reasoning.json)
+
+## Which Glimmer setting works for Hermes tools?
+
+[Both Macs ran the same two coding tasks](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/glimmer-hermes-effort). **Low took 60.84 seconds on Mac A and 58.72 seconds on Mac B.** Low, Medium and High each passed the structured tool check and both tasks. Among those three settings, Low finished first on each Mac. One attempt per setting gives a useful starting point for bounded tasks with tests. It cannot establish that Low will match High on harder work.
+
+The benchmark used the same Muse Glimmer 1.5 30B INT4 Q4_K target, BF16 assistant, Splash 1.9.1, DFlash2, INT8 KV, 20 GiB runtime cap and Hermes 1.0.8. Both systems ran independently. The Mac B Low and Medium rows reuse verified [earlier receipts](../results/architecture-sweep/dec22-glimmer-mac-native-20g.json). The inventory task and the dependency task each earn one point for a clean exit, unchanged fixtures and passing visible and independent tests. The second also requires verified delegation. The task clock includes calls and tools, with warmup and structured tool validation measured separately. Every model call had up to 32,768 output tokens in a 65,536-token window. Each task allowed up to 64 turns and 7,200 seconds.
+
+### Why Off needs its own check
+
+On both Macs the ordinary Off preflight completed a synthetic delegation. All five requests on each Mac carried `none`. Usage still reported **77 reasoning tokens on Mac A and 74 on Mac B**. Both preflights remained unscored. The earlier 24 GiB direct pilots on [Mac A](../results/intelligence/reasoning-mac-a-muse-splash191-32768-off.json) and [Mac B](../results/intelligence/reasoning-mac-b-muse-splash191-32768-off.json) reported zero reasoning tokens for all 54 cases per Mac.
+
+[Splash 1.9.1 handles tool calls separately](https://github.com/incoai/splash/blob/4250b8664936b2cfb21d556bea517c9dfe1961a8/server/frontend.py#L1225-L1275). With tools available, an effort of `none` can hide reasoning while usage still counts it. The [explicit thinking budget](https://github.com/incoai/splash/blob/4250b8664936b2cfb21d556bea517c9dfe1961a8/server/frontend.py#L1554-L1565) of zero constrains generation to a tool call or an answer. We tested this setting separately with the same 32,768-token answer allowance.
+
+**Zero reasoning still did not produce a usable tool response.** On each Mac all four parent calls returned HTTP 200 and reported zero reasoning tokens. Each stopped with four output tokens, no visible text and no tool call. No child request occurred. We marked the preflight blocked and left the task scores blank. Low is the lightest verified setting for these tool workflows. The generation stop needs investigation before testing a zero budget again.
+
+## Which Apple Silicon improvements merit a separate comparison?
+
+- [tqLLM PR 438](https://github.com/turbo-tan/tqllm/pull/438) reports a drop from 9.49 to 0.35 seconds to the first token on repeat turns of a ten-turn coding chat on a 48 GB M5 Pro. The test used Qwen4 MLX MXFP4 and DFlash2. Our Qwen4 serving weights are GGUF. A fair trial needs the same MLX weights on both revisions, with full replay, prefix reuse and an edited prefix. The patch also changes when sparse attention starts.
+- [Splash PR 1375](https://github.com/incoai/splash/pull/1375) reports 26–31% lower cold first-token latency for Glimmer Q4_K on an M5 Ultra. Test prefill separately from decode, with the same Q4_K checkpoint, activation mode and Neural Engine setting. This result is external and the M5 Pro still needs a matched comparison.
+
+[Source checks, candidate revisions and native task evidence](../results/architecture-sweep/dec23-daily-qualification.json)
+
 ## Can Qwen4 Low keep its score at 400–500 tok/s?
 
 **Result.** Qwen4 Low cleared 400 tok/s on each direct configuration of qwen4_fast. The best score was 47/54 compared with 50/54 for the control, a drop of 5.56 percentage points. DFlash2 alone reached 472.68 tok/s on A and 455.85 on B. Hybrid was the only fast setting tested through Hermes. It matched or nearly matched the control task scores and completed the seven workflows in 10.41 and 13.34 minutes. These results support using hybrid for bounded tasks with independent checks, while keeping the control for accuracy-sensitive work.

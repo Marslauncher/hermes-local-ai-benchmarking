@@ -806,6 +806,9 @@ function renderIntelligenceLanding(suite) {
   const links = element("nav", "intelligence-discovery-links");
   links.setAttribute("aria-label", "Intelligence benchmark evidence");
   links.append(evidenceLink("Matched reasoning table", "#intelligence/matched-reasoning-pilot"),
+    evidenceLink("Qwen4 Low · speed and accuracy", "#intelligence/qwen4-fast-low"),
+    evidenceLink("Hybrid vs control in Hermes", "#intelligence/qwen4-fast-low-tasks"),
+    evidenceLink("400–500 tok/s replay", "#intelligence/qwen4-fast-low-speed"),
     evidenceLink("RTX 3090 rerun", "#intelligence/qwen4-pinned"),
     evidenceLink("Qwen4 Hermes grades", "#intelligence/qwen4-pinned-tasks"),
     evidenceLink("Uncached coding speed", "#intelligence/qwen4-pinned-speed"),

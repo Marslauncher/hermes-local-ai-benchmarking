@@ -843,6 +843,99 @@ def native_qwen4_checks():
                  "Median decode covers the task’s provider calls. Task time includes tool use. These two tasks differ from the seven-workflow suite.", source=report)
 
 
+def fast_low_tables():
+    direct_path = "results/architecture-sweep/dec23-qwen4-fast-low.json"
+    task_path = "results/architecture-sweep/dec23-qwen4-fast-low-native.json"
+    prior_path = "results/architecture-sweep/dec23-qwen4-pinned-native.json"
+    pilot = read_json(ROOT / direct_path)
+    native = read_json(ROOT / task_path)
+    prior = read_json(ROOT / prior_path)
+    if prior["hermes_revision"] != native["hermes_revision"]:
+        raise ValueError("Hermes versions differ")
+    hosts = ("Windows 3090 A", "Windows 3090 B")
+    names = {"control": "llamAmpere · Xylolabs", "hybrid": "Hybrid DFlash2", "dflash2": "DFlash2 only",
+             "budget4096": "Hybrid · 4,096 thinking tokens", "sampled": "Hybrid · sampled (seed 42)"}
+    labels = {"coding": "Coding", "agentic": "Delegation and rollback", "websearch": "Offline search",
+              "troubleshooting": "Troubleshooting", "image_generation": "SVG illustration",
+              "dashboards": "Dashboard", "object_design": "Object design"}
+    tasks = []
+    rows = []
+    speed = []
+    if {(p["host"], p["configuration"]) for p in pilot["panels"]} != {(h,k) for h in hosts for k in names}:
+        raise ValueError("Missing fast comparison")
+    for h in hosts:
+        group = []
+        for p in pilot["panels"]:
+            if p["host"] != h:
+                continue
+            v = p["summary"]
+            rates = v["decode_by_source"]["provider_timing"]
+            if rates["n"] != 54 or len(p["questions"]) != 54 or sum(q["passed"] for q in p["questions"]) != v["correct"]:
+                raise ValueError("Partial pilot")
+            group.append([text(names[p["configuration"]], href=url(direct_path)), text(h),
+                          text(f'{v["correct"]}/54', sort=v["correct"], detail=f'{v["accuracy_pct"]:.2f}%'),
+                          text(v["blank"], sort=v["blank"]), text(f'{v["code_correct"]}/4', sort=v["code_correct"]),
+                          numeric(rates["weighted_decode_estimate_tok_s"]), numeric(v["correct_only_decode_tok_s"]), numeric(v["median_decode_tok_s"]),
+                          numeric(v["summed_requests_s"] / 60), numeric(v["correct_per_minute"]),
+                          numeric(v["time_on_blank_s"]), numeric(v["median_first_visible_s"])])
+        highlight_best(group, [2,5,6,9])
+        rows.extend(group)
+        for sample in pilot["replays"]:
+            if sample["host"] != h:
+                continue
+            arm = sample["arm"]
+            setting = {"original-off":"Off · original limits","off":"Off · 32,768","low":"Low · 32,768"}[arm]
+            for key, title in (("sample","16 prompts"), ("refactor","Long refactor")):
+                a = sample[key]
+                if a["n"] != (16 if key=="sample" else 1):
+                    raise ValueError("Incomplete historical prompt replay")
+                speed.append([text(title, href=url(direct_path)), text(h), text(setting),
+                              text(f'{a["natural_visible"]}/{a["n"]}', sort=a["natural_visible"]/a["n"]),
+                              text(a["hit_limit"], sort=a["hit_limit"]), numeric(a["decode_tok_s"]),
+                              numeric(a["wall_tok_s"]), numeric(a["wall_s"]),
+                              text(f'{a["completion_tokens"]:,}',sort=a["completion_tokens"])])
+    def lookup(data):
+        return {(r["host"], t["category"]):t for r in data["routes"] for t in r["tasks"]}
+    control, fast = lookup(prior), lookup(native)
+    for category, name in labels.items():
+        for h in hosts:
+            a, b = control[h,category], fast[h,category]
+            def grade(task):
+                g = task["grade"]
+                return text(f'{g["score"]:g}/{g["assessed_score"]:g}',sort=g["score"])
+            missed = [c["name"] for c in b["grade"]["checks"] if c.get("verified") and c["points"] < c["max_points"]]
+            note = missed[0] if missed else "All checks passed" if b["grade"]["score"] == 100 else "See assessment coverage"
+            tasks.append([text(name, href=url(task_path)), text(h), grade(a), grade(b),
+                          numeric(a["decode_tok_s"]), numeric(b["decode_tok_s"]),
+                          numeric(a["wall_s"]), numeric(b["wall_s"]), text(note),
+                          text(b["status"].capitalize()), text("Verified" if b["wire"]["low_verified"] else "Unconfirmed")])
+    if [len(rows),len(tasks),len(speed)] != [10,14,12]:
+        raise ValueError("Expected two complete independent PCs")
+    return [
+        table("qwen4-fast-low", "Qwen4 Low · Can the 3090s keep their accuracy at 400 tok/s?",
+              ["Configuration", "System", "Correct (/54)", "Blanks (count)", "Code (/4)", "Sustained decode (tok/s)",
+               "Correct only (tok/s)", "Median decode (tok/s)", "Request time (min)", "Correct/min", "Time on blanks (s)", "Median first visible (s)"],
+              rows, "Each correct answer earns one point. Errors and blanks earn zero. Compare each PC against its own llamAmpere control. "
+              "The fast options change the weights, cache precision and runtime. Hybrid adds prompt matching to DFlash2. "
+              "All calls have 32,768 output tokens. The 4,096 option limits thinking separately. The sampled option uses temperature 1.0. All other rows use greedy decoding. Sustained decode divides "
+              "all generated tokens, including reasoning and unsuccessful attempts, by total decode time. Correct only excludes failed attempts. First visible time covers replies with text.",
+              source=direct_path),
+        table("qwen4-fast-low-tasks", "Hermes at Low · Qwen4 task quality and time",
+              ["Task", "System", "Control (points)", "Hybrid (points)", "Control (tok/s)", "Hybrid (tok/s)",
+               "Control (s)", "Hybrid (s)", "First hybrid deduction", "Hybrid status", "Hybrid Low"],
+              tasks, "Hybrid scored 680/700 on A and 677.5/700 on B against 680/700 on each control. All calls used Low. The remaining context reduced the maximum reply length on some calls, but none stopped for length. Same Hermes revision and fixtures, one attempt per workflow. Each rubric awards up to 100 points for actions "
+              "and deliverables. The control uses llamAmpere. Hybrid uses qwen4_fast and DFlash2. Time includes the gateway, "
+              "tools and all model calls. Decode measures generation alone. Select a task for its individual checks.", source=task_path),
+        table("qwen4-fast-low-speed", "Qwen4 · Replaying the original 400–500 tok/s workloads",
+              ["Workload", "System", "Reasoning · limit (tokens)", "Natural answers (count)", "Hit limit (count)",
+               "Client decode (tok/s)", "End to end (tok/s)", "Request time (s)", "Generated (tokens)"],
+              speed, "The 16 prompts use temperature 1, top-p 0.95, top-k 20 and seed 42. The refactor uses greedy decoding. Original limits were 512 or 640 tokens per prompt and 12,288 for the refactor. Natural answers returned visible text and stopped "
+              "before the limit. Completion alone does not establish correctness. Client decode excludes the first token and the wait for it. "
+              "End to end includes that wait. Compare the same workload and limits. See the separate accuracy and Hermes tables for grades.",
+              source=direct_path),
+    ]
+
+
 def pinned_qwen4_tables():
     direct_file = "results/architecture-sweep/dec23-qwen4-direct.json"
     native_file = "results/architecture-sweep/dec23-qwen4-pinned-native.json"
@@ -1183,7 +1276,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

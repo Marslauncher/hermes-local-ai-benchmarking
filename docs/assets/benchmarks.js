@@ -813,6 +813,7 @@ function renderIntelligenceLanding(suite) {
     evidenceLink("Qwen4 on RTX 3090", "#intelligence/qwen4-windows-workflows"),
     evidenceLink("Cascade-3 repeat trials", "#intelligence/cascade-repeats"),
     evidenceLink("Qwen4 coding and delegation", "#intelligence/qwen4-native-32k"),
+    evidenceLink("Glimmer Low vs Medium", "#intelligence/glimmer-native-20g"),
     evidenceLink("Cascade-3 workflows", "#intelligence/cascade-native-32k"),
     evidenceLink("Question diagnostics", "#intelligence/qwen4-wording"),
     evidenceLink("RTX 3090 coding speed", "#intelligence/qwen4-3090-speed"),

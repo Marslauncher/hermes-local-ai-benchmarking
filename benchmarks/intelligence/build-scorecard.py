@@ -843,6 +843,43 @@ def native_qwen4_checks():
                  "Median decode covers the task’s provider calls. Task time includes tool use. These two tasks differ from the seven-workflow suite.", source=report)
 
 
+def glimmer_native_checks():
+    report = "results/architecture-sweep/dec22-glimmer-mac-native-20g.json"
+    rows = []
+    for host in read_json(ROOT / report)["hosts"]:
+        effort = host["reasoning_requested"]
+        checks = {trial["case"]: trial for trial in host["trials"]}
+        if (host["memory_cap"] != "20G" or host["context_tokens"] != 65536 or not host["production_restored"]
+                or host["reasoning_effective"] != effort or host["reasoning_strength"] != {"low": 8, "medium": 32}[effort]
+                or not checks["wire_preflight"]["passed"] or not checks["structured_tool"]["passed"]
+                or not host["structured_tool_round_trip"]):
+            raise ValueError("Glimmer route or tool check failed")
+        for check in checks.values():
+            if not check["calls"] or any(c["rendered_effort"] != effort or c["wire_cap"] != 32768
+                                         or c["available_output"] != 32768 or c["status"] != 200 for c in check["calls"]):
+                raise ValueError("Unexpected native Glimmer call settings")
+        for task, label in (("inventory", "Inventory"), ("dependency-stages", "Dependency stages")):
+            trial = checks[task]
+            delegated = task == "dependency-stages"
+            passed = (trial["passed"] and trial["fixture_preserved"] and trial["visible_tests"]
+                      and trial["independent_acceptance"] and trial["hermes_exit_code"] == 0 and not trial["timed_out"]
+                      and (not delegated or (trial["delegation_verified"] and trial["counts"]["child"] > 0)))
+            rows.append([text(host["host"], href=url(report)), text(label), text(effort.title()),
+                         text("Pass" if passed else "Fail"), numeric(trial["wall_s"]), numeric(trial["median_decode_tok_s"]),
+                         text(trial["output_tokens"]), text(trial["reasoning_tokens"]),
+                         text(trial["counts"]["parent"]), text(trial["counts"]["child"]),
+                         text("Verified" if trial["delegation_verified"] else "Failed" if delegated else "Not required")])
+    return table("glimmer-native-20g", "Muse Glimmer 1.5 · Low and Medium reasoning in Hermes",
+                 ["System", "Coding task", "Reasoning", "Acceptance", "Task time (s)", "Median decode (tok/s)",
+                  "Generated (tokens)", "Reasoning (tokens)", "Parent calls (count)", "Child calls (count)", "Delegation"],
+                 rows, "Mac B ran each task once per setting on Splash 1.9.1 with DFlash 2 and a 20 GiB engine cap. "
+                 "Both settings passed the structured tool check. Each task required a clean exit, unchanged test files and "
+                 "passing visible and independent tests. Dependency stages also required a verified child agent. "
+                 "Time includes tools. Decode is the median of all provider calls for the task. "
+                 "Each request had a 65,536-token context and room for 32,768 generated tokens. "
+                 "The 24 GiB direct pilot and seven-workflow suite are separate comparisons.", source=report)
+
+
 def cascade_native_checks():
     report = "results/architecture-sweep/dec22-cascade3-native-audit.json"
     rows = []
@@ -1059,7 +1096,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

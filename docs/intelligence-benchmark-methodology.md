@@ -22,6 +22,14 @@ Both Cascade-3 compaction settings finished only three of 14 Hermes tasks cleanl
 
 Changing only the sampling seed to 20261223 left both original questions blank. Both PCs scored 40/54 each with seven blanks on that repeat, compared with 39/54 and five blanks on the first seed. Five misses became correct and four previously correct answers failed on each host. Seed 20261224 scored 33/54 on each PC. Case 7462 was incorrect and 11910 again went unanswered. The two hosts repeated the same seeds. Only fully graded runs are included in the repeat data. The agent workflow trials are separate.
 
+## How much time did Glimmer spend on two coding tasks?
+
+**Low completed both tasks sooner on Mac B.** Inventory took 22.24 seconds at Low and 35.71 seconds at Medium. Dependency stages took 36.48 seconds at Low and 47.96 seconds at Medium. Both settings passed the structured tool round trip, preserved the test fixtures, exited cleanly and passed visible and independent tests. The dependency task also required successful delegation. Medium generated 1,036 more tokens for inventory and 958 more for dependency stages. The totals include reasoning.
+
+Each setting ran once per task after a warm-up on Muse Glimmer 1.5 30B official INT4 Q4_K GGUF, the BF16 assistant, Splash 1.9.1 with DFlash 2, INT8 KV and Hermes 1.0.8. The engine cap was 20 GiB. Requests had 65,536 tokens of context and 32,768 available for output. The harness checked Low (8) and Medium (32) on both parent and child requests. Task time includes tool use. Decode measures the median rate across provider calls within that task.
+
+These four observations cover one Mac. They do not establish a fleet winner or change the direct 24 GiB pilot or the seven-workflow scores. [Compare the four runs](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/glimmer-native-20g) or [inspect per-call timings and validation](../results/architecture-sweep/dec22-glimmer-mac-native-20g.json).
+
 ## How well did Qwen4 work at a 32,768-token output limit?
 
 [Compare the 30 direct runs](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/extended-pilot) · [Windows timing and placement](../results/architecture-sweep/dec22-qwen4-3090-32768.json) · [Mac coding and delegation](../results/architecture-sweep/dec22-qwen4-mac-native.json)

@@ -932,6 +932,51 @@ def december_runtime_tables():
               "Matched synthetic conversation turns with fixed history, reasoning Off and 512 generated tokens. Each response must parse and match all requested records. Times and token counts are medians. First token measures generation onset. An edited prompt changes an earlier message. The separate 54-question Low pilot uses a larger output allowance.",source=folder+"tqllm-438-mac-a.json")]
 
 
+def apple_dec24():
+    path = "results/architecture-sweep/dec24-apple.json"
+    figures = read_json(ROOT/path)
+    source = "docs/dec24-apple.md"
+    pilots, workflows, cores, off, rates = [], [], [], [], []
+    for host, r in figures["qwen4"]["hosts"].items():
+        for p in [r["pilot_low"], *r.get("other_pilots", [])]:
+            if p["planned"] != 54 or sum(c["passed"] for c in p["tests"].values()) != p["passed"]:
+                raise ValueError("Invalid pilot totals")
+            pilots.append([text(host, href=url(path)), text("Low",detail="Requested"),text(p["engine_budget_gib"]),
+                text(f'{p["passed"]}/54',sort=p["passed"],detail=f'Strict {p["strict_passed"]}/50 non-code · Code {p["tests"]["humaneval-plus"]["passed"]}/4'),
+                numeric(p["median_decode_tok_s"]), text(p["visible_answers"]), text(p["output_limit"]),
+                numeric(p["measured_wall_s"]/60),numeric(p["capped_wall_s"]/60),text(f'{p["pressure_warnings"]}/{p["total_health_samples"]}'),numeric(p["min_host_available_gib"]),numeric(p["peak_swap_growth_mib"])])
+        h = r["native_hermes_low"]
+        for key, label in [("delegation","Delegation"),("code_repair","Code repair")]:
+            c = h["cases"][key]
+            workflows.append([text(host, href=url(path)), text(label), text("Low"),text("Pass" if c["passed"] else "Fail"),
+                numeric(c["wall_s"]),numeric(c["decode_tok_s"]), numeric(c["e2e_tok_s"]),text(c["output_tokens"]),text(c["reasoning_tokens"]),text(c["parent_calls"]+c["child_calls"])])
+        off.append([text(host), text("oMLX + Splash · DFlash2"),numeric(r["python_off"]["last_3_median_stream_decode_tok_s"]),numeric(r["chat_off"]["last_3_median_stream_decode_tok_s"])])
+        for test in figures["inferrax"]["runs"][host]:
+            off.append([text(host), text("Inferrax · "+test["mode"],detail="Re-quantized diagnostic copy"),numeric(test["python_tok_s"]),numeric(test["chat_tok_s"])])
+        for n in (1,128,512):
+            v = {d["label"]:d for d in figures["expert"][host] if d["positions"]==n}
+            cores.append([text(host),text(n,sort=n),text(v["cpu+ane"]["placement"]),*[numeric(v[k]["median_us"]) for k in ["cpu","cpu+ane","cpu+gpu","all","mlx-gpu"]]])
+        for x in figures["kv"][host]:
+            rates.append([text(host),text(x["fixture"]),text(x["rows"],sort=x["rows"]),numeric(x["mse_drop_pct"]),numeric(x["affine"]["median_us"]),numeric(x["symmetric"]["median_us"])])
+    return [
+        table("apple-splash-pilot","Qwen4 · oMLX 0.8.9 with Splash 1.9.1 and DFlash2",
+              ["System","Reasoning","Expert budget (GiB)","Correct (/54)","Median decode (tok/s)","Visible (/54)","Capped (/54)","Total (min)","Time on capped calls (min)","Warnings (samples/checks)","Min. available (GiB)","Swap growth (MiB)"],pilots,
+              "UD-Q4_K_XL at 65,536 tokens. One point per correct answer on the same 54 selected problems. Code must pass isolated tests. Strict scoring adds formatting checks on the other 50. Reasoning tokens count toward speed. Compare equal expert budgets. Warning samples can cover a single continuous event. Select a system for the measured data.",source=source),
+        table("apple-splash-hermes","Hermes · two live workflows on each Mac",
+              ["System","Task","Reasoning","Outcome","Wall time (s)","Decode (tok/s)","End to end (tok/s)","Generated (tokens)","Reasoning (tokens)","Model calls (count)"],workflows,
+              "Both used 21 GiB expert budgets. Delegation requires a verified child call and correct final answer. Repair requires a real edit, unchanged fixtures and both visible and independent tests. Wall time includes tool work. Decode includes reasoning.",source=source),
+        table("apple-off-stream","Qwen4 · short streams with reasoning off",
+              ["System","Serving stack","Python (tok/s)","Explanation (tok/s)"],off,
+              "Median of the final three 128-token streams per prompt. Both prompts stop at a fixed length. Inferrax used an experimental second quantization. Only its two rows on the same Mac isolate the draft effect. Background transfers were active.",source=source),
+        table("apple-expert-plan","Qwen4 · one expert on Core ML and MLX",
+              ["System","Input positions (count)","CPU + ANE plan","CPU (µs)","CPU + ANE (µs)","CPU + GPU (µs)","All (µs)","MLX GPU (µs)"],cores,
+              "Lower median latency is better. Core ML permits CPU fallback. The plan identifies the preferred device. Independent energy readings did not establish Neural Engine activity. A single expert excludes routing, attention and generation.",source=source),
+        table("apple-sushi","Sushi · 8-bit KV cache write kernels",
+              ["System","Input","Rows (count)","MSE reduction (%)","Affine (µs)","Symmetric (µs)"],rates,
+              "Positive reductions indicate lower mean squared reconstruction error. Lower median append latency is faster. Scale metadata raises storage from 8.5 to 9 bits per component. Fixtures include a projection proxy. No answer accuracy was measured here.",source=source)
+    ]
+
+
 def december_evening_tables():
     folder = "results/architecture-sweep/dec23-standalone/"
     mac, win = folder+"omlx.json", folder+"windows-native.json"
@@ -1625,7 +1670,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

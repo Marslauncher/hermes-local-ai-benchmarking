@@ -1,0 +1,26 @@
+--- a/src/checkpoint.rs
++++ b/src/checkpoint.rs
+@@ -900,6 +900,23 @@
+                     let pair = u16::from_le_bytes([bytes[pos], bytes.get(pos + 1).copied().unwrap_or(0)]);
+                     let code = (pair >> (bit % 8)) & ((1 << q.bits) - 1);
+                     dst.push(code as f32 * scales[i / q.group] + biases[i / q.group]);
++                }
++            }
++        } else if let Some(nq) = m.native_quant {
++            if nq.format != QuantFormat::MxFp4 || !m.width.is_multiple_of(32)
++                || bytes.len() != m.width / 2 || nq.scales.len() != m.rows * (m.width / 32) {
++                return Err(format!("unsupported native row or width for {base}"));
++            }
++            let scales = row_bytes(nq.scales, m.rows, row);
++            dst.reserve(m.width);
++            for (packed, &exponent) in bytes.chunks_exact(16).zip(scales) {
++                if exponent == 255 {
++                    return Err(format!("invalid MXFP4 scale in {base}"));
++                }
++                let scale = crate::quant::ue8m0_to_f32(exponent);
++                for &pair in packed {
++                    dst.push(crate::quant::fp4_e2m1_to_f32(pair & 15) * scale);
++                    dst.push(crate::quant::fp4_e2m1_to_f32(pair >> 4) * scale);
+                 }
+             }
+         } else {

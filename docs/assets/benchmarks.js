@@ -1010,6 +1010,12 @@ function renderIntelligenceLanding(suite) {
   const links = element("nav", "intelligence-discovery-links");
   links.setAttribute("aria-label", "Intelligence benchmark evidence");
   links.append(evidenceLink("Matched reasoning table", "#intelligence/matched-reasoning-pilot"),
+    evidenceLink("Mac · Splash pilot", "#intelligence/apple-splash-pilot"),
+    evidenceLink("Hermes · Splash tasks", "#intelligence/apple-splash-hermes"),
+    evidenceLink("Mac · Short streams", "#intelligence/apple-off-stream"),
+    evidenceLink("Core ML · Neural Engine", "#intelligence/apple-expert-plan"),
+    evidenceLink("Sushi · KV cache", "#intelligence/apple-sushi"),
+    evidenceLink("Methods and fixes · Dec 24", "https://github.com/Marslauncher/hermes-local-ai-benchmarking/blob/main/docs/dec24-apple.md"),
     evidenceLink("Mac · Qwen4 reasoning", "#intelligence/apple-qwen4-pilot"),
     evidenceLink("oMLX · workflow grades", "#intelligence/omlx-workflows"),
     evidenceLink("oMLX · retrieval", "#intelligence/omlx-recall"),

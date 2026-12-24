@@ -1,0 +1,59 @@
+--- a/src/models/muse_glimmer/metal/kernels.metal
++++ b/src/models/muse_glimmer/metal/kernels.metal
+@@ -476,7 +476,8 @@
+     }
+ }
+ 
+-constant uint kMgMultiM [[function_constant(0)]];
++// Index zero is reserved for EXL3 kBitsX2 in the shared Metal library.
++constant uint kMgMultiM [[function_constant(1)]];
+ 
+ inline float4 mg_unpack4(uint w16, float sc) {
+     return float4(kMgE2M1Lut[w16 & 0xFu],         kMgE2M1Lut[(w16 >> 4u) & 0xFu],
+--- a/src/models/muse_glimmer/metal/model.mm
++++ b/src/models/muse_glimmer/metal/model.mm
+@@ -383,7 +383,7 @@
+ 
+     id<MTLComputePipelineState> make_pso_u32(const char* name, uint32_t c0) {
+         MTLFunctionConstantValues* cv = [[MTLFunctionConstantValues alloc] init];
+-        [cv setConstantValue:&c0 type:MTLDataTypeUInt atIndex:0];
++        [cv setConstantValue:&c0 type:MTLDataTypeUInt atIndex:1];
+         NSError* err = nil;
+         id<MTLFunction> fn = [lib newFunctionWithName:[NSString stringWithUTF8String:name]
+                                        constantValues:cv
+@@ -1278,6 +1278,11 @@
+ #else
+     MTLCompileOptions* opts = [[MTLCompileOptions alloc] init];
+     opts.languageVersion = MTLLanguageVersion3_1;
++#if defined(__MAC_26_0)
++    if (@available(macOS 26.0, *)) {
++        opts.languageVersion = MTLLanguageVersion4_0;
++    }
++#endif
+     NSString* src = [[NSString alloc] initWithBytes:kMetalSourceBytes
+                                              length:kMetalSourceLen
+                                            encoding:NSUTF8StringEncoding];
+--- a/tests/test_metal_kernels.mm
++++ b/tests/test_metal_kernels.mm
+@@ -85,6 +85,11 @@
+ #else
+         MTLCompileOptions* opts = [[MTLCompileOptions alloc] init];
+         opts.languageVersion = MTLLanguageVersion3_1;
++#if defined(__MAC_26_0)
++        if (@available(macOS 26.0, *)) {
++            opts.languageVersion = MTLLanguageVersion4_0;
++        }
++#endif
+         if (@available(macOS 15.0, *)) {
+             opts.mathMode = MTLMathModeSafe;
+             opts.mathFloatingPointFunctions = MTLMathFloatingPointFunctionsPrecise;
+@@ -122,7 +127,8 @@
+ 
+     id<MTLComputePipelineState> pso_const_u32(const char* name, uint32_t const0) {
+         MTLFunctionConstantValues* cv = [[MTLFunctionConstantValues alloc] init];
+-        [cv setConstantValue:&const0 type:MTLDataTypeUInt atIndex:0];
++        const NSUInteger index = std::strncmp(name, "mg_", 3) == 0 ? 1 : 0;
++        [cv setConstantValue:&const0 type:MTLDataTypeUInt atIndex:index];
+         NSError* err = nil;
+         id<MTLFunction> fn = [lib newFunctionWithName:[NSString stringWithUTF8String:name] constantValues:cv error:&err];
+         if (!fn) {

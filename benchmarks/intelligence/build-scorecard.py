@@ -852,7 +852,8 @@ def december_runtime_tables():
     cases = read_json(ROOT / folder / "windows-cases.json")["panels"]
     windows, apple, timing, reuse = [], [], [], []
     labels = {"hybrid-512": "qwen4_fast · 512 reserve", "unsloth-mix": "Unsloth b13559-mix",
-              "llamAmpere-0.9.2.4": "llamAmpere 0.9.2.4"}
+              "llamAmpere-0.9.2.4": "llamAmpere 0.9.2.4",
+              "seppia-0.8.3": "Seppia 0.8.3", "ninfer-0.27.0": "NInfer 0.27.0"}
     case_map = {p["receipt_sha256"]: p for p in cases}
     if len(case_map) != len(win_data["panels"]) or len(cases) != len(case_map):
         raise ValueError("Missing or duplicate 3090 panel")
@@ -925,10 +926,140 @@ def december_runtime_tables():
         table("qwen4-cuda-update","Qwen4 · RTX 3090 runtime checks",
               ["System","Runtime","Reasoning","Correct (/54)","Sustained decode (tok/s)","Median decode (tok/s)",
                "First visible (s)","Total time (min)","Blanks (count)","Cutoffs (count)"], windows,
-              "Each accepted direct answer earns one point, including four isolated code checks. Strict scores require the requested format. Sustained decode divides total output tokens by estimated decode time. Median first visible excludes empty answers. Hybrid uses a different quant and placement. Medium maps to High on llamAmpere. Unsloth rejected Medium on A. B stopped during Off. Only complete panels appear here. See source for blocked runs.",source=win),
+              "Each accepted direct answer earns one point, including four isolated code checks. Strict scores require the requested format. Sustained decode divides total output tokens by estimated decode time. Median first visible excludes empty answers. Reasoning counts toward speed. Checkpoint formats, cache and placements differ. Medium maps to High on llamAmpere, Seppia A and NInfer. Unsloth A rejected Medium. B stopped on Unsloth Off (CUDA failure) and Seppia Low (VRAM reserve). Partial runs have no score. See source for counters and interrupted runs.",source=win),
         table("qwen4-turn-reuse","Qwen4 · Reusing a conversation prefix",
               ["System","tqLLM","Prompt","Passed / trials","First token (s)","Wall time (s)","Decode (tok/s)","Input (tokens)","Cached (tokens)"],reuse,
               "Matched synthetic conversation turns with fixed history, reasoning Off and 512 generated tokens. Each response must parse and match all requested records. Times and token counts are medians. First token measures generation onset. An edited prompt changes an earlier message. The separate 54-question Low pilot uses a larger output allowance.",source=folder+"tqllm-438-mac-a.json")]
+
+
+def december_evening_tables():
+    folder = "results/architecture-sweep/dec23-standalone/"
+    mac, win = folder+"omlx.json", folder+"windows-native.json"
+    om = read_json(ROOT/mac)
+    cases = read_json(ROOT/folder/"omlx-cases.json")["panels"]
+    details = {x["receipt"]:x["questions"] for x in cases}
+    apple, recall, jobs, windows, placement = [], [], [], [], []
+    if len(details) != len(cases) or len(details) != len(om["panels"]):
+        raise ValueError("Duplicate or missing oMLX grades")
+    for p in om["panels"]:
+        s, q = p["summary"], details[p["source_sha256"]]
+        eff, verified = p["reasoning_requested"], p["renderer"]["effort"]
+        if (s["n"] != 54 or [t["ordinal"] for t in q] != list(range(1,55))
+                or sum(t["passed"] for t in q) != s["correct"]
+                or sum(not t["visible_answer"] for t in q) != s["blanks"]
+                or sum(t["hit_output_limit"] for t in q) != s["cutoffs"]
+                or p["renderer"]["prompt_counts_verified"] != 54
+                or verified != ("high" if eff == "medium" else eff)):
+            raise ValueError("Invalid oMLX panel")
+        apple.append([text(p["host"], href=url(folder+"omlx-cases.json")), text("oMLX 0.8.9"),
+                      text(eff.title(), detail="Rendered High" if eff == "medium" else "Verified"),
+                      text(str(s["correct"])+"/54", sort=s["correct"],detail=f'Strict {s["strict_correct"]}/54 · Code {p["subsets"]["humaneval-plus"]["correct"]}/4'),
+                      numeric(s["median_decode_tok_s"]), numeric(s["median_first_visible_s"]),
+                      numeric(s["summed_wall_s"]/60), text(s["blanks"],sort=s["blanks"]),
+                      text(s["cutoffs"],sort=s["cutoffs"]), numeric(s["median_first_token_s"]),
+                      text(f'{s["reasoning_tokens"]:,}',sort=s["reasoning_tokens"]),
+                      numeric(p["blank_wall_s"]), numeric(p["edit_median_tok_s"])])
+    tq = read_json(ROOT/folder/"tqllm-438-cases.json")["panels"]
+    tq_cases = {(p["host"], p["arm"]): p["questions"] for p in tq}
+    if len(tq_cases) != 4 or len(tq) != 4:
+        raise ValueError("Wrong tqLLM arm count")
+    for suffix in ("a", "b"):
+        d = read_json(ROOT/folder/f"tqllm-438-mac-{suffix}.json")
+        for key, name in (("base","tqLLM parent"),("candidate","tqLLM #438")):
+            s = d["low_pilot"]["arms"][key]
+            q = tq_cases[(d["host"], key)]
+            if (s["attempted"] != 54 or s["provider_blocks"] or d["low_pilot"]["fixture_sha256"] != om["panels"][0]["panel_sha256"]
+                    or [t["ordinal"] for t in q] != list(range(1,55))
+                    or sum(t["passed"] for t in q) != s["correct"]
+                    or sum(t["visible_answer"] for t in q) != s["visible_answers"]
+                    or sum(t["hit_output_limit"] for t in q) != s["output_limit_hits"]):
+                raise ValueError("Incomplete tqLLM measurements or different pilot")
+            apple.append([text(d["host"], href=url(folder+"tqllm-438-cases.json")),text(name),text("Low",detail="Requested · thinking observed"),
+                          text(f'{s["correct"]}/54',sort=s["correct"],detail=f'Strict {sum(t["strict_passed"] is True for t in q)}/50 non-code · Code {s["subsets"]["humaneval-plus"]["correct"]}/4'),
+                          numeric(s["median_decode_tok_s"]),numeric(s["median_first_visible_s"]),numeric(s["total_wall_s"]/60),
+                          text(54-s["visible_answers"],sort=54-s["visible_answers"]),
+                          text(s["output_limit_hits"],sort=s["output_limit_hits"]),numeric(s["median_first_token_s"]),
+                          text("—"),numeric(None),numeric(None)])
+    ctx = om["context"]
+    for t in ctx["summary"]:
+        m = t["median"]
+        runs = [r for r in ctx["samples"] if r["cycle"] == t["cycle"] and r["tier"] == t["tier"]]
+        if len(runs)!=3 or sum(r["matched"] for r in runs)!=t["matched_codes"]:
+            raise ValueError("Mismatch in recall evidence")
+        recall.append([text(ctx["host"],href=url(mac)), text(str(t["tier"]//1024)+"K",sort=t["tier"]),
+            text(t["cycle"].title()),text(f'{m["input_tokens"]:,}',sort=m["input_tokens"]),
+            text(str(t["matched_codes"])+"/18",sort=t["matched_codes"]),numeric(m["first_token_s"]),
+            numeric(m["first_visible_s"]),numeric(m["decode_tok_s"]),numeric(m["wall_s"])])
+    def score(grade):
+        return "—" if grade is None else f"{grade:g}/100"
+    def deductions(task):
+        criteria = task.get("rubric", [])
+        losses = [f'{c["name"]} ({c["points"]:g}/{c["max_points"]:g})'
+                  for c in criteria if c["points"] < c["max_points"]]
+        return " · ".join(losses) or ("Full points" if criteria else "—")
+    names = {"wire_preflight":"Read and delegate", "structured_tool":"Structured API call", "inventory":"Inventory repair",
+        "dependency-stages":"Dependency repair", "websearch":"Controlled search", "image_generation":"SVG illustration",
+        "object_design":"Object design", "dashboards":"Dashboard"}
+    for j in om["workflows"]:
+        k = j["case"]
+        grade, file_grade = j.get("score"), j.get("file_score")
+        out = score(grade) if file_grade is None else "File only · "+score(file_grade)
+        if "passed" in j:
+            out = "Pass" if j["passed"] else "Fail"
+        if j.get("exclusion") and (grade is not None or j.get("decode_tok_s") is not None):
+            raise ValueError("Excluded session cannot receive a session grade")
+        jobs.append([text(names.get(k,k.title()),href=url(mac)),text(j["mode"],detail="Diagnostic" if j["diagnostic"] else "Primary"),
+            text(j["effort"].title()),text(f'{j["window"]:,}',sort=j["window"]),
+            text(out,sort=grade,detail=j.get("exclusion") or "Completed"),
+            numeric(j["wall_s"]),numeric(j.get("decode_tok_s")),numeric(j.get("e2e_tok_s")),
+            text(j.get("actions","—"),sort=j.get("actions")),text(j.get("unique_actions","—"),sort=j.get("unique_actions")),
+            text(deductions(j))])
+    native = read_json(ROOT/win)
+    tags={"amp24":"llamAmpere 0.9.2.4","uns23":"Unsloth b13559-mix","sep83":"Seppia 0.8.3","nin23":"NInfer 0.27.0"}
+    for r in native["routes"]:
+        label = tags[r["tag"]]
+        s = r["summary"]
+        if (len({t["category"] for t in r["tasks"]}) != 7 or len(r["tasks"]) != 7
+                or sum(t["matched_timing_eligible"] for t in r["tasks"]) != s["matched_decode_eligible_tasks"]
+                or round(sum(t["points_observed"] for t in r["tasks"]), 2) != s["points_observed"]):
+            raise ValueError("Inconsistent native task evidence")
+        for t in r["tasks"]:
+            k = t["category"]
+            grade = t["grade"]
+            assessed = t.get("assessed_score")
+            partial = f'{t["points_observed"]}/{assessed} assessed' if grade is None and assessed else ""
+            windows.append([text(r["host"],href=url(win)), text(label),text(names.get(k,k.title())),
+                text(t["reasoning_requested"].title(),detail=t.get("reasoning_effective")),
+                text(score(grade),sort=grade,detail=partial or t["status"]), numeric(t.get("wall_s")),
+                numeric(t.get("decode_tok_s"),detail=None if t["matched_timing_eligible"] else "Descriptive only"),
+                text(t.get("tool_errors"),sort=t.get("tool_errors")),text(t.get("child_requests"),sort=t.get("child_requests")),
+                text(deductions(t))])
+        placement.append([text(r["host"],href=url(win)),text(label),text(r["placement"]),
+                          text("Pass" if r["preflight"] else "Unverified"),
+                          text(f'{s["completed"]}/7',sort=s["completed"]),
+                          text(f'{s["graded"]}/7',sort=s["graded"]),
+                          text(f'{s["points_observed"]}/{s["assessed_score"]}'),
+                          numeric(s.get("median_decode_tok_s")),numeric(s["summed_wall_s"]/60),
+                          text(f'{s["matched_decode_eligible_tasks"]}/7',sort=s["matched_decode_eligible_tasks"]),
+                          numeric(r["native_gpu_free_min_mib"])])
+    return [
+        table("apple-qwen4-pilot","Qwen4 · Mac reasoning and accuracy",
+            ["System","Runtime","Requested reasoning","Correct (/54)","Median decode (tok/s)","First visible (s)","Total time (min)",
+             "Blanks (count)","Cutoffs (count)","First token (s)","Reasoning (tokens)","Time on blanks (s)","Exact edit decode (tok/s)"],apple,
+            "Same MXFP4 checkpoint and 54 questions. Each correct answer earns one point. Strict requires the requested format and code must pass isolated tests. All oMLX results use an adapted reader and draft. Medium repeats High. The three exact edit probes are separate from the scored pilot. oMLX measures streaming decode. tqLLM uses provider timings and confirms reasoning activity only. Unmatched prompts, timing methods and guards prevent a speed ranking. Dashes mark unavailable measures. Select a system for individual results.",source=mac),
+        table("omlx-workflows","Qwen4 · oMLX task outcomes on Mac B",
+            ["Task","Harness","Reasoning","Window (tokens)","Result (/100 or pass)","Wall time (s)","Decode (tok/s)",
+             "End to end (tok/s)","Tool calls (count)","Distinct calls (count)","Criteria losing points (earned/possible)"],jobs,
+            "Each workflow earns up to 100 rubric points. The four controls use pass or fail. A file grade covers only the saved output. A stopped or budget-limited session cannot qualify for speed. Diagnostics used a fresh profile and keep their own scores. Select a task to inspect the criteria.",source=mac),
+        table("omlx-recall","Qwen4 · oMLX retrieval on Mac B",
+            ["System","Tier (tokens)","Prompt","Actual input (tokens)","Codes (/18)","First token (s)","First visible (s)","Decode (tok/s)","Wall time (s)"],recall,
+            "Low reasoning. Each row covers three prompts with six codes apiece, scored in order. Immediate repeats ran with prefix caching disabled. All timing values are medians. The 128K workflow diagnostics tested reply headroom separately.",source=mac),
+        table("windows-dec23-native","RTX 3090 · Hermes completion and placement",
+            ["System","Runtime","Measured placement","Preflight","Completed (/7)","Fully graded (/7)","Earned / assessed (points)","Median decode (tok/s)","Total time (min)","Eligible timings (/7)","Minimum free VRAM (MiB)"],placement,
+            "Seven tasks worth 100 points each. Medians describe all tasks. Only tasks with verified Low and complete timing budgets can enter matched speed comparisons. Seppia verified the default only before the session. Four-way placement testing remains incomplete. The qwen4_fast reserve experiment measured direct inference only.",source=win),
+        table("windows-dec23-tasks","RTX 3090 · Individual Hermes tasks",
+            ["System","Runtime","Task","Requested reasoning","Grade (/100)","Wall time (s)","Decode (tok/s)","Tool errors (count)","Child requests (count)","Criteria losing points (earned/possible)"],windows,
+            "Scores reflect verified task requirements. A dash preserves missing or incomplete grades. Search uses an offline fixture, illustration uses SVG and object design uses geometric checks. Select a system for criteria and deductions. Direct model speed is reported separately.",source=win)]
 
 
 def fast_reasoning_table():
@@ -1494,7 +1625,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, *december_runtime_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

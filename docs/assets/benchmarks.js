@@ -793,6 +793,85 @@ function renderRecommendation(suite) {
   );
 }
 
+function qwen4RuntimeComparison(apple, windows) {
+  const region = element("section", "chart-card");
+  region.id = "qwen4-platforms";
+  const top = element("div", "chart-card-head");
+  const link = evidenceLink("See individual results", "#intelligence/qwen4-cuda-update");
+  top.append(element("h3", "", "Qwen4 · Accuracy and speed by system"), link);
+  const controls = element("div", "chart-controls");
+  const view = element("div", "dashboard-primary");
+  view.setAttribute("aria-live", "polite");
+  function picker(name, list) {
+    const label = element("label", "chart-select");
+    const select = document.createElement("select");
+    for (const value of list) select.add(new Option(value, value));
+    label.append(element("span", "", name), select);
+    controls.append(label);
+    select.addEventListener("change", draw);
+    return select;
+  }
+  const platform = picker("Hardware", ["Windows 3090", "Mac"]);
+  const effort = picker("Reasoning", ["Low", "Off", "High"]);
+  const measure = picker("Compare with accuracy", ["Median decode", "First visible answer", "Total request time"]);
+  const notes = element("p", "chart-explanation");
+  function meter(value, max, caption, speed) {
+    const box = element("div", speed ? "chart-meter speed-meter" : "chart-meter");
+    const track = element("div", "chart-meter-track");
+    track.setAttribute("aria-hidden", "true");
+    const fill = element("span", "chart-meter-fill");
+    fill.style.width = (100 * value / max) + "%";
+    track.append(fill);
+    box.append(element("strong","",caption), track);
+    return box;
+  }
+  function draw() {
+    const pc = platform.value === "Windows 3090";
+    const table = pc ? windows : apple;
+    link.href = "#intelligence/" + table.id;
+    const index = measure.selectedIndex;
+    const unit = ["tok/s", "s", "min"][index];
+    const metric = (pc ? 5 : 4) + index;
+    const rows = table.rows.filter(row => row[2].text === effort.value);
+    const max = Math.max(1, ...rows.map(row => row[metric].sort));
+    const ceiling = max > 50 ? Math.ceil(max / 50) * 50 : Math.ceil(max * 10) / 10;
+    view.replaceChildren();
+    for (const letter of ["A", "B"]) {
+      const name = platform.value + " " + letter;
+      const host = element("div", "reasoning-bars");
+      host.append(element("h4", "", name));
+      const subset = rows.filter(row => row[0].text === name);
+      if (subset.length) {
+        const header = element("div", "reasoning-bar-head");
+        for (const label of ["Runtime", "Correct / 54", measure.value + " (" + unit + ")"])
+          header.append(element("span", "", label));
+        host.append(header);
+      } else {
+        host.append(element("p", "chart-explanation", "No verified " + effort.value + " panel on this system for these builds."));
+      }
+      subset.sort((a,b) => b[3].sort-a[3].sort || a[pc ? 7 : 6].sort-b[pc ? 7 : 6].sort);
+      for (const row of subset) {
+        const item = element("div", "reasoning-bar-row");
+        const score = row[3], timing = row[metric];
+        const runtime = element("strong", "", row[1].text);
+        runtime.style.overflowWrap = "anywhere";
+        const detail = element("div", "reasoning-bar-detail", score.detail + " · " + row[pc ? 8 : 7].text + " blank");
+        item.append(runtime, meter(score.sort,54,score.text,false), meter(timing.sort,ceiling,timing.text+" "+unit,true), detail);
+        host.append(item);
+      }
+      view.append(host);
+    }
+    notes.textContent = "Both panels share a 0–" + ceiling + " " + unit + " scale. " +
+      (index === 0 ? "Higher decode is faster. Reasoning tokens count toward speed. " : "Shorter times are faster. ") +
+      (pc ? "The weights and memory layouts differ. Only complete panels appear. Seppia stopped early on B." :
+        "The oMLX reader was adapted for MXFP4. Its Medium setting repeated High. tqLLM requested Low but verified only that reasoning was active. Decode timing methods differ.");
+  }
+  region.append(top, element("p", "chart-explanation",
+    "One point per correct answer across 54 selected questions, including four code tests. Ranked by score, then total request time. These direct calls measure a different workload from the Hermes tasks."), controls, view, notes);
+  draw();
+  return region;
+}
+
 function glimmerWaitComparison(timing, pilot) {
   const region = element("section", "chart-card");
   region.id = "glimmer-first-answer";
@@ -931,6 +1010,11 @@ function renderIntelligenceLanding(suite) {
   const links = element("nav", "intelligence-discovery-links");
   links.setAttribute("aria-label", "Intelligence benchmark evidence");
   links.append(evidenceLink("Matched reasoning table", "#intelligence/matched-reasoning-pilot"),
+    evidenceLink("Mac · Qwen4 reasoning", "#intelligence/apple-qwen4-pilot"),
+    evidenceLink("oMLX · workflow grades", "#intelligence/omlx-workflows"),
+    evidenceLink("oMLX · retrieval", "#intelligence/omlx-recall"),
+    evidenceLink("RTX 3090 · Hermes and memory", "#intelligence/windows-dec23-native"),
+    evidenceLink("RTX 3090 · task deductions", "#intelligence/windows-dec23-tasks"),
     evidenceLink("Glimmer · first answer", "#intelligence/glimmer-wait"),
     evidenceLink("Glimmer · scores and coding", "#intelligence/glimmer-compact"),
     evidenceLink("RTX 3090 · new runtimes", "#intelligence/qwen4-cuda-update"),
@@ -962,6 +1046,9 @@ function renderIntelligenceLanding(suite) {
   intelligenceLanding.append(heading, links);
   if (suite === "overview") {
     intelligenceLanding.append(element("p", "intelligence-landing-description", "Compare exact test accuracy, sustained generated-token speed and objective task results across the standalone fleet."));
+    const apple = data.tables.find(t => t.id === "apple-qwen4-pilot");
+    const cuda = data.tables.find(t => t.id === "qwen4-cuda-update");
+    if (apple && cuda) intelligenceLanding.append(qwen4RuntimeComparison(apple, cuda));
     const wait = data.tables.find(t => t.id === "glimmer-wait");
     const pilot = data.tables.find(t => t.id === "glimmer-compact");
     if (wait && pilot) intelligenceLanding.append(glimmerWaitComparison(wait, pilot));

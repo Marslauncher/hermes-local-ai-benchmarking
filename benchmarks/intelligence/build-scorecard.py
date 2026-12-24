@@ -932,6 +932,74 @@ def december_runtime_tables():
               "Matched synthetic conversation turns with fixed history, reasoning Off and 512 generated tokens. Each response must parse and match all requested records. Times and token counts are medians. First token measures generation onset. An edited prompt changes an earlier message. The separate 54-question Low pilot uses a larger output allowance.",source=folder+"tqllm-438-mac-a.json")]
 
 
+def apple_dec24_followup():
+    path = "results/architecture-sweep/dec24-standalone.json"
+    method = "docs/dec24-standalone.md"
+    old = "results/architecture-sweep/dec24-apple.json"
+    data, xl = read_json(ROOT/path), read_json(ROOT/old)["qwen4"]
+    km = data["qwen4_km"]
+    rates, tasks, experts, differences = [], [], [], []
+    for host in ("Mac A", "Mac B"):
+        n = data["nemochonk"]["hosts"][host]
+        i = data["inkling"]["hosts"][host]
+        checks, arms = [], []
+        for name, model, link in [("UD-Q4_K_XL", xl, old), ("UD-Q4_K_M", km, path)]:
+            b = model["hosts"][host]
+            p = b["pilot_low"]
+            timing = data["qwen4_xl_timing"][host] if model is xl else p
+            obs, = [x for x in b["observations"] if x["expert_budget_gib"] == 21]
+            cases = obs["cases"]
+            if (len(cases) != 54 or sum(v["passed"] for v in cases) != p["passed"]
+                    or p["panel_sha256"] != n["panel_sha256"] or p["engine_budget_gib"] != 21
+                    or [(v["test_id"], v["case_id"]) for v in cases] != [(v["test_id"], v["case_id"]) for v in n["cases"]]):
+                raise ValueError("Pilot mismatch")
+            arms.append(cases)
+            rates.append([text(host), text(name, href=url(link)), text("Low"), text(p["passed"]), text(p["strict_passed"]),
+                          text(p["visible_answers"]), text(p["output_limit"]), numeric(p["median_decode_tok_s"]),
+                          numeric(timing["median_first_generated_s"]), numeric(timing["median_first_visible_s"]),
+                          numeric(timing["summed_wall_s"]/60)])
+            checks.append(("Qwen4 " + name, "Splash", [b["native_hermes_low"]["cases"][k] for k in ("delegation","code_repair")], link))
+        for left, right, large in zip(*arms, n["cases"]):
+            if all(x["passed"] for x in (left, right, large)):
+                continue
+            row = [text(host), text(left["test_id"]), text(left["case_id"])]
+            for x in (left, right, large):
+                result = "Passed" if x["passed"] else ("Capped" if x["hit_output_limit"] else "Missed")
+                row += [text(result), numeric(x["wall_s"])]
+            differences.append(row)
+        checks.extend([("NemoChonk 95B", "Inferrax", n["native"]["cases"], path),
+                       ("Inkling 2 Mini", "llama.cpp", i["native"]["cases"], path)])
+        for name, engine, records, link in checks:
+            if len(records) != 2 or not all(c["provider_verified"] and c["passed"] for c in records):
+                raise ValueError("Missing native acceptance")
+            a, b = records
+            tasks.append([text(host), text(name, href=url(link)), text(engine), text("Low requested"), text("2/2"),
+                          numeric(a["wall_s"]), numeric(b["wall_s"]), numeric(a["e2e_tok_s"]), numeric(b["e2e_tok_s"])])
+        for stop in n["stopped_attempts"]:
+            experts.append([text(host), text(stop["expert_cache_gib"]), text("Swap stop"), text("Low requested"),
+                            *[numeric(None) for _ in range(6)], numeric(stop["resources"]["peak_swap_growth_mib"])])
+        if len(n["cases"]) != 54 or any(c["status"] != "measured" for c in n["cases"]):
+            raise ValueError("Missing 95B grades")
+        experts.append([text(host), text(n["expert_cache_gib"]), text("Complete", href=url(path)), text("Low requested"),
+                        text(n["passed"], detail=f'Strict {n["strict_passed"]}/50 non-code'), text(n["visible"]),
+                        numeric(n["median_decode_tok_s"]), numeric(n["median_first_generated_s"]), numeric(n["median_first_visible_s"]),
+                        numeric(n["wall_s"]/60), numeric(n["resources"]["peak_swap_growth_mib"])])
+    return [
+        table("apple-qwen4-quants", "Qwen4 · Does the smaller quant save time?",
+            ["System","Quant","Reasoning","Correct (/54)","Strict (/50)","Visible (/54)","Capped (/54)","Median decode (tok/s)","First token (s)","First visible (s)","Total requests (min)"], rates,
+            "The smaller quant decoded faster on both Macs. On Mac A an extra capped answer added minutes. Each accepted answer earns one point. Strict checks the format of 50 non-code answers. Times to first token and first visible text are medians. Missing answers count as misses and have no visible time. Both runs used 65,536 tokens, 21 GiB of experts and DFlash2.", source=method),
+        table("apple-nemochonk", "NemoChonk Nano 95B · independent 48 GiB runs",
+            ["System","Expert cache (GiB)","Status","Reasoning","Correct (/54)","Visible (/54)","Median decode (tok/s)","First token (s)","First visible (s)","Total requests (min)","Peak swap growth (MiB)"], experts,
+            "The 19 GiB cache on Mac B exceeded the swap limit before the pilot. A fresh 12 GiB run finished. Both completed runs missed the same six cases. Each correct answer earns one point. First-token and first-visible medians use observed events. Different memory budgets prevent a hardware ranking. The engine advertised 131,072 tokens. These are short questions.", source=method),
+        table("apple-pilot-misses", "Which answers changed?",
+            ["System","Task set","Case ID","Qwen4 XL","XL time (s)","Qwen4 K_M","K_M time (s)","95B","95B time (s)"], differences,
+            "Only cases missed by at least one configuration appear. A capped generation used its 32,768 tokens without a final answer. Other misses returned an answer that failed the scoring rule or an independent coding test. Compare outcomes per question. Context, hardware budget and model differ on the 95B run.", source=method),
+        table("apple-native-followup", "Hermes · delegation and code repair",
+            ["System","Model","Runtime","Reasoning","Accepted (/2)","Delegate (s)","Repair (s)","Delegate end to end (tok/s)","Repair end to end (tok/s)"], tasks,
+            "Each native task ran once. Delegation needed a verified child call and a correct reply. Code repair needed an actual edit and passing independent tests. End-to-end throughput includes prompts and tool time. Faster completion matters more than a high token rate on longer answers. Low was requested throughout. The engines may implement it differently.", source=method),
+    ]
+
+
 def bienenelfe_low_table():
     datafile = "results/architecture-sweep/dec24-bienenelfe.json"
     d = read_json(ROOT/datafile)
@@ -1699,7 +1767,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

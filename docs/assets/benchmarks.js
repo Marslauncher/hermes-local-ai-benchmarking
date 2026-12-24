@@ -1010,6 +1010,10 @@ function renderIntelligenceLanding(suite) {
   const links = element("nav", "intelligence-discovery-links");
   links.setAttribute("aria-label", "Intelligence benchmark evidence");
   links.append(evidenceLink("Matched reasoning table", "#intelligence/matched-reasoning-pilot"),
+    evidenceLink("Mac · Qwen4 quants", "#intelligence/apple-qwen4-quants"),
+    evidenceLink("Mac · 95B memory", "#intelligence/apple-nemochonk"),
+    evidenceLink("Mac · Missed questions", "#intelligence/apple-pilot-misses"),
+    evidenceLink("Hermes · Native checks", "#intelligence/apple-native-followup"),
     evidenceLink("Mac · Bienenelfe vs Qwen4", "#intelligence/apple-bienenelfe-low"),
     evidenceLink("Mac · Splash pilot", "#intelligence/apple-splash-pilot"),
     evidenceLink("Hermes · Splash tasks", "#intelligence/apple-splash-hermes"),

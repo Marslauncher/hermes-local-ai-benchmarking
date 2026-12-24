@@ -932,6 +932,191 @@ def december_runtime_tables():
               "Matched synthetic conversation turns with fixed history, reasoning Off and 512 generated tokens. Each response must parse and match all requested records. Times and token counts are medians. First token measures generation onset. An edited prompt changes an earlier message. The separate 54-question Low pilot uses a larger output allowance.",source=folder+"tqllm-438-mac-a.json")]
 
 
+def ninfer_dec24():
+    path = "results/architecture-sweep/dec24-runtime-checks.json"
+    method = "docs/dec24-runtime-checks.md"
+    batch = read_json(ROOT / path)["windows"]
+    direct, native = batch["direct"], batch["native"]
+    prior = read_json(ROOT / "results/architecture-sweep/dec23-standalone/windows.json")
+    if any(direct[k] != prior[k] for k in ("context_tokens", "output_limit", "timeout_s", "temperature", "panel_sha256", "code_grader_sha256")):
+        raise ValueError("Mismatched Windows pilot settings")
+    bases = {(p["host"],p["effort"]):p for p in prior["panels"] if p["configuration"] == "ninfer-0.27.0"}
+    questions = {p["receipt_sha256"]:p["questions"] for p in batch["cases"]["panels"]}
+    routes = {r["host"]:r for r in direct["routes"]}
+    if len(questions) != 6 or set(routes) != {"Windows 3090 A","Windows 3090 B"}:
+        raise ValueError("Missing pilots or Windows hardware")
+    pilots, placement, probes, tasks = [], [], [], []
+    series = []
+    def count(n):
+        return text(n, sort=n)
+    for p in direct["panels"]:
+        host, effort = p["host"], p["effort"]
+        ref = bases.pop((host,effort))
+        now = p["summary"]
+        old = ref["summary"]
+        q = questions.pop(p["receipt_sha256"])
+        if (p["verified_effort"] != effort or effort not in ("off","low","high")
+                or any(ref[k] != v for k,v in p["baseline"].items()) or len(q) != 54
+                or now["correct"] != sum(v["passed"] for v in q) or now["cached_tokens"] != 0
+                or now["strict_correct"] != sum(v["strict_passed"] if v["strict_passed"] is not None else v["passed"] for v in q)
+                or now["code_correct"] != sum(v["passed"] for v in q if v["test_id"] == "humaneval-plus")
+                or now["limit"] != sum(v["hit_output_limit"] for v in q)
+                or now["blank"] != sum(not v["visible_answer"] for v in q)):
+            raise ValueError("Direct timing or grading mismatch")
+        budget = routes[host]["requested_vram_headroom_mib"]
+        pilots.append([text(host, detail=f"{budget:,} MiB reserve", href=url(path)), text(effort.title()),
+                       count(now["correct"]), numeric(now["summed_requests_s"]/60), count(now["code_correct"]),
+                       count(now["strict_correct"]), count(now["blank"]), count(now["limit"]),
+                       numeric(now["sustained_decode_tok_s"]), numeric(now["median_decode_tok_s"]),
+                       numeric(now["median_first_token_s"]), numeric(now["median_first_visible_s"]),
+                       count(now["reported_reasoning_tokens"]), count(now["output_tokens"]),
+                       count(old["correct"]), numeric(old["sustained_decode_tok_s"]),
+                       count(now["answers_unchanged"])])
+        series.append((host,effort,q))
+    if bases or questions:
+        raise ValueError("Unpaired pilot")
+    labels = {"coding":"Coding", "agentic":"Delegation", "websearch":"Offline search",
+              "troubleshooting":"Troubleshooting","image_generation":"SVG illustration",
+              "dashboards":"Interactive dashboard","object_design":"Printable object"}
+    for route in native["routes"]:
+        host = route["host"]
+        r = routes[host]
+        if (r["route_fingerprint"] != route["route_fingerprint"] or not route["restored"]
+                or not route["listener_closed"] or len(route["tasks"]) != 7
+                or {x["category"] for x in route["tasks"]} != set(labels)
+                or sum(x["grade"] for x in route["tasks"]) != route["summary"]["points_observed"]):
+            raise ValueError("Native suite evidence missing")
+        for t in route["tasks"]:
+            w = t["wire"]
+            if (t["status"] != "complete" or t["reasoning_effective"] != "Low"
+                    or not (w["requests"] == w["explicit_low_count"] == w["rendered_low_count"])
+                    or sum(c["max_points"] for c in t["rubric"]) != 100
+                    or sum(c["points"] for c in t["rubric"]) != t["grade"]):
+                raise ValueError("Check task rubric or reasoning trace")
+            misses = [c["name"] for c in t["rubric"] if c["points"] < c["max_points"]]
+            checks = [f'{c["points"]:g}/{c["max_points"]:g} · {c["name"]}' for c in t["rubric"]]
+            tasks.append([text(labels[t["category"]]), text(host), text("Low"),
+                         numeric(t["grade"]), text(" · ".join(misses) or "All checks passed", checks=checks),
+                         numeric(t["wall_s"]), numeric(t["decode_tok_s"],detail=None if t["matched_timing_eligible"] else "Reduced output room"),
+                         count(w["requests"]), count(w["reduced_reserve_requests"]), count(w["measured_output_tokens"]),
+                         count(t["reasoning_tokens"]) if t["reasoning_tokens"] is not None else numeric(None),
+                         numeric(t["median_request_first_generated_s"]), numeric(t["first_visible_s"])])
+        engine = r["engine"]
+        sample = r["shared_code"]
+        if not engine["cuda_graph"] or r["vram_only_experts"] + r["ram_experts"] != 10240:
+            raise ValueError("Unexpected expert placement or graph configuration")
+        for tier in ("short","medium","long"):
+            v = sample["medians"][tier]
+            probes.append([text(host),count(v["prompt_tokens"]),count(sample["reliable_samples_by_tier"][tier]),
+                           numeric(v["prefill_tokens_per_second"]), numeric(v["decode_tokens_per_second"]),
+                           numeric(v["first_token_seconds"]),numeric(v["request_seconds"])])
+        for mode, label in [
+            ("GPU only","Experts in host RAM"),
+            ("GPU + RAM","Measured with a file-backed n-gram sidecar"),
+            ("GPU + RAM + SSD","No verified expert reads from physical storage"),
+            ("CPU only","GPU kernels active")]:
+            measured = mode == "GPU + RAM"
+            placement.append([text(host),text(mode),text("Measured" if measured else "Unverified",detail=label),
+                              *([count(r[k]) for k in ("requested_vram_headroom_mib","vram_only_experts","ram_experts","loaded_free_vram_mib")]
+                                  if measured else [numeric(None) for _ in range(4)])])
+    series.sort(key=lambda s:(s[0],("off","low","high").index(s[1])))
+    cases = []
+    for items in zip(*(s[2] for s in series)):
+        item = items[0]
+        if len({(i["test_id"],i["ordinal"]) for i in items}) != 1:
+            raise ValueError("Mismatched Windows case order")
+        row = [count(item["ordinal"]), text(item["test_id"])]
+        for i in items:
+            result = "Capped" if i["hit_output_limit"] else ("Correct" if i["passed"] else "Miss")
+            if i["loop_detected"]:
+                result += " · loop"
+            if i["passed"] and i["strict_passed"] is False:
+                result += " · extracted"
+            row.append(text(result, detail=f'{i["decode_tok_s"]:.2f} tok/s · {i["wall_s"]:.2f} s'))
+        cases.append(row)
+    return [
+        table("ninfer-effort","Qwen4 · NInfer 0.28.0 on RTX 3090",
+          ["System","Reasoning","Correct (/54)","Request time (min)","Code (/4)","Strict + code (/54)","Blank (/54)","Capped (/54)",
+           "Sustained (tok/s)","Median (tok/s)","First token (s)","First visible (s)","Reasoning (tokens)","Generated (tokens)",
+           "0.27 correct (/54)","0.27 sustained (tok/s)","Same final text (/54)"], pilots,
+          "Each accepted answer earns one point. Strict requires the exact format on 50 cases plus four tested programs. Blanks count as misses. Medium maps to High. A used the previous memory budget. B needed a larger reserve, so its older results are context only. Times to first token and visible text are medians. One trial per setting.", source=method),
+        table("ninfer-hermes","Qwen4 · native Hermes task grades",
+          ["Task","System","Reasoning","Points (/100)","Grading checks","Wall (s)","Decode (tok/s)","Calls","Reduced reserve (calls)","Generated (tokens)","Reasoning (tokens)","First token per call (s)","First visible (s)"], tasks,
+          "Open the scoring criteria in each row for credits and deductions. One run per task with Low verified in the server trace. Wall time includes tools. Illustration gets a grade, but some calls had less than 32,768 tokens of output space. First token per call is a median. A dash indicates unavailable telemetry.", source=method),
+        table("ninfer-cases","NInfer · outcomes on the same 54 questions",
+          ["Case","Dataset",*[host[-1]+" · "+effort.title() for host,effort,_ in series]],cases,
+          "A and B are the two Windows 3090 systems. Extracted means the normalized answer passed and the strict format failed. Loop flags identify runtime interventions. Capped responses had no visible answer. Speeds are decode rates and times cover the request. Dataset questions and answer keys stay private.", source=method),
+        table("ninfer-placement","NInfer · where the experts ran",
+          ["System","Placement","Evidence","GPU reserve (MiB)","GPU experts","Host experts","Free after load (MiB)"],placement,
+          "Both systems used CUDA graphs, an INT8 KV cache and a 64,000-token window. The initial B run stopped at 510 MiB free before the first question. Its separate completed run used a larger reserve and disabled INT8 mixing. Other placement modes have no qualifying measurement for this build.", source=method),
+        table("ninfer-code-probes","NInfer · short code generation probes",
+          ["System","Input (tokens)","Runs","Prompt (tok/s)","Decode (tok/s)","First token (s)","Request (s)"],probes,
+          "Median of three 128-token speed probes per input tier. Both machines also passed the separate 9,721-token recall check. These short probes do not assess program correctness or establish sustained agent speed.", source=method)
+    ]
+
+
+def apple_runtime_checks():
+    path = "results/architecture-sweep/dec24-runtime-checks.json"
+    method = "docs/dec24-runtime-checks.md"
+    data = read_json(ROOT / path)["apple"]
+    tasks, controls, replay, nano = [], [], [], []
+    for host in ("Mac A", "Mac B"):
+        for key, label in (("qwen4", "AtomicChat Qwen4 Uncensored"), ("gemma", "Gemma 4 Heretic")):
+            run = data["native"]["hosts"][host][key]
+            cases, short = run["native"]["cases"], run["controls"]
+            if ([c["case"] for c in cases] != ["wire_preflight", "inventory"] or
+                    not all(c["provider_verified"] and c["passed"] for c in cases)
+                    or len(short) != 2 or not run["ticket"]["passed"]):
+                raise ValueError("Native Hermes receipt mismatch")
+            model = text(label, href=url(path), detail=data["native"]["models"][key]["quant"])
+            for name, case in zip(("Delegation", "Code repair"), cases):
+                tasks.append([text(host), model, text(name), text("Low requested"), text("Passed"),
+                              numeric(case["wall_s"]), text(case["output_tokens"]),
+                              numeric(case["decode_tok_s"]), numeric(case["e2e_tok_s"])])
+            counts = [sum(c[field] for c in short) for field in ("exact_visible", "reasoning_observed", "passed")]
+            controls.append([text(host), model, text("Off"), *[text(n) for n in counts],
+                             text("Distinct" if run["template_matches"] == ["low"] else "Shared"),
+                             text("Passed"), numeric(run["ticket"]["wall_s"])])
+        target = data["inferrax"]["hosts"][host]
+        if not target["matched"] or len(target["trials"]) != 4:
+            raise ValueError("Incomplete paired replay")
+        for case, name in (("python", "Python"), ("chat", "Chat")):
+            for index, order in (("3", "Plain first"), ("4", "Draft first")):
+                left, right = [target["trials"][m + index][case] for m in ("p", "d")]
+                for arm in (left, right):
+                    if ([s["repeat"] for s in arm["samples"]] != [0, 1, 2, 3] or
+                            not all(s["output_tokens"] == 128 for s in arm["samples"])):
+                        raise ValueError("Missing matched 128-token samples")
+                plain, draft = left["median_decode_tok_s"], right["median_decode_tok_s"]
+                replay.append([text(host), text(name, href=url(path)), text(order), text("Off"),
+                               numeric(plain), numeric(draft), numeric(100 * (draft / plain - 1)),
+                               numeric(left["median_e2e_tok_s"]), numeric(right["median_e2e_tok_s"])])
+        run = data["nanoattention"]["hosts"][host]
+        for key, name in (("gpu", "GPU only"), ("default", "GPU + Neural Engine")):
+            m = run["metrics"][key]
+            subset = [s for s in run["trial_data"] if s["mode"] == key]
+            if len(subset) != 3 or m["exact_rows"] != sum(s["exact_rows"] for s in subset):
+                raise ValueError("Nanoattention receipt mismatch")
+            nano.append([text(host), text(name, href=url(path)), numeric(m["prefill_tok_s"]),
+                         numeric(m["prefill_ms"] / 1000), numeric(m["decode_tok_s"]),
+                         numeric(next((s["ane"]["init_ms"] / 1000 for s in subset if s["ane"].get("cold")), None)),
+                         text(m["exact_rows"]), text(m["ordered_runs"]), text(m["exact_runs"])])
+    return [
+        table("apple-hermes-tasks", "Hermes · AtomicChat Qwen4 and Gemma 4",
+              ["System", "Model", "Task", "Reasoning", "Result", "Wall (s)", "Output (tokens)", "Decode (tok/s)", "End to end (tok/s)"], tasks,
+              "One native task per row. Delegation required a child call and a correct reply. Repair required an edit and independent tests. Decode uses generation time across all calls. End to end includes tools and prompts. Reasoning was observed, but its exact level was unverified. These checks do not establish general accuracy.", source=method),
+        table("apple-reasoning-controls", "Did the model honor reasoning Off?",
+              ["System", "Model", "Requested", "Correct text (/2)", "Reasoning seen (/2)", "Strict passes (/2)", "Low template", "Tool call", "Tool time (s)"], controls,
+              "Two short checks required exact text without a reasoning stream. AtomicChat answered correctly but still reasoned. Gemma spent both 32-token allowances on reasoning. Neither qualified for the Off speed test. The separate two-turn tool check required a valid call and use of its result.", source=method),
+        table("apple-dflash-replay", "Inferrax · does DFlash2 help when the run order changes?",
+              ["System", "Workload", "Order", "Reasoning", "Plain (tok/s)", "DFlash2 (tok/s)", "Decode change (%)", "Plain end to end (tok/s)", "DFlash2 end to end (tok/s)"], replay,
+              "Qwen4 with a derived 4-bit target. Each rate is the median of three timed 128-token streams after one warm-up. Change is relative to plain decode for that pair. Matched output hashes confirm agreement on these prompts only. Python improved in all pairs. Chat varied by run. These direct measurements exclude Hermes.", source=method),
+        table("apple-nanoattention-glimmer", "Nanoattention · Glimmer 1.5 prompt processing and recall",
+              ["System", "Mode", "Prefill (tok/s)", "Prefill (s)", "Decode (tok/s)", "Cold Neural Engine setup (s)", "Records (/18)", "In order (/3)", "Exact output (/3)"], nano,
+              "Three trials per mode, each with the same 1,368-token input and six requested records. Rates and prefill times are medians. Cold setup was measured once and is separate from prefill. Every reply contained all six records in order but added text, so none met the six-line format.", source=method),
+    ]
+
+
 def apple_dec24_followup():
     path = "results/architecture-sweep/dec24-standalone.json"
     method = "docs/dec24-standalone.md"
@@ -1767,7 +1952,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

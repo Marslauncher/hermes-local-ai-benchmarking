@@ -176,6 +176,14 @@ function createTable(table, rows, key) {
           }
           if (cell?.detail) td.append(element("span", "cell-detail", cell.detail));
           if (cell?.note) td.append(element("span", "cell-detail cell-note", cell.note));
+          if (Array.isArray(cell?.checks)) {
+            const grade = element("details", "cell-detail");
+            const label = element("summary", "", "Scoring criteria");
+            label.setAttribute("aria-label", "Scoring criteria for " + cells[0].text + " on " + cells[1].text);
+            grade.append(label);
+            for (const check of cell.checks) grade.append(element("p", "", check));
+            td.append(grade);
+          }
           if (cell?.tooltip) td.title = cell.tooltip;
           row.append(td);
         });
@@ -997,6 +1005,83 @@ function reasoningComparison(table) {
 }
 
 
+function runtimeCheckChart(windows, apple) {
+  const region = element("section", "chart-card");
+  region.id = "runtime-checks-dec24";
+  const head = element("div", "chart-card-head");
+  const title = element("h3");
+  const link = evidenceLink("View measurements", "#intelligence/ninfer-effort");
+  head.append(title, link);
+  const controls = element("div", "chart-controls");
+  const picker = element("label", "chart-select");
+  const select = document.createElement("select");
+  select.add(new Option("RTX 3090 · Qwen4 reasoning", "effort"));
+  select.add(new Option("M5 Pro · Glimmer prompt processing", "prefill"));
+  picker.append(element("span", "", "Compare"), select);
+  controls.append(picker);
+  const chart = element("div", "dashboard-primary");
+  chart.setAttribute("aria-live", "polite");
+  const caption = element("p", "chart-explanation");
+  function meter(cell, max, second) {
+    const box = element("div", second ? "chart-meter speed-meter" : "chart-meter");
+    const track = element("div", "chart-meter-track");
+    track.setAttribute("aria-hidden", "true");
+    const fill = element("span", "chart-meter-fill");
+    fill.style.width = (100 * cell.sort / max) + "%";
+    track.append(fill);
+    box.append(element("strong", "", cell.text), track);
+    return box;
+  }
+  function draw() {
+    const pc = select.value === "effort";
+    const data = pc ? windows : apple;
+    const y = pc ? 3 : 4;
+    const maxLeft = pc ? 54 : Math.ceil(Math.max(...data.rows.map(r => r[2].sort)) / 100) * 100;
+    const maxRight = Math.ceil(Math.max(...data.rows.map(r => r[y].sort)));
+    title.textContent = pc ? "Does extra reasoning earn its time?" : "Where does the Neural Engine save time?";
+    link.href = "#intelligence/" + data.id;
+    chart.replaceChildren();
+    for (const host of new Set(data.rows.map(row => row[0].text))) {
+      const rows = data.rows.filter(row => row[0].text === host);
+      const panel = element("div", "reasoning-bars");
+      const header = element("div", "reasoning-bar-head");
+      header.append(element("strong", "", host), element("span", "", pc ? "Correct (/54)" : "Prompt (tok/s)"),
+        element("span", "", pc ? "Time (min)" : "Decode (tok/s)"));
+      panel.append(header);
+      for (const row of rows) {
+        const bar = element("div", "reasoning-bar-row");
+        bar.append(element("strong", "", pc ? row[1].text : (row[1].text === "GPU only" ? "GPU" : "Mixed")),
+          meter(row[2], maxLeft, false), meter(row[y], maxRight, true));
+        panel.append(bar);
+      }
+      const note = element("div", "chart-point-summary");
+      if (pc) {
+        const off = rows.find(r => r[1].text === "Off");
+        const high = rows.find(r => r[1].text === "High");
+        const extra = high[2].sort - off[2].sort;
+        note.append(element("strong", "", "High vs Off · " + (extra ? (extra > 0 ? "+" : "") + extra + " correct" : "same total correct")),
+          element("span", "", (high[3].sort - off[3].sort).toFixed(2) + " additional minutes · " +
+            off[4].text + "/4 to " + high[4].text + "/4 coding checks · " + high[0].detail));
+      } else {
+        const gpu = rows.find(r => r[1].text === "GPU only");
+        const mixed = rows.find(r => r[1].text !== "GPU only");
+        note.append(element("strong", "", (gpu[3].sort - mixed[3].sort).toFixed(2) + " s saved on the prompt"),
+          element("span", "", "First Neural Engine setup took " + mixed[5].text + " s. All records were present, with extra text."));
+      }
+      panel.append(note);
+      chart.append(panel);
+    }
+    caption.textContent = pc ?
+      "NInfer 0.28.0 · One point per accepted answer. Shorter time is better. Compare efforts within each PC because memory settings differed. Medium uses High. The seven Hermes workflows are graded separately." :
+      "Nanoattention · Mixed uses GPU and Neural Engine. Medians of three trials with the same 1,368-token input. Processing the prompt got faster. Generating the answer stayed near 18 tok/s.";
+  }
+  select.addEventListener("change", draw);
+  region.append(head, controls, chart, caption);
+  draw();
+  return region;
+}
+
+
 function renderIntelligenceLanding(suite) {
   const data = suites.get("intelligence");
   intelligenceLanding.hidden = !data || !["overview", "master-comparison"].includes(suite) || Boolean(query.trim());
@@ -1010,6 +1095,15 @@ function renderIntelligenceLanding(suite) {
   const links = element("nav", "intelligence-discovery-links");
   links.setAttribute("aria-label", "Intelligence benchmark evidence");
   links.append(evidenceLink("Matched reasoning table", "#intelligence/matched-reasoning-pilot"),
+    evidenceLink("RTX 3090 · NInfer effort", "#intelligence/ninfer-effort"),
+    evidenceLink("RTX 3090 · Hermes grades", "#intelligence/ninfer-hermes"),
+    evidenceLink("RTX 3090 · 54 cases", "#intelligence/ninfer-cases"),
+    evidenceLink("RTX 3090 · NInfer memory", "#intelligence/ninfer-placement"),
+    evidenceLink("RTX 3090 · NInfer code speed", "#intelligence/ninfer-code-probes"),
+    evidenceLink("Mac · Neural Engine vs GPU", "#intelligence/apple-nanoattention-glimmer"),
+    evidenceLink("Mac · DFlash2 replay", "#intelligence/apple-dflash-replay"),
+    evidenceLink("Mac · Gemma and AtomicChat", "#intelligence/apple-hermes-tasks"),
+    evidenceLink("Mac · Reasoning controls", "#intelligence/apple-reasoning-controls"),
     evidenceLink("Mac · Qwen4 quants", "#intelligence/apple-qwen4-quants"),
     evidenceLink("Mac · 95B memory", "#intelligence/apple-nemochonk"),
     evidenceLink("Mac · Missed questions", "#intelligence/apple-pilot-misses"),
@@ -1057,6 +1151,9 @@ function renderIntelligenceLanding(suite) {
   intelligenceLanding.append(heading, links);
   if (suite === "overview") {
     intelligenceLanding.append(element("p", "intelligence-landing-description", "Compare exact test accuracy, sustained generated-token speed and objective task results across the standalone fleet."));
+    const latestPC = data.tables.find(t => t.id === "ninfer-effort");
+    const latestMac = data.tables.find(t => t.id === "apple-nanoattention-glimmer");
+    if (latestPC && latestMac) intelligenceLanding.append(runtimeCheckChart(latestPC, latestMac));
     const apple = data.tables.find(t => t.id === "apple-qwen4-pilot");
     const cuda = data.tables.find(t => t.id === "qwen4-cuda-update");
     if (apple && cuda) intelligenceLanding.append(qwen4RuntimeComparison(apple, cuda));

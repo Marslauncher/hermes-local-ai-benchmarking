@@ -932,6 +932,35 @@ def december_runtime_tables():
               "Matched synthetic conversation turns with fixed history, reasoning Off and 512 generated tokens. Each response must parse and match all requested records. Times and token counts are medians. First token measures generation onset. An edited prompt changes an earlier message. The separate 54-question Low pilot uses a larger output allowance.",source=folder+"tqllm-438-mac-a.json")]
 
 
+def bienenelfe_low_table():
+    datafile = "results/architecture-sweep/dec24-bienenelfe.json"
+    d = read_json(ROOT/datafile)
+    xl = read_json(ROOT/"results/architecture-sweep/dec24-apple.json")["qwen4"]
+    rows = []
+    for key in ("Mac A","Mac B"):
+        q, b = xl["hosts"][key], d["hosts"][key]
+        a, c = q["pilot_low"], b["pilot_low"]
+        if a["panel_sha256"] != d["panel_sha256"] or a["engine_budget_gib"] != 21 or b["original_speed_qualified"]:
+            raise ValueError("Unexpected comparison arms")
+        base, = [x["cases"] for x in q["observations"] if x["expert_budget_gib"] == 21]
+        if [(r["test_id"],r["case_id"]) for r in base] != [(r["test_id"],r["case_id"]) for r in c["cases"]]:
+            raise ValueError("Question mismatch")
+        for name, m, records, tasks, link in [
+                ("Qwen4 XL · oMLX + Splash",a,base,[q["native_hermes_low"]["cases"][k] for k in ("delegation","code_repair")],"results/architecture-sweep/dec24-apple.json"),
+                ("Bienenelfe Mini · llama.cpp",c,c["cases"],b["native_hermes_low"],datafile)]:
+            if len(records)!=54 or sum(v["passed"] for v in records)!=m["passed"] or not all(v["passed"] and v["provider_verified"] for v in tasks):
+                raise ValueError("Incomplete comparison")
+            rows.append([text(key),text(name,href=url(link)),text("Low"),
+                         text(f'{m["passed"]}/54',sort=m["passed"],detail=f'Strict {m["strict_passed"]}/50 non-code'),
+                         text(m["visible_answers"]),text(m["output_limit"]),numeric(m["median_decode_tok_s"]),
+                         numeric(sum(r["wall_s"] for r in records)/60),
+                         numeric(tasks[0]["wall_s"],detail="Pass"),numeric(tasks[1]["wall_s"],detail="Pass")])
+    return table("apple-bienenelfe-low","Low reasoning · Qwen4 and Bienenelfe Mini",
+        ["System","Model and stack","Reasoning","Correct (/54)","Visible (/54)","Capped (/54)","Median decode (tok/s)","Total requests (min)","Hermes delegation (s)","Hermes repair (s)"],rows,
+        "One point per accepted answer across 54 selected questions. Code must pass isolated tests. Strict requires the requested format. Decode includes reasoning. The last two timings are separate native Hermes tasks. Bienenelfe failed arithmetic with reasoning off. This Low diagnostic used the same questions on both Macs. Select a model for individual results.",
+        source="docs/dec24-bienenelfe.md")
+
+
 def apple_dec24():
     path = "results/architecture-sweep/dec24-apple.json"
     figures = read_json(ROOT/path)
@@ -1670,7 +1699,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

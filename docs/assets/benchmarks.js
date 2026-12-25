@@ -1005,7 +1005,7 @@ function reasoningComparison(table) {
 }
 
 
-function runtimeCheckChart(windows, apple) {
+function runtimeCheckChart(windows, apple, splash) {
   const region = element("section", "chart-card");
   region.id = "runtime-checks-dec24";
   const head = element("div", "chart-card-head");
@@ -1015,6 +1015,7 @@ function runtimeCheckChart(windows, apple) {
   const controls = element("div", "chart-controls");
   const picker = element("label", "chart-select");
   const select = document.createElement("select");
+  if (splash) select.add(new Option("M5 Pro · Qwen4 reasoning", "splash"));
   select.add(new Option("RTX 3090 · Qwen4 reasoning", "effort"));
   select.add(new Option("M5 Pro · Glimmer prompt processing", "prefill"));
   picker.append(element("span", "", "Compare"), select);
@@ -1033,29 +1034,41 @@ function runtimeCheckChart(windows, apple) {
     return box;
   }
   function draw() {
+    const macEffort = select.value === "splash";
     const pc = select.value === "effort";
-    const data = pc ? windows : apple;
-    const y = pc ? 3 : 4;
-    const maxLeft = pc ? 54 : Math.ceil(Math.max(...data.rows.map(r => r[2].sort)) / 100) * 100;
+    const reasoning = macEffort || pc;
+    const data = macEffort ? splash : (pc ? windows : apple);
+    const y = reasoning ? 3 : 4;
+    const maxLeft = reasoning ? 54 : Math.ceil(Math.max(...data.rows.map(r => r[2].sort)) / 100) * 100;
     const maxRight = Math.ceil(Math.max(...data.rows.map(r => r[y].sort)));
-    title.textContent = pc ? "Does extra reasoning earn its time?" : "Where does the Neural Engine save time?";
+    title.textContent = reasoning ? "Does extra reasoning earn its time?" : "Where does the Neural Engine save time?";
     link.href = "#intelligence/" + data.id;
     chart.replaceChildren();
     for (const host of new Set(data.rows.map(row => row[0].text))) {
       const rows = data.rows.filter(row => row[0].text === host);
       const panel = element("div", "reasoning-bars");
       const header = element("div", "reasoning-bar-head");
-      header.append(element("strong", "", host), element("span", "", pc ? "Correct (/54)" : "Prompt (tok/s)"),
-        element("span", "", pc ? "Time (min)" : "Decode (tok/s)"));
+      header.append(element("strong", "", host), element("span", "", reasoning ? "Correct (/54)" : "Prompt (tok/s)"),
+        element("span", "", reasoning ? "Time (min)" : "Decode (tok/s)"));
       panel.append(header);
       for (const row of rows) {
         const bar = element("div", "reasoning-bar-row");
-        bar.append(element("strong", "", pc ? row[1].text : (row[1].text === "GPU only" ? "GPU" : "Mixed")),
+        bar.append(element("strong", "", reasoning ? row[1].text : (row[1].text === "GPU only" ? "GPU" : "Mixed")),
           meter(row[2], maxLeft, false), meter(row[y], maxRight, true));
         panel.append(bar);
       }
       const note = element("div", "chart-point-summary");
-      if (pc) {
+      if (macEffort) {
+        const off = rows.find(r => r[1].text === "Off");
+        const best = rows.reduce((a,b) => b[2].sort > a[2].sort ||
+          (b[2].sort === a[2].sort && b[3].sort < a[3].sort) ? b : a);
+        const gain = best[2].sort - off[2].sort;
+        const minutes = best[3].sort - off[3].sort;
+        note.append(element("strong", "", best[1].text + " · " + best[2].text + " of 54 correct"),
+          element("span", "", best === off ? "Off led on accuracy or tied with less time." :
+            (gain ? "+" + gain + " correct" : "Same score") + " vs Off · " +
+            Math.abs(minutes).toFixed(2) + (minutes < 0 ? " min saved" : " min longer")));
+      } else if (pc) {
         const off = rows.find(r => r[1].text === "Off");
         const high = rows.find(r => r[1].text === "High");
         const extra = high[2].sort - off[2].sort;
@@ -1071,7 +1084,8 @@ function runtimeCheckChart(windows, apple) {
       panel.append(note);
       chart.append(panel);
     }
-    caption.textContent = pc ?
+    caption.textContent = macEffort ?
+      "Qwen4 · oMLX 0.8.9 and Splash 1.9.1 with DFlash2. One point per correct answer. Time includes misses. Medium renders as High. Select View measurements to see task scores and timing." : pc ?
       "NInfer 0.28.0 · One point per accepted answer. Shorter time is better. Compare efforts within each PC because memory settings differed. Medium uses High. The seven Hermes workflows are graded separately." :
       "Nanoattention · Mixed uses GPU and Neural Engine. Medians of three trials with the same 1,368-token input. Processing the prompt got faster. Generating the answer stayed near 18 tok/s.";
   }
@@ -1095,6 +1109,11 @@ function renderIntelligenceLanding(suite) {
   const links = element("nav", "intelligence-discovery-links");
   links.setAttribute("aria-label", "Intelligence benchmark evidence");
   links.append(evidenceLink("Matched reasoning table", "#intelligence/matched-reasoning-pilot"),
+    evidenceLink("RTX 3090 · Seppia speed probes", "#intelligence/seppia-084-probes"),
+    evidenceLink("Mac · Qwen4 reasoning", "#intelligence/splash-effort"),
+    evidenceLink("Mac · Hermes by effort", "#intelligence/splash-effort-tasks"),
+    evidenceLink("Mac · Scores by question set", "#intelligence/splash-effort-subsets"),
+    evidenceLink("Mac · 54 cases", "#intelligence/splash-effort-cases"),
     evidenceLink("RTX 3090 · NInfer effort", "#intelligence/ninfer-effort"),
     evidenceLink("RTX 3090 · Hermes grades", "#intelligence/ninfer-hermes"),
     evidenceLink("RTX 3090 · 54 cases", "#intelligence/ninfer-cases"),
@@ -1153,7 +1172,8 @@ function renderIntelligenceLanding(suite) {
     intelligenceLanding.append(element("p", "intelligence-landing-description", "Compare exact test accuracy, sustained generated-token speed and objective task results across the standalone fleet."));
     const latestPC = data.tables.find(t => t.id === "ninfer-effort");
     const latestMac = data.tables.find(t => t.id === "apple-nanoattention-glimmer");
-    if (latestPC && latestMac) intelligenceLanding.append(runtimeCheckChart(latestPC, latestMac));
+    const latestEfforts = data.tables.find(t => t.id === "splash-effort");
+    if (latestPC && latestMac) intelligenceLanding.append(runtimeCheckChart(latestPC, latestMac, latestEfforts));
     const apple = data.tables.find(t => t.id === "apple-qwen4-pilot");
     const cuda = data.tables.find(t => t.id === "qwen4-cuda-update");
     if (apple && cuda) intelligenceLanding.append(qwen4RuntimeComparison(apple, cuda));

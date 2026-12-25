@@ -932,6 +932,102 @@ def december_runtime_tables():
               "Matched synthetic conversation turns with fixed history, reasoning Off and 512 generated tokens. Each response must parse and match all requested records. Times and token counts are medians. First token measures generation onset. An edited prompt changes an earlier message. The separate 54-question Low pilot uses a larger output allowance.",source=folder+"tqllm-438-mac-a.json")]
 
 
+def splash_effort_tables():
+    path = "results/architecture-sweep/dec25-splash-effort.json"
+    method = "docs/dec25-splash-effort.md"
+    data = read_json(ROOT / path)
+    runs = data["runs"]
+    names = {"mmlu-pro": "MMLU-Pro", "arc-challenge": "ARC Challenge", "aime-2024": "AIME 2024",
+             "gsm8k": "GSM8K", "math-500-integer": "MATH-500 · integer", "ifeval-strict-subset": "IFEval · subset",
+             "humaneval-plus": "HumanEval+"}
+    order = [(c["test_id"], c["case_id"]) for c in runs[0]["direct"]["cases"]]
+    groups = list(dict.fromkeys(test for test, _ in order))
+    modes = data["efforts"]
+    if (modes not in (["off","low"], ["off","low","high"]) or len(set(order)) != 54 or set(groups) != set(names)
+        or [(r["host"],r["reasoning"]) for r in runs] != [(h,m) for h in ("Mac A","Mac B") for m in modes]):
+        raise ValueError("Unexpected Qwen4 effort coverage")
+    pilots, task_rows, details, sections = [], [], [], []
+    def count(n):
+        return text(n, sort=n)
+    def seconds(n):
+        return text(f"{n:.3f}", sort=n) if n is not None else numeric(None)
+    def total(cases, key):
+        values = [c.get(key) for c in cases]
+        return count(sum(values)) if None not in values else numeric(None)
+    keys = ("model_revision","draft_revision","splash_revision","runtime_revision","panel_sha256","guard","cohort",
+            "expert_budget_gib","context_tokens","output_limit","temperature","timeout_s")
+    reference = next(r for r in runs if r["reasoning"] == "off")["renderer_sha256"]
+    for r in runs:
+        host, level = r["host"], r["reasoning"].title()
+        d, n = r["direct"], r["native"]
+        cases = d["cases"]
+        if (not r["restored"] or not d["engine_effort_verified"] or d["uncached_verified"] != 54
+            or [(c["test_id"], c["case_id"]) for c in cases] != order
+            or any(r[k] != runs[0][k] for k in keys) or d["correct"] != sum(c["passed"] is True for c in cases)
+            or d["cap_hits"] != sum(bool(c.get("hit_output_limit")) for c in cases)
+            or (level != "Low" and r["renderer_sha256"] != reference)
+            or any(v["medium"] != v["high"] or len(set(v.values())) != 4 for v in reference.values())):
+            raise ValueError("Unverified effort or inconsistent pilot")
+        source = "Dec 24 control" if level == "Low" else "Dec 25"
+        pilots.append([text(host, href=url(path), detail=source), text(level, detail="Engine none" if level=="Off" else "Engine "+level),
+                       count(d["correct"]), numeric(d["sum_request_s"]/60), count(d["code_passes"]),
+                       count(d["strict_non_code"]), count(d["empty"]), count(d["cap_hits"]),
+                       numeric(d["median_decode_tok_s"]), seconds(d["median_first_generated_s"]), seconds(d["median_first_visible_s"]),
+                       total(cases, "output_tokens"), total(cases, "reported_reasoning_tokens")])
+        for name, label in (("delegation","Delegation"),("code_repair","Code repair")):
+            t = n["cases"][name]
+            verified = n["fully_verified"] and t["provider_verified"]
+            outcome = ("Pass" if t["passed"] else "Fail") if verified else "Effort unverified"
+            task_rows.append([text(host, href=url(path)), text(level), text(label), text(outcome),
+                              numeric(t["wall_s"]),numeric(t.get("decode_tok_s")),numeric(t.get("e2e_tok_s")),
+                              count(t["parent_calls"]),count(t["child_calls"]),count(t["output_tokens"]),numeric(t.get("reasoning_tokens"))])
+        sections.append([text(host),text(level)] + [
+            count(sum(c["passed"] is True for c in cases if c["test_id"] == group)) for group in groups])
+    for i,(test,name) in enumerate(order):
+        row = [text(names[test]),text(name)]
+        for run in runs:
+            c = run["direct"]["cases"][i]
+            mark = ("Pass" if c["passed"] else "Cap" if c["hit_output_limit"] else "Blank" if not c["visible_answer"] else "Miss")
+            grade = "Isolated tests" if test == "humaneval-plus" else ("Strict pass" if c["strict_passed"] else "Strict miss")
+            speed = f" · {c['decode_tok_s']:.2f} tok/s" if c.get("decode_tok_s") is not None else ""
+            row.append(text(mark, sort=int(c["passed"] is True), detail=grade+f" · {c['wall_s']:.2f} s"+speed))
+        details.append(row)
+    coverage = "High and Medium produced the same model input with and without tools. " + (
+        "Only High is counted." if "high" in modes else "The High comparison is pending.")
+    import statistics
+    win = data["seppia_probe"]
+    if (win["host"] != "Windows 3090 B" or win["output_tokens"] != 128 or win["repeats"] != 3
+        or win["reasoning"] != "Off" or win["placement"]["mode"] != "GPU and RAM"):
+        raise ValueError("Wrong Seppia probe setup")
+    speed = []
+    for tier in ("short","medium","long"):
+        run = win["workloads"][tier]
+        samples, m = run["samples"], run["medians"]
+        if (len(samples) != 3 or any(t["cached_prompt_tokens"] or t["completion_tokens"] != 128 for t in samples)
+            or any(statistics.median(t[k] for t in samples) != v for k,v in m.items())):
+            raise ValueError("Seppia sample or median mismatch")
+        speed.append([text(win["host"], href=url(path)),text("Off",detail="Renderer checked"),count(m["prompt_tokens"]),
+                      count(len(samples)),numeric(m["prefill_tokens_per_second"]),numeric(m["decode_tokens_per_second"]),
+                      seconds(m["first_token_seconds"]),seconds(m["request_seconds"])])
+    return [
+        table("seppia-084-probes","RTX 3090 · Seppia 0.8.4 short code continuations",
+              ["System","Effort","Median input (tokens)","Repeats (count)","Prompt (tok/s)","Decode (tok/s)","First token (s)","Request (s)"],speed,
+              "Median of three direct 128-token probes per tier. Qwen4 UD-IQ4_XS and DFlash2 used a 20 GiB GPU budget plus host memory. Zero cached prompt tokens. Speed alone cannot establish coding quality or sustained Hermes throughput.",source=method),
+        table("splash-effort","Qwen4 on M5 Pro · what did reasoning change?",
+              ["System","Effort","Correct (/54)","Request time (min)","Code (/4)","Strict non-code (/50)","Blank (/54)","At limit (/54)",
+               "Median decode (tok/s)","First generated (s)","First visible (s)","Generated (tokens)","Reasoning (tokens)"], pilots,
+              "oMLX 0.8.9, Splash 1.9.1 and DFlash2 with 21 GiB for experts. One point per correct answer. Blank responses count as misses. Time includes unsuccessful calls. First-token columns show medians over recorded observations. "+coverage,source=method),
+        table("splash-effort-tasks","Hermes · delegated reads and code repair by effort",
+              ["System","Effort","Task","Result","Wall (s)","Decode (tok/s)","End to end (tok/s)","Parent calls (count)","Child calls (count)","Output (tokens)","Reasoning (tokens)"],task_rows,
+              "Each task ran once per setting. Delegation requires a child call and the correct final reply. Code repair requires an edit, unchanged fixtures and both visible and independent tests passing. End to end includes tool time.",source=method),
+        table("splash-effort-subsets","Correct answers by question set",
+              ["System","Effort"]+[f"{names[k]} (/{sum(test==k for test,_ in order)})" for k in groups],sections,
+              "One point per item. These are the selected pilot problems, so each denominator is the number tested here. The counts cannot be interpreted as full benchmark results or human ratings.",source=method),
+        table("splash-effort-cases","Qwen4 · compare all 54 case grades",
+              ["Question set","Case ID"]+[r["host"]+" · "+r["reasoning"].title() for r in runs],details,
+              "Pass uses the accepted numeric or option answer, instruction checks, or isolated code tests. Strict checks include formatting. Cap indicates the output limit. Each cell includes elapsed time and decode when available.",source=method)]
+
+
 def ninfer_dec24():
     path = "results/architecture-sweep/dec24-runtime-checks.json"
     method = "docs/dec24-runtime-checks.md"
@@ -1952,7 +2048,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

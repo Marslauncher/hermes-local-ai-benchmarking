@@ -932,6 +932,143 @@ def december_runtime_tables():
               "Matched synthetic conversation turns with fixed history, reasoning Off and 512 generated tokens. Each response must parse and match all requested records. Times and token counts are medians. First token measures generation onset. An edited prompt changes an earlier message. The separate 54-question Low pilot uses a larger output allowance.",source=folder+"tqllm-438-mac-a.json")]
 
 
+def seppia_dec25(path, method):
+    """Three frozen Windows B pilots, one native Hermes suite and placement evidence."""
+    from math import isclose
+
+    def require(value):
+        if not value:
+            raise ValueError("Seppia 0.8.4 evidence mismatch")
+
+    def count(n, **extra):
+        return text(f"{n:,}", sort=n, **extra)
+
+    def rate(rows):
+        return sum(row["output_tokens"] for row in rows) / sum(
+            row["output_tokens"] / row["decode_tok_s"] for row in rows)
+
+    batch = read_json(ROOT / path)["windows"]
+    direct = batch["direct"]
+    route, = direct["routes"]
+    native, = batch["native"]["routes"]
+    host = route["host"]
+    require(host == native["host"] == "Windows 3090 B")
+    require(route["route_fingerprint"] == native["route_fingerprint"])
+    require(route["renderer_alias"] == {"medium": "high"})
+    require((direct["context_tokens"], direct["temperature"], direct["output_limit"], direct["timeout_s"]) ==
+            (64000, 0, 32768, 3600))
+    require(route["restored"] and route["listener_closed"] and native["preflight"])
+    require(len(batch["cases"]["panels"]) == len(direct["panels"]) == 3)
+    by_digest = {p["receipt_sha256"]: p for p in batch["cases"]["panels"]}
+    require(len(by_digest) == 3)
+    series, pilots, tasks, cases = {}, [], [], []
+    for panel in direct["panels"]:
+        level = panel["effort"]
+        group = by_digest.pop(panel["receipt_sha256"])
+        require(group["host"] == panel["host"] == host)
+        require(group["effort"] == panel["verified_effort"] == level)
+        values, stats = group["questions"], panel["summary"]
+        require(len(values) == stats["n"] == 54)
+        require([v["ordinal"] for v in values] == list(range(1, 55)))
+        require(sum(v["passed"] for v in values) == stats["correct"])
+        require(sum(v["passed"] if v["strict_passed"] is None else v["strict_passed"] for v in values)
+                == stats["strict_correct"])
+        code = [v for v in values if v["test_id"] == "humaneval-plus"]
+        require(len(code) == 4 and sum(v["passed"] for v in code) == stats["code_correct"])
+        require(sum(not v["visible_answer"] for v in values) == stats["blank"])
+        require(sum(v["hit_output_limit"] for v in values) == stats["limit"])
+        require(sum(bool(v["visible_repetition"]) for v in values) == stats["repetition_count"])
+        for metric in ("output_tokens", "reported_reasoning_tokens"):
+            require(sum(v[metric] for v in values) == stats[metric])
+        require(isclose(sum(v["wall_s"] for v in values), stats["summed_requests_s"]))
+        uncapped = [v for v in values if not v["hit_output_limit"]]
+        require(len(uncapped) == stats["uncapped_subset_n"])
+        require(isclose(rate(values), stats["sustained_decode_tok_s"]))
+        require(isclose(rate(uncapped), stats["uncapped_subset_decode_tok_s"]))
+        require(isclose(stats["output_tokens"] / stats["summed_requests_s"], stats["output_per_request_wall_tok_s"]))
+        warn = "Includes a repeated, incorrect response" if stats["repetition_count"] else None
+        pilots.append([
+            text(host, href=url(path)), text(level.title(), detail="Dry renderer checked"),
+            count(stats["correct"]), numeric(stats["summed_requests_s"] / 60),
+            count(stats["code_correct"]), count(stats["strict_correct"]), count(stats["limit"]), count(stats["blank"]),
+            numeric(stats["sustained_decode_tok_s"], detail=warn),
+            numeric(stats["uncapped_subset_decode_tok_s"], detail=f'{len(uncapped)} responses'),
+            numeric(stats["median_decode_tok_s"]), numeric(stats["output_per_request_wall_tok_s"]),
+            numeric(stats["median_first_token_s"]), numeric(stats["median_first_visible_s"]),
+            count(stats["reported_reasoning_tokens"]), count(stats["output_tokens"])])
+        series[level] = values
+    require(list(series) == ["off", "low", "high"])
+    for trio in zip(*series.values()):
+        require(len({(v["ordinal"], v["test_id"]) for v in trio}) == 1)
+        row = [count(trio[0]["ordinal"]), text(trio[0]["test_id"])]
+        for v in trio:
+            outcome = "Correct" if v["passed"] else "Miss"
+            if v["passed"] and v["strict_passed"] is False:
+                outcome += " · extracted"
+            if v["hit_output_limit"]:
+                outcome += " · capped"
+            if v["visible_repetition"]:
+                outcome += " · repeated"
+            row.append(text(outcome, detail=f'{v["decode_tok_s"]:.2f} tok/s · {v["wall_s"]:.2f} s'))
+        cases.append(row)
+
+    names = {"coding": "Coding", "agentic": "Delegation", "websearch": "Offline search",
+             "troubleshooting": "Troubleshooting", "image_generation": "SVG illustration",
+             "dashboards": "Interactive dashboard", "object_design": "Printable object"}
+    summary = native["summary"]
+    require(len(native["tasks"]) == 7 and set(names) == {t["category"] for t in native["tasks"]})
+    require(sum(t["grade"] for t in native["tasks"]) == summary["points_observed"])
+    require(isclose(sum(t["decode_tokens"] for t in native["tasks"]) /
+                    sum(t["decode_s"] for t in native["tasks"]), summary["pooled_provider_decode_tok_s"]))
+    for task in native["tasks"]:
+        wire = task["wire"]
+        require(task["status"] == "complete" and wire["http_ok"])
+        require(wire["requests"] == wire["explicit_low_count"] and wire["rendered_low_count"] is None)
+        require(sum(c["max_points"] for c in task["rubric"]) == 100)
+        require(all(c["verified"] for c in task["rubric"]))
+        require(sum(c["points"] for c in task["rubric"]) == task["grade"])
+        require(isclose(task["decode_tokens"] / task["decode_s"], task["decode_tok_s"]))
+        deductions = [c["name"] for c in task["rubric"] if c["points"] < c["max_points"]]
+        checks = [f'{c["points"]:g}/{c["max_points"]:g} · {c["name"]}' for c in task["rubric"]]
+        detail = "Reduced output room" if wire["reduced_reserve_requests"] else None
+        tasks.append([
+            text(names[task["category"]]), text(host), text("Low", detail="Requested"),
+            numeric(task["grade"]), text(" · ".join(deductions) or "All checks passed", checks=checks),
+            numeric(task["wall_s"]), numeric(task["decode_tok_s"], detail=detail),
+            count(wire["requests"]), count(wire["reduced_reserve_requests"]), count(task["tool_errors"]),
+            count(task["reasoning_tokens"]), count(wire["measured_output_tokens"])])
+    place = route["placement"]
+    require(place["mode"] == "GPU and RAM" and place["expert_slots_at_commit"] < place["expert_slots_total"])
+    placements = []
+    for arm, measured, note in [
+        ("GPU only", False, "Embeddings, PLE and expert backing used host memory"),
+        ("GPU + RAM", True, "Pinned host experts with a GPU cache"),
+        ("GPU + RAM + SSD", False, "No physical SSD expert reads verified"),
+        ("CPU only", False, "GPU kernels active throughout the measured run")]:
+        cells = [count(place["vram_budget_gib"]), count(place["free_at_load_mib"]),
+                 count(place["expert_slots_at_commit"]), numeric(place["pinned_expert_backing_gib"]),
+                 numeric(place["pinned_ple_gib"])] if measured else [numeric(None) for _ in range(5)]
+        placements.append([text(host), text(arm), text("Measured" if measured else "Unverified"), text(note), *cells])
+    return [
+        table("seppia-084-effort", "Qwen4 · Seppia 0.8.4 on RTX 3090 B",
+              ["System", "Reasoning", "Correct (/54)", "Request time (min)", "Code (/4)", "Strict + code (/54)",
+               "Capped (/54)", "Blank (/54)", "Sustained (tok/s)", "Excluding caps (tok/s)",
+               "Median decode (tok/s)", "Output / elapsed (tok/s)", "First token (s)", "First visible (s)",
+               "Reasoning (tokens)", "Generated (tokens)"], pilots,
+              "One point per correct answer. Low and High solved the same 48 cases. Low used 52 fewer seconds. High’s 503.01 tok/s includes a wrong answer that repeated to the limit. Excluding capped requests gives 451.14 tok/s on High and 457.75 on Low. All grades retain all 54 cases. Medium rendered as High. First-token times are medians.", source=method),
+        table("seppia-084-hermes", "Seppia 0.8.4 · native Hermes workflows",
+              ["Task", "System", "Reasoning", "Points (/100)", "Grading checks", "Wall (s)", "Decode (tok/s)",
+               "Calls", "Reduced reserve (calls)", "Tool errors", "Reasoning (tokens)", "Generated (tokens)"], tasks,
+              "Open each task’s checks for the rubric. Low was requested in every call. Only the default template was verified. The final nine illustration calls had less than the full reply allowance. Their score stands, but their speed is unsuitable for a full-budget comparison. Tool errors include recovered attempts.", source=method),
+        table("seppia-084-cases", "Seppia 0.8.4 · outcomes by question",
+              ["Case", "Dataset", "Off", "Low", "High"], cases,
+              "Extracted means the answer was correct after parsing but missed the strict format. Capped means the reply reached 32,768 tokens. Repeated marks visible text flagged after the run. Rates are provider decode and times cover the request.", source=method),
+        table("seppia-084-placement", "Seppia 0.8.4 · memory placement",
+              ["System", "Placement", "Status", "Evidence", "VRAM budget (GiB)", "Free at load (MiB)",
+               "GPU cache slots (/10,240)", "Host experts (GiB)", "Host PLE (GiB)"], placements,
+              "The cache held space for 9,922 routed experts. All 40 layers had expert backing in host RAM. Unverified placements have no speed measurement on this build.", source=method)]
+
+
 def splash_effort_tables():
     path = "results/architecture-sweep/dec25-splash-effort.json"
     method = "docs/dec25-splash-effort.md"
@@ -975,6 +1112,27 @@ def splash_effort_tables():
                        numeric(d["median_decode_tok_s"]), seconds(d["median_first_generated_s"]), seconds(d["median_first_visible_s"]),
                        total(cases, "output_tokens"), total(cases, "reported_reasoning_tokens")])
         for name, label in (("delegation","Delegation"),("code_repair","Code repair")):
+            if host == "Mac B" and level == "High":
+                cut = data["native_cut"]
+                recovery = data["native_diagnostic"]
+                if not (cut["stock_guard_triggered"] and n["completed"] == 1 and
+                        n["status"] == "blocked" and not n["passed"] and not cut["child_attempted"] and
+                        not cut["code_repair_attempted"] and not recovery["count_in_scores"]):
+                    raise ValueError("Inconsistent High interruption evidence")
+                if name == "code_repair":
+                    if name in n["cases"]:
+                        raise ValueError("Unexpected code attempt")
+                    task_rows.append([text(host, href=url(path)), text(level), text(label),
+                                      text("Not run", detail="Delegation stopped the original run.")] +
+                                     [numeric(None) for _ in range(7)])
+                else:
+                    interrupted = n["cases"][name]
+                    task_rows.append([text(host, href=url(path)), text(level), text(label),
+                                      text("Failed", detail="Hermes stopped repetitive reasoning before the child call."),
+                                      numeric(interrupted["wall_s"]), numeric(None), numeric(None),
+                                      count(interrupted["parent_calls"]), count(interrupted["child_calls"]),
+                                      numeric(None), numeric(None)])
+                continue
             t = n["cases"][name]
             verified = n["fully_verified"] and t["provider_verified"]
             outcome = ("Pass" if t["passed"] else "Fail") if verified else "Effort unverified"
@@ -1009,7 +1167,30 @@ def splash_effort_tables():
         speed.append([text(win["host"], href=url(path)),text("Off",detail="Renderer checked"),count(m["prompt_tokens"]),
                       count(len(samples)),numeric(m["prefill_tokens_per_second"]),numeric(m["decode_tokens_per_second"]),
                       seconds(m["first_token_seconds"]),seconds(m["request_seconds"])])
+    comparison = []
+    updated = data["seppia_085_probe"]
+    for route, version in [(win, "0.8.4"), (updated, "0.8.5")]:
+        if (route["host"] != win["host"] or route["output_tokens"] != 128 or
+            route["placement"]["vram_budget_gib"] != 20 or not route["recall"]["passed"] or
+            any(route[k] != win[k] for k in ["model_revision","draft_revision","seed","quant",
+                                               "draft_tokens","reasoning","context_tokens","fixture_sha256"])):
+            raise ValueError("Inconsistent probe configuration")
+        for tier in ("short","medium","long"):
+            run = route["workloads"][tier]
+            samples, m = run["samples"], run["medians"]
+            if (len(samples) != 3 or any(t["cached_prompt_tokens"] or t["completion_tokens"] != 128 for t in samples)
+                or any(statistics.median(t[k] for t in samples) != v for k,v in m.items())):
+                raise ValueError("Probe sample mismatch")
+            comparison.append([text(route["host"], href=url(path)), text(version), text("Off"),
+                               count(m["prompt_tokens"]), count(route["placement"]["expert_slots_at_commit"]),
+                               numeric(m["decode_tokens_per_second"]),seconds(m["first_token_seconds"]),
+                               seconds(m["request_seconds"])])
     return [
+        *seppia_dec25(path, method),
+        table("seppia-builds", "Qwen4 · Seppia short code probes by release",
+              ["System","Seppia","Reasoning","Input (tokens)","Expert slots (/10,240)","Decode (tok/s)",
+               "First token (s)","Request (s)"], comparison,
+              "Median of three fresh 128-token replies per tier. The same 20 GiB GPU budget held fewer experts in 0.8.5. Both runs also used host RAM. Treat these as short configuration checks, separate from the 54 scored answers.", source=method),
         table("seppia-084-probes","RTX 3090 · Seppia 0.8.4 short code continuations",
               ["System","Effort","Median input (tokens)","Repeats (count)","Prompt (tok/s)","Decode (tok/s)","First token (s)","Request (s)"],speed,
               "Median of three direct 128-token probes per tier. Qwen4 UD-IQ4_XS and DFlash2 used a 20 GiB GPU budget plus host memory. Zero cached prompt tokens. Speed alone cannot establish coding quality or sustained Hermes throughput.",source=method),
@@ -1019,7 +1200,7 @@ def splash_effort_tables():
               "oMLX 0.8.9, Splash 1.9.1 and DFlash2 with 21 GiB for experts. One point per correct answer. Blank responses count as misses. Time includes unsuccessful calls. First-token columns show medians over recorded observations. "+coverage,source=method),
         table("splash-effort-tasks","Hermes · delegated reads and code repair by effort",
               ["System","Effort","Task","Result","Wall (s)","Decode (tok/s)","End to end (tok/s)","Parent calls (count)","Child calls (count)","Output (tokens)","Reasoning (tokens)"],task_rows,
-              "Each task ran once per setting. Delegation requires a child call and the correct final reply. Code repair requires an edit, unchanged fixtures and both visible and independent tests passing. End to end includes tool time.",source=method),
+              "The first attempt counts. Mac B passed both tasks in a separate, unscored High diagnostic. Delegation requires a child call and the correct final reply. Code repair requires an edit, unchanged fixtures and both visible and independent tests passing. End to end includes tool time.",source=method),
         table("splash-effort-subsets","Correct answers by question set",
               ["System","Effort"]+[f"{names[k]} (/{sum(test==k for test,_ in order)})" for k in groups],sections,
               "One point per item. These are the selected pilot problems, so each denominator is the number tested here. The counts cannot be interpreted as full benchmark results or human ratings.",source=method),

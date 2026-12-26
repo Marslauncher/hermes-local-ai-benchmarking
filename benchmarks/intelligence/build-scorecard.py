@@ -1069,7 +1069,7 @@ def seppia_dec25(path, method):
               "The cache held space for 9,922 routed experts. All 40 layers had expert backing in host RAM. Unverified placements have no speed measurement on this build.", source=method)]
 
 
-def splash_pilot_tables(data, path, method, *, updated=False):
+def splash_pilot_tables(data, path, method, *, updated=False, fixed_control=False):
     """Validate effort, timing and native evidence for each independently served Mac."""
     prefix = "splash-192-effort" if updated else "splash-effort"
     caption = "Splash 1.9.2 · " if updated else ""
@@ -1077,6 +1077,13 @@ def splash_pilot_tables(data, path, method, *, updated=False):
              else "oMLX 0.8.9, Splash 1.9.1 and DFlash2 with 21 GiB for experts.")
     native_note = ("All twelve tasks passed with 61 uncached model calls." if updated else
                    "The first attempt counts. Mac B passed both tasks in a separate, unscored High diagnostic.")
+    if fixed_control:
+        if not updated:
+            raise ValueError("The fixed-cache control requires the same checks as 1.9.2")
+        prefix = "splash-191-fixed"
+        caption = "Splash 1.9.1 · 13 GiB · "
+        setup = "oMLX 0.8.9 and Splash 1.9.1 with DFlash2. A fixed 13 GiB expert cache shared a 21 GiB budget."
+        native_note = "The two tasks ran separately from the direct pilot. The first attempt counts."
     runs = data["runs"]
     names = {"mmlu-pro": "MMLU-Pro", "arc-challenge": "ARC Challenge", "aime-2024": "AIME 2024",
              "gsm8k": "GSM8K", "math-500-integer": "MATH-500 · integer", "ifeval-strict-subset": "IFEval · subset",
@@ -1111,7 +1118,7 @@ def splash_pilot_tables(data, path, method, *, updated=False):
                              n["uncached"] != n["engine_calls"] or n["completed"] != 2))
             or any(v["medium"] != v["high"] or len(set(v.values())) != 4 for v in reference.values())):
             raise ValueError("Unverified effort or inconsistent pilot")
-        source = "Dec 24 control" if not updated and level == "Low" else "Dec 25"
+        source = "Dec 26" if fixed_control else "Dec 24 control" if not updated and level == "Low" else "Dec 25"
         pilots.append([text(host, href=url(path), detail=source), text(level, detail="Engine none" if level=="Off" else "Engine "+level),
                        count(d["correct"]), numeric(d["sum_request_s"]/60), count(d["code_passes"]),
                        count(d["strict_non_code"]), count(d["empty"]), count(d["cap_hits"]),
@@ -1159,7 +1166,7 @@ def splash_pilot_tables(data, path, method, *, updated=False):
     coverage = "High and Medium produced the same model input with and without tools. " + (
         "Only High is counted." if "high" in modes else "The High comparison is pending.")
     return [
-        table(prefix,"Splash 1.9.2 · Qwen4 reasoning on M5 Pro" if updated else "Qwen4 on M5 Pro · what did reasoning change?",
+        table(prefix,caption + "Qwen4 reasoning on M5 Pro" if updated else "Qwen4 on M5 Pro · what did reasoning change?",
               ["System","Effort","Correct (/54)","Request time (min)","Code (/4)","Strict non-code (/50)","Blank (/54)","At limit (/54)",
                "Median decode (tok/s)","First generated (s)","First visible (s)","Generated (tokens)","Reasoning (tokens)"], pilots,
               setup + " One point per correct answer. Blank responses count as misses. Time includes unsuccessful calls. First-token columns show medians over recorded observations. "+coverage,source=method),
@@ -1459,6 +1466,62 @@ def seppia_085_dec25(path, method):
               ["System", "Placement", "Status", "Evidence", "VRAM budget (GiB)", "Free at load (MiB)",
                "GPU slots (/10,240)", "0.8.4 slots (/10,240)", "Host experts (GiB)", "Host PLE (GiB)"], placements,
               "Both builds used a 20 GiB budget. Fewer experts fit in the cache on 0.8.5, so the comparison cannot isolate a runtime effect. Unverified placements have no rate on this build.", source=method)]
+
+
+def matched_splash_dec26():
+    """Only compare the same machines, prompts, settings and physical cache budget."""
+    path = "results/architecture-sweep/dec26-splash-matched.json"
+    method = "docs/dec26-splash-matched.md"
+    data = read_json(ROOT / path)
+    reference = read_json(ROOT / "results/architecture-sweep/dec25-evening.json")
+    controls = {(r["host"], r["reasoning"]): r for r in data["runs"]}
+    timings, checks = [], []
+    for new in reference["runs"]:
+        pair = new["host"], new["reasoning"]
+        if pair not in controls:
+            continue
+        old = controls[pair]
+        if (old["splash_revision"] != "4250b8664936b2cfb21d556bea517c9dfe1961a8" or
+                new["splash_revision"] != "9b9c018a3c98277a1c245917b24a96858ec18f5a" or
+                old["fixed_expert_cache_gib"] != 13 or old["expert_budget_gib"] != 21 or
+                any(old[k] != new[k] for k in ("model", "model_revision", "runtime_revision", "draft_revision",
+                    "panel_sha256", "guard", "cohort", "renderer_sha256", "temperature", "context_tokens",
+                    "output_limit", "timeout_s", "expert_budget_gib", "fixed_expert_cache_gib")) or
+                any(old["native"][k] != new["native"][k] for k in (
+                    "native_harness_revision", "stream_guard", "run_budget_s", "turn_limit"))):
+            raise ValueError("Mismatched Splash runtime comparison")
+        a, b = old["direct"], new["direct"]
+        inputs = [[(c["test_id"], c["case_id"], c["input_tokens"]) for c in d["cases"]] for d in (a, b)]
+        if inputs[0] != inputs[1] or len(inputs[0]) != 54:
+            raise ValueError("Different pilot or input token counts")
+        for version, r, source in (("1.9.1", old, path), ("1.9.2", new, "results/architecture-sweep/dec25-evening.json")):
+            d, n, edits, health = r["direct"], r["native"], r["edits"], r["health"]
+            if len(edits) != 3 or not n["observer_closed"] or not r["restored"]:
+                raise ValueError("Incomplete Splash runtime control")
+            identity = [text(pair[0], href=url(source)), text(pair[1].title()), text(version)]
+            def count(value):
+                return text(value, sort=value)
+            timings.append(identity + [count(d["correct"]), count(d["empty"]), numeric(d["sum_request_s"]/60),
+                           numeric(d["median_decode_tok_s"]), numeric(d["median_first_visible_s"]),
+                           count(sum(c["output_tokens"] for c in d["cases"]))])
+            checks.append(identity + [count(sum(e["exact"] for e in edits)), numeric(median(e["decode_tok_s"] for e in edits)),
+                          count(sum(bool(c["passed"]) for c in n["cases"].values())), numeric(sum(c["wall_s"] for c in n["cases"].values())),
+                          numeric(health["min_host_available_gib"]), numeric(health["peak_swap_growth_mib"])])
+    if len(timings) != 2 * len(data["runs"]):
+        raise ValueError("Missing release reference")
+    return [
+        table("splash-fixed-cache", "Qwen4 · Splash at the same 13 GiB expert cache",
+              ["System", "Effort", "Splash", "Correct (/54)", "Blank (/54)", "Pilot (min)",
+               "Median decode (tok/s)", "First visible (s)", "Output (tokens)"], timings,
+              "Compare versions within each Mac and effort. One point per correct answer. Time includes misses and empty replies. "
+              "First visible is the median for replies returning text. Changing the number of generated tokens changes completion time. "
+              "The 54 cases sample seven datasets. The score does not estimate IQ.", source=method),
+        table("splash-fixed-tasks", "Splash · fixed-cache edits, Hermes checks and memory",
+              ["System", "Effort", "Splash", "Exact edits (/3)", "Median edit (tok/s)", "Hermes (/2)",
+               "Hermes total (s)", "Min available (GiB)", "Peak swap growth (MiB)"], checks,
+              "Three separate edit probes checked exact output. Hermes earns one pass for verified child delegation and one for "
+              "an independently tested code repair. These are separate from the 54 cases. Memory readings cover the whole system.", source=method),
+        *splash_pilot_tables(data, path, method, updated=True, fixed_control=True)]
 
 
 def evening_dec25():
@@ -2492,7 +2555,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *matched_splash_dec26(), *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

@@ -1189,6 +1189,8 @@ function renderIntelligenceLanding(suite) {
   const releases = [
     ["Mac · matched Splash releases", "splash-fixed-cache"],
     ["Mac · matched Hermes and memory", "splash-fixed-tasks"],
+    ["Mac · High medians", "splash-high-repeat"],
+    ["Mac · 24 High tasks", "splash-high-trials"],
     ["Mac · 1.9.1 fixed cache cases", "splash-191-fixed-cases"],
     ["Qwen4 Low · prior controls", "qwen4-low-versions"],
     ["Mac · Splash 1.9.2", "splash-192-effort"],

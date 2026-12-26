@@ -1468,6 +1468,66 @@ def seppia_085_dec25(path, method):
               "Both builds used a 20 GiB budget. Fewer experts fit in the cache on 0.8.5, so the comparison cannot isolate a runtime effect. Unverified placements have no rate on this build.", source=method)]
 
 
+def splash_native_repeats(data, path, method):
+    """A matched High confirmation. Never pool the originals with these trials."""
+    measured = data["native_repeats"]
+    if len(measured) != 12:
+        raise ValueError("Incomplete High repeat block")
+    overview, details = [], []
+    def count(n):
+        return text(n, sort=n)
+    for host in ("Mac A", "Mac B"):
+        for version in ("1.9.1", "1.9.2"):
+            cohort = [r for r in measured if r["host"] == host and r["splash"] == version]
+            if [r["repeat"] for r in cohort] != [1, 2, 3]:
+                raise ValueError("Missing or repeated arm")
+            baseline = next(r for r in data["runs"] if r["host"] == host and r["reasoning"] == "high")
+            for r in cohort:
+                n = r["native"]
+                if (r["splash_revision"] != data["release_revisions"][version] or
+                    not (r["restored"] and n["fully_verified"] and n["observer_closed"]) or
+                    n["observer_calls"] != n["uncached"] or n["engine_calls"] != n["matching_engine_calls"] or
+                    n["engine_calls"] != n["uncached"] or n["completed"] != 2 or
+                    (r["expert_cache_gib"], r["total_budget_gib"]) != (13, 21) or
+                    any(r[k] != baseline[k] for k in ("model_revision", "runtime_revision", "draft_revision",
+                        "reasoning", "temperature", "renderer_sha256", "output_limit", "timeout_s", "context_tokens")) or
+                    any(n[k] != baseline["native"][k] for k in ("stream_guard", "run_budget_s", "turn_limit", "native_harness_revision"))):
+                    raise ValueError("Unmatched native High comparison")
+            for key, label in (("delegation", "Delegation"), ("code_repair", "Code repair")):
+                cases = [r["native"]["cases"][key] for r in cohort]
+                times = [c["wall_s"] for c in cases]
+                identity = [text(host, href=url(path)), text(version), text(label)]
+                overview.append(identity + [count(sum(c["passed"] for c in cases)), numeric(median(times)),
+                    numeric(min(times)), numeric(max(times)), numeric(median(c["decode_tok_s"] for c in cases)),
+                    numeric(median(c["e2e_tok_s"] for c in cases)), count(median(c["output_tokens"] for c in cases))])
+                for r, c in zip(cohort, cases):
+                    if not c["provider_verified"]:
+                        raise ValueError("Missing effective effort evidence")
+                    if c["passed"] and not (c["visible_final_answer"] and
+                        (c["delegation_verified"] and c["child_calls"] == 1 if key == "delegation"
+                        else all(c[k] for k in ("fixture_preserved", "visible_tests", "independent_acceptance", "implementation_changed")))):
+                        raise ValueError("Unverified native pass")
+                    details.append(identity + [count(r["repeat"]), text("Pass" if c["passed"] else "Fail"),
+                        numeric(c["wall_s"]), numeric(c["first_chunk_s"]), numeric(c["decode_tok_s"]), numeric(c["e2e_tok_s"]),
+                        count(c["parent_calls"]), count(c["child_calls"]), count(c["input_tokens"]), count(c["output_tokens"]),
+                        count(c["reasoning_tokens"]), numeric(r["health"]["min_host_available_gib"]),
+                        numeric(r["health"]["peak_swap_growth_mib"])])
+    return [
+        table("splash-high-repeat", "Hermes High · three trials per Splash release",
+              ["System", "Splash", "Task", "Passed (/3)", "Median time (s)", "Min time (s)", "Max time (s)",
+               "Median decode (tok/s)", "Median end to end (tok/s)", "Median output (tokens)"], overview,
+              "Compare the same task on the same Mac. Each release ran three times in alternating order. "
+              "The medians exclude the original observation. Agent time includes tools. A longer answer can raise total time "
+              "even when generation is fast. See the individual trials for calls, tokens and timing.", source=method),
+        table("splash-high-trials", "Hermes High · individual delegation and repair checks",
+              ["System", "Splash", "Task", "Repeat (n)", "Result", "Wall (s)", "First chunk (s)", "Decode (tok/s)",
+               "End to end (tok/s)", "Parent calls (n)", "Child calls (n)", "Input (tokens)", "Output (tokens)",
+               "Reasoning (tokens)", "Min available (GiB)", "Peak swap growth (MiB)"], details,
+              "Each delegation needed one verified child call and the correct final reply. A repair needed a code change, "
+              "unchanged fixtures and visible and independent tests passing. First chunk can include reasoning. "
+              "Memory and swap describe the whole two-task run on that host.", source=method)]
+
+
 def matched_splash_dec26():
     """Only compare the same machines, prompts, settings and physical cache budget."""
     path = "results/architecture-sweep/dec26-splash-matched.json"
@@ -1521,7 +1581,8 @@ def matched_splash_dec26():
                "Hermes total (s)", "Min available (GiB)", "Peak swap growth (MiB)"], checks,
               "Three separate edit probes checked exact output. Hermes earns one pass for verified child delegation and one for "
               "an independently tested code repair. These are separate from the 54 cases. Memory readings cover the whole system.", source=method),
-        *splash_pilot_tables(data, path, method, updated=True, fixed_control=True)]
+        *splash_pilot_tables(data, path, method, updated=True, fixed_control=True),
+        *splash_native_repeats(data, path, method)]
 
 
 def evening_dec25():

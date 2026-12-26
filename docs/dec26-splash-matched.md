@@ -58,4 +58,27 @@ On Low, the 1.9.2 median edit rate was higher on each Mac. Both versions returne
 
 With High on Mac A, one code repair took 20.91 s on 1.9.1 and 40.09 s on 1.9.2. The agent made five parent calls and generated 634 tokens in the first case, versus eight calls and 2,005 tokens in the second. That difference in work makes a single run a poor estimate of the speed difference between the engines. Both releases passed all 12 native tasks and all 18 exact edits.
 
+## Did the High timing differences hold up?
+
+**The apparent twofold repair advantage on Mac A disappeared.** Across three fresh trials per release, median repair time was 20.91 s on 1.9.1 and 19.69 s on 1.9.2. The four repairs that took five parent calls finished in 19.64–20.91 s. The two that took eight or nine calls generated more than 1,900 tokens each and took 39.33–43.44 s.
+
+Mac B favored 1.9.1 by 2.17 s for the median repair and 1.01 s for delegation. All 24 tasks passed. Neither release cut median task time by more than 10% on either Mac. For local delegation, compare how long a correct result takes. Token speed alone misses the cost of extra calls.
+
+[Compare medians](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/splash-high-repeat) · [Inspect the 24 tasks](https://marslauncher.github.io/hermes-local-ai-benchmarking/#intelligence/splash-high-trials)
+
+| Host | Task | Splash | Passed (/3) | Run 1 (s) | Run 2 (s) | Run 3 (s) | Median (s) | Median decode (tok/s) | Median output (tokens) |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Mac A | Delegation | 1.9.1 | 3 | 20.32 | 15.69 | 16.96 | 16.96 | 117.90 | 451 |
+| Mac A | Delegation | 1.9.2 | 3 | 16.98 | 16.43 | 23.06 | 16.98 | 119.28 | 495 |
+| Mac A | Code repair | 1.9.1 | 3 | 20.91 | 43.44 | 20.70 | 20.91 | 144.99 | 626 |
+| Mac A | Code repair | 1.9.2 | 3 | 19.64 | 19.69 | 39.33 | 19.69 | 152.70 | 625 |
+| Mac B | Delegation | 1.9.1 | 3 | 18.73 | 15.95 | 15.42 | 15.95 | 117.82 | 476 |
+| Mac B | Delegation | 1.9.2 | 3 | 18.74 | 16.96 | 15.71 | 16.96 | 115.81 | 542 |
+| Mac B | Code repair | 1.9.1 | 3 | 47.53 | 41.18 | 37.73 | 41.18 | 123.03 | 2,201 |
+| Mac B | Code repair | 1.9.2 | 3 | 43.34 | 42.87 | 44.43 | 43.34 | 121.34 | 2,490 |
+
+Each Mac ran three rounds with both releases. Mac A started with 1.9.2 and Mac B started with 1.9.1. Both reversed the order for round two and returned to the original order for round three. Each run started a fresh local server, made ten fixed warm-up requests, then tested delegation followed by repair. Engine logs verified High reasoning and zero cached input tokens for each observed agent call.
+
+Only the three fresh rounds count here. The earlier single observation followed a full intelligence pilot, so it stays separate. Task times exclude server startup and warm-up. They include agent calls, tools and orchestration. The same guarded Hermes build, checkpoint, draft, context, memory allocation, task budgets and acceptance checks applied to both versions. Decode describes token generation. End-to-end rate divides total generated tokens by elapsed task time. The first recorded chunk may contain reasoning. It gives no guarantee that visible text had arrived.
+
 Use this comparison alongside the [method for grading answers](benchmark-score-interpretation.md) and [earlier release report](dec25-evening.md). A single pilot per setting cannot qualify a new production route or a reproducible speed improvement.

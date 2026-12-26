@@ -1069,10 +1069,14 @@ def seppia_dec25(path, method):
               "The cache held space for 9,922 routed experts. All 40 layers had expert backing in host RAM. Unverified placements have no speed measurement on this build.", source=method)]
 
 
-def splash_effort_tables():
-    path = "results/architecture-sweep/dec25-splash-effort.json"
-    method = "docs/dec25-splash-effort.md"
-    data = read_json(ROOT / path)
+def splash_pilot_tables(data, path, method, *, updated=False):
+    """Validate effort, timing and native evidence for each independently served Mac."""
+    prefix = "splash-192-effort" if updated else "splash-effort"
+    caption = "Splash 1.9.2 · " if updated else ""
+    setup = ("oMLX 0.8.9 and Splash 1.9.2 with DFlash2. A fixed 13 GiB expert cache shared a 21 GiB budget." if updated
+             else "oMLX 0.8.9, Splash 1.9.1 and DFlash2 with 21 GiB for experts.")
+    native_note = ("All twelve tasks passed with 61 uncached model calls." if updated else
+                   "The first attempt counts. Mac B passed both tasks in a separate, unscored High diagnostic.")
     runs = data["runs"]
     names = {"mmlu-pro": "MMLU-Pro", "arc-challenge": "ARC Challenge", "aime-2024": "AIME 2024",
              "gsm8k": "GSM8K", "math-500-integer": "MATH-500 · integer", "ifeval-strict-subset": "IFEval · subset",
@@ -1102,17 +1106,19 @@ def splash_effort_tables():
             or [(c["test_id"], c["case_id"]) for c in cases] != order
             or any(r[k] != runs[0][k] for k in keys) or d["correct"] != sum(c["passed"] is True for c in cases)
             or d["cap_hits"] != sum(bool(c.get("hit_output_limit")) for c in cases)
-            or (level != "Low" and r["renderer_sha256"] != reference)
+            or ((updated or level != "Low") and r["renderer_sha256"] != reference)
+            or (updated and (r["fixed_expert_cache_gib"] != 13 or not n["fully_verified"] or
+                             n["uncached"] != n["engine_calls"] or n["completed"] != 2))
             or any(v["medium"] != v["high"] or len(set(v.values())) != 4 for v in reference.values())):
             raise ValueError("Unverified effort or inconsistent pilot")
-        source = "Dec 24 control" if level == "Low" else "Dec 25"
+        source = "Dec 24 control" if not updated and level == "Low" else "Dec 25"
         pilots.append([text(host, href=url(path), detail=source), text(level, detail="Engine none" if level=="Off" else "Engine "+level),
                        count(d["correct"]), numeric(d["sum_request_s"]/60), count(d["code_passes"]),
                        count(d["strict_non_code"]), count(d["empty"]), count(d["cap_hits"]),
                        numeric(d["median_decode_tok_s"]), seconds(d["median_first_generated_s"]), seconds(d["median_first_visible_s"]),
                        total(cases, "output_tokens"), total(cases, "reported_reasoning_tokens")])
         for name, label in (("delegation","Delegation"),("code_repair","Code repair")):
-            if host == "Mac B" and level == "High":
+            if not updated and host == "Mac B" and level == "High":
                 cut = data["native_cut"]
                 recovery = data["native_diagnostic"]
                 if not (cut["stock_guard_triggered"] and n["completed"] == 1 and
@@ -1152,6 +1158,29 @@ def splash_effort_tables():
         details.append(row)
     coverage = "High and Medium produced the same model input with and without tools. " + (
         "Only High is counted." if "high" in modes else "The High comparison is pending.")
+    return [
+        table(prefix,"Splash 1.9.2 · Qwen4 reasoning on M5 Pro" if updated else "Qwen4 on M5 Pro · what did reasoning change?",
+              ["System","Effort","Correct (/54)","Request time (min)","Code (/4)","Strict non-code (/50)","Blank (/54)","At limit (/54)",
+               "Median decode (tok/s)","First generated (s)","First visible (s)","Generated (tokens)","Reasoning (tokens)"], pilots,
+              setup + " One point per correct answer. Blank responses count as misses. Time includes unsuccessful calls. First-token columns show medians over recorded observations. "+coverage,source=method),
+        table(prefix + "-tasks",caption + "Hermes · delegated reads and code repair by effort",
+              ["System","Effort","Task","Result","Wall (s)","Decode (tok/s)","End to end (tok/s)","Parent calls (count)","Child calls (count)","Output (tokens)","Reasoning (tokens)"],task_rows,
+              native_note + " Delegation requires a child call and the correct final reply. Code repair requires an edit, unchanged fixtures and both visible and independent tests passing. End to end includes tool time.",source=method),
+        table(prefix + "-subsets",caption + "Correct answers by question set",
+              ["System","Effort"]+[f"{names[k]} (/{sum(test==k for test,_ in order)})" for k in groups],sections,
+              "One point per item. These are the selected pilot problems, so each denominator is the number tested here. The counts cannot be interpreted as full benchmark results or human ratings.",source=method),
+        table(prefix + "-cases",caption + "Qwen4 · compare all 54 case grades",
+              ["Question set","Case ID"]+[r["host"]+" · "+r["reasoning"].title() for r in runs],details,
+              "Pass uses the accepted numeric or option answer, instruction checks, or isolated code tests. Strict checks include formatting. Cap indicates the output limit. Each cell includes elapsed time and decode when available.",source=method)]
+
+def splash_effort_tables():
+    path = "results/architecture-sweep/dec25-splash-effort.json"
+    method = "docs/dec25-splash-effort.md"
+    data = read_json(ROOT / path)
+    def count(n):
+        return text(n, sort=n)
+    def seconds(n):
+        return text(f"{n:.3f}", sort=n) if n is not None else numeric(None)
     import statistics
     win = data["seppia_probe"]
     if (win["host"] != "Windows 3090 B" or win["output_tokens"] != 128 or win["repeats"] != 3
@@ -1194,19 +1223,253 @@ def splash_effort_tables():
         table("seppia-084-probes","RTX 3090 · Seppia 0.8.4 short code continuations",
               ["System","Effort","Median input (tokens)","Repeats (count)","Prompt (tok/s)","Decode (tok/s)","First token (s)","Request (s)"],speed,
               "Median of three direct 128-token probes per tier. Qwen4 UD-IQ4_XS and DFlash2 used a 20 GiB GPU budget plus host memory. Zero cached prompt tokens. Speed alone cannot establish coding quality or sustained Hermes throughput.",source=method),
-        table("splash-effort","Qwen4 on M5 Pro · what did reasoning change?",
-              ["System","Effort","Correct (/54)","Request time (min)","Code (/4)","Strict non-code (/50)","Blank (/54)","At limit (/54)",
-               "Median decode (tok/s)","First generated (s)","First visible (s)","Generated (tokens)","Reasoning (tokens)"], pilots,
-              "oMLX 0.8.9, Splash 1.9.1 and DFlash2 with 21 GiB for experts. One point per correct answer. Blank responses count as misses. Time includes unsuccessful calls. First-token columns show medians over recorded observations. "+coverage,source=method),
-        table("splash-effort-tasks","Hermes · delegated reads and code repair by effort",
-              ["System","Effort","Task","Result","Wall (s)","Decode (tok/s)","End to end (tok/s)","Parent calls (count)","Child calls (count)","Output (tokens)","Reasoning (tokens)"],task_rows,
-              "The first attempt counts. Mac B passed both tasks in a separate, unscored High diagnostic. Delegation requires a child call and the correct final reply. Code repair requires an edit, unchanged fixtures and both visible and independent tests passing. End to end includes tool time.",source=method),
-        table("splash-effort-subsets","Correct answers by question set",
-              ["System","Effort"]+[f"{names[k]} (/{sum(test==k for test,_ in order)})" for k in groups],sections,
-              "One point per item. These are the selected pilot problems, so each denominator is the number tested here. The counts cannot be interpreted as full benchmark results or human ratings.",source=method),
-        table("splash-effort-cases","Qwen4 · compare all 54 case grades",
-              ["Question set","Case ID"]+[r["host"]+" · "+r["reasoning"].title() for r in runs],details,
-              "Pass uses the accepted numeric or option answer, instruction checks, or isolated code tests. Strict checks include formatting. Cap indicates the output limit. Each cell includes elapsed time and decode when available.",source=method)]
+        *splash_pilot_tables(data, path, method)]
+
+
+def evening_rollup(data, path, method):
+    """Compare same-host Low pilots. The other runtime and memory controls stay visible."""
+    prior_path = "results/architecture-sweep/dec25-splash-effort.json"
+    old = read_json(ROOT / prior_path)
+    versions, probes = [], []
+
+    def integer(v):
+        return text(v, sort=v)
+
+    def add(host, runtime, src, note, cases):
+        if len(cases) != 54 or not all(c["decode_tok_s"] is not None for c in cases):
+            raise ValueError("Incomplete Low run")
+        elapsed = sum(c["wall_s"] for c in cases)
+        blanks = [c for c in cases if not c["visible_answer"]]
+        shown = [c["first_visible_s"] for c in cases if c["visible_answer"]]
+        versions.append([
+            text(host), text(runtime, href=url(src), detail=note),
+            integer(sum(c["passed"] is True for c in cases)),
+            integer(sum(c["passed"] is True and c["test_id"] == "humaneval-plus" for c in cases)),
+            numeric(elapsed / 60), numeric(median(c["decode_tok_s"] for c in cases)),
+            numeric(median(shown)), integer(len(blanks)),
+            numeric(100 * sum(c["wall_s"] for c in blanks) / elapsed),
+            integer(sum(c["hit_output_limit"] for c in cases))
+        ])
+
+    for host in ("Mac A", "Mac B"):
+        for d, label, src, note in ((old, "Splash 1.9.1", prior_path, "Automatic allocation"),
+                                    (data, "Splash 1.9.2", path, "13 GiB expert cache")):
+            run, = [r for r in d["runs"] if r["host"] == host and r["reasoning"] == "low"]
+            add(host, label, src, note, run["direct"]["cases"])
+    for d, label, src, note in ((old, "Seppia 0.8.4", prior_path, "9,922 GPU expert slots"),
+                                (data, "Seppia 0.8.5", path, "9,842 GPU expert slots")):
+        run, = [r for r in d["windows"]["cases"]["panels"] if r["effort"] == "low"]
+        add(run["host"], label, src, note, run["questions"])
+
+    for group, run in zip(data["edit_probes"]["groups"], data["runs"], strict=True):
+        samples = group["probes"]
+        if (len(samples) != 3 or group["verified_uncached"] != 3 or
+            any(group[k] != run[k] for k in ("host", "reasoning")) or
+            group["exact"] != sum(s["exact"] for s in samples) or
+            any({k: v for k, v in sample.items() if k != "variant"} != original
+                for sample, original in zip(samples, run["edits"], strict=True))):
+            raise ValueError("Inconsistent edit evidence")
+        probes.append([text(group["host"], href=url(path)), text(group["reasoning"].title()),
+                       integer(group["exact"]), *[numeric(median(s[k] for s in samples)) for k in
+                       ("input_tokens", "output_tokens", "first_token_s", "first_visible_s", "decode_tok_s", "wall_s")]])
+    return [
+        table("qwen4-low-versions", "Qwen4 · Low reasoning before and after each update",
+              ["System","Configuration","Correct (/54)","Code (/4)","Total (min)","Median decode (tok/s)",
+               "Median first visible (s)","Blank (/54)","Time on blanks (%)","At limit (/54)"], versions,
+              "One point per correct answer. Total time covers all 54 requests. Only visible answers contribute to first visible time. A capped reply can still contain text. Compare within one system because the engines, formats and clocks differ. The memory layout also changed with each update.", source=method),
+        table("splash-192-edits", "Splash 1.9.2 · short code edits",
+              ["System","Effort","Exact (/3)","Input (tokens)","Output (tokens)","First token (s)","First visible (s)","Decode (tok/s)","Wall (s)"], probes,
+              "Each of three variants renames a prefix in 18 definitions. Exact output after trimming outer whitespace earns one point. Medians cover three direct requests with a warm engine and zero cached tokens. These edits do not include Hermes tools.", source=method)
+    ]
+
+
+def seppia_085_dec25(path, method):
+    """Frozen 0.8.5 evidence and comparable 0.8.4 controls for Windows B."""
+    from math import isclose
+
+    def require(condition):
+        if not condition:
+            raise ValueError("Seppia 0.8.5 evidence mismatch")
+
+    def count(number, **extra):
+        return text(f"{number:,}", sort=number, **extra)
+
+    def pooled(rows):
+        return sum(x["output_tokens"] for x in rows) / sum(x["output_tokens"] / x["decode_tok_s"] for x in rows)
+
+    batch = read_json(ROOT / path)["windows"]
+    control_path = "results/architecture-sweep/dec25-splash-effort.json"
+    before = read_json(ROOT / control_path)["windows"]
+    prev = {p["effort"]: p for p in before["direct"]["panels"]}
+    direct, diagnostic = batch["direct"], batch["coding_diagnostic"]
+    route, = direct["routes"]
+    reference, = before["direct"]["routes"]
+    native, = batch["native"]["routes"]
+    old_native, = before["native"]["routes"]
+    host = route["host"]
+    require(host == native["host"] == reference["host"] == "Windows 3090 B")
+    require(route["route_fingerprint"] == native["route_fingerprint"])
+    require(route["renderer_alias"] == {"medium": "high"})
+    require(native["hermes_revision"] == old_native["hermes_revision"])
+    for key in ("model_sha256", "draft_sha256", "draft_tokens", "kv", "context_tokens"):
+        require(route[key] == reference[key])
+    for key in ("output_limit", "timeout_s", "temperature", "panel_sha256", "code_grader_sha256"):
+        require(direct[key] == before["direct"][key])
+    require(route["restored"] and route["listener_closed"] and native["preflight"])
+    groups = {entry["receipt_sha256"]: entry for entry in batch["cases"]["panels"]}
+    require(len(groups) == len(direct["panels"]) == 3)
+    series, pilots, tasks, cases = {}, [], [], []
+    for panel in direct["panels"]:
+        level, s = panel["effort"], panel["summary"]
+        old = prev[level]["summary"]
+        group = groups.pop(panel["receipt_sha256"])
+        require(group["host"] == panel["host"] == host)
+        require(group["effort"] == panel["verified_effort"] == level)
+        require(all(prev[level][key] == value for key, value in panel["baseline"].items()))
+        values = group["questions"]
+        require(len(values) == s["n"] == 54)
+        require([v["ordinal"] for v in values] == list(range(1, 55)))
+        require(sum(v["passed"] for v in values) == s["correct"])
+        require(sum(v["passed"] if v["strict_passed"] is None else v["strict_passed"] for v in values)
+                == s["strict_correct"])
+        control, = [g["questions"] for g in before["cases"]["panels"] if g["effort"] == level]
+        require(len(control) == 54)
+        for old_q, v in zip(control, values):
+            require(old_q["ordinal"] == v["ordinal"] and old_q["test_id"] == v["test_id"])
+            require(old_q["passed"] == v["previous_passed"] and old_q["strict_passed"] == v["previous_strict_passed"])
+        require(sum(v["previous_passed"] == v["passed"] for v in values) == s["unchanged_scores"] == 54)
+        code = [v for v in values if v["test_id"] == "humaneval-plus"]
+        require(len(code) == 4 and sum(v["passed"] for v in code) == s["code_correct"])
+        require(sum(not v["visible_answer"] for v in values) == s["blank"])
+        require(sum(v["hit_output_limit"] for v in values) == s["limit"])
+        require(sum(bool(v["visible_repetition"]) for v in values) == s["repetition_count"] == 0)
+        for key in ("output_tokens", "reported_reasoning_tokens"):
+            require(sum(v[key] for v in values) == s[key])
+        require(isclose(sum(v["wall_s"] for v in values), s["summed_requests_s"]))
+        uncapped = [v for v in values if not v["hit_output_limit"]]
+        require(len(uncapped) == s["uncapped_subset_n"])
+        require(isclose(pooled(values), s["sustained_decode_tok_s"]))
+        require(isclose(pooled(uncapped), s["uncapped_subset_decode_tok_s"]))
+        require(isclose(s["output_tokens"] / s["summed_requests_s"], s["output_per_request_wall_tok_s"]))
+        pilots.append([
+            text(host, href=url(path)), text(level.title(), detail="Renderer checked before requests"),
+            count(s["correct"]), numeric(s["summed_requests_s"] / 60), count(s["code_correct"]),
+            count(s["strict_correct"]), count(s["limit"]), count(s["blank"]),
+            numeric(s["sustained_decode_tok_s"]),
+            numeric(s["uncapped_subset_decode_tok_s"], detail=f'{len(uncapped)} replies'),
+            numeric(s["median_decode_tok_s"]), numeric(s["output_per_request_wall_tok_s"]),
+            numeric(s["median_first_token_s"]), numeric(s["median_first_visible_s"]),
+            count(s["reported_reasoning_tokens"]), count(s["output_tokens"]),
+            count(old["correct"], href=url(control_path)), numeric(old["summed_requests_s"] / 60),
+            numeric(old["sustained_decode_tok_s"],
+                    detail="Includes repeated text" if old["repetition_count"] else None),
+            numeric(old["uncapped_subset_decode_tok_s"]), count(s["answers_unchanged"])])
+        series[level] = values
+    require(list(series) == ["off", "low", "high"])
+    for trio in zip(*series.values()):
+        require(len({(v["ordinal"], v["test_id"]) for v in trio}) == 1)
+        row = [count(trio[0]["ordinal"]), text(trio[0]["test_id"])]
+        for v in trio:
+            label = "Correct" if v["passed"] else "Miss"
+            if v["passed"] and v["strict_passed"] is False:
+                label += " · extracted"
+            if v["hit_output_limit"]:
+                label += " · capped"
+            row.append(text(label, detail=f'{v["decode_tok_s"]:.2f} tok/s · {v["wall_s"]:.2f} s'))
+        cases.append(row)
+
+    names = {"coding": "Coding", "agentic": "Delegation", "websearch": "Offline search",
+             "troubleshooting": "Troubleshooting", "image_generation": "SVG illustration",
+             "dashboards": "Interactive dashboard", "object_design": "Printable object"}
+    summary = native["summary"]
+    require(len(native["tasks"]) == 7 and set(names) == {t["category"] for t in native["tasks"]})
+    require(sum(t["raw_rubric_points"] for t in native["tasks"]) == summary["raw_rubric_points"])
+    require(sum(t["grade"] for t in native["tasks"] if t["grade"] is not None) == summary["full_task_points"] == 566)
+    require(sum(t["baseline"]["grade"] for t in native["tasks"] if t["grade"] is not None)
+            == summary["same_tasks_prior_points"] == 587)
+    require(isclose(sum(t["decode_tokens"] for t in native["tasks"]) /
+                    sum(t["decode_s"] for t in native["tasks"]), summary["pooled_provider_decode_tok_s"]))
+    require(not diagnostic["scored"] and not diagnostic["generation_retried"] and diagnostic["isolated"])
+    require(diagnostic["checks"] == diagnostic["correct"] == diagnostic["unchanged_inputs"] == 12)
+    require(summary["requests"] == 92 and summary["harness_requests"] == 86)
+    require(summary["output_tokens"] - summary["harness_output_tokens"] == summary["unmarked_output_tokens"] == 18513)
+    for task in native["tasks"]:
+        wire, prior = task["wire"], task["baseline"]
+        original, = [t for t in old_native["tasks"] if t["category"] == task["category"]]
+        require(all(original[k] == value for k, value in prior.items()))
+        require(task["status"] == "complete" and wire["http_ok"])
+        require(wire["requests"] == wire["explicit_low_count"] + len(wire["unmarked_request_ordinals"]))
+        require(wire["measured_output_tokens"] == wire["harness_output_tokens"] + wire["unmarked_output_tokens"])
+        require(sum(c["max_points"] for c in task["rubric"]) == 100)
+        require(sum(c["raw_points"] for c in task["rubric"]) == task["raw_rubric_points"])
+        require(isclose(task["decode_tokens"] / task["decode_s"], task["decode_tok_s"]))
+        checks = [f'{c["points"]:g}/{c["max_points"]:g} · {c["name"]}' if c["verified"]
+                  else f'Blocked · {c["name"]} ({c["max_points"]} points)' for c in task["rubric"]]
+        if task["category"] == "coding":
+            require(task["grade"] is None and task["grade_sha256"] == diagnostic["original_grade_sha256"])
+            require(task["raw_rubric_points"] == 15)
+            grade = text("Blocked", sort=None, detail="15 static points")
+            checks.append("Separate function-only diagnostic passed 12/12. Original grade unchanged.")
+            result = "Standalone demo imports rejected"
+        else:
+            require(all(c["verified"] for c in task["rubric"]))
+            require(task["grade"] == task["raw_rubric_points"])
+            deductions = [c["name"] for c in task["rubric"] if c["points"] < c["max_points"]]
+            result = " · ".join(deductions) or "All checks passed"
+            grade = numeric(task["grade"])
+        reduced = wire["reduced_reserve_requests"]
+        tasks.append([
+            text(names[task["category"]]), text(host), text("Low requested", detail=f'{wire["explicit_low_count"]}/{wire["requests"]} explicit'),
+            grade, numeric(prior["grade"]), text(result, checks=checks),
+            numeric(task["wall_s"]), numeric(prior["wall_s"]),
+            numeric(task["decode_tok_s"], detail="Reduced output room" if reduced else None),
+            numeric(prior["decode_tok_s"]), count(wire["requests"]), count(wire["harness_requests"]),
+            count(reduced), count(task["tool_errors"]), count(task["reasoning_tokens"]),
+            count(wire["measured_output_tokens"]), count(wire["harness_output_tokens"])])
+    place = route["placement"]
+    require(place["mode"] == "GPU and RAM" and place["expert_slots_at_commit"] == 9842)
+    require(reference["placement"]["expert_slots_at_commit"] == 9922)
+    placements = []
+    for arm, measured, note in [
+        ("GPU only", False, "Host memory backed experts, PLE and embeddings"),
+        ("GPU + RAM", True, "38 of 40 layers in VRAM with pinned expert backing"),
+        ("GPU + RAM + SSD", False, "Physical SSD expert reads unverified"),
+        ("CPU only", False, "GPU kernels active during this run")]:
+        cells = [count(place["vram_budget_gib"]), count(place["free_at_load_mib"]),
+                 count(place["expert_slots_at_commit"]), count(reference["placement"]["expert_slots_at_commit"]),
+                 numeric(place["pinned_expert_backing_gib"]), numeric(place["pinned_ple_gib"])] if measured else [numeric(None) for _ in range(6)]
+        placements.append([text(host), text(arm), text("Measured" if measured else "Unverified"), text(note), *cells])
+    return [
+        table("seppia-085-effort", "Qwen4 · Seppia 0.8.5 versus 0.8.4 on RTX 3090 B",
+              ["System", "Reasoning", "Correct (/54)", "Request time (min)", "Code (/4)", "Strict + code (/54)",
+               "Capped (/54)", "Blank (/54)", "Sustained (tok/s)", "Excluding caps (tok/s)",
+               "Median decode (tok/s)", "Output / elapsed (tok/s)", "First token (s)", "First visible (s)",
+               "Reasoning (tokens)", "Generated (tokens)", "0.8.4 correct (/54)", "0.8.4 time (min)",
+               "0.8.4 sustained (tok/s)", "0.8.4 excluding caps (tok/s)", "Identical replies (/54)"], pilots,
+              "One point per correct answer. Every pass and miss matched 0.8.4. Low scored 48 in strict format, High 41. Both hit the limit on case 24. The older High rate includes repeated text, so compare the separate rates excluding caps. Medium rendered as High. First-token times are medians.", source=method),
+        table("seppia-085-hermes", "Seppia 0.8.5 · native Hermes workflows",
+              ["Task", "System", "Reasoning", "Points (/100)", "0.8.4 (/100)", "Grading checks", "Wall (s)", "0.8.4 wall (s)",
+               "Decode (tok/s)", "0.8.4 decode (tok/s)", "Provider calls", "Hermes calls", "Reduced reserve (calls)",
+               "Tool errors", "Hermes reasoning (tokens)", "Provider output (tokens)", "Hermes output (tokens)"], tasks,
+              "The original coding submission earned 15 static points. Its demo imports blocked 85 points of functional checks. A separate function-only diagnostic passed all 12 tests without changing the result. Six fully scored tasks earned 566/600 versus 587/600. Open the checks for details. Six calls lacked an explicit effort setting. SVG and dashboard time includes requests with reduced reply space.", source=method),
+        table("seppia-085-cases", "Seppia 0.8.5 · outcomes by question",
+              ["Case", "Dataset", "Off", "Low", "High"], cases,
+              "Extracted means the parsed answer passed but the format failed. Capped replies reached 32,768 tokens. Speeds use provider timing. Each time covers the full request. All 162 responses had visible text.", source=method),
+        table("seppia-085-placement", "Seppia 0.8.5 · memory placement",
+              ["System", "Placement", "Status", "Evidence", "VRAM budget (GiB)", "Free at load (MiB)",
+               "GPU slots (/10,240)", "0.8.4 slots (/10,240)", "Host experts (GiB)", "Host PLE (GiB)"], placements,
+              "Both builds used a 20 GiB budget. Fewer experts fit in the cache on 0.8.5, so the comparison cannot isolate a runtime effect. Unverified placements have no rate on this build.", source=method)]
+
+
+def evening_dec25():
+    path = "results/architecture-sweep/dec25-evening.json"
+    method = "docs/dec25-evening.md"
+    data = read_json(ROOT / path)
+    return [*evening_rollup(data, path, method),
+            *splash_pilot_tables(data, path, method, updated=True),
+            *seppia_085_dec25(path, method)]
+
+
 
 
 def ninfer_dec24():
@@ -2229,7 +2492,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

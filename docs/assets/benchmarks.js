@@ -1005,7 +1005,7 @@ function reasoningComparison(table) {
 }
 
 
-function runtimeCheckChart(windows, apple, splash, seppia) {
+function runtimeCheckChart(windows, apple, splash, seppia, currentMac, currentPC) {
   const region = element("section", "chart-card");
   region.id = "runtime-checks-dec24";
   const head = element("div", "chart-card-head");
@@ -1015,8 +1015,10 @@ function runtimeCheckChart(windows, apple, splash, seppia) {
   const controls = element("div", "chart-controls");
   const picker = element("label", "chart-select");
   const select = document.createElement("select");
-  if (splash) select.add(new Option("M5 Pro · Qwen4 reasoning", "splash"));
-  if (seppia) select.add(new Option("RTX 3090 B · Qwen4 on Seppia", "seppia"));
+  if (currentMac) select.add(new Option("M5 Pro · Splash 1.9.2", "splash192"));
+  if (currentPC) select.add(new Option("RTX 3090 B · Seppia 0.8.5", "seppia085"));
+  if (splash) select.add(new Option("M5 Pro · Splash 1.9.1", "splash"));
+  if (seppia) select.add(new Option("RTX 3090 B · Seppia 0.8.4", "seppia"));
   select.add(new Option("RTX 3090 · Qwen4 on NInfer", "effort"));
   select.add(new Option("M5 Pro · Glimmer prompt processing", "prefill"));
   picker.append(element("span", "", "Compare"), select);
@@ -1035,11 +1037,12 @@ function runtimeCheckChart(windows, apple, splash, seppia) {
     return box;
   }
   function draw() {
-    const macEffort = select.value === "splash";
+    const macEffort = select.value === "splash" || select.value === "splash192";
     const pc = select.value === "effort";
-    const cuda = select.value === "seppia";
+    const cuda = select.value === "seppia" || select.value === "seppia085";
     const reasoning = macEffort || pc || cuda;
-    const data = cuda ? seppia : macEffort ? splash : (pc ? windows : apple);
+    const data = { splash192: currentMac, seppia085: currentPC, splash, seppia,
+      effort: windows, prefill: apple }[select.value];
     const y = reasoning ? 3 : 4;
     const maxLeft = reasoning ? 54 : Math.ceil(Math.max(...data.rows.map(r => r[2].sort)) / 100) * 100;
     const maxRight = Math.ceil(Math.max(...data.rows.map(r => r[y].sort)));
@@ -1086,7 +1089,10 @@ function runtimeCheckChart(windows, apple, splash, seppia) {
       panel.append(note);
       chart.append(panel);
     }
-    caption.textContent = cuda ?
+    caption.textContent = select.value === "splash192" ?
+      "Qwen4 · Splash 1.9.2. Low earned 48 of 54 points on each Mac. Two unanswered questions used about two-thirds of the time. All 12 Hermes tasks passed separately. Medium renders as High. Each correct answer earns one point." :
+      select.value === "seppia085" ?
+      "Qwen4 · Seppia 0.8.5. Low and High earned 48 of 54 points each. Low finished 64 seconds sooner. All pass and miss outcomes matched 0.8.4. The original Hermes coding file still needs review. Medium renders as High." : cuda ?
       "Qwen4 · Seppia 0.8.4 with GPU and system memory. Each correct answer earns one point. Low and High solved the same 48 questions. Low finished 52 seconds sooner. High repeated one wrong answer until the token limit. The seven Hermes tasks have separate scores." : macEffort ?
       "Qwen4 · oMLX 0.8.9 and Splash 1.9.1 with DFlash2. One point per correct answer. Time includes misses. Medium renders as High. Low matched or beat High on both Macs. Mac B’s High delegation stopped on repetitive reasoning. A separate diagnostic passed." : pc ?
       "NInfer 0.28.0 · One point per accepted answer. Shorter time is better. Compare efforts within each PC because memory settings differed. Medium uses High. The seven Hermes workflows are graded separately." :
@@ -1175,14 +1181,43 @@ function renderIntelligenceLanding(suite) {
     evidenceLink("Scoring and interpretation", `${repository}/blob/main/docs/benchmark-score-interpretation.md`, true),
     evidenceLink("Runtime qualification status", "#intelligence/daily-runtime-qualification-progress"),
     evidenceLink("Source updates", "#intelligence/runtime-refresh"));
-  intelligenceLanding.append(heading, links);
+  const currentLinks = element("nav", "intelligence-discovery-links");
+  currentLinks.setAttribute("aria-label", "Qwen4 release comparisons");
+  const releases = [
+    ["Qwen4 Low · compare releases", "qwen4-low-versions"],
+    ["Mac · Splash 1.9.2", "splash-192-effort"],
+    ["Mac · Hermes tasks", "splash-192-effort-tasks"],
+    ["Mac · code edits", "splash-192-edits"],
+    ["Mac · dataset scores", "splash-192-effort-subsets"],
+    ["Mac · 54 cases", "splash-192-effort-cases"],
+    ["RTX 3090 · Seppia 0.8.5", "seppia-085-effort"],
+    ["RTX 3090 · Hermes grades", "seppia-085-hermes"],
+    ["RTX 3090 · 54 cases", "seppia-085-cases"],
+    ["RTX 3090 · placement", "seppia-085-placement"]
+  ];
+  for (const [label, id] of releases) {
+    if (data.tables.some(t => t.id === id)) currentLinks.append(evidenceLink(label, "#intelligence/" + id));
+  }
+  intelligenceLanding.append(heading);
+  if (currentLinks.childElementCount) {
+    currentLinks.prepend(links.firstElementChild);
+    currentLinks.append(evidenceLink("Test method", repository + "/blob/main/docs/dec25-evening.md", true));
+    const history = element("details", "intelligence-history");
+    history.append(element("summary", "", "Earlier releases, other models and scoring guides"), links);
+    intelligenceLanding.append(currentLinks, history);
+  } else {
+    intelligenceLanding.append(links);
+  }
   if (suite === "overview") {
     intelligenceLanding.append(element("p", "intelligence-landing-description", "Compare exact test accuracy, sustained generated-token speed and objective task results across the standalone fleet."));
     const latestPC = data.tables.find(t => t.id === "ninfer-effort");
     const latestMac = data.tables.find(t => t.id === "apple-nanoattention-glimmer");
     const latestEfforts = data.tables.find(t => t.id === "splash-effort");
     const latestSeppia = data.tables.find(t => t.id === "seppia-084-effort");
-    if (latestPC && latestMac) intelligenceLanding.append(runtimeCheckChart(latestPC, latestMac, latestEfforts, latestSeppia));
+    const currentMac = data.tables.find(t => t.id === "splash-192-effort");
+    const currentPC = data.tables.find(t => t.id === "seppia-085-effort");
+    if (latestPC && latestMac) intelligenceLanding.append(
+      runtimeCheckChart(latestPC, latestMac, latestEfforts, latestSeppia, currentMac, currentPC));
     const apple = data.tables.find(t => t.id === "apple-qwen4-pilot");
     const cuda = data.tables.find(t => t.id === "qwen4-cuda-update");
     if (apple && cuda) intelligenceLanding.append(qwen4RuntimeComparison(apple, cuda));

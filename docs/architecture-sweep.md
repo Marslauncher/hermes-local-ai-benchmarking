@@ -1,5 +1,7 @@
 # Standalone fleet architecture and optimization research
 
+[Qwen4 IQ3 at 128K, 256K and 512K](dec26-permalloy-context.md) · Exact and Fast on both Macs, reasoning Off and Low, fresh and reused prompts, memory, swap and Hermes task checks.
+
 [December 26 · Qwen4 on two M5 Pro Macs with Permalloy Fast and Exact](dec26-permalloy.md) · Edit speed, tool use, Hermes delegation, code repair and 54-question scores against the Splash + DFlash 2 control.
 
 [December 18 follow-up research, verified new releases and exact candidate pins](dec18-source-scan.md). The candidate queue includes NemoChonk Nano 95B-A7B standalone admission and placement arms.

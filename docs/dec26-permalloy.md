@@ -1,5 +1,7 @@
 # Permalloy on two 48 GiB M5 Pro Macs
 
+[Qwen4 IQ3 at 128K, 256K and 512K](dec26-permalloy-context.md) · Exact and Fast on both Macs, reasoning Off and Low, fresh and reused prompts, memory, swap and Hermes task checks.
+
 **Independent single-Mac runs.** Both Macs used identical builds for each configuration, a 65,536-token context and the same test prompts. All rows use Qwen4-35B-A3B. Q4 XL uses the Unsloth checkpoint already tested with Splash. IQ3 uses the smaller weights and BF16 n-gram table from the [maintainer’s measurements](https://github.com/0xbyt4/permalloy/tree/1f271380469ae04d461389d03a1b9ee9104951c8#measurements). Compare runtimes on Q4 XL. The IQ3 comparison changes both the files and the runtime settings.
 
 **Keep Splash + DFlash 2 on Low for broad use.** It scored 48/54 on both Macs. For short, easy-to-check work, IQ3 Fast with reasoning off scored 46/54 in under two minutes. For code repair and delegation, IQ3 Exact on Low was faster on both Macs and scored 47/54. These results cover a 65,536-token test window.

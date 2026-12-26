@@ -1,0 +1,62 @@
+--- a/src/model.zig
++++ b/src/model.zig
+@@ -2544,6 +2544,13 @@
+         md.nax = dev.matrixUnits();
+         try md.packBanks();
+         tuning = Tuning.resolve(md.banked.count() != 0);
++        // Optional low-memory tier. Keep packed expert banks and the native draft head.
++        // Dense projections use the existing unpacked path only when explicitly requested.
++        if (md.ctx >= 262144 and os.setting("PERMALLOY_COMPACT_DENSE") != null) {
++            tuning.mx = null;
++            tuning.tile = null;
++            std.debug.print("memory: optional dense duplicates disabled\n", .{});
++        }
+         loadPhase("wait for the trial of the matrix units", &phase);
+         // Only where the specials start at `special_from`, as in this tokenizer.
+         if (hp.mtp and hp.vocab > special_from and hp.vocab - special_from <= 512) {
+@@ -2662,6 +2669,7 @@
+         try md.fitChunkRows(fitted);
+         md.fit = fit;
+         try md.allocScratch();
++        std.debug.print("memory: {d} prompt rows, {d} bytes of scratch, {d} bytes per maximum conversation\n", .{ md.chunk_rows, try md.scratchBytes(md.chunk_rows), State.bytes(md) });
+         loadPhase("scratch", &phase);
+         const swept = table.data.len + embd.data.len;
+         const held = dev.currentAllocatedSize() + outside + fit.conversations * State.bytes(md);
+@@ -3150,7 +3158,7 @@
+         // A context past `default_ctx` has more scores a row than `scratch_row_bytes` counts.
+         const row = if (fitsWhole()) try md.scratchBytes(1) - try md.scratchBytes(0) else fitRowBytes();
+         const rows = (md.free(fit) -| fit.conversations * State.bytes(md)) / row;
+-        md.chunk_rows = std.math.clamp(rows / chunk_step * chunk_step, min_chunk_rows, max_chunk_rows);
++        md.chunk_rows = std.math.clamp(rows / chunk_step * chunk_step, min_chunk_rows, fit_chunk_rows);
+     }
+ 
+     fn allocScratch(md: *Model) !void {
+--- a/src/main.zig
++++ b/src/main.zig
+@@ -311,6 +311,12 @@
+     model.Model.loadPhase("tokenizer", &phase);
+     md.turn_ends = server.eos;
+     server.cache.count = opts.slots;
++    // Change the checkpoint spacing for this single-user, fresh in-memory cache only.
++    // Preserve the normal mark limit and all opening, end-of-prompt and reply marks.
++    if (opts.slots == 1 and md.ctx >= 65536) {
++        server.cache.interval = @max(8192, md.ctx / 4);
++        std.debug.print("memory: periodic mark spacing {d} tokens\n", .{server.cache.interval});
++    }
+     try server.cache.warm(opts.slots);
+     model.Model.loadPhase("first forwards of the conversations", &phase);
+     if (tower_file) |file| {
+--- a/src/state.zig
++++ b/src/state.zig
+@@ -213,7 +213,10 @@
+         // it keeps the state a token before the end, and takes the last token too.
+         var end = @min(at + md.chunk_rows, (at / interval + 1) * interval, prompt.len);
+         const last = prompt.len - 1;
+-        const stop = last -| tail;
++        // Long requests may replace an instruction and a code snippet in one turn.
++        // Move the existing early mark instead of adding another copy of state.
++        const tail_distance: usize = if (prompt.len >= 32768) 1024 else tail;
++        const stop = last -| tail_distance;
+         const fold = end == prompt.len and last - at > model.max_rows and stop <= at;
+         if (at < last and !fold) end = @min(end, last);
+         var keep: usize = if (fold) last - at else 0;

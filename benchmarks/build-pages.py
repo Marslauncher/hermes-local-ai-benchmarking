@@ -43,7 +43,8 @@ SUITES = (
         "id": "architecture-sweep",
         "title": "Architecture and runtime sweep",
         "description": "Ranked Apple and RTX 3090 model candidates, runtime compatibility, pinned queue and current independent measurements.",
-        "documents": ("docs/architecture-sweep.md",),
+        "documents": ("docs/dec26-runtime-followup.md", "docs/dec26-permalloy-context.md",
+                      "docs/dec26-permalloy.md", "docs/architecture-sweep.md"),
         "methodology": "docs/architecture-sweep.md#matched-benchmark-protocol",
         "scripts": (("Apple runner", "benchmarks/architecture-sweep/run-apple-arms.py"),
                     ("December 18 Apple follow-up runner", "benchmarks/architecture-sweep/run-apple-followup.py"),
@@ -66,7 +67,9 @@ SUITES = (
                     ("Apple ranking and artifact pins", "benchmarks/architecture-sweep/apple-model-ranking.json"),
                     ("Windows ranking and artifact pins", "benchmarks/architecture-sweep/windows-ranked-research.json"),
                     ("Candidate queue", "benchmarks/architecture-sweep/candidate-queue.json")),
-        "results": (("Architecture sweep measurements", "results/architecture-sweep"),),
+        "results": (("Mac runtime follow-up", "results/architecture-sweep/dec26-runtime-followup.json"),
+                    ("Permalloy context", "results/architecture-sweep/dec26-permalloy-context.json"),
+                    ("Architecture sweep measurements", "results/architecture-sweep")),
     },
     {
         "id": "standalone",
@@ -215,6 +218,23 @@ REFERENCE_HEADINGS = {
     "Windows RTX 3090 placement methodology",
 }
 TABLE_TITLES = {
+    ("docs/dec26-runtime-followup.md", "Native Hermes · Muse Glimmer 1.5 30B", 1): "Muse Glimmer · Hermes repair and delegation totals",
+    ("docs/dec26-runtime-followup.md", "Native Hermes · Muse Glimmer 1.5 30B", 2): "Muse Glimmer · Hermes repairs by Mac",
+    ("docs/dec26-runtime-followup.md", "Shared prompts · Llama 3.2 3B", 1): "Llama 3.2 · Shared prompts and concurrent streams",
+    ("docs/dec26-runtime-followup.md", "Refract · Muse Glimmer 1.5 30B HINT8 on Mac B", 1): "Refract on Mac B · Short requests and visible replies",
+    ("docs/dec26-runtime-followup.md", "Same first request with 3,072 tokens available", 1): "Refract on Mac B · 3,072-token writing budget",
+    ("docs/dec26-runtime-followup.md", "Eight-slot server diagnostics", 1): "Refract on Mac B · Memory limits with eight server slots",
+    ("docs/dec26-permalloy-context.md", "Throughput and answer quality", 1): "Permalloy IQ3 · Speed and accuracy from 128K to 512K",
+    ("docs/dec26-permalloy-context.md", "Memory and speed tradeoffs", 1): "Permalloy IQ3 · Memory saved and speed change",
+    ("docs/dec26-permalloy-context.md", "Memory and speed tradeoffs", 2): "Permalloy IQ3 · Optimized builds and recall",
+    ("docs/dec26-permalloy-context.md", "Splitting a large ledger", 1): "Permalloy IQ3 · Splitting a large ledger",
+    ("docs/dec26-permalloy-context.md", "Reproduction and limits", 1): "Permalloy IQ3 · Fresh and follow-up requests",
+    ("docs/dec26-permalloy-context.md", "Reproduction and limits", 2): "Permalloy IQ3 · Memory, compression and swap",
+    ("docs/dec26-permalloy-context.md", "Reproduction and limits", 3): "Permalloy IQ3 · Hermes delegation and code repair",
+    ("docs/dec26-permalloy.md", "Delegating everyday work", 1): "Permalloy vs Splash · Everyday work",
+    ("docs/dec26-permalloy.md", "Output checks and memory", 1): "Permalloy vs Splash · Output checks and memory",
+    ("docs/dec26-permalloy.md", "Fixed intelligence pilot", 1): "Permalloy vs Splash · Fixed 54-case intelligence pilot",
+    ("docs/dec26-permalloy.md", "Upstream speed workloads", 1): "Permalloy · Upstream speed workloads",
     ("README.md", "Ornith shared-prefix follow-ups", 2): "Qwen4 MTP4 over Thunderbolt RDMA",
     ("docs/solo-model-testing.md", "Matched Qwen serving-stack comparison on Mac A", 2):
         "Extended Qwen4 recall and Hermes workflow validation",
@@ -720,6 +740,12 @@ def artifacts():
     for path in sorted((ROOT / "results").rglob("*")):
         if path.is_file() and not path.name.startswith("."):
             relative = path.relative_to(ROOT)
+            # Three historical filenames contain host names. Keep the original evidence
+            # in the repository without copying those names into the public results index.
+            if relative.match("results/architecture-sweep/dec20-morning-mac-c-*-final-admission.json") or (
+                relative.match("results/architecture-sweep/dec21-*-local-retest.*")
+            ):
+                continue
             yield {
                 "path": relative.as_posix(), "label": path.name,
                 "group": GROUPS.get(relative.parts[1], "Other evidence"),

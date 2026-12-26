@@ -1,5 +1,7 @@
 # Standalone fleet architecture and optimization research
 
+[December 26 · Muse Glimmer, llama.blood and Refract](dec26-runtime-followup.md) · Time to complete Hermes code repairs, shared prompt throughput, first visible text and memory limits. Includes the failed and incomplete attempts.
+
 [Qwen4 IQ3 at 128K, 256K and 512K](dec26-permalloy-context.md) · Exact and Fast on both Macs, reasoning Off and Low, fresh and reused prompts, memory, swap and Hermes task checks.
 
 [December 26 · Qwen4 on two M5 Pro Macs with Permalloy Fast and Exact](dec26-permalloy.md) · Edit speed, tool use, Hermes delegation, code repair and 54-question scores against the Splash + DFlash 2 control.

@@ -1,5 +1,7 @@
 # Standalone fleet architecture and optimization research
 
+[December 26 · Qwen4 on two M5 Pro Macs with Permalloy Fast and Exact](dec26-permalloy.md) · Edit speed, tool use, Hermes delegation, code repair and 54-question scores against the Splash + DFlash 2 control.
+
 [December 18 follow-up research, verified new releases and exact candidate pins](dec18-source-scan.md). The candidate queue includes NemoChonk Nano 95B-A7B standalone admission and placement arms.
 
 Research snapshot **December 17, 2026 Central / December 18 UTC**. Two 48 GiB M5 Pro Macs and two independent 24 GiB RTX 3090 systems (Windows A, 64 GiB DDR5-5600; Windows B, 128 GiB DDR4-3600 rated, 3568 measured). Each ranking describes test priority on its hardware. Publisher claims, prior fleet measurements, and fit estimates are distinguished. A model download size alone cannot establish resident-memory feasibility or supported context.

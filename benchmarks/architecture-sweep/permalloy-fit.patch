@@ -1,0 +1,11 @@
+--- src/src/model.zig
++++ compact/src/model.zig
+@@ -3150,7 +3150,7 @@
+         // A context past `default_ctx` has more scores a row than `scratch_row_bytes` counts.
+         const row = if (fitsWhole()) try md.scratchBytes(1) - try md.scratchBytes(0) else fitRowBytes();
+         const rows = (md.free(fit) -| fit.conversations * State.bytes(md)) / row;
+-        md.chunk_rows = std.math.clamp(rows / chunk_step * chunk_step, min_chunk_rows, max_chunk_rows);
++        md.chunk_rows = std.math.clamp(rows / chunk_step * chunk_step, min_chunk_rows, fit_chunk_rows);
+     }
+ 
+     fn allocScratch(md: *Model) !void {

@@ -1187,6 +1187,10 @@ function renderIntelligenceLanding(suite) {
   const currentLinks = element("nav", "intelligence-discovery-links");
   currentLinks.setAttribute("aria-label", "Qwen4 release comparisons");
   const releases = [
+    ["Mac · llama.cpp Hermes checks", "llama27-native"],
+    ["Mac · llama.cpp accuracy", "llama27-pilot"],
+    ["Mac · llama.cpp datasets", "llama27-subsets"],
+    ["Mac · llama.cpp short probes", "llama27-speed"],
     ["Mac · matched Splash releases", "splash-fixed-cache"],
     ["Mac · matched Hermes and memory", "splash-fixed-tasks"],
     ["Mac · High medians", "splash-high-repeat"],

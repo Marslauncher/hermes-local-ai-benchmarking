@@ -1528,6 +1528,110 @@ def splash_native_repeats(data, path, method):
               "Memory and swap describe the whole two-task run on that host.", source=method)]
 
 
+def llama_dec27():
+    """Standalone release checks, limited to independently closed trials."""
+    path = "results/architecture-sweep/dec27-llama-matched.json"
+    method = "docs/dec27-llama-matched.md"
+    data = read_json(ROOT / path)
+    runs = data["runs"]
+    keys = {(r["host"], r["engine"], r["effort"]) for r in runs}
+    if not runs or len(keys) != len(runs) or len(keys) > 12:
+        raise ValueError("Unexpected number of unique release checks")
+    evidence = url(path)
+    native, speeds, scores, subsets = [], [], [], []
+
+    def result(value):
+        return text("Pass" if value is True else "Fail" if value is False else "—")
+
+    def count(n):
+        return text(n, sort=n) if n is not None else numeric(None)
+
+    def middle(cases, key):
+        values = [c.get(key) for c in cases if valid_number(c.get(key))]
+        return numeric(median(values) if values else None,
+                       detail=f"{len(values)} recorded" if values and len(values) < len(cases) else None)
+
+    for r in runs:
+        if not r["restored"] or r["host"] not in ("Mac A", "Mac B") or r["effort"] not in ("off", "low", "high"):
+            raise ValueError("Unexpected route or unverified closure")
+        row = [text(r["host"], href=evidence), text(data["engines"][r["engine"]]["version"]),
+               text(r["effort"].title(), detail=r["effective"]), text("Matched" if r["matched_runtime_pair"] else "Pending")]
+        n = r["native"]
+        cases = n["cases"]
+        if len(cases) != 2 or not n["observer_closed"]:
+            raise ValueError("Missing native controls")
+        for i, c in enumerate(cases):
+            native.append(row + [result(r["ticket"]), text(("Delegation", "Code repair")[i]),
+                result(c["passed"]), result(c["provider_verified"]), numeric(c.get("wall_s")),
+                numeric(c.get("decode_tok_s")), numeric(c.get("first_chunk_s")), numeric(c.get("e2e_tok_s")),
+                count(c.get("input_tokens")), count(c.get("output_tokens")),
+                numeric(r.get("min_available_gib")), numeric(r.get("peak_swap_growth_mib"))])
+        if r["timing_released"] and not (r["native_gate"] and r["native"]["passed"] and all(c["provider_verified"] for c in cases)):
+            raise ValueError("Unverified controls")
+        if r["matched_runtime_pair"]:
+            peers = [x for x in runs if x["host"] == r["host"] and x["effort"] == r["effort"]]
+            if len(peers) != 2 or not all(x["native_gate"] and x["timing_released"] for x in peers):
+                raise ValueError("Pending counterpart")
+        if r.get("probes"):
+            for task, label in [("python", "Python"), ("chat", "Explanation")]:
+                samples = [v for v in r["probes"] if v["case"] == task]
+                if len(samples) != 4 or r["effort"] != "off" or not r["timing_released"]:
+                    raise ValueError("Incomplete fixed-output probes")
+                speeds.append(row + [text(label), count(len(samples)), middle(samples, "input_tokens"),
+                    middle(samples, "output_tokens"), middle(samples, "decode_tok_s"),
+                    middle(samples, "first_generated_s"), middle(samples, "first_visible_s"),
+                    middle(samples, "wall_s"), middle(samples, "end_to_end_tok_s")])
+        if not r.get("direct"):
+            continue
+        direct = r["direct"]
+        pc = direct["cases"]
+        if len(pc) != 54 or len({(x["test_id"], x["case_id"]) for x in pc}) != 54:
+            raise ValueError("Unexpected intelligence case list")
+        graded = [x for x in pc if x["status"] == "measured"]
+        code = [x for x in graded if x["test_id"] == "humaneval-plus"]
+        fmt = [x for x in graded if x["test_id"] != "humaneval-plus"]
+        scores.append(row + [count(len(graded)), count(sum(c["passed"] for c in graded)),
+            count(sum(c.get("strict_passed") is True for c in fmt)), count(sum(c["passed"] for c in code)),
+            count(sum(not c["visible_answer"] for c in graded)),
+            count(sum(c.get("hit_output_limit") is True for c in graded) if graded and all("hit_output_limit" in c for c in graded) else None),
+            middle(graded, "decode_tok_s"), middle(graded, "first_token_s"),
+            middle(graded, "first_visible_s"), middle(graded, "wall_s")])
+        for key, label in data["subsets"].items():
+            selected = [c for c in pc if c["test_id"] == key]
+            marked = [c for c in selected if c["status"] == "measured"]
+            subsets.append(row + [text(label), count(len(selected)), count(len(marked)),
+                count(sum(c["passed"] for c in marked)), middle(marked, "decode_tok_s"),
+                middle(marked, "first_visible_s"), middle(marked, "wall_s")])
+    shared = ["System", "Runtime", "Reasoning requested", "Runtime comparison"]
+    note = ("Pending shows a single run without a verified same-host comparison. "
+            "A dash means timing was unavailable or the runtime failed a check. Compare only the same task, Mac and effort.")
+    tables = [table("llama27-native", "Qwen4 XL · Hermes delegation and code repair", shared +
+              ["Ticket", "Task", "Task result", "Route verified", "Wall (s)", "Decode (tok/s)", "First chunk (s)",
+               "End to end (tok/s)", "Input (tokens)",
+               "Output (tokens)", "Min available (GiB)", "Peak swap growth (MiB)"], native,
+              "The ticket requires a structured tool call and its returned status. Delegation requires a file read, "
+              "one child and the correct answer. Code repair requires visible and independent tests to pass with intact fixtures. "
+              "Ticket and memory apply to the whole run and repeat across its two rows. " + note, source=method)]
+    if speeds:
+        tables.append(table("llama27-speed", "Qwen4 XL · short generation with reasoning off", shared +
+            ["Task", "Repeats (n)", "Input (tokens)", "Output (tokens)", "Decode (tok/s)", "First generated (s)",
+             "First visible (s)", "Wall (s)", "End to end (tok/s)"], speeds,
+            "Medians of four direct requests per task with a 128-token output limit. Decode uses the runtime’s "
+            "generation timer. End to end divides generated tokens by request wall time. " + note, source=method))
+    if scores:
+        tables.append(table("llama27-pilot", "Qwen4 XL · 54 selected intelligence cases", shared +
+            ["Graded (/54)", "Correct (/54)", "Strict format (/50)", "Code passed (/4)",
+             "Empty (n)", "At cap (n)", "Decode (tok/s)", "First generated (s)", "First visible (s)", "Wall (s)"],
+            scores, "One point per accepted case. The strict score counts non-code answers meeting the original "
+            "format. Four independent code checks contribute to the total. Only compare full coverage. "
+            "These tests sample seven datasets. They have no human IQ calibration. Times and rates are per-case medians. " + note, source=method))
+        tables.append(table("llama27-subsets", "Qwen4 XL · accuracy by dataset", shared +
+            ["Dataset", "Selected (n)", "Graded (n)", "Correct (n)", "Decode (tok/s)", "First visible (s)", "Wall (s)"],
+            subsets, "Correct counts accepted answers among the graded cases. Each pilot uses identical selected case IDs. "
+            "Rates and times are per-case medians. The system link opens individual case measurements. " + note, source=method))
+    return tables
+
+
 def matched_splash_dec26():
     """Only compare the same machines, prompts, settings and physical cache budget."""
     path = "results/architecture-sweep/dec26-splash-matched.json"
@@ -2616,7 +2720,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, *matched_splash_dec26(), *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *llama_dec27(), *matched_splash_dec26(), *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

@@ -1124,6 +1124,9 @@ function renderIntelligenceLanding(suite) {
   const links = element("nav", "intelligence-discovery-links");
   links.setAttribute("aria-label", "Intelligence benchmark evidence");
   links.append(evidenceLink("Matched reasoning table", "#intelligence/matched-reasoning-pilot"),
+    evidenceLink("Mac · Mistral 5", "#architecture-sweep/mistral-5-nano-95b-with-oxil"),
+    evidenceLink("Mac · Five updates", "#architecture-sweep/five-inference-changes-on-m5-pro"),
+    evidenceLink("Mac · Unsloth v3.5", "#architecture-sweep/unsloth-dynamic-v3-5-on-splash"),
     evidenceLink("Mac · OXIL memory and SSD", "#architecture-sweep/oxil-hyprex-on-swift-qwen4"),
     evidenceLink("RTX 3090 · Seppia effort", "#intelligence/seppia-084-effort"),
     evidenceLink("RTX 3090 · Seppia task grades", "#intelligence/seppia-084-hermes"),

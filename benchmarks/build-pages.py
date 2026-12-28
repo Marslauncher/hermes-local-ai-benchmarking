@@ -43,7 +43,7 @@ SUITES = (
         "id": "architecture-sweep",
         "title": "Architecture and runtime sweep",
         "description": "Ranked Apple and RTX 3090 model candidates, runtime compatibility, pinned queue and current independent measurements.",
-        "documents": ("docs/dec27-omlx-pair.md", "docs/dec26-runtime-followup.md", "docs/dec26-permalloy-context.md",
+        "documents": ("docs/dec28-oxil.md", "docs/dec27-omlx-pair.md", "docs/dec26-runtime-followup.md", "docs/dec26-permalloy-context.md",
                       "docs/dec26-permalloy.md", "docs/architecture-sweep.md"),
         "methodology": "docs/architecture-sweep.md#matched-benchmark-protocol",
         "scripts": (("Apple runner", "benchmarks/architecture-sweep/run-apple-arms.py"),
@@ -206,6 +206,7 @@ FEATURED_RESULTS = {
 
 # The source reports also contain setup, prospective, and publisher material.
 REFERENCE_HEADINGS = {
+    "Follow-up candidates for 48 GiB Apple silicon", "Additional claims from X",
     "Current fleet model selection",
     "Apple Silicon ranked model choices", "Apple Silicon runtime compatibility", "Apple Silicon optimization priorities",
     "RTX 3090 ranked model choices", "RTX 3090 placement compatibility", "RTX 3090 optimization priorities",

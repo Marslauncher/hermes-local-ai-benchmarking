@@ -1069,7 +1069,7 @@ def seppia_dec25(path, method):
               "The cache held space for 9,922 routed experts. All 40 layers had expert backing in host RAM. Unverified placements have no speed measurement on this build.", source=method)]
 
 
-def splash_pilot_tables(data, path, method, *, updated=False, fixed_control=False):
+def splash_pilot_tables(data, path, method, *, updated=False, fixed_control=False, mac_b_193=False):
     """Validate effort, timing and native evidence for each independently served Mac."""
     prefix = "splash-192-effort" if updated else "splash-effort"
     caption = "Splash 1.9.2 · " if updated else ""
@@ -1084,6 +1084,15 @@ def splash_pilot_tables(data, path, method, *, updated=False, fixed_control=Fals
         caption = "Splash 1.9.1 · 13 GiB · "
         setup = "oMLX 0.8.9 and Splash 1.9.1 with DFlash2. A fixed 13 GiB expert cache shared a 21 GiB budget."
         native_note = "The two tasks ran separately from the direct pilot. The first attempt counts."
+    hosts = ("Mac A", "Mac B")
+    if mac_b_193:
+        if not updated or fixed_control:
+            raise ValueError("Expected one fully checked Splash 1.9.3 host")
+        hosts = ("Mac B",)
+        prefix = "splash-193-effort"
+        caption = "Mac B · Splash 1.9.3 · "
+        setup = "oMLX 0.8.9 and DFlash2 used a 13 GiB expert cache within a 21 GiB budget."
+        native_note = "Each effort has two separately graded Hermes tasks. The first attempt counts."
     runs = data["runs"]
     names = {"mmlu-pro": "MMLU-Pro", "arc-challenge": "ARC Challenge", "aime-2024": "AIME 2024",
              "gsm8k": "GSM8K", "math-500-integer": "MATH-500 · integer", "ifeval-strict-subset": "IFEval · subset",
@@ -1092,7 +1101,7 @@ def splash_pilot_tables(data, path, method, *, updated=False, fixed_control=Fals
     groups = list(dict.fromkeys(test for test, _ in order))
     modes = data["efforts"]
     if (modes not in (["off","low"], ["off","low","high"]) or len(set(order)) != 54 or set(groups) != set(names)
-        or [(r["host"],r["reasoning"]) for r in runs] != [(h,m) for h in ("Mac A","Mac B") for m in modes]):
+        or [(r["host"],r["reasoning"]) for r in runs] != [(h,m) for h in hosts for m in modes]):
         raise ValueError("Unexpected Qwen4 effort coverage")
     pilots, task_rows, details, sections = [], [], [], []
     def count(n):
@@ -1118,7 +1127,7 @@ def splash_pilot_tables(data, path, method, *, updated=False, fixed_control=Fals
                              n["uncached"] != n["engine_calls"] or n["completed"] != 2))
             or any(v["medium"] != v["high"] or len(set(v.values())) != 4 for v in reference.values())):
             raise ValueError("Unverified effort or inconsistent pilot")
-        source = "Dec 26" if fixed_control else "Dec 24 control" if not updated and level == "Low" else "Dec 25"
+        source = "Dec 28" if mac_b_193 else "Dec 26" if fixed_control else "Dec 24 control" if not updated and level == "Low" else "Dec 25"
         pilots.append([text(host, href=url(path), detail=source), text(level, detail="Engine none" if level=="Off" else "Engine "+level),
                        count(d["correct"]), numeric(d["sum_request_s"]/60), count(d["code_passes"]),
                        count(d["strict_non_code"]), count(d["empty"]), count(d["cap_hits"]),
@@ -1630,6 +1639,92 @@ def llama_dec27():
             subsets, "Correct counts accepted answers among the graded cases. Each pilot uses identical selected case IDs. "
             "Rates and times are per-case medians. The system link opens individual case measurements. " + note, source=method))
     return tables
+
+
+def splash_dec28():
+    """Limit this release comparison to the machine with all three measured versions."""
+    path = "results/architecture-sweep/dec28-splash-193.json"
+    method = "docs/dec28-splash-193.md"
+    data = read_json(ROOT / path)
+    versions = [
+        ("1.9.1", "results/architecture-sweep/dec26-splash-matched.json", "4250b8664936b2cfb21d556bea517c9dfe1961a8"),
+        ("1.9.2", "results/architecture-sweep/dec25-evening.json", "9b9c018a3c98277a1c245917b24a96858ec18f5a"),
+        ("1.9.3", path, "0f6074d4fb75d46f692ba410fe993916ae7b6cec"),
+    ]
+    if (data["efforts"] != ["off", "low", "high"] or data["medium_rendered_as"] != "high"
+            or data["qualified_for_promotion"]):
+        raise ValueError("Unexpected Splash 1.9.3 coverage")
+    by_version = {}
+    for version, source, revision in versions:
+        rows = [r for r in read_json(ROOT / source)["runs"] if r["host"] == "Mac B"]
+        if (len(rows) != 3 or {r["reasoning"] for r in rows} != set(data["efforts"])
+                or any(r["splash_revision"] != revision for r in rows)):
+            raise ValueError("Missing or unexpected Splash release")
+        by_version[version] = {r["reasoning"]: r for r in rows}
+    timings, checks = [], []
+    def count(n):
+        return text(n, sort=n)
+    def seconds(n):
+        return text(f"{n:.3f}", sort=n)
+    for effort in data["efforts"]:
+        ref = by_version["1.9.2"][effort]
+        ref_cases = ref["direct"]["cases"]
+        matched = []
+        for version, source, _ in versions:
+            r = by_version[version][effort]
+            d, n, edits, health = r["direct"], r["native"], r["edits"], r["health"]
+            cases = d["cases"]
+            native = n["cases"]
+            if (any(r[k] != ref[k] for k in ("model", "model_revision", "draft_revision", "runtime_revision",
+                    "guard", "cohort", "panel_sha256", "expert_budget_gib", "fixed_expert_cache_gib",
+                    "timeout_s", "temperature", "output_limit", "context_tokens", "renderer_sha256"))
+                    or any(n[k] != ref["native"][k] for k in (
+                        "native_harness_revision", "stream_guard", "run_budget_s", "turn_limit"))
+                    or r["fixed_expert_cache_gib"] != 13 or r["expert_budget_gib"] != 21
+                    or r["context_tokens"] != 65536 or r["reported_capacity_tokens"] < 65536
+                    or not r["restored"] or not n["observer_closed"] or not n["fully_verified"]
+                    or n["completed"] != 2 or not (n["uncached"] == n["matching_engine_calls"] == n["engine_calls"])
+                    or set(native) != {"delegation", "code_repair"} or not all(t["provider_verified"] for t in native.values())
+                    or not d["engine_effort_verified"] or d["measured"] != 54 or d["uncached_verified"] != 54
+                    or len(edits) != 3 or len(cases) != len(ref_cases) or len(cases) != 54
+                    or len({(c["test_id"], c["case_id"]) for c in cases}) != 54
+                    or any(c[k] != b[k] for c, b in zip(cases, ref_cases) for k in ("test_id","case_id","input_tokens"))
+                    or any(c["status"] != "measured" or c["passed"] and not c["visible_answer"] for c in cases)
+                    or d["correct"] != sum(c["passed"] for c in cases)
+                    or d["empty"] != sum(not c["visible_answer"] for c in cases)
+                    or d["cap_hits"] != sum(c["hit_output_limit"] for c in cases)
+                    or d["code_passes"] != sum(c["passed"] for c in cases if c["test_id"] == "humaneval-plus")
+                    or d["strict_non_code"] != sum(c["strict_passed"] is True for c in cases if c["test_id"] != "humaneval-plus")
+                    or d["sum_request_s"] != round(sum(c["wall_s"] for c in cases), 4)):
+                raise ValueError("Unmatched Splash comparison or incomplete grading")
+            for field, key in (("median_decode_tok_s", "decode_tok_s"), ("median_first_visible_s", "first_visible_s"),
+                               ("median_first_generated_s", "first_token_s")):
+                if d[field] != round(median(c[key] for c in cases if c[key] is not None), 6):
+                    raise ValueError("Invalid Splash median")
+            identity = [text(effort.title()), text(version, href=url(source))]
+            matched.append(identity + [count(d["correct"]), count(d["empty"]), numeric(d["sum_request_s"] / 60),
+                           numeric(d["median_decode_tok_s"]), seconds(d["median_first_generated_s"]),
+                           seconds(d["median_first_visible_s"]), count(54 - d["empty"]),
+                           count(sum(c["output_tokens"] for c in cases))])
+            checks.append(identity + [count(sum(e["exact"] for e in edits)), numeric(median(e["decode_tok_s"] for e in edits)),
+                          count(sum(bool(c["passed"]) for c in native.values())), numeric(sum(c["wall_s"] for c in native.values())),
+                          numeric(health["min_host_available_gib"]), numeric(health["peak_swap_growth_mib"])])
+        highlight_best(matched, [2])
+        timings.extend(matched)
+    return [
+        table("splash-193-compare", "Mac B · Qwen4 across three Splash releases",
+              ["Effort", "Splash", "Correct (/54)", "Blank (/54)", "Request time (min)", "Median decode (tok/s)",
+               "First generated (s)", "First visible (s)", "Visible replies (/54)", "Output (tokens)"], timings,
+              "Compare releases at the same effort. Highlights mark the most correct answers in each group. "
+              "Each passing case earns one point. The first-token columns show medians. First visible excludes empty replies. "
+              "Total time includes misses. Output length varies. Each configuration ran once.", source=method),
+        table("splash-193-checks", "Mac B · exact edits, Hermes and memory by release",
+              ["Effort", "Splash", "Exact edits (/3)", "Median edit (tok/s)", "Hermes (/2)",
+               "Hermes total (s)", "Min available (GiB)", "Peak swap growth (MiB)"], checks,
+              "Edit probes require exact output. The two separate Hermes tasks test delegation and code repair. "
+              "Wall time includes tools and varies with call count. Available memory and swap cover the whole Mac.", source=method),
+        *splash_pilot_tables(data, path, method, updated=True, mac_b_193=True),
+    ]
 
 
 def matched_splash_dec26():
@@ -2720,7 +2815,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, *llama_dec27(), *matched_splash_dec26(), *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *splash_dec28(), *llama_dec27(), *matched_splash_dec26(), *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

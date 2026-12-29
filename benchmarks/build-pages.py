@@ -43,7 +43,7 @@ SUITES = (
         "id": "architecture-sweep",
         "title": "Architecture and runtime sweep",
         "description": "Ranked Apple and RTX 3090 model candidates, runtime compatibility, pinned queue and current independent measurements.",
-        "documents": ("docs/dec28-m5.md", "docs/dec28-oxil.md", "docs/dec27-omlx-pair.md", "docs/dec26-runtime-followup.md", "docs/dec26-permalloy-context.md",
+        "documents": ("docs/dec29-muse.md", "docs/dec28-m5.md", "docs/dec28-oxil.md", "docs/dec27-omlx-pair.md", "docs/dec26-runtime-followup.md", "docs/dec26-permalloy-context.md",
                       "docs/dec26-permalloy.md", "docs/architecture-sweep.md"),
         "methodology": "docs/architecture-sweep.md#matched-benchmark-protocol",
         "scripts": (("Apple runner", "benchmarks/architecture-sweep/run-apple-arms.py"),

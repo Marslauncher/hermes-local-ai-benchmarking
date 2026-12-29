@@ -1537,6 +1537,125 @@ def splash_native_repeats(data, path, method):
               "Memory and swap describe the whole two-task run on that host.", source=method)]
 
 
+def llama_dec29():
+    """Pair only the same upstream build family, host, checkpoint and measured effort."""
+    method = "docs/dec29-llama-matched.md"
+    releases = [
+        ("b13731", "results/architecture-sweep/dec27-llama-matched.json",
+         "3c13a6e30951f860e91391cc898ed1407daa3c73"),
+        ("b13801", "results/architecture-sweep/dec29-llama-matched.json",
+         "2342220a621866a309498e003a894d5083ec8909"),
+    ]
+    arms, summary, native, details, probes = [], [], [], [], []
+    efforts = ("off", "low", "high")
+    for name, path, revision in releases:
+        data = read_json(ROOT / path)
+        rows = [r for r in data["runs"] if r["host"] == "Mac B" and r["engine"] == "upstream"]
+        if (data["engines"]["upstream"]["revision"] != revision
+                or data["engines"]["upstream"]["version"] != "llama.cpp " + name
+                or len(rows) != 3 or set(r["effort"] for r in rows) != set(efforts)):
+            raise ValueError("Missing matched llama.cpp release")
+        if arms and any(data[k] != control[k] for k in (
+                "model", "model_revision", "chat_template_sha256", "native_harness_revision", "guard",
+                "panel_sha256", "cohort", "context_tokens", "max_output_tokens", "temperature", "draft", "kv", "subsets")):
+            raise ValueError("Unmatched Qwen4 XL configuration")
+        if not arms:
+            control = data
+        arms.append({r["effort"]: r for r in rows})
+
+    def n(value):
+        return text(value, sort=value)
+
+    def seconds(value):
+        return numeric(None) if value is None else text(f"{value:.3f}", sort=value)
+
+    def grade(passed):
+        return text("Pass" if passed else "Fail")
+
+    for effort in efforts:
+        ref = arms[0][effort]
+        control_cases = ref["direct"]["cases"]
+        pair = []
+        for (name, path, _), arm in zip(releases, arms):
+            r = arm[effort]
+            cases = r["direct"]["cases"]
+            tasks = r["native"]["cases"]
+            if (not all(r[k] for k in ("restored", "ticket", "native_gate", "timing_released"))
+                    or not r["native"]["observer_closed"] or not r["native"]["passed"]
+                    or [c["task"] for c in tasks] != ["delegation", "code repair"]
+                    or not all(t["provider_verified"] and t["passed"] for t in tasks)
+                    or r["template_sha256"] != ref["template_sha256"]
+                    or len(cases) != 54 or len({(c["test_id"], c["case_id"]) for c in cases}) != 54
+                    or any(c[k] != b[k] for c, b in zip(cases, control_cases) for k in ("test_id", "case_id", "input_tokens"))
+                    or any(c["status"] != "measured" or (c["reasoning_characters"] > 0) != (effort != "off")
+                           or c["visible_answer"] != (c.get("first_visible_s") is not None)
+                           or c["passed"] and not c["visible_answer"] for c in cases)):
+                raise ValueError("Incomplete release evidence or mismatched pilot")
+            code = [c for c in cases if c["test_id"] == "humaneval-plus"]
+            if len(code) != 4:
+                raise ValueError("Unexpected coding subset")
+            visible = [c["first_visible_s"] for c in cases if c["visible_answer"]]
+            label = [text(name, href=url(path)), text(effort.title(), detail="Verified")]
+            pair.append(label + [n(sum(c["passed"] for c in cases)),
+                n(sum(c["strict_passed"] for c in cases if c["test_id"] != "humaneval-plus")),
+                n(sum(c["passed"] for c in code)), n(54 - len(visible)), n(sum(c["hit_output_limit"] for c in cases)),
+                numeric(median(c["decode_tok_s"] for c in cases)), seconds(median(c["first_token_s"] for c in cases)),
+                seconds(median(visible) if visible else None), numeric(sum(c["wall_s"] for c in cases)),
+                numeric(sum(c["wall_s"] for c in tasks))])
+            for task in tasks:
+                native.append(label + [grade(r["ticket"]), text(task["task"].capitalize()), grade(task["passed"]),
+                    n(task["input_tokens"]), n(task["output_tokens"]), seconds(task["first_chunk_s"]),
+                    numeric(task["wall_s"]), numeric(task["decode_tok_s"]), numeric(task["e2e_tok_s"]),
+                    numeric(r["min_available_gib"]), numeric(r["peak_swap_growth_mib"])])
+            if effort == "off":
+                samples = r["probes"]
+                if (len(samples) != 8 or [(c["case"], c["repeat"], c["request_sha256"]) for c in samples] !=
+                        [(c["case"], c["repeat"], c["request_sha256"]) for c in ref["probes"]]):
+                    raise ValueError("Unmatched short probes")
+                for task, title in (("python", "Python"), ("chat", "Explanation")):
+                    group = [c for c in samples if c["case"] == task]
+                    if len(group) != 4:
+                        raise ValueError("Missing short probe")
+                    probes.append(label + [text(title), n(len(group)), *[
+                        numeric(median(c[k] for c in group)) for k in ("input_tokens", "output_tokens", "decode_tok_s",
+                                                                       "first_generated_s", "first_visible_s", "wall_s")]])
+        highlight_best(pair, [2])
+        summary.extend(pair)
+        for before, after in zip(control_cases, arms[1][effort]["direct"]["cases"]):
+            details.append([text(control["subsets"][after["test_id"]]), text(after["case_id"]), text(effort.title()),
+                grade(before["passed"]), grade(after["passed"]),
+                grade(after["strict_passed"]) if "strict_passed" in after else text("Code test"),
+                text("At cap" if after["hit_output_limit"] else "Visible" if after["visible_answer"] else "Empty"),
+                n(after["input_tokens"]), n(after["output_tokens"]), numeric(after["decode_tok_s"]),
+                seconds(after["first_token_s"]), seconds(after.get("first_visible_s")), numeric(after["wall_s"])])
+    common = ["llama.cpp build", "Reasoning"]
+    return [
+        table("llama29-pilot", "Mac B · Qwen4 XL accuracy and time by release", common +
+              ["Correct (/54)", "Strict (/50)", "Code (/4)", "Empty (n)", "At cap (n)", "Decode (tok/s)",
+               "First generated (s)", "First visible (s)", "Full pilot (s)", "Both Hermes tasks (s)"], summary,
+              "Each accepted answer earns one point, including four independent code tests. Strict counts non-code "
+              "answers that also meet the original format. The renderer rejected Medium. Rates and first-token times "
+              "are medians. Empty answers count as incorrect and contribute to total time but have no first visible token. "
+              "The same 54 cases ran once per setting. The first column opens the measurements.", source=method),
+        table("llama29-native", "Mac B · Qwen4 XL in Hermes by release", common +
+              ["Ticket", "Workflow", "Result", "Input (tokens)", "Output (tokens)", "First chunk (s)", "Wall (s)",
+               "Decode (tok/s)", "End to end (tok/s)", "Min available (GiB)", "Peak swap growth (MiB)"], native,
+              "A structured tool request must use its returned status. Delegation requires a real child and a correct "
+              "result. Repair requires an implementation edit and passing independent checks. Each task ran once. "
+              "Memory and ticket results cover the entire launch. The first chunk can contain a tool request.", source=method),
+        table("llama29-cases", "Mac B · Qwen4 XL case outcomes and b13801 timing",
+              ["Dataset", "Case ID", "Reasoning", "b13731", "b13801", "Strict", "Completion", "Input (tokens)",
+               "Output (tokens)", "Decode (tok/s)", "First generated (s)", "First visible (s)", "Wall (s)"], details,
+              "The two release columns compare the same case. All later fields describe b13801. Strict uses the original "
+              "non-code grading rule. Generated tokens include reasoning. A dash means no visible reply.", source=method),
+        table("llama29-probes", "Mac B · Qwen4 XL short generation by release", common +
+              ["Task", "Runs (n)", "Input (tokens)", "Output (tokens)", "Decode (tok/s)", "First generated (s)",
+               "First visible (s)", "Wall (s)"], probes,
+              "Medians of four identical requests per task and build with a 128-token cap. These short probes are "
+              "separate from the scored pilot and from Hermes task times.", source=method),
+    ]
+
+
 def llama_dec27():
     """Standalone release checks, limited to independently closed trials."""
     path = "results/architecture-sweep/dec27-llama-matched.json"
@@ -2815,7 +2934,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, *splash_dec28(), *llama_dec27(), *matched_splash_dec26(), *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *llama_dec29(), *splash_dec28(), *llama_dec27(), *matched_splash_dec26(), *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

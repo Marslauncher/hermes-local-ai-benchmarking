@@ -1638,15 +1638,27 @@ def muse_dec29():
     ]
 
 
+def llama_dec30():
+    return qwen4_xl_comparison("llama30", "docs/dec30-llama-matched.md", [
+        ("b13801", "results/architecture-sweep/dec29-llama-matched.json",
+         "2342220a621866a309498e003a894d5083ec8909"),
+        ("b13815", "results/architecture-sweep/dec30-llama-matched.json",
+         "68ce80193ffd7c679953756ccc2c1d6486b7ad9d"),
+    ], title_suffix=" · b13801 vs b13815")
+
+
 def llama_dec29():
-    """Pair only the same upstream build family, host, checkpoint and measured effort."""
-    method = "docs/dec29-llama-matched.md"
-    releases = [
+    return qwen4_xl_comparison("llama29", "docs/dec29-llama-matched.md", [
         ("b13731", "results/architecture-sweep/dec27-llama-matched.json",
          "3c13a6e30951f860e91391cc898ed1407daa3c73"),
         ("b13801", "results/architecture-sweep/dec29-llama-matched.json",
          "2342220a621866a309498e003a894d5083ec8909"),
-    ]
+    ])
+
+
+def qwen4_xl_comparison(prefix, method, releases, title_suffix=""):
+    """Compare identical cases and verified efforts across two releases on Mac B."""
+    older, newer = (name for name, _, _ in releases)
     arms, summary, native, details, probes = [], [], [], [], []
     efforts = ("off", "low", "high")
     for name, path, revision in releases:
@@ -1731,25 +1743,25 @@ def llama_dec29():
                 seconds(after["first_token_s"]), seconds(after.get("first_visible_s")), numeric(after["wall_s"])])
     common = ["llama.cpp build", "Reasoning"]
     return [
-        table("llama29-pilot", "Mac B · Qwen4 XL accuracy and time by release", common +
+        table(f"{prefix}-pilot", "Mac B · Qwen4 XL accuracy and time by release" + title_suffix, common +
               ["Correct (/54)", "Strict (/50)", "Code (/4)", "Empty (n)", "At cap (n)", "Decode (tok/s)",
                "First generated (s)", "First visible (s)", "Full pilot (s)", "Both Hermes tasks (s)"], summary,
               "Each accepted answer earns one point, including four independent code tests. Strict counts non-code "
               "answers that also meet the original format. The renderer rejected Medium. Rates and first-token times "
               "are medians. Empty answers count as incorrect and contribute to total time but have no first visible token. "
               "The same 54 cases ran once per setting. The first column opens the measurements.", source=method),
-        table("llama29-native", "Mac B · Qwen4 XL in Hermes by release", common +
+        table(f"{prefix}-native", "Mac B · Qwen4 XL in Hermes by release" + title_suffix, common +
               ["Ticket", "Workflow", "Result", "Input (tokens)", "Output (tokens)", "First chunk (s)", "Wall (s)",
                "Decode (tok/s)", "End to end (tok/s)", "Min available (GiB)", "Peak swap growth (MiB)"], native,
               "A structured tool request must use its returned status. Delegation requires a real child and a correct "
               "result. Repair requires an implementation edit and passing independent checks. Each task ran once. "
               "Memory and ticket results cover the entire launch. The first chunk can contain a tool request.", source=method),
-        table("llama29-cases", "Mac B · Qwen4 XL case outcomes and b13801 timing",
-              ["Dataset", "Case ID", "Reasoning", "b13731", "b13801", "Strict", "Completion", "Input (tokens)",
+        table(f"{prefix}-cases", f"Mac B · Qwen4 XL case outcomes and {newer} timing",
+              ["Dataset", "Case ID", "Reasoning", older, newer, "Strict", "Completion", "Input (tokens)",
                "Output (tokens)", "Decode (tok/s)", "First generated (s)", "First visible (s)", "Wall (s)"], details,
-              "The two release columns compare the same case. All later fields describe b13801. Strict uses the original "
+              f"The two release columns compare the same case. All later fields describe {newer}. Strict uses the original "
               "non-code grading rule. Generated tokens include reasoning. A dash means no visible reply.", source=method),
-        table("llama29-probes", "Mac B · Qwen4 XL short generation by release", common +
+        table(f"{prefix}-probes", "Mac B · Qwen4 XL short generation by release" + title_suffix, common +
               ["Task", "Runs (n)", "Input (tokens)", "Output (tokens)", "Decode (tok/s)", "First generated (s)",
                "First visible (s)", "Wall (s)"], probes,
               "Medians of four identical requests per task and build with a 128-token cap. These short probes are "
@@ -3035,7 +3047,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, *muse_dec29(), *llama_dec29(), *splash_dec28(), *llama_dec27(), *matched_splash_dec26(), *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *llama_dec30(), *muse_dec29(), *llama_dec29(), *splash_dec28(), *llama_dec27(), *matched_splash_dec26(), *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

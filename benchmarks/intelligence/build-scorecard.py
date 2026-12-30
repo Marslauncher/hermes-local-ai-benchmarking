@@ -1537,6 +1537,107 @@ def splash_native_repeats(data, path, method):
               "Memory and swap describe the whole two-task run on that host.", source=method)]
 
 
+def muse_dec29():
+    """Match selected items, keeping the two model-specific Low implementations distinct."""
+    method = "docs/dec29-muse-pilot.md"
+    base = "results/architecture-sweep/"
+    path = base + "dec29-muse-pilot.json"
+    ref_path = base + "dec29-llama-matched.json"
+    muse = read_json(ROOT / path)
+    qwen = read_json(ROOT / ref_path)
+    prior = read_json(ROOT / (base + "dec29-muse.json"))
+    arm = prior["arms"]["b13801"]
+    ref, = (r for r in qwen["runs"] if r["host"] == "Mac B" and r["effort"] == "low" and r["engine"] == "upstream")
+    a = muse["cases"]
+    b = ref["direct"]["cases"]
+    if (muse["host"] != prior["host"] or muse["host"] != "Mac B"
+            or muse["runtime_revision"] != arm["revision"] or arm["revision"] != qwen["engines"]["upstream"]["revision"]
+            or muse["model_revision"] != prior["model_revision"]
+            or [muse[k] for k in ("model_file_sha256", "draft_file_sha256")] != [w["sha256"] for w in prior["weights"]]
+            or muse["reasoning_requested"] != "low" or muse["reasoning_effective"] != "Low (strength 8, renderer verified)"
+            or arm["strength"] != 8 or muse["stream_guard"] != qwen["guard"]
+            or not muse["restored"] or not ref["restored"] or not arm["restored"]
+            or any(muse[k] != qwen[k] for k in ("context_tokens", "panel_sha256", "cohort", "temperature"))
+            or muse["context_tokens"] != 65536 or muse["output_limit"] != qwen["max_output_tokens"]
+            or muse["output_limit"] != 32768 or muse["timeout_s"] != 3600 or muse["cache_prompt"]
+            or muse["temperature"] != 0 or muse["seed"] != 42 or muse["blocked"] != 0
+            or len(a) != len(b) or len(a) != 54 or muse["measured"] != len(a)
+            or len({(r["test_id"], r["case_id"]) for r in a}) != 54
+            or any(c[k] != r[k] for c, r in zip(a, b) for k in ("test_id", "case_id"))
+            or any(r["status"] != "measured" or r["decode_source"] != "provider_timing" for r in a + b)
+            or any(r["cached_tokens"] or not r["complete_stream"] for r in a)):
+        raise ValueError("Unexpected Muse pilot, assets or reference cases")
+
+    strict = [r for r in a if r["test_id"] != "humaneval-plus"]
+    if (len(strict) != muse["strict_total"] or len(strict) != 50
+            or sum(r["strict_passed"] for r in strict) != muse["strict_passed"]
+            or any(sum(r[k] for r in a) != muse[total] for k, total in (
+                ("passed", "passed"), ("visible_answer", "visible"), ("hit_output_limit", "capped"),
+                ("draft_n", "drafts_proposed"), ("draft_n_accepted", "drafts_accepted")))
+            or any(median(r[k] for r in a) != muse["median_" + k] for k in (
+                "decode_tok_s", "first_token_s", "first_visible_s", "wall_s", "input_tokens", "output_tokens"))):
+        raise ValueError("Inconsistent Muse totals or timings")
+
+    def n(value):
+        return text(value, sort=value)
+
+    def stamp(seconds):
+        return text(f"{seconds:.3f}", sort=seconds)
+
+    def grade(row):
+        return text("Pass" if row["passed"] else "Empty at cap" if row["hit_output_limit"] and
+                    not row["visible_answer"] else "Miss")
+
+    summary, datasets, details = [], [], []
+    for name, file, setting, rows in (
+        ("Muse Glimmer 1.5 Q4_K", path, "Low · strength 8 · DFlash2", a),
+        ("Qwen4 XL", ref_path, "Low · distinct template · no draft", b),
+    ):
+        summary.append([text(name, href=url(file)), text(setting), n(sum(r["passed"] for r in rows)),
+                        n(sum(r["strict_passed"] for r in rows if r["test_id"] != "humaneval-plus")),
+                        n(sum(r["passed"] for r in rows if r["test_id"] == "humaneval-plus")),
+                        n(sum(r["visible_answer"] for r in rows)), n(sum(r["hit_output_limit"] for r in rows)),
+                        numeric(median(r["decode_tok_s"] for r in rows)), stamp(median(r["first_token_s"] for r in rows)),
+                        stamp(median(r["first_visible_s"] for r in rows if r["visible_answer"])),
+                        stamp(median(r["wall_s"] for r in rows)), numeric(sum(r["wall_s"] for r in rows))])
+    for test, label in qwen["subsets"].items():
+        pairs = [(r, s) for r, s in zip(a, b) if r["test_id"] == test]
+        rows = [r for r, _ in pairs]
+        datasets.append([text(label), n(len(pairs)), n(sum(r["passed"] for r in rows)),
+                         n(sum(s["passed"] for _, s in pairs)), n(sum(r["passed"] != s["passed"] for r, s in pairs)),
+                         n(sum(not r["passed"] and not s["passed"] for r, s in pairs)),
+                         numeric(median(r["decode_tok_s"] for r in rows)), numeric(sum(r["wall_s"] for r in rows))])
+    for i, (r, s) in enumerate(zip(a, b), 1):
+        details.append([n(i), text(qwen["subsets"][r["test_id"]]), text(r["case_id"]), grade(r), grade(s),
+                        text("Code test" if r["test_id"] == "humaneval-plus" else "Pass" if r["strict_passed"] else "Miss"),
+                        n(r["input_tokens"]), n(r["output_tokens"]), numeric(r["decode_tok_s"]), stamp(r["first_token_s"]),
+                        stamp(r["first_visible_s"]), numeric(r["wall_s"]), n(r["draft_n_accepted"]), n(r["draft_n"])])
+    return [
+        table("muse29-pilot", "Mac B · Muse Glimmer and Qwen4 on the same 54 questions",
+              ["Model", "Reasoning and draft", "Correct (/54)", "Strict (/50)", "Code (/4)", "Visible (/54)",
+               "At cap (n)", "Decode (tok/s)", "First generated (s)", "First visible (s)", "Median request (s)",
+               "Full pilot (s)"], summary,
+              "Both ran on llama.cpp b13801. Each accepted answer earns one point. Strict applies the original format "
+              "to 50 non-code cases. Muse answered three more correctly. Qwen4 had a shorter median request but three "
+              "empty replies at the token limit. First-token times and decode are medians. First visible excludes empty "
+              "replies. Both totals include every request. Low differs by model. A background app closed during Muse "
+              "request 6, so use these times as observations only. Model links open the measurements.", source=method),
+        table("muse29-datasets", "Mac B · Low reasoning by dataset",
+              ["Dataset", "Selected (n)", "Muse correct (n)", "Qwen4 correct (n)", "Different grades (n)",
+               "Both missed (n)", "Muse decode (tok/s)", "Muse total (s)"], datasets,
+              "Both models passed the same 46 cases and missed the same five. Muse also passed one MMLU-Pro, one "
+              "AIME and one IFEval case. The rate is the median for each subset. These selected items do not measure "
+              "performance across the complete datasets.", source=method),
+        table("muse29-cases", "Mac B · Low reasoning outcomes and Muse timings",
+              ["Order", "Dataset", "Case ID", "Muse", "Qwen4", "Muse strict", "Input (tokens)", "Output (tokens)",
+               "Decode (tok/s)", "First generated (s)", "First visible (s)", "Wall (s)", "Draft accepted (tokens)",
+               "Draft proposed (tokens)"], details,
+              "Order refers to Muse generation order. Both models used the same case IDs. An empty answer at 32,768 "
+              "tokens counts as a miss. HumanEval+ uses independent tests. Counts and timings describe Muse only. "
+              "Output tokens include reasoning. Dataset questions, answers and tests remain private.", source=method),
+    ]
+
+
 def llama_dec29():
     """Pair only the same upstream build family, host, checkpoint and measured effort."""
     method = "docs/dec29-llama-matched.md"
@@ -2934,7 +3035,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, *llama_dec29(), *splash_dec28(), *llama_dec27(), *matched_splash_dec26(), *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *muse_dec29(), *llama_dec29(), *splash_dec28(), *llama_dec27(), *matched_splash_dec26(), *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

@@ -1194,6 +1194,9 @@ function renderIntelligenceLanding(suite) {
   const currentLinks = element("nav", "intelligence-discovery-links");
   currentLinks.setAttribute("aria-label", "Qwen4 release comparisons");
   const releases = [
+    ["Mac B · Muse and Qwen4 Low", "muse29-pilot"],
+    ["Mac B · Low by dataset", "muse29-datasets"],
+    ["Mac B · Muse case outcomes", "muse29-cases"],
     ["Mac B · llama.cpp b13731 vs b13801", "llama29-pilot"],
     ["Mac B · Hermes task times", "llama29-native"],
     ["Mac B · 162 case outcomes", "llama29-cases"],
@@ -1230,6 +1233,9 @@ function renderIntelligenceLanding(suite) {
   intelligenceLanding.append(heading);
   if (currentLinks.childElementCount) {
     currentLinks.prepend(links.firstElementChild);
+    if (data.tables.some(t => t.id === "muse29-pilot")) {
+      currentLinks.append(evidenceLink("Muse pilot method and grading", repository + "/blob/main/docs/dec29-muse-pilot.md", true));
+    }
     if (data.tables.some(t => t.id === "llama29-pilot")) {
       currentLinks.append(evidenceLink("Qwen4 XL method and tqLLM support", repository + "/blob/main/docs/dec29-llama-matched.md", true));
     }
@@ -1351,7 +1357,7 @@ function navigateToFragment() {
 }
 
 function orderOverview(tables, featured) {
-  const priority = ["matched-reasoning-pilot", "llama29-pilot", "weighted-intelligence-summary", "native-hermes-intelligence", "matched-qwen4-runtimes", "qwen4-reasoning-modes-in-hermes"];
+  const priority = ["matched-reasoning-pilot", "muse29-pilot", "llama29-pilot", "weighted-intelligence-summary", "native-hermes-intelligence", "matched-qwen4-runtimes", "qwen4-reasoning-modes-in-hermes"];
   for (const item of featured) {
     if (item.suite === "overview" && !priority.includes(item.table)) priority.push(item.table);
   }
@@ -1364,7 +1370,7 @@ function orderOverview(tables, featured) {
 
 function configure(data, intelligence) {
   intelligenceLanding.replaceChildren();
-  const featuredIntelligence = intelligence?.tables.filter(table => ["matched-reasoning-pilot", "llama29-pilot", "weighted-intelligence-summary", "native-hermes-intelligence"].includes(table.id)) ?? [];
+  const featuredIntelligence = intelligence?.tables.filter(table => ["matched-reasoning-pilot", "muse29-pilot", "llama29-pilot", "weighted-intelligence-summary", "native-hermes-intelligence"].includes(table.id)) ?? [];
   sourceSuites = data.suites.map(suite => suite.id === "overview"
     ? { ...suite, tables: orderOverview([...featuredIntelligence, ...suite.tables], data.featured ?? []) }
     : suite);

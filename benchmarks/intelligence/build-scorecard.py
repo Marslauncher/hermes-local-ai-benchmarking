@@ -1537,6 +1537,141 @@ def splash_native_repeats(data, path, method):
               "Memory and swap describe the whole two-task run on that host.", source=method)]
 
 
+def muse_dec30():
+    """Join two builds without pooling pilot questions, synthetic checks or Hermes tasks."""
+    method = "docs/dec30-muse-pilot.md"
+    prefix = "results/architecture-sweep/"
+    current_path = prefix + "dec30-muse-pilot.json"
+    prior_path = prefix + "dec29-muse-pilot.json"
+    acceptance_path = prefix + "dec29-muse.json"
+    report = read_json(ROOT / current_path)
+    current, checks = report["pilot"], report["acceptance"]
+    prior = read_json(ROOT / prior_path)
+    lead = read_json(ROOT / acceptance_path)
+    baseline = lead["arms"]["b13801"]
+    agent = checks["native"]
+    if (prior["runtime_revision"] != "2342220a621866a309498e003a894d5083ec8909"
+            or current["runtime_revision"] != "2a9fb59e7bac6e5c4d24c21bd2919214801cc7c5"
+            or baseline["revision"] != prior["runtime_revision"]
+            or current["host"] != "Mac B" or lead["host"] != "Mac B"
+            or any(prior[k] != current[k] for k in (
+                "host", "checkpoint", "model_revision", "model_file_sha256", "draft_file_sha256", "panel_sha256",
+                "cohort", "context_tokens", "output_limit", "timeout_s", "seed", "temperature", "cache_prompt",
+                "stream_guard", "reasoning_requested", "reasoning_effective"))
+            or current["reasoning_requested"] != "low" or current["reasoning_effective"] != "Low (strength 8, renderer verified)"
+            or any(checks[k] != current[k] for k in ("host", "model_revision", "checkpoint", "runtime_revision",
+                                                       "model_file_sha256", "draft_file_sha256", "context_tokens", "temperature"))
+            or any(lead[k] != checks[k] for k in ("kv", "draft_max", "direct_seed", "max_output_tokens",
+                                                   "direct_timeout_s", "requested_effort", "context_tokens", "temperature"))
+            or checks["direct_strength"] != baseline["strength"] or baseline["strength"] != 8
+            or not checks["restored"] or not baseline["restored"]
+            or not all(checks["placement"][key]["metal_log_evidence"] for key in ("q4", "pilot"))
+            or lead["hermes_control_revision"] != agent["harness_revision"] or agent["reasoning_requested"] != "low"
+            or agent["timeout_s"] != lead["native_timeout_s"] or agent["turn_limit"] != lead["native_max_turns"]
+            or not agent["observer_closed"] or not agent["delegation_verified"] or not agent["independent_acceptance"]
+            or not baseline["native"]["wire_preflight"]["delegation_verified"]
+            or not baseline["native"]["inventory"]["independent_acceptance"]):
+        raise ValueError("Incomplete or mismatched Muse release evidence")
+
+    def n(value):
+        return text(value, sort=value)
+
+    def elapsed(value):
+        return text(f"{value:.3f}", sort=value)
+
+    def verdict(value):
+        return text("Pass" if value else "Miss")
+
+    summary, tasks, direct, detail = [], [], [], []
+    for label, result, link, native, workflows in (
+        ("b13801", prior, prior_path, acceptance_path, baseline["native"]),
+        ("b13833", current, current_path, current_path, agent["cases"]),
+    ):
+        rows = result["cases"]
+        code = [r for r in rows if r["test_id"] == "humaneval-plus"]
+        if (not result["restored"] or result["blocked"] or result["measured"] != 54 or len(rows) != 54
+                or len({(r["test_id"], r["case_id"]) for r in rows}) != 54 or len(code) != 4
+                or any(r["status"] != "measured" or not r["complete_stream"] or r["cached_tokens"]
+                       or r["decode_source"] != "provider_timing" or not r["visible_answer"] for r in rows)
+                or sum(r["passed"] for r in rows) != result["passed"]
+                or sum(r["hit_output_limit"] for r in rows) != result["capped"]
+                or sum(r["visible_answer"] for r in rows) != result["visible"]
+                or sum(r["strict_passed"] for r in rows if r["test_id"] != "humaneval-plus") != result["strict_passed"]
+                or any(median(r[k] for r in rows) != result["median_" + k] for k in (
+                    "decode_tok_s", "first_token_s", "first_visible_s", "wall_s"))):
+            raise ValueError("Invalid Muse pilot measurements")
+        summary.append([text(label, href=url(link)), text("Low · strength 8"), n(result["passed"]), n(result["strict_passed"]),
+                        n(sum(r["passed"] for r in code)), n(result["visible"]), n(result["capped"]),
+                        numeric(result["median_decode_tok_s"]), elapsed(result["median_first_token_s"]),
+                        elapsed(result["median_first_visible_s"]), elapsed(result["median_wall_s"]),
+                        numeric(sum(r["wall_s"] for r in rows)),
+                        text("Pilot only" if label == "b13801" else "Probes, Hermes and pilot"),
+                        numeric(result["health"]["min_available_gib"]),
+                        numeric(result["health"]["max_swap_growth_mib"])])
+        for key, name in (("wire_preflight", "Delegation"), ("inventory", "Code repair")):
+            step = workflows[key]
+            if not (step["provider_verified"] and step["passed"] and step["reasoning_observed"]):
+                raise ValueError("Unverified Hermes task")
+            counts = step.get("counts", {})
+            tasks.append([text(label, href=url(native)), text(name), verdict(step["passed"]),
+                          n(counts.get("parent", step.get("parent_calls"))), n(counts.get("child", step.get("child_calls"))),
+                          n(step["input_tokens"]), n(step["output_tokens"]), elapsed(step["first_chunk_s"]),
+                          elapsed(step["wall_s"]), numeric(step["e2e_tok_s"])])
+    labels = {"canary": "Literal response", "code_exec": "Python intervals", "decimal_math": "Decimal arithmetic",
+              "tool_json": "Structured tool request", "mini_niah": "Two-record recall", "blind": "Integer arithmetic",
+              **{f"edit-{i}": f"Exact edit {i + 1}" for i in range(3)},
+              **{f"schema-{i}": f"JSON record {i + 1}" for i in range(3)}}
+    if (set(labels) != set(checks["samples"]) or set(labels) != set(baseline["samples"])
+            or sum(r["passed"] for r in checks["samples"].values()) != checks["probe_passed"]):
+        raise ValueError("Missing synthetic checks")
+    for key, name in labels.items():
+        a, b = baseline["samples"][key], checks["samples"][key]
+        if any(a[k] != b[k] for k in ("request_sha256", "prompt_tokens", "completion_tokens", "cached_tokens")):
+            raise ValueError("Unmatched synthetic request or token counts")
+        direct.append([text(name), verdict(a["passed"]), verdict(b["passed"]), n(b["prompt_tokens"]),
+                       n(b["completion_tokens"]), numeric(a["decode_tok_s"]), numeric(b["decode_tok_s"]),
+                       elapsed(a["wall_s"]), elapsed(b["wall_s"])])
+    subsets = read_json(ROOT / (prefix + "dec29-llama-matched.json"))["subsets"]
+    for i, (a, b) in enumerate(zip(prior["cases"], current["cases"]), 1):
+        if any(a.get(k) != b.get(k) for k in ("test_id", "case_id", "input_tokens", "output_tokens", "hit_output_limit",
+                                              "strict_passed", "passed", "draft_n", "draft_n_accepted")):
+            raise ValueError("Pilot evidence conflicts with published comparison")
+        detail.append([n(i), text(subsets[b["test_id"]]), text(b["case_id"]), verdict(a["passed"]), verdict(b["passed"]),
+                       verdict(b["strict_passed"]) if b["test_id"] != "humaneval-plus" else text("Code test"),
+                       n(b["input_tokens"]), n(b["output_tokens"]), numeric(a["decode_tok_s"]), numeric(b["decode_tok_s"]),
+                       elapsed(a["first_visible_s"]), elapsed(b["first_visible_s"]), elapsed(a["wall_s"]), elapsed(b["wall_s"])])
+    return [
+        table("muse30-pilot", "Mac B · Muse Glimmer 1.5 on two llama.cpp builds",
+              ["Build", "Reasoning", "Correct (/54)", "Strict (/50)", "Code (/4)", "Visible (/54)", "At cap (n)",
+               "Decode (tok/s)", "First generated (s)", "First visible (s)", "Median request (s)", "Full pilot (s)",
+               "Memory coverage", "Min available (GiB)", "Peak swap growth (MiB)"], summary,
+              "Both builds passed the same 49 questions. Each correct answer earns one point. Strict applies original "
+              "format rules to the 50 non-code cases. Decode and first-token times are medians. The total sums all "
+              "54 requests. A background application closed during request 6 on b13801. The timing differences are "
+              "too small to establish a speed advantage from these two runs. Memory and swap cover only the pilot on "
+              "b13801 and both stages on b13833. The readings cannot isolate a runtime effect. Build links open the measurements.", source=method),
+        table("muse30-probes", "Mac B · Muse synthetic checks at Low",
+              ["Check", "b13801", "b13833", "Input (tokens)", "Output (tokens)", "b13801 decode (tok/s)",
+               "b13833 decode (tok/s)", "b13801 wall (s)", "b13833 wall (s)"], direct,
+              "Request hashes and token counts match across builds for each check. Each edit must preserve everything "
+              "except the requested renames. JSON records must contain the required fields and correct values. These "
+              "are 12 distinct checks, each run once per build, separate from the 54 questions.", source=method),
+        table("muse30-native", "Mac B · Muse in Hermes at Low",
+              ["Build", "Workflow", "Result", "Parent calls (n)", "Child calls (n)", "Input (tokens)",
+               "Output (tokens)", "First chunk (s)", "Wall (s)", "End to end (tok/s)"], tasks,
+              "Delegation required a real child assignment and a correct result. Code repair required a change and "
+              "independent acceptance. The first chunk may be a tool call. End-to-end rates include agent work and tool "
+              "time. Separate native decode rates and reasoning token counts were unavailable.", source=method),
+        table("muse30-cases", "Mac B · Muse grades and timing by case at Low",
+              ["Order", "Dataset", "Case ID", "b13801", "b13833", "Strict", "Input (tokens)", "Output (tokens)",
+               "b13801 decode (tok/s)", "b13833 decode (tok/s)", "b13801 visible (s)", "b13833 visible (s)",
+               "b13801 wall (s)", "b13833 wall (s)"], detail,
+              "Order follows the fixed pilot. Strict grades and token counts agree for each pair. Output includes "
+              "reasoning. Visible is the time until the first answer text. The four code cases use independent tests. "
+              "Questions, replies and hidden tests stay private.", source=method),
+    ]
+
+
 def muse_dec29():
     """Match selected items, keeping the two model-specific Low implementations distinct."""
     method = "docs/dec29-muse-pilot.md"
@@ -3047,7 +3182,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, *llama_dec30(), *muse_dec29(), *llama_dec29(), *splash_dec28(), *llama_dec27(), *matched_splash_dec26(), *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *muse_dec30(), *llama_dec30(), *muse_dec29(), *llama_dec29(), *splash_dec28(), *llama_dec27(), *matched_splash_dec26(), *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:

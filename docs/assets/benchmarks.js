@@ -1192,8 +1192,12 @@ function renderIntelligenceLanding(suite) {
     evidenceLink("Runtime qualification status", "#intelligence/daily-runtime-qualification-progress"),
     evidenceLink("Source updates", "#intelligence/runtime-refresh"));
   const currentLinks = element("nav", "intelligence-discovery-links");
-  currentLinks.setAttribute("aria-label", "Qwen4 release comparisons");
+  currentLinks.setAttribute("aria-label", "Qwen4 and Muse release comparisons");
   const releases = [
+    ["Mac B · Muse b13801 vs b13833", "muse30-pilot"],
+    ["Mac B · Muse b13833 Hermes tasks", "muse30-native"],
+    ["Mac B · Muse b13833 case outcomes", "muse30-cases"],
+    ["Mac B · Muse b13833 synthetic checks", "muse30-probes"],
     ["Mac B · llama.cpp b13801 vs b13815", "llama30-pilot"],
     ["Mac B · b13815 Hermes tasks", "llama30-native"],
     ["Mac B · b13815 case outcomes", "llama30-cases"],
@@ -1237,6 +1241,9 @@ function renderIntelligenceLanding(suite) {
   intelligenceLanding.append(heading);
   if (currentLinks.childElementCount) {
     currentLinks.prepend(links.firstElementChild);
+    if (data.tables.some(t => t.id === "muse30-pilot")) {
+      currentLinks.append(evidenceLink("Muse release comparison and grading", repository + "/blob/main/docs/dec30-muse-pilot.md", true));
+    }
     if (data.tables.some(t => t.id === "llama30-pilot")) {
       currentLinks.append(evidenceLink("Qwen4 XL release comparison and grading", repository + "/blob/main/docs/dec30-llama-matched.md", true));
     }
@@ -1364,7 +1371,7 @@ function navigateToFragment() {
 }
 
 function orderOverview(tables, featured) {
-  const priority = ["matched-reasoning-pilot", "llama30-pilot", "muse29-pilot", "llama29-pilot", "weighted-intelligence-summary", "native-hermes-intelligence", "matched-qwen4-runtimes", "qwen4-reasoning-modes-in-hermes"];
+  const priority = ["matched-reasoning-pilot", "muse30-pilot", "llama30-pilot", "muse29-pilot", "llama29-pilot", "weighted-intelligence-summary", "native-hermes-intelligence", "matched-qwen4-runtimes", "qwen4-reasoning-modes-in-hermes"];
   for (const item of featured) {
     if (item.suite === "overview" && !priority.includes(item.table)) priority.push(item.table);
   }
@@ -1377,7 +1384,7 @@ function orderOverview(tables, featured) {
 
 function configure(data, intelligence) {
   intelligenceLanding.replaceChildren();
-  const featuredIntelligence = intelligence?.tables.filter(table => ["matched-reasoning-pilot", "llama30-pilot", "muse29-pilot", "llama29-pilot", "weighted-intelligence-summary", "native-hermes-intelligence"].includes(table.id)) ?? [];
+  const featuredIntelligence = intelligence?.tables.filter(table => ["matched-reasoning-pilot", "muse30-pilot", "llama30-pilot", "muse29-pilot", "llama29-pilot", "weighted-intelligence-summary", "native-hermes-intelligence"].includes(table.id)) ?? [];
   sourceSuites = data.suites.map(suite => suite.id === "overview"
     ? { ...suite, tables: orderOverview([...featuredIntelligence, ...suite.tables], data.featured ?? []) }
     : suite);

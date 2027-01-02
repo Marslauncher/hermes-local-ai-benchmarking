@@ -1773,6 +1773,15 @@ def muse_dec29():
     ]
 
 
+def llama_jan01():
+    return qwen4_xl_comparison("llama01", "docs/jan01-llama-matched.md", [
+        ("b13815", "results/architecture-sweep/dec30-llama-matched.json",
+         "68ce80193ffd7c679953756ccc2c1d6486b7ad9d"),
+        ("b13857", "results/architecture-sweep/jan01-llama-matched.json",
+         "456ae7db98a80fa9de48d9c7a4d7c3c9082be7e9"),
+    ], title_suffix=" · b13815 vs b13857")
+
+
 def llama_dec30():
     return qwen4_xl_comparison("llama30", "docs/dec30-llama-matched.md", [
         ("b13801", "results/architecture-sweep/dec29-llama-matched.json",
@@ -3182,7 +3191,7 @@ def main():
                          {"label": "Resumable fleet update queue", "url": url("benchmarks/architecture-sweep/dec20-model-update-queue.json")},
                          {"label": "Immutable model artifact manifests", "url": url("benchmarks/architecture-sweep/dec20-model-revision-manifests.json")},
                          {"label": "Native Hermes capability comparison", "url": "https://marslauncher.github.io/hermes-local-ai-benchmarking/capability-showdown/"}],
-             "tables": [matched, *muse_dec30(), *llama_dec30(), *muse_dec29(), *llama_dec29(), *splash_dec28(), *llama_dec27(), *matched_splash_dec26(), *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
+             "tables": [matched, *llama_jan01(), *muse_dec30(), *llama_dec30(), *muse_dec29(), *llama_dec29(), *splash_dec28(), *llama_dec27(), *matched_splash_dec26(), *evening_dec25(), *splash_effort_tables(), *ninfer_dec24(), *apple_runtime_checks(), *apple_dec24_followup(), bienenelfe_low_table(), *apple_dec24(), *december_runtime_tables(), *december_evening_tables(), fast_reasoning_table(), glimmer_native_pair(), *fast_low_tables(), *pinned_qwen4_tables(), extended_pilot_table(), *windows_final_comparison(), windows_qwen4_workflows(), cascade_retry_table(), native_qwen4_checks(), glimmer_native_checks(), cascade_native_checks(), wording_diagnostics(), qwen4_speed_probes(), cascade_completion_table(), delegation, delegation_hosts, reasoning_progress, overview, native, detail, archived, catalog_admission, cuda_pilot_telemetry_table(), daily_runtime_progress_table(), runtime_refresh_table(), coverage_summary_table(), coverage_table()]}
     content = json.dumps(suite, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if opts.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != content:
